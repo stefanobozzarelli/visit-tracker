@@ -22,6 +22,64 @@ export class WeeklyScheduler {
     });
 
     console.log('[WeeklyScheduler] Scheduled weekly task summary for Mondays at 08:00 Europe/Rome');
+
+    // Every day at 8:00 AM Rome time: remind assignees of tasks due today or tomorrow
+    cron.schedule('0 8 * * *', async () => {
+      console.log('[WeeklyScheduler] Running daily due-task reminder job...');
+      await this.sendDueReminders();
+      console.log('[WeeklyScheduler] Daily due-task reminder job completed.');
+    }, {
+      timezone: 'Europe/Rome',
+    });
+
+    console.log('[WeeklyScheduler] Scheduled daily due-task reminders at 08:00 Europe/Rome');
+  }
+
+  /** Today's and tomorrow's dates as YYYY-MM-DD in Europe/Rome. */
+  private romeDates(): { today: string; tomorrow: string } {
+    const fmt = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+    const today = fmt(new Date());
+    const [y, m, d] = today.split('-').map(Number);
+    const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+    return { today, tomorrow };
+  }
+
+  async sendDueReminders(): Promise<void> {
+    try {
+      const { today, tomorrow } = this.romeDates();
+      const todoRepository = AppDataSource.getRepository(TodoItem);
+
+      const dueTasks = await todoRepository
+        .createQueryBuilder('todo')
+        .leftJoinAndSelect('todo.client', 'client')
+        .leftJoinAndSelect('todo.company', 'company')
+        .leftJoinAndSelect('todo.assigned_to_user', 'assignee')
+        .where('todo.status != :status', { status: 'done' })
+        .andWhere('todo.todoist_deleted_at IS NULL')
+        .andWhere('todo.due_date IN (:...dates)', { dates: [today, tomorrow] })
+        .orderBy('todo.due_date', 'ASC')
+        .addOrderBy('todo.priority', 'DESC')
+        .getMany();
+
+      // Group by assignee
+      const byUser = new Map<string, { user: User; dueToday: TodoItem[]; dueTomorrow: TodoItem[] }>();
+      for (const task of dueTasks) {
+        const user = task.assigned_to_user;
+        if (!user?.email) continue;
+        if (!byUser.has(user.id)) byUser.set(user.id, { user, dueToday: [], dueTomorrow: [] });
+        const entry = byUser.get(user.id)!;
+        const due = String(task.due_date).slice(0, 10);
+        if (due === today) entry.dueToday.push(task);
+        else entry.dueTomorrow.push(task);
+      }
+
+      for (const { user, dueToday, dueTomorrow } of byUser.values()) {
+        await this.emailService.sendTaskDueReminder(user.email, user.name, dueToday, dueTomorrow);
+      }
+      console.log(`[WeeklyScheduler] Due reminders: ${dueTasks.length} task(s), ${byUser.size} user(s)`);
+    } catch (error) {
+      console.error('[WeeklyScheduler] Error in sendDueReminders:', (error as Error).message);
+    }
   }
 
   private async sendWeeklySummaries(): Promise<void> {
