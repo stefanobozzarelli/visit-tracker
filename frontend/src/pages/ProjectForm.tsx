@@ -43,6 +43,9 @@ interface FormData {
   estimated_order_date: string;
   estimated_delivery_date: string;
   estimated_arrival_date: string;
+  estimated_order_note: string;
+  estimated_delivery_note: string;
+  estimated_arrival_note: string;
   project_value: string;
   project_value_manual: boolean;
   total_value_shipped: string;
@@ -54,12 +57,47 @@ const emptyForm: FormData = {
   project_address: '', project_type: '', detail_of_project_type: '', designated_area: '',
   architect_designer: '', architect_client_ids: [], developer: '', developer_client_id: '', contractor: '', item: '', quantity: '',
   note: '', estimated_order_date: '', estimated_delivery_date: '',
-  estimated_arrival_date: '', project_value: '', project_value_manual: false, total_value_shipped: '',
+  estimated_arrival_date: '', estimated_order_note: '', estimated_delivery_note: '', estimated_arrival_note: '',
+  project_value: '', project_value_manual: false, total_value_shipped: '',
 };
 
 const toDateInput = (d?: string) => {
   if (!d) return '';
   try { return new Date(d).toISOString().split('T')[0]; } catch { return ''; }
+};
+
+// Month/year fields are stored as a date on the 1st of the month; the form keeps "YYYY-MM"
+// (either part may be empty while the user is still choosing).
+const toMonthInput = (d?: string) => {
+  if (!d) return '';
+  const m = String(d).match(/^(\d{4})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}` : '';
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const MonthYearInput: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const [year = '', month = ''] = (value || '').split('-');
+  const current = new Date().getFullYear();
+  const years: number[] = [];
+  for (let y = current - 3; y <= current + 10; y++) years.push(y);
+  if (year && !years.includes(Number(year))) years.unshift(Number(year));
+  const update = (y: string, m: string) => onChange(y || m ? `${y}-${m}` : '');
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+      <select value={month} onChange={e => update(year, e.target.value)}>
+        <option value="">Month</option>
+        {MONTHS.map((label, i) => {
+          const v = String(i + 1).padStart(2, '0');
+          return <option key={v} value={v}>{label}</option>;
+        })}
+      </select>
+      <select value={year} onChange={e => update(e.target.value, month)}>
+        <option value="">Year</option>
+        {years.map(y => <option key={y} value={String(y)}>{y}</option>)}
+      </select>
+    </div>
+  );
 };
 
 export const ProjectForm: React.FC = () => {
@@ -143,9 +181,12 @@ export const ProjectForm: React.FC = () => {
             item: p.item || '',
             quantity: p.quantity || '',
             note: p.note || '',
-            estimated_order_date: toDateInput(p.estimated_order_date),
-            estimated_delivery_date: toDateInput(p.estimated_delivery_date),
-            estimated_arrival_date: toDateInput(p.estimated_arrival_date),
+            estimated_order_date: toMonthInput(p.estimated_order_date),
+            estimated_order_note: p.estimated_order_note || '',
+            estimated_delivery_date: toMonthInput(p.estimated_delivery_date),
+            estimated_delivery_note: p.estimated_delivery_note || '',
+            estimated_arrival_date: toMonthInput(p.estimated_arrival_date),
+            estimated_arrival_note: p.estimated_arrival_note || '',
             project_value: p.project_value != null ? String(p.project_value) : '',
             project_value_manual: !!p.project_value_manual,
             total_value_shipped: p.total_value_shipped != null ? String(p.total_value_shipped) : '',
@@ -254,6 +295,9 @@ export const ProjectForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.project_name) { setError('Project name is required'); return; }
+    const partialMonth = [form.estimated_order_date, form.estimated_delivery_date, form.estimated_arrival_date]
+      .some(v => v && !/^\d{4}-\d{2}$/.test(v));
+    if (partialMonth) { setError('Timeline: please select both month and year (or clear both)'); return; }
 
     try {
       setSaving(true);
@@ -273,9 +317,13 @@ export const ProjectForm: React.FC = () => {
       if (!payload.client_id) payload.client_id = null;
       if (!payload.developer_client_id) payload.developer_client_id = null;
       if (!payload.registration_date) payload.registration_date = null;
-      if (!payload.estimated_order_date) payload.estimated_order_date = null;
-      if (!payload.estimated_delivery_date) payload.estimated_delivery_date = null;
-      if (!payload.estimated_arrival_date) payload.estimated_arrival_date = null;
+      for (const k of ['estimated_order_date', 'estimated_delivery_date', 'estimated_arrival_date']) {
+        const v = payload[k];
+        payload[k] = /^\d{4}-\d{2}$/.test(v || '') ? `${v}-01` : null;
+      }
+      for (const k of ['estimated_order_note', 'estimated_delivery_note', 'estimated_arrival_note']) {
+        payload[k] = (payload[k] || '').trim() || null;
+      }
       payload.company_registration_code = form.company_registration_code.trim() || null;
 
       // Changed project code: second confirmation before saving it
@@ -762,22 +810,25 @@ export const ProjectForm: React.FC = () => {
               </div>
               <div>
                 <h2>Timeline</h2>
-                <span>Estimated dates for order and delivery</span>
+                <span>Estimated month/year for order and delivery</span>
               </div>
             </div>
             <div className="pf-card-body">
               <div className="pf-grid pf-grid-1">
                 <div className="pf-field">
                   <label>Est. Order Date</label>
-                  <input type="date" value={form.estimated_order_date} onChange={e => handleChange('estimated_order_date', e.target.value)} />
+                  <MonthYearInput value={form.estimated_order_date} onChange={v => handleChange('estimated_order_date', v)} />
+                  <input type="text" placeholder="Note (e.g. delivery Q3 2027)" value={form.estimated_order_note} onChange={e => handleChange('estimated_order_note', e.target.value)} style={{ marginTop: '0.4rem' }} />
                 </div>
                 <div className="pf-field">
                   <label>Est. Delivery (from Italy)</label>
-                  <input type="date" value={form.estimated_delivery_date} onChange={e => handleChange('estimated_delivery_date', e.target.value)} />
+                  <MonthYearInput value={form.estimated_delivery_date} onChange={v => handleChange('estimated_delivery_date', v)} />
+                  <input type="text" placeholder="Note (e.g. delivery Q3 2027)" value={form.estimated_delivery_note} onChange={e => handleChange('estimated_delivery_note', e.target.value)} style={{ marginTop: '0.4rem' }} />
                 </div>
                 <div className="pf-field">
                   <label>Est. Arrival (destination)</label>
-                  <input type="date" value={form.estimated_arrival_date} onChange={e => handleChange('estimated_arrival_date', e.target.value)} />
+                  <MonthYearInput value={form.estimated_arrival_date} onChange={v => handleChange('estimated_arrival_date', v)} />
+                  <input type="text" placeholder="Note (e.g. delivery Q3 2027)" value={form.estimated_arrival_note} onChange={e => handleChange('estimated_arrival_note', e.target.value)} style={{ marginTop: '0.4rem' }} />
                 </div>
               </div>
             </div>

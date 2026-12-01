@@ -137,11 +137,20 @@ export class Project {
   @Column({ type: 'date', nullable: true })
   estimated_order_date: Date;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  estimated_order_note: string;
+
   @Column({ type: 'date', nullable: true })
   estimated_delivery_date: Date;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  estimated_delivery_note: string;
+
   @Column({ type: 'date', nullable: true })
   estimated_arrival_date: Date;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  estimated_arrival_note: string;
 
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   project_value: number;
