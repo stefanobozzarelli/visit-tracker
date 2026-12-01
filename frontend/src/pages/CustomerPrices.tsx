@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
-import { KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge } from './customerPriceShared';
+import { KIND_LABELS, fmtPrice, fmtDate, totalQty, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
 
 /* ========================================
@@ -119,7 +119,7 @@ export const CustomerPrices: React.FC = () => {
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <div className="cp-segment">
-            {[['', 'Tutto'], ['purchase', 'Acquistato'], ['net_price', 'Listini netti'], ['offer', 'Offerte'], ['invoice', 'Fatture']].map(([k, l]) => (
+            {[['', 'Tutto'], ['purchase', 'Acquistato'], ['net_price', 'Listini netti'], ['offer', 'Offerte'], ['cited', 'Prezzi nei testi'], ['invoice', 'Fatture']].map(([k, l]) => (
               <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{l}</button>
             ))}
           </div>
@@ -140,7 +140,7 @@ export const CustomerPrices: React.FC = () => {
           <div className="cp-results-head">
             <span className="cp-muted">
               {searching ? 'Ricerca in corso…' : rows.length ? `${fmtNum(rows.length)} risultati${stats?.truncated ? ' (mostrati i primi)' : ''}` : 'Nessun risultato'}
-              {rows.length > 0 && ' · minimo, medio e massimo non contano le offerte'}
+              {rows.length > 0 && ' · minimo, medio e massimo non contano offerte e prezzi nei testi'}
             </span>
             <label className="cp-sort">Ordina per
               <select className="cp-input" value={sort} onChange={e => setSort(e.target.value)}>
@@ -163,15 +163,15 @@ export const CustomerPrices: React.FC = () => {
                       <td className="cp-client-cell"><div className="cp-strong">{r.client_name}</div>{r.client_country && <div className="cp-muted">{r.client_country}</div>}</td>
                       <td>{r.company_name || r.supplier_name || '—'}</td>
                       <td>{r.series || '—'}</td>
-                      <td>{r.article || '—'}{r.article_code && <div className="cp-muted">{r.article_code}</div>}</td>
+                      <td>{r.article || (r.kind === 'cited' ? <span className="cp-muted cp-note-inline" title={r.notes}>{r.notes}</span> : '—')}{r.article_code && <div className="cp-muted">{r.article_code}</div>}</td>
                       <td>{r.finish || '—'}</td>
                       <td className="nowrap">{r.size || '—'}</td>
                       <td className="nowrap">{r.thickness || '—'}</td>
                       <td className="num">
-                        <PriceCell price={r.price} min={stats?.min} max={stats?.max} muted={r.kind === 'offer'} unit={r.unit} />
+                        <PriceCell price={r.price} min={stats?.min} max={stats?.max} muted={r.kind === 'offer' || r.kind === 'cited'} unit={r.unit} />
                         {r.project_price != null && <div className="cp-muted">progetto {fmtPrice(r.project_price)}</div>}
                       </td>
-                      <td><SourceBadge kind={r.kind} /></td>
+                      <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
                       <td className="nowrap">{fmtDate(r.date)}</td>
                       <td className="num nowrap">{r.quantities ? `${fmtNum(totalQty(r.quantities))} ${r.unit || ''}` : r.quantity_text || '—'}</td>
                     </tr>

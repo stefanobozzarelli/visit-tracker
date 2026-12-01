@@ -18,7 +18,7 @@ export class CustomerPriceItem {
   @Column()
   client_id: string;
 
-  // purchase | net_price | offer
+  // purchase | net_price | offer | cited (price quoted inside a text: email, trip report, project)
   @Column({ type: 'varchar', default: 'purchase' })
   kind: string;
 
@@ -45,6 +45,14 @@ export class CustomerPriceItem {
 
   @Column({ type: 'varchar', nullable: true })
   thickness: string | null;
+
+  // Supplier article code, when the file has it
+  @Column({ type: 'varchar', nullable: true })
+  article_code: string | null;
+
+  // Where the price comes from: LISTINO, FATTURATO, OFFERTA, QUOTAZIONE, PROGETTO, TESTO …
+  @Column({ type: 'varchar', nullable: true })
+  price_source: string | null;
 
   @Column({ type: 'decimal', precision: 14, scale: 4, nullable: true })
   price: number | null;

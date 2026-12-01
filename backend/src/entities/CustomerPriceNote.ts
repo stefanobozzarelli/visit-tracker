@@ -3,8 +3,8 @@ import { Client } from './Client';
 import { Company } from './Company';
 
 /**
- * Free text of the "Prezzi clienti" card: quotations and project notes
- * written as text in the client's Excel file, or added by hand.
+ * Free text of the "Prezzi clienti" card: trip reports, quotations, project notes,
+ * samples, complaints, conditions… written in the client's Excel file or added by hand.
  */
 @Entity('customer_price_notes')
 @Index(['client_id'])
@@ -21,9 +21,13 @@ export class CustomerPriceNote {
   @Column({ type: 'varchar', nullable: true })
   supplier_name: string | null;
 
-  // quotation | project | other
+  // trip | quotation | project | sample | complaint | conditions | contact | other
   @Column({ type: 'varchar', default: 'other' })
   kind: string;
+
+  // Day of the trip report, email, sample shipment…
+  @Column({ type: 'date', nullable: true })
+  note_date: string | null;
 
   @Column({ type: 'varchar' })
   title: string;

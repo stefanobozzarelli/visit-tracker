@@ -2,7 +2,7 @@ import { AppDataSource } from '../config/database';
 import { CustomerPriceItem } from '../entities/CustomerPriceItem';
 import { CustomerPriceNote } from '../entities/CustomerPriceNote';
 import { CustomerPriceImport } from '../entities/CustomerPriceImport';
-import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness, toIsoDate, toNumber, ParsedItem } from './CustomerPriceParser';
+import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness, toIsoDate, toNumber, ParsedItem, ParsedNote } from './CustomerPriceParser';
 
 /**
  * From this day the purchases of a client are read from the invoices loaded in
@@ -10,14 +10,18 @@ import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness,
  */
 export const INVOICE_START = '2027-01-01';
 
-const KINDS = ['purchase', 'net_price', 'offer'];
-const NOTE_KINDS = ['quotation', 'project', 'other'];
+const KINDS = ['purchase', 'net_price', 'offer', 'cited'];
+const NOTE_KINDS = ['trip', 'quotation', 'project', 'sample', 'complaint', 'conditions', 'contact', 'other'];
 
-const ITEM_FIELDS = ['kind', 'company_id', 'supplier_name', 'series', 'article', 'finish', 'size', 'thickness', 'price',
+const ITEM_FIELDS = ['kind', 'company_id', 'supplier_name', 'series', 'article', 'finish', 'size', 'thickness', 'article_code', 'price_source', 'price',
   'project_price', 'unit', 'currency', 'date', 'quantities', 'quantity_text', 'total_amount', 'offer_type', 'project_name',
   'project_number', 'project_phase', 'delivery_date', 'notes'] as const;
 
 type Company = { id: string; name: string };
+
+/** True when the note was read from that sheet of the file. */
+const noteOfSheet = (n: ParsedNote, sheet: string) =>
+  n.sheet ? n.sheet === sheet : (n.title === sheet.trim() || n.title.startsWith(`${sheet.trim()} –`));
 
 /**
  * What a user may see: admins see everything; the other users see the clients
@@ -44,7 +48,7 @@ export function searchWords(q: string | undefined): string[] {
 }
 
 function buildSearchText(i: Partial<CustomerPriceItem>, companyName?: string | null): string {
-  return [companyName, i.supplier_name, i.series, i.article, i.finish, i.size, i.thickness, i.project_name, i.offer_type, i.notes]
+  return [companyName, i.supplier_name, i.series, i.article, i.finish, i.size, i.thickness, i.article_code, i.project_name, i.offer_type, i.notes]
     .filter(Boolean).join(' ').toLowerCase();
 }
 
@@ -144,6 +148,7 @@ export class CustomerPriceService {
          SELECT i.client_id::text AS client_id, COUNT(*) FILTER (WHERE kind = 'purchase')::int AS purchases,
                 COUNT(*) FILTER (WHERE kind = 'net_price')::int AS net_prices,
                 COUNT(*) FILTER (WHERE kind = 'offer')::int AS offers,
+                COUNT(*) FILTER (WHERE kind = 'cited')::int AS cited,
                 MAX(i.date) AS last_date, MAX(i.updated_at) AS updated_at,
                 ARRAY_REMOVE(ARRAY_AGG(DISTINCT COALESCE(c.name, i.supplier_name)), NULL) AS suppliers
            FROM customer_price_items i LEFT JOIN companies c ON c.id = i.company_id
@@ -158,7 +163,7 @@ export class CustomerPriceService {
                 GROUP BY inv.client_id)
        SELECT cl.id::text AS id, cl.name, cl.country, cl.city,
               COALESCE(it.purchases, 0) AS purchases, COALESCE(it.net_prices, 0) AS net_prices, COALESCE(it.offers, 0) AS offers,
-              COALESCE(nt.notes, 0) AS notes, COALESCE(inv.invoices, 0) AS invoices,
+              COALESCE(it.cited, 0) AS cited, COALESCE(nt.notes, 0) AS notes, COALESCE(inv.invoices, 0) AS invoices,
               GREATEST(it.last_date, inv.last_date) AS last_date,
               GREATEST(it.updated_at, nt.updated_at) AS updated_at,
               (SELECT ARRAY(SELECT DISTINCT unnest(COALESCE(it.suppliers, '{}') || COALESCE(inv.suppliers, '{}')) ORDER BY 1)) AS suppliers
@@ -209,7 +214,7 @@ export class CustomerPriceService {
       })),
     ];
 
-    const prices = all.filter(r => r.price !== null && r.price > 0 && r.kind !== 'offer').map(r => Number(r.price));
+    const prices = all.filter(r => r.price !== null && r.price > 0 && r.kind !== 'offer' && r.kind !== 'cited').map(r => Number(r.price));
     const clients = new Set(all.map(r => r.client_id));
     const stats = {
       rows: all.length,
@@ -252,14 +257,14 @@ export class CustomerPriceService {
       AppDataSource.query(
         `SELECT n.*, n.id::text AS id, c.name AS company_name FROM customer_price_notes n
            LEFT JOIN companies c ON c.id = n.company_id
-          WHERE n.client_id::text = $1${and(nw)} ORDER BY n.kind, n.title`, np),
+          WHERE n.client_id::text = $1${and(nw)} ORDER BY n.note_date DESC NULLS LAST, n.kind, n.title`, np),
       scope && !scope.all ? Promise.resolve([]) : this.imports().find({ where: { client_id: clientId }, order: { created_at: 'DESC' } }),
       this.invoicePurchases({ client_id: clientId, scope }),
     ]);
     return {
       client,
       items: items.map((r: any) => this.itemOut(r)),
-      notes,
+      notes: notes.map((n: any) => ({ ...n, note_date: n.note_date ? String(n.note_date instanceof Date ? n.note_date.toISOString() : n.note_date).slice(0, 10) : null })),
       imports,
       invoice_purchases: invoice.sort((a, b) => (a.company_name || '').localeCompare(b.company_name || '') || (a.description || '').localeCompare(b.description || '')),
       invoice_start: INVOICE_START,
@@ -284,9 +289,10 @@ export class CustomerPriceService {
       `SELECT (SELECT COUNT(*) FROM customer_price_items WHERE client_id::text = $1 AND source = 'excel')::int AS items,
               (SELECT COUNT(*) FROM customer_price_notes WHERE client_id::text = $1 AND source = 'excel')::int AS notes`, [clientId]);
     return {
+      format: parsed.format,
       sheets: parsed.sheets.map(s => ({
         ...s,
-        notes: parsed.notes.filter(n => n.title === s.name.trim() || n.title.startsWith(`${s.name.trim()} –`)).length,
+        notes: s.notes ?? parsed.notes.filter(n => noteOfSheet(n, s.name)).length,
       })),
       // names written in the rows, plus sheet names of notes that look like a supplier
       suppliers: [...suppliers.entries()]
@@ -297,6 +303,7 @@ export class CustomerPriceService {
         purchase: parsed.items.filter(i => i.kind === 'purchase').length,
         net_price: parsed.items.filter(i => i.kind === 'net_price').length,
         offer: parsed.items.filter(i => i.kind === 'offer').length,
+        cited: parsed.items.filter(i => i.kind === 'cited').length,
         notes: parsed.notes.length,
       },
       existing,
@@ -315,7 +322,7 @@ export class CustomerPriceService {
     const chosen = opts.sheets && opts.sheets.length ? new Set(opts.sheets) : null;
     const inSheet = (sheet: string) => !chosen || chosen.has(sheet);
     const items = parsed.items.filter(i => inSheet(i.sheet_name));
-    const notes = parsed.notes.filter(n => !chosen || [...chosen].some(s => n.title === s.trim() || n.title.startsWith(`${s.trim()} –`)));
+    const notes = parsed.notes.filter(n => !chosen || [...chosen].some(s => noteOfSheet(n, s)));
 
     const suppliers = await this.resolveSuppliers(items, notes.map(n => n.supplier_name));
     const companies = await this.companies();
@@ -329,13 +336,17 @@ export class CustomerPriceService {
       if (opts.replace !== false) {
         await m.query(`DELETE FROM customer_price_items WHERE client_id::text = $1 AND source = 'excel'`, [opts.clientId]);
         await m.query(`DELETE FROM customer_price_notes WHERE client_id::text = $1 AND source = 'excel'`, [opts.clientId]);
+        // the files replaced no longer hold any row: drop them from "File caricati"
+        await m.query(`DELETE FROM customer_price_imports WHERE client_id::text = $1`, [opts.clientId]);
       }
       const summary = {
         purchase: items.filter(i => i.kind === 'purchase').length,
         net_price: items.filter(i => i.kind === 'net_price').length,
         offer: items.filter(i => i.kind === 'offer').length,
+        cited: items.filter(i => i.kind === 'cited').length,
         notes: notes.length,
-        sheets: [...new Set(items.map(i => i.sheet_name).concat(notes.map(n => n.title)))],
+        format: parsed.format,
+        sheets: [...new Set(items.map(i => i.sheet_name).concat(notes.map(n => n.sheet || n.title)))],
         unmatched_suppliers: [...suppliers.entries()].filter(([n, c]) => !c && items.some(i => i.supplier_name === n)).map(([n]) => n),
       };
       const imp = await m.getRepository(CustomerPriceImport).save(m.getRepository(CustomerPriceImport).create({
@@ -363,8 +374,8 @@ export class CustomerPriceService {
       await noteRepo.save(notes.map(n => {
         const company = n.supplier_name ? suppliers.get(n.supplier_name) || null : null;
         return noteRepo.create({
-          client_id: opts.clientId, kind: n.kind, title: n.title, content: n.content,
-          company_id: company?.id || null, supplier_name: company?.name || null, source: 'excel', import_id: imp.id,
+          client_id: opts.clientId, kind: n.kind, title: n.title.slice(0, 250), content: n.content, note_date: n.note_date || null,
+          company_id: company?.id || null, supplier_name: company?.name || n.supplier_name || null, source: 'excel', import_id: imp.id,
         });
       }));
       return { import: imp, summary };
@@ -444,6 +455,7 @@ export class CustomerPriceService {
       title: String(body.title).trim(),
       content: String(body.content),
       company_id: body.company_id || null,
+      note_date: toIsoDate(body.note_date),
       source: 'manual',
     }));
   }
@@ -455,6 +467,7 @@ export class CustomerPriceService {
     if (body.content !== undefined) data.content = String(body.content);
     if (body.kind !== undefined && NOTE_KINDS.includes(body.kind)) data.kind = body.kind;
     if (body.company_id !== undefined) data.company_id = body.company_id || null;
+    if (body.note_date !== undefined) data.note_date = toIsoDate(body.note_date);
     await repo.update(id, data);
     return repo.findOne({ where: { id } });
   }
