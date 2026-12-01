@@ -183,8 +183,11 @@ runPreMigrations().then(() => AppDataSource.initialize())
         const { ProjectCodeService } = require('./services/ProjectCodeService');
         const codes = new ProjectCodeService();
         const prefixes = await codes.assignMissingPrefixes();
+<<<<<<< HEAD
         const renumbered = await codes.renumberSharedOnce();
         if (renumbered) console.log(`Project codes: ${renumbered} codes renumbered with the shared progressive`);
+=======
+>>>>>>> f0d038e949c287f74bd55a4a1d7eb9c94bacdb86
         const projects = await codes.backfill();
         if (prefixes || projects) console.log(`Project codes: ${prefixes} company prefixes, ${projects} projects coded`);
       } catch (e) { console.log('Project codes note:', (e as Error).message); }
