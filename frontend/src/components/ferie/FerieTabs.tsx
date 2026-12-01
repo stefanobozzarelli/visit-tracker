@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country,
   LEAVE_TYPES, SCOPES, MONTHS, PERIOD_LABELS,
-  fmtRange, fmtDate, fmtDays, initials, errorMessage, todayStr, weekday, WEEKDAYS,
+  fmtRange, fmtDate, fmtDays, initials, errorMessage, todayStr, weekday, WEEKDAYS, addDays, isWeekend,
 } from '../../utils/ferie';
 import { apiService } from '../../services/api';
 import { config } from '../../config';
@@ -253,6 +253,159 @@ export const HolidaysTab: React.FC<{
             <button className="fe-btn primary" onClick={add} disabled={!form.date || !form.name.trim()}>Aggiungi</button>
           </div>
           {error && <div className="fe-error">{error}</div>}
+        </section>
+      )}
+    </div>
+  );
+};
+
+// ============ Festività Asia per periodo (per programmare i viaggi) ============
+const MAX_RANGE_DAYS = 366;
+const readCountries = (): string[] | null => {
+  try { const v = localStorage.getItem('ferie-travel-countries'); return v ? JSON.parse(v) : null; } catch { return null; }
+};
+
+export const AsiaRangeTab: React.FC<{ countries: Country[] }> = ({ countries }) => {
+  const today = todayStr();
+  const asia = useMemo(() => countries.filter(c => c.code !== 'IT'), [countries]);
+  const flags = useMemo(() => new Map(countries.map(c => [c.code, c])), [countries]);
+  const [from, setFrom] = useState(today);
+  const [to, setTo] = useState(addDays(today, 29));
+  const [active, setActive] = useState<string[]>(() => {
+    const saved = readCountries();
+    return saved ? saved.filter(c => asia.some(a => a.code === c)) : asia.map(c => c.code);
+  });
+  const [onlyHol, setOnlyHol] = useState(false);
+  const [items, setItems] = useState<Holiday[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => { try { localStorage.setItem('ferie-travel-countries', JSON.stringify(active)); } catch { /* ignore */ } }, [active]);
+
+  const span = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
+  const rangeError = !from || !to ? 'Indica le due date'
+    : to < from ? 'La data finale è prima di quella iniziale'
+    : span > MAX_RANGE_DAYS ? 'Scegli un periodo di al massimo un anno' : '';
+
+  useEffect(() => {
+    if (rangeError) return;
+    let alive = true;
+    setLoading(true);
+    setError('');
+    const t = setTimeout(async () => {
+      try {
+        const r = await apiService.leaveHolidays(from, to, asia.map(c => c.code));
+        if (alive) setItems(r.data || []);
+      } catch (e) {
+        if (alive) setError(errorMessage(e, 'Impossibile caricare le festività'));
+      } finally {
+        if (alive) setLoading(false);
+      }
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+  }, [from, to, rangeError, asia]);
+
+  const shown = items.filter(h => active.includes(h.country));
+  const byDay = useMemo(() => {
+    const m = new Map<string, Holiday[]>();
+    for (const h of shown) m.set(h.date, [...(m.get(h.date) || []), h]);
+    return m;
+  }, [shown]);
+  const days = useMemo(() => {
+    if (rangeError) return [];
+    const out: string[] = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+    return out;
+  }, [from, to, rangeError]);
+  const visibleDays = onlyHol ? days.filter(d => byDay.has(d)) : days;
+  const perCountry = asia
+    .map(c => ({ c, n: new Set(items.filter(h => h.country === c.code).map(h => h.date)).size }));
+  const holDays = days.filter(d => byDay.has(d)).length;
+
+  const toggle = (c: string) => setActive(a => (a.includes(c) ? a.filter(x => x !== c) : [...a, c]));
+  const quick = (n: number) => { setFrom(today); setTo(addDays(today, n - 1)); };
+
+  return (
+    <div className="fe-stack">
+      <section className="fe-card fe-travel">
+        <div className="fe-card-head">
+          <h3>Festività Asia per periodo</h3>
+          <small>Scegli le date del viaggio: vedi giorno per giorno dove è festa</small>
+        </div>
+        <div className="fe-travel-controls">
+          <label className="fe-field"><span>Dal</span><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
+          <label className="fe-field"><span>Al</span><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
+          <div className="fe-field">
+            <span>Periodi rapidi</span>
+            <div className="fe-segmented">
+              <button onClick={() => quick(14)}>2 settimane</button>
+              <button onClick={() => quick(30)}>1 mese</button>
+              <button onClick={() => quick(91)}>3 mesi</button>
+              <button onClick={() => quick(182)}>6 mesi</button>
+            </div>
+          </div>
+        </div>
+        <div className="fe-card-head fe-travel-sub">
+          <span className="fe-muted fe-small">Paesi</span>
+          <div className="fe-filters">
+            <button className="fe-link" onClick={() => setActive(asia.map(c => c.code))}>tutti</button>
+            <button className="fe-link" onClick={() => setActive([])}>nessuno</button>
+          </div>
+        </div>
+        <div className="fe-country-chips">
+          {perCountry.map(({ c, n }) => (
+            <button key={c.code} className={`fe-chip ${active.includes(c.code) ? 'active' : ''}`} onClick={() => toggle(c.code)}>
+              <span className="fe-flag">{c.flag}</span>{c.name}
+              {!rangeError && <em className={`fe-chip-count ${n ? 'has' : ''}`}>{n}</em>}
+            </button>
+          ))}
+        </div>
+        {(rangeError || error) && <div className="fe-error">{rangeError || error}</div>}
+      </section>
+
+      {!rangeError && (
+        <section className="fe-card">
+          <div className="fe-card-head">
+            <h3>{fmtRange(from, to)}</h3>
+            <div className="fe-filters">
+              {loading ? <span className="fe-muted fe-small">Caricamento…</span>
+                : <span className="fe-muted fe-small"><strong className={holDays ? 'fe-red' : ''}>{holDays}</strong> giorni con festività su {span}</span>}
+              <label className="fe-toggle">
+                <input type="checkbox" checked={onlyHol} onChange={e => setOnlyHol(e.target.checked)} />
+                <span>Solo giorni di festa</span>
+              </label>
+              <button className="fe-btn ghost sm" onClick={() => window.print()}>Stampa</button>
+            </div>
+          </div>
+          <div className="fe-travel-days">
+            {visibleDays.map((d, i) => {
+              const list = byDay.get(d) || [];
+              const codes = [...new Set(list.map(h => h.country))]
+                .sort((a, b) => (flags.get(a)?.name || a).localeCompare(flags.get(b)?.name || b));
+              const newMonth = i === 0 || d.slice(0, 7) !== visibleDays[i - 1].slice(0, 7);
+              return (
+                <React.Fragment key={d}>
+                  {newMonth && <div className="fe-travel-month">{MONTHS[Number(d.slice(5, 7)) - 1]} {d.slice(0, 4)}</div>}
+                  <div className={`fe-travel-day ${codes.length ? 'hol' : ''} ${isWeekend(d) ? 'we' : ''} ${d === today ? 'today' : ''}`}>
+                    <div className="fe-travel-date">
+                      <strong>{Number(d.slice(8))}</strong>
+                      <small>{WEEKDAYS[weekday(d)].slice(0, 3)}</small>
+                    </div>
+                    <div className="fe-travel-list">
+                      {codes.length ? codes.map(c => (
+                        <div key={c} className="fe-travel-item">
+                          <span className="fe-flag">{flags.get(c)?.flag}</span>
+                          <strong>{flags.get(c)?.name || c}</strong>
+                          <span>{[...new Set(list.filter(h => h.country === c).map(h => h.name))].join(' · ')}</span>
+                        </div>
+                      )) : <span className="fe-muted">Nessuna festività</span>}
+                    </div>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+            {!visibleDays.length && !loading && <div className="fe-empty">Nessuna festività nei paesi scelti in questo periodo.</div>}
+          </div>
         </section>
       )}
     </div>

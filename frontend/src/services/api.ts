@@ -2028,6 +2028,13 @@ class ApiService {
     return response.data;
   }
 
+  async leaveHolidays(from: string, to: string, countries?: string[]) {
+    const params: Record<string, string> = { from, to };
+    if (countries && countries.length) params.countries = countries.join(',');
+    const response = await this.api.get<ApiResponse<any>>('/leave/holidays', { params, timeout: 20000 });
+    return response.data;
+  }
+
   async createCustomHoliday(data: { country: string; date: string; name: string }) {
     const response = await this.api.post<ApiResponse<any>>('/leave/holidays', data);
     return response.data;
