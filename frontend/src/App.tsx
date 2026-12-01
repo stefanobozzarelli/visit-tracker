@@ -53,6 +53,8 @@ import { MobileTasks } from './pages/MobileTasks';
 import { Trips } from './pages/Trips';
 import { TripDetail } from './pages/TripDetail';
 import { Ferie } from './pages/Ferie';
+import { CustomerPrices } from './pages/CustomerPrices';
+import { CustomerPriceCard } from './pages/CustomerPriceCard';
 import './styles/App.css';
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -131,6 +133,8 @@ const AppContent: React.FC = () => {
           <Route path="/trips" element={<Trips />} />
           <Route path="/trips/:id" element={<TripDetail />} />
           <Route path="/ferie" element={<Ferie />} />
+          <Route path="/prezzi-clienti" element={<CustomerPrices />} />
+          <Route path="/prezzi-clienti/:clientId" element={<CustomerPriceCard />} />
         </Route>
 
         {/* Redirects from old paths */}

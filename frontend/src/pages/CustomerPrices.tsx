@@ -1,0 +1,261 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { apiService } from '../services/api';
+import { fmtNum } from '../utils/numberFormat';
+import { KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge } from './customerPriceShared';
+import '../styles/CustomerPrices.css';
+
+/* ========================================
+   PREZZI CLIENTI — search across all clients + list of client cards
+   ======================================== */
+
+interface OverviewClient {
+  id: string; name: string; country: string; city: string | null;
+  purchases: number; net_prices: number; offers: number; notes: number; invoices: number;
+  last_date: string | null; suppliers: string[];
+}
+
+const SORTS: Record<string, { label: string; fn: (a: any, b: any) => number }> = {
+  product: { label: 'Prodotto', fn: (a, b) => `${a.series || ''} ${a.article || ''} ${a.size || ''}`.localeCompare(`${b.series || ''} ${b.article || ''} ${b.size || ''}`) },
+  price_asc: { label: 'Prezzo crescente', fn: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) },
+  price_desc: { label: 'Prezzo decrescente', fn: (a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity) },
+  client: { label: 'Cliente', fn: (a, b) => (a.client_name || '').localeCompare(b.client_name || '') },
+  date: { label: 'Più recenti', fn: (a, b) => (b.date || '').localeCompare(a.date || '') },
+};
+
+export const CustomerPrices: React.FC = () => {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [overview, setOverview] = useState<{ clients: OverviewClient[]; invoice_start: string; can_edit: boolean } | null>(null);
+  const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
+  const [allClients, setAllClients] = useState<{ id: string; name: string; country: string }[]>([]);
+  const [error, setError] = useState('');
+
+  const [q, setQ] = useState(params.get('q') || '');
+  const [companyId, setCompanyId] = useState(params.get('company') || '');
+  const [kind, setKind] = useState(params.get('kind') || '');
+  const [sort, setSort] = useState('product');
+  const [results, setResults] = useState<{ rows: any[]; stats: any } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [clientFilter, setClientFilter] = useState('');
+  const seq = useRef(0);
+
+  useEffect(() => {
+    apiService.getCustomerPriceOverview()
+      .then(r => r.success ? setOverview(r.data) : setError(r.error || 'Errore'))
+      .catch(e => setError(e?.response?.data?.error || 'Impossibile caricare i Prezzi clienti'));
+    apiService.getCompanies()
+      .then(r => r.success && setCompanies((r.data || []).map((c: any) => ({ id: c.id, name: c.name })).sort((a: any, b: any) => a.name.localeCompare(b.name))))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (overview?.can_edit) {
+      apiService.getClients()
+        .then(r => r.success && setAllClients((r.data || []).slice().sort((a: any, b: any) => a.name.localeCompare(b.name))))
+        .catch(() => {});
+    }
+  }, [overview?.can_edit]);
+
+  const active = q.trim().length >= 2 || !!companyId || !!kind;
+
+  // Debounced search, kept in the URL so "back" from a card returns to the same results
+  useEffect(() => {
+    const next: Record<string, string> = {};
+    if (q.trim()) next.q = q.trim();
+    if (companyId) next.company = companyId;
+    if (kind) next.kind = kind;
+    setParams(next, { replace: true });
+    if (!active) { setResults(null); setSearching(false); return; }
+    const my = ++seq.current;
+    setSearching(true);
+    const t = setTimeout(() => {
+      apiService.searchCustomerPrices({ q: q.trim() || undefined, company_id: companyId || undefined, kind: kind || undefined })
+        .then(r => { if (my === seq.current) setResults(r.success ? r.data : null); })
+        .catch(() => { if (my === seq.current) setResults(null); })
+        .finally(() => { if (my === seq.current) setSearching(false); });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, companyId, kind]);
+
+  const rows = useMemo(() => (results?.rows || []).slice().sort(SORTS[sort].fn), [results, sort]);
+  const stats = results?.stats;
+
+  const visibleClients = useMemo(() => {
+    const f = clientFilter.trim().toLowerCase();
+    return (overview?.clients || []).filter(c => !f || c.name.toLowerCase().includes(f)
+      || (c.country || '').toLowerCase().includes(f) || c.suppliers.some(s => s.toLowerCase().includes(f)));
+  }, [overview, clientFilter]);
+
+  const withoutCard = useMemo(() => {
+    const has = new Set((overview?.clients || []).map(c => c.id));
+    return allClients.filter(c => !has.has(c.id));
+  }, [allClients, overview]);
+
+  return (
+    <div className="cp-page">
+      <header className="cp-hero">
+        <h1 className="cp-title">Prezzi clienti</h1>
+        <p className="cp-subtitle">
+          Quanto pagano i clienti ogni prodotto: storico dai file Excel e, dal {fmtDate(overview?.invoice_start || '2027-01-01')}, dalle fatture caricate in Amministrazione.
+        </p>
+      </header>
+
+      <section className="cp-search">
+        <div className="cp-search-main">
+          <svg className="cp-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input
+            className="cp-search-input"
+            placeholder="Cerca un prodotto: serie, colore, finitura, formato… es. aspen 60x120"
+            value={q}
+            onChange={e => setQ(e.target.value)}
+          />
+          {q && <button className="cp-search-clear" onClick={() => setQ('')} aria-label="Cancella">✕</button>}
+        </div>
+        <div className="cp-search-filters">
+          <select className="cp-input" value={companyId} onChange={e => setCompanyId(e.target.value)}>
+            <option value="">Tutti i fornitori</option>
+            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <div className="cp-segment">
+            {[['', 'Tutto'], ['purchase', 'Acquistato'], ['net_price', 'Listini netti'], ['offer', 'Offerte'], ['invoice', 'Fatture']].map(([k, l]) => (
+              <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {error && <div className="cp-alert">{error}</div>}
+
+      {active ? (
+        <section className="cp-results">
+          <div className="cp-stats">
+            <Stat label="Clienti" value={stats ? fmtNum(stats.clients) : '—'} />
+            <Stat label="Righe trovate" value={stats ? fmtNum(stats.rows) : '—'} />
+            <Stat label="Prezzo minimo" value={fmtPrice(stats?.min)} tone="low" />
+            <Stat label="Prezzo medio" value={fmtPrice(stats?.avg)} />
+            <Stat label="Prezzo massimo" value={fmtPrice(stats?.max)} tone="high" />
+          </div>
+          <div className="cp-results-head">
+            <span className="cp-muted">
+              {searching ? 'Ricerca in corso…' : rows.length ? `${fmtNum(rows.length)} risultati${stats?.truncated ? ' (mostrati i primi)' : ''}` : 'Nessun risultato'}
+              {rows.length > 0 && ' · minimo, medio e massimo non contano le offerte'}
+            </span>
+            <label className="cp-sort">Ordina per
+              <select className="cp-input" value={sort} onChange={e => setSort(e.target.value)}>
+                {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+              </select>
+            </label>
+          </div>
+          {rows.length > 0 && (
+            <div className="cp-table-wrap">
+              <table className="cp-table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th><th>Fornitore</th><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th>
+                    <th className="num">Prezzo</th><th>Fonte</th><th>Data</th><th className="num">Quantità</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.id} className="cp-row-link" onClick={() => navigate(`/prezzi-clienti/${r.client_id}`)}>
+                      <td className="cp-client-cell"><div className="cp-strong">{r.client_name}</div>{r.client_country && <div className="cp-muted">{r.client_country}</div>}</td>
+                      <td>{r.company_name || r.supplier_name || '—'}</td>
+                      <td>{r.series || '—'}</td>
+                      <td>{r.article || '—'}{r.article_code && <div className="cp-muted">{r.article_code}</div>}</td>
+                      <td>{r.finish || '—'}</td>
+                      <td className="nowrap">{r.size || '—'}</td>
+                      <td className="nowrap">{r.thickness || '—'}</td>
+                      <td className="num">
+                        <PriceCell price={r.price} min={stats?.min} max={stats?.max} muted={r.kind === 'offer'} unit={r.unit} />
+                        {r.project_price != null && <div className="cp-muted">progetto {fmtPrice(r.project_price)}</div>}
+                      </td>
+                      <td><SourceBadge kind={r.kind} /></td>
+                      <td className="nowrap">{fmtDate(r.date)}</td>
+                      <td className="num nowrap">{r.quantities ? `${fmtNum(totalQty(r.quantities))} ${r.unit || ''}` : r.quantity_text || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="cp-clients">
+          <div className="cp-clients-head">
+            <h2>Schede clienti {overview && <span className="cp-count">{overview.clients.length}</span>}</h2>
+            <div className="cp-clients-tools">
+              <input className="cp-input" placeholder="Filtra per cliente, nazione o fornitore" value={clientFilter} onChange={e => setClientFilter(e.target.value)} />
+              {overview?.can_edit && (
+                <select className="cp-input cp-input-accent" value="" onChange={e => e.target.value && navigate(`/prezzi-clienti/${e.target.value}`)}>
+                  <option value="">+ Nuova scheda cliente…</option>
+                  {withoutCard.map(c => <option key={c.id} value={c.id}>{c.name}{c.country ? ` (${c.country})` : ''}</option>)}
+                </select>
+              )}
+            </div>
+          </div>
+          {!overview && !error && <div className="cp-empty">Caricamento…</div>}
+          {overview && !visibleClients.length && (
+            <div className="cp-empty">
+              {overview.clients.length ? 'Nessun cliente corrisponde al filtro.' : overview.can_edit
+                ? 'Ancora nessuna scheda. Scegli un cliente da "Nuova scheda cliente" e carica il suo file Excel o inserisci le righe a mano.'
+                : 'Non ci sono ancora schede prezzi per i tuoi clienti.'}
+            </div>
+          )}
+          <div className="cp-client-grid">
+            {visibleClients.map(c => (
+              <button key={c.id} className="cp-client-card" onClick={() => navigate(`/prezzi-clienti/${c.id}`)}>
+                <div className="cp-client-top">
+                  <span className="cp-avatar">{c.name.slice(0, 2).toUpperCase()}</span>
+                  <div className="cp-client-name">
+                    <strong>{c.name}</strong>
+                    <span>{[c.city, c.country].filter(Boolean).join(', ')}</span>
+                  </div>
+                </div>
+                <div className="cp-client-counts">
+                  <Count n={c.purchases + c.invoices} label={KIND_LABELS.purchase} />
+                  <Count n={c.net_prices} label={KIND_LABELS.net_price} />
+                  <Count n={c.offers} label={KIND_LABELS.offer} />
+                  <Count n={c.notes} label="Note" />
+                </div>
+                <div className="cp-chips">
+                  {c.suppliers.slice(0, 5).map(s => <span key={s} className="cp-chip">{s}</span>)}
+                  {c.suppliers.length > 5 && <span className="cp-chip">+{c.suppliers.length - 5}</span>}
+                </div>
+                <div className="cp-client-foot">Ultimo movimento: {fmtDate(c.last_date)}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+const Stat: React.FC<{ label: string; value: string; tone?: 'low' | 'high' }> = ({ label, value, tone }) => (
+  <div className={`cp-stat ${tone ? `cp-stat-${tone}` : ''}`}>
+    <span>{label}</span>
+    <strong>{value}</strong>
+  </div>
+);
+
+const Count: React.FC<{ n: number; label: string }> = ({ n, label }) => (
+  <div className={`cp-countbox ${n ? '' : 'zero'}`}><strong>{fmtNum(n)}</strong><span>{label}</span></div>
+);
+
+/** Price with a small bar showing where it sits between the lowest and the highest found. */
+const PriceCell: React.FC<{ price: number | null; min?: number | null; max?: number | null; muted?: boolean; unit?: string | null }> = ({ price, min, max, muted, unit }) => {
+  if (price == null) return <span className="cp-muted">—</span>;
+  const pos = min != null && max != null && max > min ? (price - min) / (max - min) : null;
+  return (
+    <div className={`cp-price ${muted ? 'muted' : ''}`}>
+      <span className="cp-price-value"><strong>{fmtPrice(price)}</strong>{unit && <small>/{unit}</small>}</span>
+      {pos !== null && !muted && (
+        <span className="cp-pricebar" title="Posizione tra il prezzo minimo e il massimo trovati"><span style={{ left: `${Math.max(0, Math.min(1, pos)) * 100}%` }} /></span>
+      )}
+    </div>
+  );
+};
+
+export default CustomerPrices;

@@ -27,6 +27,7 @@ import mcpRoutes from './routes/mcp';
 import priceListRoutes from './routes/priceLists';
 import articleRoutes from './routes/articles';
 import leaveRoutes from './routes/leave';
+import customerPriceRoutes from './routes/customerPrices';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
 
 require('dotenv').config();
@@ -56,6 +57,7 @@ app.use('/api/search', searchRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/price-lists', priceListRoutes);
 app.use('/api/articles', articleRoutes);
+app.use('/api/customer-prices', customerPriceRoutes);
 app.use('/api/commissions', commissionRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/claims', claimRoutes);

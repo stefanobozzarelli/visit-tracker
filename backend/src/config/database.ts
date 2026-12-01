@@ -54,6 +54,9 @@ import { ArticleAlias } from '../entities/ArticleAlias';
 import { LeaveEntry } from '../entities/LeaveEntry';
 import { CompanyClosure } from '../entities/CompanyClosure';
 import { CustomHoliday } from '../entities/CustomHoliday';
+import { CustomerPriceItem } from '../entities/CustomerPriceItem';
+import { CustomerPriceNote } from '../entities/CustomerPriceNote';
+import { CustomerPriceImport } from '../entities/CustomerPriceImport';
 
 require('dotenv').config();
 
@@ -68,7 +71,7 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_DATABASE || 'visit_tracker',
   synchronize: true,
   logging: isDevelopment,
-  entities: [User, Company, Client, ClientContact, Visit, VisitReport, VisitAttachment, UserPermission, TodoItem, TodoAttachment, CustomerOrder, CustomerOrderItem, Invoice, InvoiceLineItem, CommissionRate, SubAgent, SubAgentCommissionRate, InvoiceCommission, InvoiceSubAgentCommission, SubAgentExpense, Project, Claim, ClaimMovement, ClaimMovementAttachment, CompanyVisit, CompanyVisitAttachment, VisitDirectAttachment, UserCompany, UserCountry, ClientCompany, Showroom, ShowroomPhotoAlbum, ShowroomPhoto, Offer, OfferItem, OfferAttachment, OfferItemAttachment, UserLoginLog, Opportunity, OpportunityAdvance, OpportunityAttachment, OpportunityAdvanceAttachment, Trip, ProjectAttachment, ProjectMovement, ProjectMovementAttachment, ClientRelationship, TodoistAdminTask, PriceList, Article, ArticlePrice, ArticleAlias, LeaveEntry, CompanyClosure, CustomHoliday],
+  entities: [User, Company, Client, ClientContact, Visit, VisitReport, VisitAttachment, UserPermission, TodoItem, TodoAttachment, CustomerOrder, CustomerOrderItem, Invoice, InvoiceLineItem, CommissionRate, SubAgent, SubAgentCommissionRate, InvoiceCommission, InvoiceSubAgentCommission, SubAgentExpense, Project, Claim, ClaimMovement, ClaimMovementAttachment, CompanyVisit, CompanyVisitAttachment, VisitDirectAttachment, UserCompany, UserCountry, ClientCompany, Showroom, ShowroomPhotoAlbum, ShowroomPhoto, Offer, OfferItem, OfferAttachment, OfferItemAttachment, UserLoginLog, Opportunity, OpportunityAdvance, OpportunityAttachment, OpportunityAdvanceAttachment, Trip, ProjectAttachment, ProjectMovement, ProjectMovementAttachment, ClientRelationship, TodoistAdminTask, PriceList, Article, ArticlePrice, ArticleAlias, LeaveEntry, CompanyClosure, CustomHoliday, CustomerPriceItem, CustomerPriceNote, CustomerPriceImport],
   migrations: ['src/migrations/**/*.ts'],
   subscribers: ['src/subscribers/**/*.ts'],
 });
