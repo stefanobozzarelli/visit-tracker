@@ -200,6 +200,101 @@ export class EmailService {
   }
 
   /**
+   * Daily digest of all open tasks of all users (sent to a fixed address)
+   */
+  async sendDailyOpenTasksDigest(
+    recipient: string,
+    groups: { userName: string; tasks: any[] }[],
+    today: string
+  ): Promise<void> {
+    try {
+      const frontendUrl = process.env.FRONTEND_URL || 'https://visit-tracker-pi.vercel.app';
+      const fmtDate = (d: any) => {
+        if (!d) return '-';
+        const [y, m, day] = String(d).slice(0, 10).split('-');
+        return `${day}/${m}/${y}`;
+      };
+      const total = groups.reduce((n, g) => n + g.tasks.length, 0);
+      const overdueOf = (tasks: any[]) => tasks.filter(t => t.due_date && String(t.due_date).slice(0, 10) < today).length;
+      const totalOverdue = groups.reduce((n, g) => n + overdueOf(g.tasks), 0);
+
+      const sections = groups.map(g => {
+        const rows = g.tasks.map(t => {
+          const due = t.due_date ? String(t.due_date).slice(0, 10) : null;
+          const overdue = due !== null && due < today;
+          const dueToday = due === today;
+          const style = overdue ? 'color:#d32f2f;' : dueToday ? 'color:#e65100;' : '';
+          const p = t.priority || 1;
+          const stars = '★'.repeat(p) + '☆'.repeat(3 - p);
+          const status = t.status === 'in_progress' ? 'In Progress' : 'To Do';
+          const where = [t.client?.name, t.company?.name].filter(Boolean).join(' · ') || '-';
+          const flag = overdue ? ' (OVERDUE)' : dueToday ? ' (TODAY)' : '';
+          return `<tr style="${style}">
+            <td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;">${t.title}${flag}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;white-space:nowrap;">${fmtDate(t.due_date)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;color:#f5a623;">${stars}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;">${status}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;">${where}</td>
+          </tr>`;
+        }).join('');
+        const od = overdueOf(g.tasks);
+        return `
+          <div style="margin:20px 0;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;">
+            <div style="background:#e8eaf6;padding:12px 16px;font-size:16px;font-weight:600;color:#1a237e;">
+              ${g.userName}
+              <span style="float:right;font-size:13px;font-weight:400;color:#555;">${g.tasks.length} open · <span style="color:${od > 0 ? '#d32f2f' : '#555'}">${od} overdue</span></span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;">
+              <tr>
+                <th style="text-align:left;padding:6px 10px;background:#f5f5f5;font-size:12px;">Task</th>
+                <th style="text-align:left;padding:6px 10px;background:#f5f5f5;font-size:12px;">Due</th>
+                <th style="text-align:left;padding:6px 10px;background:#f5f5f5;font-size:12px;">Priority</th>
+                <th style="text-align:left;padding:6px 10px;background:#f5f5f5;font-size:12px;">Status</th>
+                <th style="text-align:left;padding:6px 10px;background:#f5f5f5;font-size:12px;">Client / Company</th>
+              </tr>
+              ${rows}
+            </table>
+          </div>`;
+      }).join('');
+
+      const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f4f6f9;margin:0;padding:0;">
+  <div style="max-width:800px;margin:20px auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+    <div style="background:linear-gradient(135deg,#1a237e,#0d47a1);color:#fff;padding:24px 32px;">
+      <h1 style="margin:0;font-size:22px;">Daily Open Tasks</h1>
+    </div>
+    <div style="padding:32px;">
+      <p style="font-size:14px;color:#555;">Open tasks of all users as of ${fmtDate(today)}:</p>
+      <div style="display:flex;gap:16px;margin:16px 0;">
+        <div style="background:#fff3e0;border-radius:6px;padding:16px;flex:1;text-align:center;">
+          <div style="font-size:28px;font-weight:700;color:#e65100;">${total}</div>
+          <div style="font-size:12px;color:#555;margin-top:4px;">Open</div>
+        </div>
+        <div style="background:#ffebee;border-radius:6px;padding:16px;flex:1;text-align:center;">
+          <div style="font-size:28px;font-weight:700;color:#c62828;">${totalOverdue}</div>
+          <div style="font-size:12px;color:#555;margin-top:4px;">Overdue</div>
+        </div>
+      </div>
+      ${sections || '<p style="color:#999;font-size:14px;">No open tasks.</p>'}
+      <a href="${frontendUrl}/tasks" style="display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:600;margin-top:20px;">View Tasks</a>
+    </div>
+    <div style="background:#f4f6f9;padding:16px 32px;font-size:12px;color:#999;text-align:center;">
+      TradeFlow - Daily Open Tasks
+    </div>
+  </div>
+</body>
+</html>`;
+
+      await this.sendEmail(recipient, `Daily Open Tasks - ${fmtDate(today)} (${total} open, ${totalOverdue} overdue)`, html);
+    } catch (error) {
+      console.error(`[EmailService] Failed to send daily open-tasks digest to ${recipient}:`, (error as Error).message);
+    }
+  }
+
+  /**
    * Send weekly task summary email
    */
   async sendWeeklyTaskSummary(

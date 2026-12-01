@@ -28,11 +28,12 @@ export class WeeklyScheduler {
       console.log('[WeeklyScheduler] Running daily due-task reminder job...');
       await this.sendDueReminders();
       console.log('[WeeklyScheduler] Daily due-task reminder job completed.');
+      await this.sendDailyOpenTasksDigest();
     }, {
       timezone: 'Europe/Rome',
     });
 
-    console.log('[WeeklyScheduler] Scheduled daily due-task reminders at 08:00 Europe/Rome');
+    console.log('[WeeklyScheduler] Scheduled daily due-task reminders and open-tasks digest at 08:00 Europe/Rome');
   }
 
   /** Today's and tomorrow's dates as YYYY-MM-DD in Europe/Rome. */
@@ -42,6 +43,38 @@ export class WeeklyScheduler {
     const [y, m, d] = today.split('-').map(Number);
     const tomorrow = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
     return { today, tomorrow };
+  }
+
+  /** Daily digest of all open tasks of all users, sent to a fixed address. */
+  async sendDailyOpenTasksDigest(): Promise<void> {
+    const recipient = process.env.DAILY_TASKS_DIGEST_EMAIL || 'primula@primulaitaly.com';
+    try {
+      const { today } = this.romeDates();
+      const openTasks = await AppDataSource.getRepository(TodoItem)
+        .createQueryBuilder('todo')
+        .leftJoinAndSelect('todo.client', 'client')
+        .leftJoinAndSelect('todo.company', 'company')
+        .leftJoinAndSelect('todo.assigned_to_user', 'assignee')
+        .where('todo.status != :status', { status: 'done' })
+        .andWhere('todo.todoist_deleted_at IS NULL')
+        .orderBy('todo.due_date', 'ASC', 'NULLS LAST')
+        .addOrderBy('todo.priority', 'DESC')
+        .getMany();
+
+      const byUser = new Map<string, { userName: string; tasks: TodoItem[] }>();
+      for (const task of openTasks) {
+        const key = task.assigned_to_user_id || 'unassigned';
+        const userName = task.assigned_to_user?.name || 'Unassigned';
+        if (!byUser.has(key)) byUser.set(key, { userName, tasks: [] });
+        byUser.get(key)!.tasks.push(task);
+      }
+      const groups = [...byUser.values()].sort((a, b) => a.userName.localeCompare(b.userName));
+
+      await this.emailService.sendDailyOpenTasksDigest(recipient, groups, today);
+      console.log(`[WeeklyScheduler] Daily open-tasks digest: ${openTasks.length} task(s), ${groups.length} user(s) -> ${recipient}`);
+    } catch (error) {
+      console.error('[WeeklyScheduler] Error in sendDailyOpenTasksDigest:', (error as Error).message);
+    }
   }
 
   async sendDueReminders(): Promise<void> {
