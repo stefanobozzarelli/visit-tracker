@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country, LeaveCompany,
@@ -35,6 +35,31 @@ export const Ferie: React.FC = () => {
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  // On phones the tables become stacked cards: each cell shows its column name,
+  // taken from the table header (kept up to date as the tabs re-render)
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    let frame = 0;
+    const label = () => {
+      frame = 0;
+      root.querySelectorAll<HTMLTableElement>('table.fe-table').forEach(t => {
+        const heads = Array.from(t.querySelectorAll('thead th')).map(th => (th.textContent || '').trim());
+        t.querySelectorAll('tbody tr').forEach(tr => {
+          Array.from(tr.children).forEach((td, i) => {
+            const l = heads[i] || '';
+            if (td.getAttribute('data-label') !== l) td.setAttribute('data-label', l);
+          });
+        });
+      });
+    };
+    const obs = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(label); });
+    obs.observe(root, { childList: true, subtree: true });
+    label();
+    return () => { obs.disconnect(); if (frame) cancelAnimationFrame(frame); };
+  }, [boot]);
 
   useEffect(() => writePref('ferie-tab', tab), [tab]);
   useEffect(() => writePref('ferie-asia', showAsia ? '1' : '0'), [showAsia]);
@@ -150,11 +175,11 @@ export const Ferie: React.FC = () => {
 
   const tabs: { key: Tab; label: string; admin?: boolean }[] = [
     { key: 'planner', label: 'Calendario' },
-    { key: 'list', label: 'Elenco e riepilogo' },
+    { key: 'list', label: 'Elenco' },
     { key: 'employees', label: 'Dipendenti', admin: true },
     { key: 'closures', label: 'Chiusure aziende' },
     { key: 'holidays', label: 'Festività' },
-    { key: 'travel', label: 'Festività Asia per periodo' },
+    { key: 'travel', label: 'Festività Asia' },
     { key: 'google', label: 'Google Calendar' },
     { key: 'settings', label: 'Impostazioni', admin: true },
   ];
@@ -162,7 +187,7 @@ export const Ferie: React.FC = () => {
   const fs = fullscreen && activeTab === 'planner';
 
   return (
-    <div className="fe-page">
+    <div className="fe-page" ref={pageRef}>
       <header className="fe-header">
         <div>
           <h1>Ferie Primula</h1>
@@ -277,7 +302,7 @@ export const Ferie: React.FC = () => {
               <span className="fe-spacer" />
               {fs && (me.enabled || me.admin) && <button className="fe-btn ghost sm" onClick={() => newLeave()}>+ Nuova assenza</button>}
               <button
-                className={`fe-btn sm ${fs ? 'primary' : 'ghost'}`}
+                className={`fe-btn sm fe-fs-btn ${fs ? 'primary' : 'ghost'}`}
                 onClick={() => setFullscreen(!fs)}
                 title={fs ? 'Torna alla vista normale (Esc)' : 'Mostra il calendario a tutta pagina'}
               >

@@ -23,6 +23,19 @@ interface Props {
   onNewClosure: (start: string) => void;
 }
 
+// Phones get a vertical day-by-day list instead of the wide month grid
+function useIsPhone() {
+  const q = '(max-width: 768px)';
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return m;
+}
+
 interface Sel { userId: string; anchor: string; current: string }
 interface AsiaPop { date: string; left: number; top: number; bottom: number }
 
@@ -37,6 +50,7 @@ export const FeriePlanner: React.FC<Props> = ({
   const to = days[n - 1];
   const flags = useMemo(() => new Map(countries.map(c => [c.code, c])), [countries]);
 
+  const isPhone = useIsPhone();
   const [sel, setSel] = useState<Sel | null>(null);
   const [focusDay, setFocusDay] = useState<string>(today >= from && today <= to ? today : from);
   useEffect(() => { setFocusDay(today >= from && today <= to ? today : from); }, [from, to, today]);
@@ -157,6 +171,69 @@ export const FeriePlanner: React.FC<Props> = ({
   const canAddDuty = me.admin || me.enabled;
   const focusClosures = monthClosures.filter(c => c.start_date <= focusDay && c.end_date >= focusDay);
   const focusHol = [...(itHol.get(focusDay) || []), ...(asiaHol.get(focusDay) || [])];
+
+  // ---- Phone: one day per row, so the page scrolls only vertically ----
+  if (isPhone) {
+    return (
+      <div className="fe-agenda">
+        {days.map(d => {
+          const off = dayOffLabel(d, itHol);
+          const it = itHol.get(d) || [];
+          const asia = showAsia ? asiaCountries(d) : [];
+          const dayEntries = people.flatMap(p => (cellMap.get(`${p.id}|${d}`) || []).map(e => ({ p, e })))
+            .filter(({ e }) => !off || isPresence(e));
+          const dayClosures = monthClosures.filter(c => c.start_date <= d && c.end_date >= d);
+          return (
+            <div key={d} className={`fe-agenda-day ${off ? 'off' : ''} ${d === today ? 'today' : ''}`}>
+              <div className="fe-agenda-date">
+                <strong>{Number(d.slice(8))}</strong>
+                <small>{WEEKDAYS[weekday(d)].slice(0, 3)}</small>
+              </div>
+              <div className="fe-agenda-body">
+                <div className="fe-agenda-tags">
+                  {d === today && <span className="fe-pill">Oggi</span>}
+                  {off && <span className="fe-pill red">{off}{it.length ? ` · ${it.map(h => h.name).join(', ')}` : ''}</span>}
+                  {asia.length > 0 && (
+                    <span className="fe-agenda-asia" title="Festività Asia">
+                      🌏 {asia.map(c => `${flags.get(c)?.flag || ''} ${flags.get(c)?.name || c}`).join(', ')}
+                    </span>
+                  )}
+                </div>
+                {dayEntries.map(({ p, e }) => {
+                  const t = LEAVE_TYPES[e.type] || LEAVE_TYPES.altro;
+                  return (
+                    <button key={e.id + p.id} type="button" className="fe-agenda-item" disabled={!canEditRow(p.id)} onClick={() => onEditLeave(e)}>
+                      <span className="fe-avatar sm" style={{ background: p.color }}>{initials(p.name)}</span>
+                      <span className="fe-agenda-name">{p.name}</span>
+                      <span className="fe-tag" style={{ background: t.soft, color: t.text }}>
+                        {t.label}{e.period !== 'full' ? ` · ${PERIOD_LABELS[e.period].toLowerCase()}` : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+                {dayClosures.map(c => (
+                  <button key={c.id} type="button" className="fe-agenda-item" onClick={() => onEditClosure(c)}>
+                    <span>🏭</span>
+                    <span className="fe-agenda-name">{c.company_name}</span>
+                    <span className="fe-tag" style={{ background: SCOPES[c.scopes[0]]?.color, color: '#fff' }}>{c.scopes.map(s => SCOPES[s]?.short).join(' · ')}</span>
+                  </button>
+                ))}
+                {!off && !dayEntries.length && <span className="fe-muted fe-small">Tutti in ufficio</span>}
+              </div>
+              {(me.admin || me.enabled) && (
+                <button
+                  type="button"
+                  className="fe-agenda-add"
+                  aria-label={off ? 'Segna chi lavora' : 'Nuova assenza'}
+                  onClick={() => onNewLeave(undefined, d, d, off ? PRESENCE_TYPE : undefined)}
+                >+</button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="fe-planner-wrap">

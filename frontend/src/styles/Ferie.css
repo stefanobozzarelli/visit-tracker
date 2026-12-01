@@ -95,10 +95,10 @@
 .fe-more { font-size: .75rem; font-weight: 700; color: var(--fe-muted); }
 
 /* ---- Tabs + toolbar ---- */
-.fe-tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--fe-line); margin-bottom: 1rem; overflow-x: auto; scrollbar-width: none; }
-.fe-tabs::-webkit-scrollbar { display: none; }
+/* Tabs wrap onto a second line instead of scrolling sideways */
+.fe-tabs { display: flex; flex-wrap: wrap; gap: .15rem .25rem; border-bottom: 1px solid var(--fe-line); margin-bottom: 1rem; }
 .fe-tabs button {
-  background: none; border: 0; padding: .75rem 1rem; font: inherit; font-size: .95rem; font-weight: 600; color: var(--fe-muted);
+  background: none; border: 0; padding: .65rem .6rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--fe-muted);
   border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap;
 }
 .fe-tabs button:hover { color: var(--fe-ink); }
@@ -296,6 +296,27 @@
 .fe-emp-ot-head { display: flex; justify-content: space-between; padding: .35rem .6rem; background: #F1F8F6; border-radius: 8px; color: #155C50; font-size: .9rem; }
 .fe-emp-ot .fe-emp-row { padding-left: .6rem; }
 
+/* ---- Calendar on phones: one row per day ---- */
+.fe-agenda { display: flex; flex-direction: column; background: var(--fe-surface); border: 1px solid var(--fe-line-soft); border-radius: var(--fe-radius); overflow: hidden; }
+.fe-agenda-day { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem .7rem; border-bottom: 1px solid var(--fe-line-soft); }
+.fe-agenda-day:last-child { border-bottom: 0; }
+.fe-agenda-day.off { background: var(--fe-weekend); }
+.fe-agenda-day.today { box-shadow: inset 4px 0 0 var(--fe-today); }
+.fe-agenda-date { width: 36px; flex: none; text-align: center; line-height: 1.1; padding-top: .1rem; }
+.fe-agenda-date strong { display: block; font-size: 1.15rem; }
+.fe-agenda-date small { font-size: .68rem; text-transform: uppercase; font-weight: 600; color: var(--fe-muted); }
+.fe-agenda-day.off .fe-agenda-date strong { color: var(--fe-hol-ink); }
+.fe-agenda-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; padding-top: .15rem; }
+.fe-agenda-tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.fe-agenda-tags:empty { display: none; }
+.fe-agenda-asia { display: inline-block; padding: .12rem .5rem; border-radius: 999px; background: #D9534A; color: #fff; font-size: .75rem; font-weight: 700; }
+.fe-agenda-item { display: flex; align-items: center; gap: .45rem; width: 100%; min-width: 0; border: 0; background: none; padding: 0; font: inherit; font-size: .88rem; color: inherit; text-align: left; cursor: pointer; }
+.fe-agenda-item:disabled { cursor: default; opacity: 1; }
+.fe-agenda-item .fe-avatar.sm { margin-right: 0; }
+.fe-agenda-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fe-agenda-item .fe-tag { margin-left: auto; flex: none; }
+.fe-agenda-add { flex: none; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--fe-line); background: var(--fe-surface); color: var(--fe-accent); font-size: 1.1rem; font-weight: 700; line-height: 1; cursor: pointer; }
+
 /* ---- Festività Asia per periodo ---- */
 .fe-travel-controls { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; margin-bottom: 1rem; }
 .fe-travel-controls .fe-field { flex: none; }
@@ -430,7 +451,33 @@
   .fe-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
-  .fe-page { padding: 1rem 1rem 4rem; --fe-name: 128px; --fe-cell: 32px; }
+  .fe-page { padding: 1rem 1rem 4rem; --fe-name: 128px; --fe-cell: 32px; overflow-x: hidden; }
+  /* Tabs as a fixed grid of buttons */
+  .fe-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; border-bottom: 0; }
+  .fe-tabs button { white-space: normal; text-align: center; padding: .55rem .4rem; font-size: .85rem; line-height: 1.2; border: 1px solid var(--fe-line); border-radius: 9px; margin: 0; background: var(--fe-surface); }
+  .fe-tabs button.active { background: var(--fe-accent); border-color: var(--fe-accent); color: #fff; }
+  .fe-toolbar { gap: .5rem; }
+  .fe-nav { flex-wrap: wrap; }
+  .fe-nav select:first-of-type { min-width: 0; }
+  .fe-fs-btn, .fe-toolbar .fe-spacer { display: none !important; }
+  .fe-filters { width: 100%; }
+  .fe-filters select, .fe-filters input { flex: 1 1 140px; min-width: 0; }
+  .fe-card { padding: .9rem; }
+  .fe-inline-form { flex-direction: column; align-items: stretch; }
+  .fe-inline-form > * { width: 100%; }
+  /* Tables become stacked cards: one card per row, one line per column */
+  .fe-table-scroll { overflow-x: visible; }
+  .fe-table, .fe-table tbody, .fe-table tr, .fe-table td { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
+  .fe-table thead { display: none; }
+  .fe-table tr { border: 1px solid var(--fe-line-soft); border-radius: 10px; padding: .35rem .7rem; margin-bottom: .6rem; background: var(--fe-surface); }
+  .fe-table td { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem 0; border-bottom: 1px solid #F3F0EC; text-align: right !important; }
+  .fe-table td::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--fe-muted); text-align: left; flex: none; }
+  .fe-table td:first-child { justify-content: flex-start; text-align: left !important; font-weight: 700; border-bottom: 1px solid var(--fe-line-soft); }
+  .fe-table td:first-child::before, .fe-table td[data-label=""]::before { content: none; }
+  .fe-table td:last-child { border-bottom: 0; }
+  .fe-table td[data-label=""]:empty { display: none; }
+  .fe-table tbody tr:hover td { background: transparent; }
+  .fe-table .fe-ot-col { background: transparent; }
   .fe-header h1 { font-size: 1.5rem; }
   .fe-header-actions { width: 100%; }
   .fe-header-actions .fe-btn { flex: 1; }
