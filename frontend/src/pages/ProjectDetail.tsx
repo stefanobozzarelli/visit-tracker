@@ -5,6 +5,12 @@ import { Project } from '../types';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
+const formatMonthYear = (d?: string, note?: string) => {
+  const m = d ? String(d).match(/^(\d{4})-(\d{2})/) : null;
+  const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
+  const parts = [date, note?.trim()].filter(Boolean);
+  return parts.length ? parts.join(' · ') : '-';
+};
 const formatCurrency = (v?: number) => v != null ? itNumberFormat({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v) : '-';
 const formatBytes = (b?: number) => {
   if (b == null) return '';
@@ -277,9 +283,9 @@ export const ProjectDetail: React.FC = () => {
         {/* Dates */}
         <Section title="Important Dates">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }}>
-            <Field label="Estimated Order Date" value={formatDate(project.estimated_order_date)} />
-            <Field label="Estimated Delivery Date" value={formatDate(project.estimated_delivery_date)} />
-            <Field label="Estimated Arrival Date" value={formatDate(project.estimated_arrival_date)} />
+            <Field label="Estimated Order" value={formatMonthYear(project.estimated_order_date, project.estimated_order_note)} />
+            <Field label="Estimated Delivery" value={formatMonthYear(project.estimated_delivery_date, project.estimated_delivery_note)} />
+            <Field label="Estimated Arrival" value={formatMonthYear(project.estimated_arrival_date, project.estimated_arrival_note)} />
           </div>
         </Section>
 

@@ -418,6 +418,9 @@ export interface Project {
   estimated_order_date?: string;
   estimated_delivery_date?: string;
   estimated_arrival_date?: string;
+  estimated_order_note?: string;
+  estimated_delivery_note?: string;
+  estimated_arrival_note?: string;
   project_value?: number;
   total_value_shipped?: number;
   created_at: string;
