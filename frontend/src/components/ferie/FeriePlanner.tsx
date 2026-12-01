@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country,
   LEAVE_TYPES, SCOPES, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
@@ -24,6 +24,7 @@ interface Props {
 }
 
 interface Sel { userId: string; anchor: string; current: string }
+interface AsiaPop { date: string; left: number; top: number; bottom: number }
 
 export const FeriePlanner: React.FC<Props> = ({
   year, month, me, people, entries, closures, holidays, countries, showAsia,
@@ -62,6 +63,40 @@ export const FeriePlanner: React.FC<Props> = ({
     for (const h of holidays) if (h.country !== 'IT') m.set(h.date, [...(m.get(h.date) || []), h]);
     return m;
   }, [holidays]);
+  const asiaCountries = (d: string) => [...new Set((asiaHol.get(d) || []).map(h => h.country))]
+    .sort((a, b) => (flags.get(a)?.name || a).localeCompare(flags.get(b)?.name || b));
+
+  // Floating list of the Asian countries on holiday, anchored to the clicked cell
+  // (no backdrop: the calendar stays visible and usable behind it)
+  const [asiaDate, setAsiaDate] = useState<string | null>(null);
+  const [asiaPop, setAsiaPop] = useState<AsiaPop | null>(null);
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setAsiaDate(null); }, [from, showAsia]);
+  useLayoutEffect(() => {
+    if (!asiaDate) { setAsiaPop(null); return; }
+    const place = () => {
+      const el = anchorRef.current;
+      if (!el || !el.isConnected) return setAsiaDate(null);
+      const r = el.getBoundingClientRect();
+      setAsiaPop({ date: asiaDate, left: r.left + r.width / 2, top: r.bottom, bottom: r.top });
+    };
+    place();
+    const close = () => setAsiaDate(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    // The popup follows its cell when the grid or the page scrolls
+    const onScroll = (e: Event) => { if (!popRef.current?.contains(e.target as Node)) place(); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', place);
+    window.addEventListener('mousedown', close);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [asiaDate]);
 
   // person|date → entries (a day can have morning + afternoon)
   const cellMap = useMemo(() => {
@@ -144,17 +179,26 @@ export const FeriePlanner: React.FC<Props> = ({
               <tr className="fe-row-asia">
                 <th className="fe-sticky"><span className="fe-row-label">🌏 Festività Asia</span></th>
                 {days.map(d => {
-                  const list = asiaHol.get(d) || [];
-                  const codes = [...new Set(list.map(h => h.country))];
+                  const codes = asiaCountries(d);
+                  if (!codes.length) return <td key={d} className={dayClass(d)} onClick={() => setFocusDay(d)} />;
+                  const names = codes.map(c => flags.get(c)?.name || c).join(', ');
                   return (
-                    <td key={d} className={dayClass(d)} onClick={() => setFocusDay(d)}
-                      title={list.map(h => `${flags.get(h.country)?.name || h.country}: ${h.name}`).join('\n')}>
-                      {codes.length > 0 && (
-                        <span className="fe-asia-cell">
-                          {codes.slice(0, 2).map(c => <span key={c} className="fe-flag">{flags.get(c)?.flag || c}</span>)}
-                          {codes.length > 2 && <span className="fe-more">+{codes.length - 2}</span>}
-                        </span>
-                      )}
+                    <td key={d} className={`${dayClass(d)} fe-asia-td`}>
+                      <button
+                        type="button"
+                        className={`fe-asia-hol ${asiaDate === d ? 'open' : ''}`}
+                        title={`Festa in: ${names}`}
+                        onMouseDown={ev => ev.stopPropagation()}
+                        aria-label={`Festività Asia il ${fmtDate(d, { day: 'numeric', month: 'long' })}: ${names}`}
+                        onClick={ev => {
+                          ev.stopPropagation();
+                          setFocusDay(d);
+                          anchorRef.current = ev.currentTarget;
+                          setAsiaDate(asiaDate === d ? null : d);
+                        }}
+                      >
+                        {codes.length}
+                      </button>
                     </td>
                   );
                 })}
@@ -275,8 +319,42 @@ export const FeriePlanner: React.FC<Props> = ({
         ))}
         <span className="sep" />
         <span><i className="hol" />Festivo IT</span>
+        {showAsia && <span><i className="asia" />Festività Asia (clicca per i paesi)</span>}
         <span className="fe-hint">Trascina sulla tua riga per segnare più giorni</span>
       </div>
+
+      {asiaPop && (() => {
+        const list = asiaHol.get(asiaPop.date) || [];
+        const byCountry = asiaCountries(asiaPop.date).map(c => ({ c, names: [...new Set(list.filter(h => h.country === c).map(h => h.name))] }));
+        const W = 320;
+        const left = Math.max(8, Math.min(asiaPop.left - W / 2, window.innerWidth - W - 8));
+        const below = asiaPop.top + 8 + 260 < window.innerHeight;
+        const style: React.CSSProperties = below
+          ? { left, top: asiaPop.top + 6, width: W }
+          : { left, bottom: window.innerHeight - asiaPop.bottom + 6, width: W };
+        return (
+          <div ref={popRef} className="fe-asia-pop" style={style} role="dialog" aria-label="Paesi asiatici in festa" onMouseDown={e => e.stopPropagation()}>
+            <div className="fe-asia-pop-head">
+              <div>
+                <small>Festività Asia</small>
+                <strong>{WEEKDAYS[weekday(asiaPop.date)]} {fmtDate(asiaPop.date, { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+              </div>
+              <button className="fe-icon-btn sm" onClick={() => setAsiaDate(null)} aria-label="Chiudi">✕</button>
+            </div>
+            <div className="fe-asia-pop-list">
+              {byCountry.map(({ c, names }) => (
+                <div key={c} className="fe-asia-pop-item">
+                  <span className="fe-flag">{flags.get(c)?.flag}</span>
+                  <div>
+                    <strong>{flags.get(c)?.name || c}</strong>
+                    <span>{names.join(' · ')}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="fe-day-panel">
         <div className="fe-day-title">

@@ -6,11 +6,11 @@ import {
 } from '../utils/ferie';
 import { FeriePlanner } from '../components/ferie/FeriePlanner';
 import { LeaveModal, LeaveDraft, ClosureModal, ClosureDraft, Modal, entryToDraft, closureToDraft } from '../components/ferie/FerieModals';
-import { ListTab, ClosuresTab, HolidaysTab, GoogleTab, SettingsTab } from '../components/ferie/FerieTabs';
+import { ListTab, ClosuresTab, HolidaysTab, AsiaRangeTab, GoogleTab, SettingsTab } from '../components/ferie/FerieTabs';
 import { exportFerieExcel, exportFeriePdf } from '../utils/exportFerie';
 import '../styles/Ferie.css';
 
-type Tab = 'planner' | 'list' | 'closures' | 'holidays' | 'google' | 'settings';
+type Tab = 'planner' | 'list' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
 
 interface Boot { me: LeaveMe; people: LeavePerson[]; companies: LeaveCompany[]; countries: Country[] }
 interface YearData { entries: LeaveEntry[]; closures: Closure[]; holidays: Holiday[] }
@@ -33,9 +33,25 @@ export const Ferie: React.FC = () => {
   const [closureDraft, setClosureDraft] = useState<ClosureDraft | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => writePref('ferie-tab', tab), [tab]);
   useEffect(() => writePref('ferie-asia', showAsia ? '1' : '0'), [showAsia]);
+
+  // Full-page calendar: lock the page scroll, Esc goes back (unless a window is open on top)
+  const modalOpen = !!(leaveDraft || closureDraft || exportOpen);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [fullscreen]);
+  useEffect(() => {
+    if (!fullscreen || modalOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.fe-asia-pop')) setFullscreen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fullscreen, modalOpen]);
 
   const loadBoot = useCallback(async () => {
     try {
@@ -128,10 +144,12 @@ export const Ferie: React.FC = () => {
     { key: 'list', label: 'Elenco e riepilogo' },
     { key: 'closures', label: 'Chiusure aziende' },
     { key: 'holidays', label: 'Festività' },
+    { key: 'travel', label: 'Festività Asia per periodo' },
     { key: 'google', label: 'Google Calendar' },
     { key: 'settings', label: 'Impostazioni', admin: true },
   ];
   const activeTab: Tab = tab === 'settings' && !me.admin ? 'planner' : tab;
+  const fs = fullscreen && activeTab === 'planner';
 
   return (
     <div className="fe-page">
@@ -215,7 +233,8 @@ export const Ferie: React.FC = () => {
         ))}
       </nav>
 
-      {activeTab !== 'google' && activeTab !== 'settings' && (
+      <div className={fs ? 'fe-fullscreen' : undefined}>
+      {activeTab !== 'google' && activeTab !== 'settings' && activeTab !== 'travel' && (
         <div className="fe-toolbar">
           {activeTab === 'planner' ? (
             <div className="fe-nav">
@@ -243,6 +262,24 @@ export const Ferie: React.FC = () => {
             </label>
           )}
           {loading && <span className="fe-muted fe-small">Aggiornamento…</span>}
+          {activeTab === 'planner' && (
+            <>
+              <span className="fe-spacer" />
+              {fs && (me.enabled || me.admin) && <button className="fe-btn ghost sm" onClick={() => newLeave()}>+ Nuova assenza</button>}
+              <button
+                className={`fe-btn sm ${fs ? 'primary' : 'ghost'}`}
+                onClick={() => setFullscreen(!fs)}
+                title={fs ? 'Torna alla vista normale (Esc)' : 'Mostra il calendario a tutta pagina'}
+              >
+                {fs ? (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+                ) : (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+                )}
+                {fs ? 'Esci da tutta pagina' : 'Tutta pagina'}
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -265,9 +302,11 @@ export const Ferie: React.FC = () => {
           onNewClosure={s => newClosure(s)}
         />
       )}
+      </div>
       {activeTab === 'list' && <ListTab year={year} me={me} people={people} entries={entries} onEdit={e => setLeaveDraft(entryToDraft(e))} />}
       {activeTab === 'closures' && <ClosuresTab year={year} closures={closures} onNew={() => newClosure()} onEdit={c => setClosureDraft(closureToDraft(c))} />}
       {activeTab === 'holidays' && <HolidaysTab year={year} me={me} holidays={holidays} countries={countries} onChanged={refresh} />}
+      {activeTab === 'travel' && <AsiaRangeTab countries={countries} />}
       {activeTab === 'google' && <GoogleTab />}
       {activeTab === 'settings' && <SettingsTab me={me} onChanged={() => { loadBoot(); refresh(); }} />}
 
