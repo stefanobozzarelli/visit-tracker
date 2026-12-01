@@ -1202,9 +1202,10 @@ export class PdfService {
   ): Promise<Buffer> {
     const headers = [
       { label: '#', width: 40 },
-      { label: 'Name', width: 160 },
+      { label: 'Code', width: 70 },
+      { label: 'Name', width: 120 },
       { label: 'Supplier', width: 110 },
-      { label: 'Client', width: 120 },
+      { label: 'Client', width: 90 },
       { label: 'Status', width: 70 },
       { label: 'Country', width: 80 },
       { label: 'Type', width: 90 },
@@ -1212,6 +1213,7 @@ export class PdfService {
     ];
     const rows = projects.map((p) => [
       p.project_number != null ? String(p.project_number) : '',
+      p.project_code || '',
       p.project_name || '',
       p.supplier?.name || '',
       p.client?.name || '',
@@ -1221,7 +1223,7 @@ export class PdfService {
       p.project_value != null ? fmtNum(p.project_value, { maximumFractionDigits: 2 }) : '',
     ]);
     return this._generateTablePdf(options.title || 'Projects Report', headers, rows, {
-      groupByIndex: 2, // group by Supplier column
+      groupByIndex: 3, // group by Supplier column
     });
   }
 

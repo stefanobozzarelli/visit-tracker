@@ -40,6 +40,15 @@ export class Project {
   @Column({ type: 'int', nullable: true })
   project_number: number;
 
+  // Company project code, e.g. ABS-26-300 (see ProjectCodeService).
+  // Generated automatically; can be changed by hand (double confirmation in the UI).
+  @Column({ type: 'varchar', length: 50, nullable: true, unique: true })
+  project_code: string | null;
+
+  // The project's registration code given by the company (optional, free text)
+  @Column({ type: 'varchar', nullable: true })
+  company_registration_code: string | null;
+
   // Supplier = Company (our companies/suppliers)
   @Column({ nullable: true })
   supplier_id: string;

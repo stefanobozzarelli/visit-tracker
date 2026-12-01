@@ -178,6 +178,14 @@ runPreMigrations().then(() => AppDataSource.initialize())
           if (ids.length) console.log(`Article matching: re-checked ${ids.length} invoices with codes not found`);
         } catch (e) { console.log('Article matching note:', (e as Error).message); }
       }, 5000);
+      // Company project codes (PREFIX-YY-NNN): prefixes for all companies, codes for older projects
+      try {
+        const { ProjectCodeService } = require('./services/ProjectCodeService');
+        const codes = new ProjectCodeService();
+        const prefixes = await codes.assignMissingPrefixes();
+        const projects = await codes.backfill();
+        if (prefixes || projects) console.log(`Project codes: ${prefixes} company prefixes, ${projects} projects coded`);
+      } catch (e) { console.log('Project codes note:', (e as Error).message); }
       await qr.release();
       console.log('Database schema updates applied');
     } catch (e) {

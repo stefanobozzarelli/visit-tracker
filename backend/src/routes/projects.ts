@@ -9,6 +9,7 @@ import { PermissionService } from '../services/PermissionService';
 import { PdfService } from '../services/PdfService';
 import { ExcelService } from '../services/ExcelService';
 import { ProjectService } from '../services/ProjectService';
+import { ProjectCodeService } from '../services/ProjectCodeService';
 import { S3Service } from '../services/S3Service';
 import multer from 'multer';
 import { v4 as uuidv4 } from 'uuid';
@@ -23,6 +24,7 @@ const permissionService = new PermissionService();
 const pdfService = new PdfService();
 const excelService = new ExcelService();
 const projectService = new ProjectService();
+const projectCodeService = new ProjectCodeService();
 const s3Service = new S3Service();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES } });
 
@@ -182,7 +184,7 @@ router.get('/', async (req: Request, res: Response) => {
     if (project_type) qb = qb.andWhere('p.project_type = :project_type', { project_type });
     if (search) {
       qb = qb.andWhere(
-        '(LOWER(p.project_name) LIKE LOWER(:search) OR LOWER(p.architect_designer) LIKE LOWER(:search) OR LOWER(p.developer) LIKE LOWER(:search) OR LOWER(p.contractor) LIKE LOWER(:search) OR LOWER(p.item) LIKE LOWER(:search))',
+        '(LOWER(p.project_name) LIKE LOWER(:search) OR LOWER(p.project_code) LIKE LOWER(:search) OR LOWER(p.company_registration_code) LIKE LOWER(:search) OR LOWER(p.architect_designer) LIKE LOWER(:search) OR LOWER(p.developer) LIKE LOWER(:search) OR LOWER(p.contractor) LIKE LOWER(:search) OR LOWER(p.item) LIKE LOWER(:search))',
         { search: `%${search}%` }
       );
     }
@@ -236,11 +238,13 @@ router.post('/', async (req: Request, res: Response) => {
       .getOne();
     const nextNumber = (lastProject?.project_number || 0) + 1;
 
-    const { architect_client_ids, ...bodyData } = req.body;
+    // project_code is always generated here, never taken from the request
+    const { architect_client_ids, project_code: _ignoredCode, ...bodyData } = req.body;
     const projectData = { ...bodyData, project_number: nextNumber };
     const project = new Project();
     Object.assign(project, projectData);
     const saved = await repo().save(project);
+    await projectCodeService.ensureCode(saved.id);
 
     // Update architect_clients relation
     if (architect_client_ids !== undefined) {
@@ -270,7 +274,16 @@ router.put('/:id', async (req: Request, res: Response) => {
     }
 
     const { architect_client_ids, ...updateBody } = req.body;
+    if ('project_code' in updateBody) {
+      // Manual change of the project code (the UI asks twice before sending it)
+      const current = await repo().findOne({ where: { id: req.params.id } });
+      if (!current) return res.status(404).json({ success: false, error: 'Project not found' });
+      if (updateBody.project_code === current.project_code) delete updateBody.project_code;
+      else updateBody.project_code = await projectCodeService.validateManualCode(req.params.id, updateBody.project_code);
+    }
     await repo().update(req.params.id, updateBody);
+    // Projects without a code (e.g. no supplier until now) get one as soon as possible
+    await projectCodeService.ensureCode(req.params.id);
 
     // Update architect_clients relation if provided
     if (architect_client_ids !== undefined) {
