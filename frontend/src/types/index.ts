@@ -397,6 +397,8 @@ export interface InvoiceSubAgentCommissionItem {
 export interface Project {
   id: string;
   project_number: number;
+  project_code?: string | null;
+  company_registration_code?: string | null;
   supplier_id?: string;
   client_id?: string;
   country?: string;

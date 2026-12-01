@@ -232,6 +232,8 @@ export class ExcelService {
       }
       return {
         'Project #': project.project_number || project.id || 'N/A',
+        'Codice progetto': project.project_code || '',
+        'Codice registrazione azienda': project.company_registration_code || '',
         'Name': project.name || 'N/A',
         'Supplier': project.supplier?.name || 'N/A',
         'Client': project.client?.name || 'N/A',

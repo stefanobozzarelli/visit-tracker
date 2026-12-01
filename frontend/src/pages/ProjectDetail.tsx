@@ -234,7 +234,9 @@ export const ProjectDetail: React.FC = () => {
         {/* Basic Information */}
         <Section title="Basic Information">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }}>
-            <Field label="Project #" value={project.project_number || ''} />
+            <Field label="Codice progetto" value={project.project_code || ''} />
+            <Field label="Project # (interno)" value={String(project.project_number || '')} />
+            <Field label="Codice registrazione azienda" value={project.company_registration_code || ''} />
             <Field label="Status" value={project.status || ''} />
             <Field label="Registration Date" value={formatDate(project.registration_date)} />
           </div>

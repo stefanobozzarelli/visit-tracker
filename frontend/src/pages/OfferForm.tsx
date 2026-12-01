@@ -262,7 +262,7 @@ export const OfferForm: React.FC = () => {
               .filter(p => !formData.client_id || p.client_id === formData.client_id || !p.client_id)
               .map(p => (
                 <option key={p.id} value={p.id}>
-                  #{p.project_number} - {p.project_name || 'Untitled'} | {p.client?.name || '-'} | {p.supplier?.name || '-'} | {p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}
+                  #{p.project_number}{p.project_code ? ` (${p.project_code})` : ''} - {p.project_name || 'Untitled'} | {p.client?.name || '-'} | {p.supplier?.name || '-'} | {p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}
                 </option>
               ))}
           </select>

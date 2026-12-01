@@ -125,7 +125,9 @@ export const Projects: React.FC = () => {
           || (p.architect_designer || '').toLowerCase().includes(s)
           || (p.developer || '').toLowerCase().includes(s)
           || (p.item || '').toLowerCase().includes(s)
-          || String(p.project_number).includes(s);
+          || String(p.project_number).includes(s)
+          || (p.project_code || '').toLowerCase().includes(s)
+          || (p.company_registration_code || '').toLowerCase().includes(s);
         if (!match) return false;
       }
       if (supplierFilter && p.supplier_id !== supplierFilter) return false;
@@ -463,6 +465,7 @@ export const Projects: React.FC = () => {
             <thead>
               <tr>
                 <th>#</th>
+                <th>Code</th>
                 <th>Project</th>
                 <th>Supplier</th>
                 <th>Client</th>
@@ -479,6 +482,7 @@ export const Projects: React.FC = () => {
               {filteredProjects.map(p => (
                 <tr key={p.id} id={`project-${p.id}`} className={highlightId === p.id ? 'highlighted' : ''} onDoubleClick={() => navigate(`/projects/${p.id}`)} style={{ cursor: 'pointer' }}>
                   <td>{p.project_number}</td>
+                  <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{p.project_code || '-'}</td>
                   <td>
                     <div className="project-name-cell">{p.project_name || '-'}</div>
                     {p.registration_date && <div style={{ fontSize: '0.75rem', color: '#888' }}>{formatDate(p.registration_date)}</div>}

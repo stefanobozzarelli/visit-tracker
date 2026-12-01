@@ -31,6 +31,10 @@ export class Company {
   @Column({ type: 'text', array: true, nullable: true })
   group_members: string[] | null;
 
+  // 3-letter prefix of the company's project codes (e.g. ABK, ABS), unique
+  @Column({ type: 'varchar', length: 3, nullable: true, unique: true })
+  project_code_prefix: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
