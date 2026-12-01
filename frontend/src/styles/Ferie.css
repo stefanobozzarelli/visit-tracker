@@ -282,6 +282,20 @@
 .fe-small { font-size: .85rem; }
 .fe-red { color: #B5443B; }
 
+/* ---- Dipendenti (report mensile) ---- */
+.fe-employees > .fe-toolbar { margin-bottom: 0; }
+.fe-table .fe-ot-col { background: #F1F8F6; }
+.fe-table th.fe-ot-col { color: #155C50; }
+.fe-emp-card .fe-card-head h3 { display: flex; align-items: center; }
+.fe-emp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.fe-emp-cols h4 { margin: 0 0 .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--fe-muted); }
+.fe-emp-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--fe-line-soft); font-size: .9rem; }
+.fe-emp-when { font-weight: 600; }
+.fe-emp-days { color: var(--fe-muted); font-variant-numeric: tabular-nums; }
+.fe-emp-ot { margin-bottom: .7rem; }
+.fe-emp-ot-head { display: flex; justify-content: space-between; padding: .35rem .6rem; background: #F1F8F6; border-radius: 8px; color: #155C50; font-size: .9rem; }
+.fe-emp-ot .fe-emp-row { padding-left: .6rem; }
+
 /* ---- Festività Asia per periodo ---- */
 .fe-travel-controls { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; margin-bottom: 1rem; }
 .fe-travel-controls .fe-field { flex: none; }
@@ -428,7 +442,7 @@
   .fe-face .fe-avatar { width: 22px; height: 22px; font-size: .55rem; }
   .fe-day-cols { grid-template-columns: 1fr; gap: .8rem; }
   .fe-hint { display: none; }
-  .fe-row2, .fe-export-btns { grid-template-columns: 1fr; }
+  .fe-row2, .fe-export-btns, .fe-emp-cols { grid-template-columns: 1fr; }
   .fe-grid .fe-person .fe-avatar { display: none; }
   .fe-grid-scroll { max-height: none; }
   .fe-fullscreen { padding: .6rem; }
@@ -440,6 +454,8 @@
 }
 @media print {
   .fe-header-actions, .fe-tabs, .fe-toolbar, .fe-day-panel, .fe-cards, .fe-asia-pop { display: none !important; }
+  .fe-employees > .fe-toolbar .fe-btn { display: none !important; }
+  .fe-emp-card { break-inside: avoid; }
   .fe-travel-day.hol { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .fe-grid-scroll { max-height: none; overflow: visible; box-shadow: none; }
 }

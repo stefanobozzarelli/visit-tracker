@@ -75,6 +75,10 @@ export class User {
   @Column({ default: false })
   leave_only: boolean;
 
+  // Employee (lavoratore dipendente): included in the monthly payroll report
+  @Column({ default: false })
+  leave_employee: boolean;
+
   @Column({ type: 'varchar', nullable: true })
   leave_color: string | null;
 

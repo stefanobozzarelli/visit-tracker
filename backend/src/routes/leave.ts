@@ -91,6 +91,7 @@ function publicPerson(u: User, i: number) {
     leave_enabled: !!u.leave_enabled,
     leave_admin: u.role === 'master_admin' || !!u.leave_admin,
     leave_only: !!u.leave_only,
+    leave_employee: !!u.leave_employee,
     role: u.role,
   };
 }
@@ -526,8 +527,9 @@ router.put('/users/:id', adminOnly, async (req: Request, res: Response) => {
   try {
     const target = await users().findOne({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ success: false, error: 'Utente non trovato' });
-    const { leave_enabled, leave_admin, leave_color, name } = req.body || {};
+    const { leave_enabled, leave_admin, leave_employee, leave_color, name } = req.body || {};
     if (leave_enabled !== undefined) target.leave_enabled = !!leave_enabled;
+    if (leave_employee !== undefined) target.leave_employee = !!leave_employee;
     if (leave_color !== undefined) {
       if (leave_color !== null && !/^#[0-9a-fA-F]{6}$/.test(String(leave_color))) return res.status(400).json({ success: false, error: 'Colore non valido' });
       target.leave_color = leave_color;

@@ -7,10 +7,11 @@ import {
 import { FeriePlanner } from '../components/ferie/FeriePlanner';
 import { LeaveModal, LeaveDraft, ClosureModal, ClosureDraft, Modal, entryToDraft, closureToDraft } from '../components/ferie/FerieModals';
 import { ListTab, ClosuresTab, HolidaysTab, AsiaRangeTab, GoogleTab, SettingsTab } from '../components/ferie/FerieTabs';
+import { EmployeesTab } from '../components/ferie/FerieEmployees';
 import { exportFerieExcel, exportFeriePdf } from '../utils/exportFerie';
 import '../styles/Ferie.css';
 
-type Tab = 'planner' | 'list' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
+type Tab = 'planner' | 'list' | 'employees' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
 
 interface Boot { me: LeaveMe; people: LeavePerson[]; companies: LeaveCompany[]; countries: Country[] }
 interface YearData { entries: LeaveEntry[]; closures: Closure[]; holidays: Holiday[] }
@@ -150,13 +151,14 @@ export const Ferie: React.FC = () => {
   const tabs: { key: Tab; label: string; admin?: boolean }[] = [
     { key: 'planner', label: 'Calendario' },
     { key: 'list', label: 'Elenco e riepilogo' },
+    { key: 'employees', label: 'Dipendenti', admin: true },
     { key: 'closures', label: 'Chiusure aziende' },
     { key: 'holidays', label: 'Festività' },
     { key: 'travel', label: 'Festività Asia per periodo' },
     { key: 'google', label: 'Google Calendar' },
     { key: 'settings', label: 'Impostazioni', admin: true },
   ];
-  const activeTab: Tab = tab === 'settings' && !me.admin ? 'planner' : tab;
+  const activeTab: Tab = (tab === 'settings' || tab === 'employees') && !me.admin ? 'planner' : tab;
   const fs = fullscreen && activeTab === 'planner';
 
   return (
@@ -242,7 +244,7 @@ export const Ferie: React.FC = () => {
       </nav>
 
       <div className={fs ? 'fe-fullscreen' : undefined}>
-      {activeTab !== 'google' && activeTab !== 'settings' && activeTab !== 'travel' && (
+      {activeTab !== 'google' && activeTab !== 'settings' && activeTab !== 'travel' && activeTab !== 'employees' && (
         <div className="fe-toolbar">
           {activeTab === 'planner' ? (
             <div className="fe-nav">
@@ -314,6 +316,7 @@ export const Ferie: React.FC = () => {
       {activeTab === 'list' && <ListTab year={year} me={me} people={people} entries={entries} onEdit={e => setLeaveDraft(entryToDraft(e))} />}
       {activeTab === 'closures' && <ClosuresTab year={year} closures={closures} onNew={() => newClosure()} onEdit={c => setClosureDraft(closureToDraft(c))} />}
       {activeTab === 'holidays' && <HolidaysTab year={year} me={me} holidays={holidays} countries={countries} onChanged={refresh} />}
+      {activeTab === 'employees' && <EmployeesTab people={people} year={year} month={month} />}
       {activeTab === 'travel' && <AsiaRangeTab countries={countries} />}
       {activeTab === 'google' && <GoogleTab />}
       {activeTab === 'settings' && <SettingsTab me={me} onChanged={() => { loadBoot(); refresh(); }} />}

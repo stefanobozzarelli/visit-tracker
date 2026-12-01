@@ -540,11 +540,12 @@ export const SettingsTab: React.FC<{ me: LeaveMe; onChanged: () => void }> = ({ 
         <p className="fe-muted fe-small">
           Attiva chi deve comparire nel calendario ferie. I <strong>responsabili</strong> possono segnare e modificare le ferie di tutti
           {me.master ? '' : ' (li nomina il master admin)'}.
+          I <strong>dipendenti</strong> compaiono nella scheda “Dipendenti” con il riepilogo mensile di assenze e straordinari.
         </p>
         {error && <div className="fe-error">{error}</div>}
         <div className="fe-table-scroll">
           <table className="fe-table">
-            <thead><tr><th>Utente</th><th className="ctr">Nel calendario</th><th className="ctr">Colore</th><th className="ctr">Responsabile</th><th /></tr></thead>
+            <thead><tr><th>Utente</th><th className="ctr">Nel calendario</th><th className="ctr">Colore</th><th className="ctr">Responsabile</th><th className="ctr" title="Lavoratore dipendente: compare nel report mensile">Dipendente</th><th /></tr></thead>
             <tbody>
               {shown.map(p => (
                 <tr key={p.id} className={p.leave_enabled ? '' : 'off'}>
@@ -559,6 +560,7 @@ export const SettingsTab: React.FC<{ me: LeaveMe; onChanged: () => void }> = ({ 
                       ? <span className="fe-pill">Master</span>
                       : <label className="fe-switch"><input type="checkbox" checked={p.leave_admin} disabled={!me.master} onChange={e => update(p, { leave_admin: e.target.checked })} /><span /></label>}
                   </td>
+                  <td className="ctr"><label className="fe-switch"><input type="checkbox" checked={!!p.leave_employee} onChange={e => update(p, { leave_employee: e.target.checked })} /><span /></label></td>
                   <td className="act">{p.leave_only && <button className="fe-btn ghost sm" onClick={() => resetPw(p)}>Password</button>}</td>
                 </tr>
               ))}
