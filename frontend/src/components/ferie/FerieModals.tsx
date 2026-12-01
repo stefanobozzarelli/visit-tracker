@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, LeaveCompany,
-  LEAVE_TYPES, SCOPES, PERIOD_LABELS, workingDays, fmtDays, errorMessage,
+  LEAVE_TYPES, SCOPES, PERIOD_LABELS, PRESENCE_TYPE, workingDays, offDays, fmtDays, errorMessage,
 } from '../../utils/ferie';
 import { apiService } from '../../services/api';
 
@@ -42,9 +42,12 @@ export const LeaveModal: React.FC<{
   const [error, setError] = useState('');
   const editing = !!draft.id;
   const single = d.start_date === d.end_date;
+  const presence = d.type === PRESENCE_TYPE;
   const days = useMemo(
-    () => (d.start_date && d.end_date && d.end_date >= d.start_date ? workingDays(d.start_date, d.end_date, single ? d.period : 'full', officeHolidays) : 0),
-    [d.start_date, d.end_date, d.period, single, officeHolidays],
+    () => (d.start_date && d.end_date && d.end_date >= d.start_date
+      ? (presence ? offDays : workingDays)(d.start_date, d.end_date, single ? d.period : 'full', officeHolidays)
+      : 0),
+    [d.start_date, d.end_date, d.period, single, presence, officeHolidays],
   );
 
   const set = (patch: Partial<LeaveDraft>) => setD(prev => {
@@ -85,7 +88,7 @@ export const LeaveModal: React.FC<{
 
   return (
     <Modal
-      title={editing ? 'Modifica assenza' : 'Nuova assenza'}
+      title={presence ? (editing ? 'Modifica presenza in giorno festivo' : 'Presenza in giorno festivo') : (editing ? 'Modifica assenza' : 'Nuova assenza')}
       onClose={onClose}
       footer={<>
         {editing && <button className="fe-btn danger ghost" onClick={remove} disabled={saving}>Elimina</button>}
@@ -120,6 +123,7 @@ export const LeaveModal: React.FC<{
             </button>
           ))}
         </div>
+        {presence && <small className="fe-hint-text">Per chi lavora di sabato, domenica o in un giorno festivo (es. fiere): compare come presente in quel giorno.</small>}
       </div>
 
       <div className="fe-row2">
@@ -146,13 +150,20 @@ export const LeaveModal: React.FC<{
 
       <label className="fe-field">
         <span>Note <em>(facoltative)</em></span>
-        <textarea rows={2} value={d.note} onChange={e => set({ note: e.target.value })} placeholder="Es. viaggio, visita medica…" />
+        <textarea rows={2} value={d.note} onChange={e => set({ note: e.target.value })} placeholder={presence ? "Es. fiera Cersaie, Bologna" : "Es. viaggio, visita medica…"} />
       </label>
 
-      <div className="fe-count">
-        <strong>{fmtDays(days)}</strong> {days === 1 ? 'giorno lavorativo' : 'giorni lavorativi'}
-        <small>sabati, domeniche e festività italiane esclusi</small>
-      </div>
+      {presence ? (
+        <div className="fe-count presence">
+          <strong>{fmtDays(days)}</strong> {days === 1 ? 'giorno festivo lavorato' : 'giorni festivi lavorati'}
+          <small>contano sabati, domeniche e festività italiane{days === 0 ? ': nel periodo scelto non ce ne sono' : ''}</small>
+        </div>
+      ) : (
+        <div className="fe-count">
+          <strong>{fmtDays(days)}</strong> {days === 1 ? 'giorno lavorativo' : 'giorni lavorativi'}
+          <small>sabati, domeniche e festività italiane esclusi</small>
+        </div>
+      )}
       {error && <div className="fe-error">{error}</div>}
     </Modal>
   );

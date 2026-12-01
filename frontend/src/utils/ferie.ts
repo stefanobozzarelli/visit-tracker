@@ -14,7 +14,14 @@ export const LEAVE_TYPES: Record<string, { label: string; color: string; soft: s
   malattia:  { label: 'Malattia',  color: '#B5544B', soft: '#F3DEDB', text: '#7C2C25' },
   trasferta: { label: 'Trasferta', color: '#7D5FA3', soft: '#E8E0F1', text: '#4D3570' },
   altro:     { label: 'Altro',     color: '#7A7570', soft: '#E7E4E0', text: '#4A4642' },
+  lavoro:    { label: 'In servizio', color: '#2E8B7A', soft: '#D6EEE9', text: '#155C50' },
 };
+
+/** 'lavoro' is not an absence: work on a Saturday, Sunday or holiday (e.g. a trade fair) */
+export const PRESENCE_TYPE = 'lavoro';
+export const isPresence = (e: { type: string }) => e.type === PRESENCE_TYPE;
+/** Absence types only (summaries, totals) */
+export const ABSENCE_TYPES = Object.keys(LEAVE_TYPES).filter(k => k !== PRESENCE_TYPE);
 
 export const PERIOD_LABELS: Record<string, string> = { full: 'Giornata intera', am: 'Mattina', pm: 'Pomeriggio' };
 
@@ -65,6 +72,20 @@ export function workingDays(start: string, end: string, period: string, officeHo
     n++;
   }
   return period !== 'full' && start === end ? n * 0.5 : n;
+}
+
+/** Saturdays, Sundays and office holidays in a period (work on days off) */
+export function offDays(start: string, end: string, period: string, officeHolidays: Set<string>) {
+  let n = 0;
+  for (let d = start; d <= end; d = addDays(d, 1)) if (isWeekend(d) || officeHolidays.has(d)) n++;
+  return period !== 'full' && start === end ? n * 0.5 : n;
+}
+
+/** Label of a day off: Sunday and holidays are 'Festivo', a plain Saturday is 'Prefestivo' */
+export function dayOffLabel(date: string, officeHolidays: { has: (d: string) => boolean }): '' | 'Festivo' | 'Prefestivo' {
+  if (officeHolidays.has(date) || weekday(date) === 0) return 'Festivo';
+  if (weekday(date) === 6) return 'Prefestivo';
+  return '';
 }
 
 export const fmtDays = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));

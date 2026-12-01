@@ -149,3 +149,13 @@ export function countWorkingDays(start: string, end: string, period: string, off
   }
   return period !== 'full' && start === end ? n * 0.5 : n;
 }
+
+/** Days off in a period (Saturdays, Sundays and office holidays): used for work on days off */
+export function countOffDays(start: string, end: string, period: string, officeHolidays: Set<string>): number {
+  let n = 0;
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const wd = new Date(d + 'T12:00:00Z').getUTCDay();
+    if (wd === 0 || wd === 6 || officeHolidays.has(d)) n++;
+  }
+  return period !== 'full' && start === end ? n * 0.5 : n;
+}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiService } from '../services/api';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country, LeaveCompany,
-  MONTHS, LEAVE_TYPES, SCOPES, todayStr, addDays, ymd, daysInMonth, errorMessage, initials, fmtRange, fmtDate, fmtDays,
+  MONTHS, LEAVE_TYPES, SCOPES, PRESENCE_TYPE, isPresence, isWeekend, todayStr, addDays, ymd, daysInMonth, errorMessage, initials, fmtRange, fmtDate, fmtDays,
 } from '../utils/ferie';
 import { FeriePlanner } from '../components/ferie/FeriePlanner';
 import { LeaveModal, LeaveDraft, ClosureModal, ClosureDraft, Modal, entryToDraft, closureToDraft } from '../components/ferie/FerieModals';
@@ -95,13 +95,21 @@ export const Ferie: React.FC = () => {
   };
   const goToday = () => { setYear(now.getFullYear()); setMonth(now.getMonth()); };
 
-  const newLeave = useCallback((userId?: string, start?: string, end?: string) => {
+  const newLeave = useCallback((userId?: string, start?: string, end?: string, type?: string) => {
     if (!boot) return;
     const s = start || todayStr();
+    const e = end || s;
     const uid = userId || (boot.me.enabled ? boot.me.id : boot.people[0]?.id);
     if (!uid) { flash('Prima attiva almeno un collaboratore in Impostazioni'); return; }
-    setLeaveDraft({ user_id: uid, start_date: s, end_date: end || s, type: 'ferie', period: 'full', note: '' });
-  }, [boot]);
+    // Days picked on the calendar that are all Saturdays, Sundays or holidays: most likely work (e.g. a fair)
+    let t = type;
+    if (!t && start) {
+      let allOff = true;
+      for (let d = s; d <= e; d = addDays(d, 1)) if (!isWeekend(d) && !officeHolidays.has(d)) { allOff = false; break; }
+      t = allOff ? PRESENCE_TYPE : 'ferie';
+    }
+    setLeaveDraft({ user_id: uid, start_date: s, end_date: e, type: t || 'ferie', period: 'full', note: '' });
+  }, [boot, officeHolidays]);
   const newClosure = (start?: string) => {
     const s = start || todayStr();
     setClosureDraft({ company_id: '', start_date: s, end_date: s, scopes: ['totale'], note: '' });
@@ -129,10 +137,10 @@ export const Ferie: React.FC = () => {
 
   // ---- Top cards ----
   const absentToday = people
-    .map(p => ({ p, list: entries.filter(e => e.user_id === p.id && e.start_date <= today && e.end_date >= today) }))
+    .map(p => ({ p, list: entries.filter(e => !isPresence(e) && e.user_id === p.id && e.start_date <= today && e.end_date >= today) }))
     .filter(x => x.list.length);
   const upcomingMine = entries
-    .filter(e => e.user_id === me.id && e.end_date >= today)
+    .filter(e => !isPresence(e) && e.user_id === me.id && e.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
   const closedToday = closures.filter(c => c.start_date <= today && c.end_date >= today);
   const horizon = addDays(today, 14);

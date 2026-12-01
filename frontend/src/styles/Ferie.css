@@ -234,6 +234,7 @@
 .fe-legend i.half { background: #DCE8F2; border: 1.5px solid #4A7FA8; }
 .fe-legend i.hol { background: var(--fe-hol); border: 1px solid #E8C2BC; }
 .fe-legend i.asia { background: #D9534A; }
+.fe-grid .fe-presence td.duty { color: #155C50; font-weight: 700; background-color: #D6EEE9 !important; }
 .fe-legend .sep { width: 1px; height: 14px; background: var(--fe-line); }
 .fe-hint { margin-left: auto; font-style: italic; }
 
@@ -384,6 +385,8 @@
 .fe-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem; padding: .7rem .9rem; background: #E3E9EF; border-radius: 10px; color: #4A6078; }
 .fe-count strong { font-size: 1.4rem; }
 .fe-count small { width: 100%; color: #6B6560; }
+.fe-count.presence { background: #D6EEE9; color: #155C50; }
+.fe-hint-text { color: #6B6560; font-size: .82rem; }
 .fe-error { padding: .6rem .8rem; background: #FBEDEB; color: #9E3F38; border-radius: 9px; font-size: .9rem; font-weight: 600; margin: .25rem 0; }
 .fe-picked { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; background: #FBFAF8; border: 1px solid #DDD8D0; border-radius: 10px; }
 .fe-picked small { color: #6B6560; }
