@@ -8,7 +8,7 @@ import { Company } from '../entities/Company';
 import { LeaveEntry } from '../entities/LeaveEntry';
 import { CompanyClosure } from '../entities/CompanyClosure';
 import { CustomHoliday } from '../entities/CustomHoliday';
-import { HolidayService, LEAVE_COUNTRIES, isValidCountry, countWorkingDays, addDays } from '../services/HolidayService';
+import { HolidayService, LEAVE_COUNTRIES, isValidCountry, countWorkingDays, countOffDays, addDays } from '../services/HolidayService';
 
 /**
  * Ferie — leave planner of the Primula office.
@@ -21,7 +21,9 @@ import { HolidayService, LEAVE_COUNTRIES, isValidCountry, countWorkingDays, addD
 const router = Router();
 const holidays = new HolidayService();
 
-export const LEAVE_TYPES = ['ferie', 'permesso', 'malattia', 'trasferta', 'altro'];
+export const LEAVE_TYPES = ['ferie', 'permesso', 'malattia', 'trasferta', 'altro', 'lavoro'];
+// 'lavoro' is not an absence: someone working on a Saturday, Sunday or holiday (e.g. a trade fair)
+export const PRESENCE_TYPE = 'lavoro';
 const PERIODS = ['full', 'am', 'pm'];
 export const CLOSURE_SCOPES = ['totale', 'uffici', 'produzione', 'spedizioni', 'campioni'];
 const PALETTE = ['#4A6078', '#5B8A65', '#B07040', '#8A5B86', '#3F8C8C', '#A65959', '#6E7FB0', '#9C8A3E', '#5E7D4A', '#B0607F', '#4F6F9E', '#7A6A5A'];
@@ -89,6 +91,7 @@ function publicPerson(u: User, i: number) {
     leave_enabled: !!u.leave_enabled,
     leave_admin: u.role === 'master_admin' || !!u.leave_admin,
     leave_only: !!u.leave_only,
+    leave_employee: !!u.leave_employee,
     role: u.role,
   };
 }
@@ -111,7 +114,10 @@ function serializeEntry(e: LeaveEntry, office: Set<string>) {
     period: e.period,
     note: e.note,
     created_by: e.created_by,
-    working_days: countWorkingDays(start, end, e.period, office),
+    // For work on days off: how many Saturdays, Sundays and holidays were worked
+    working_days: e.type === PRESENCE_TYPE
+      ? countOffDays(start, end, e.period, office)
+      : countWorkingDays(start, end, e.period, office),
   };
 }
 
@@ -148,7 +154,7 @@ function icsFold(line: string) {
 }
 const icsDate = (d: string) => d.replace(/-/g, '');
 
-const TYPE_LABEL: Record<string, string> = { ferie: 'Ferie', permesso: 'Permesso', malattia: 'Malattia', trasferta: 'Trasferta', altro: 'Assenza' };
+const TYPE_LABEL: Record<string, string> = { ferie: 'Ferie', permesso: 'Permesso', malattia: 'Malattia', trasferta: 'Trasferta', altro: 'Assenza', lavoro: 'In servizio (festivo)' };
 const PERIOD_LABEL: Record<string, string> = { am: ' (mattina)', pm: ' (pomeriggio)', full: '' };
 const SCOPE_LABEL: Record<string, string> = { totale: 'Chiusura totale', uffici: 'Uffici', produzione: 'Produzione', spedizioni: 'Spedizioni', campioni: 'Campioni' };
 
@@ -325,7 +331,7 @@ async function validateEntry(body: any, ctx: LeaveCtx, existing?: LeaveEntry): P
   const clash = (await qb.getMany()).filter(o => !(period !== 'full' && o.period !== 'full' && o.period !== period));
   if (clash.length) {
     const o = clash[0];
-    return { error: `${target.name} ha già un'assenza dal ${day(o.start_date)} al ${day(o.end_date)}`, status: 409 };
+    return { error: `${target.name} ha già una registrazione dal ${day(o.start_date)} al ${day(o.end_date)}`, status: 409 };
   }
   return { data: { user_id, start_date, end_date, type, period, note } };
 }
@@ -521,8 +527,9 @@ router.put('/users/:id', adminOnly, async (req: Request, res: Response) => {
   try {
     const target = await users().findOne({ where: { id: req.params.id } });
     if (!target) return res.status(404).json({ success: false, error: 'Utente non trovato' });
-    const { leave_enabled, leave_admin, leave_color, name } = req.body || {};
+    const { leave_enabled, leave_admin, leave_employee, leave_color, name } = req.body || {};
     if (leave_enabled !== undefined) target.leave_enabled = !!leave_enabled;
+    if (leave_employee !== undefined) target.leave_employee = !!leave_employee;
     if (leave_color !== undefined) {
       if (leave_color !== null && !/^#[0-9a-fA-F]{6}$/.test(String(leave_color))) return res.status(400).json({ success: false, error: 'Colore non valido' });
       target.leave_color = leave_color;

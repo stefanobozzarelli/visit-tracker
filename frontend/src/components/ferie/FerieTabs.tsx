@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country,
-  LEAVE_TYPES, SCOPES, MONTHS, PERIOD_LABELS,
+  LEAVE_TYPES, PRESENCE_TYPE, SCOPES, MONTHS, PERIOD_LABELS,
   fmtRange, fmtDate, fmtDays, initials, errorMessage, todayStr, weekday, WEEKDAYS, addDays, isWeekend,
 } from '../../utils/ferie';
 import { apiService } from '../../services/api';
@@ -27,20 +27,21 @@ export const ListTab: React.FC<{
   const summary = useMemo(() => people.map(p => {
     const t: Record<string, number> = {};
     for (const e of yearEntries) if (e.user_id === p.id) t[e.type] = (t[e.type] || 0) + e.working_days;
-    return { p, t, total: Object.values(t).reduce((a, b) => a + b, 0) };
+    // Work on days off is shown in its own column but is not an absence
+    return { p, t, total: Object.entries(t).reduce((a, [k, v]) => a + (k === PRESENCE_TYPE ? 0 : v), 0) };
   }), [people, yearEntries]);
 
   return (
     <div className="fe-stack">
       <section className="fe-card">
-        <div className="fe-card-head"><h3>Riepilogo {year}</h3><small>giorni lavorativi</small></div>
+        <div className="fe-card-head"><h3>Riepilogo {year}</h3><small>giorni lavorativi di assenza · “In servizio” = sabati, domeniche e festivi lavorati</small></div>
         <div className="fe-table-scroll">
           <table className="fe-table">
             <thead>
               <tr>
                 <th>Collaboratore</th>
                 {Object.entries(LEAVE_TYPES).map(([k, t]) => <th key={k} className="num"><i className="fe-dot" style={{ background: t.color }} />{t.label}</th>)}
-                <th className="num">Totale</th>
+                <th className="num">Totale assenze</th>
               </tr>
             </thead>
             <tbody>
@@ -539,11 +540,12 @@ export const SettingsTab: React.FC<{ me: LeaveMe; onChanged: () => void }> = ({ 
         <p className="fe-muted fe-small">
           Attiva chi deve comparire nel calendario ferie. I <strong>responsabili</strong> possono segnare e modificare le ferie di tutti
           {me.master ? '' : ' (li nomina il master admin)'}.
+          I <strong>dipendenti</strong> compaiono nella scheda “Dipendenti” con il riepilogo mensile di assenze e straordinari.
         </p>
         {error && <div className="fe-error">{error}</div>}
         <div className="fe-table-scroll">
           <table className="fe-table">
-            <thead><tr><th>Utente</th><th className="ctr">Nel calendario</th><th className="ctr">Colore</th><th className="ctr">Responsabile</th><th /></tr></thead>
+            <thead><tr><th>Utente</th><th className="ctr">Nel calendario</th><th className="ctr">Colore</th><th className="ctr">Responsabile</th><th className="ctr" title="Lavoratore dipendente: compare nel report mensile">Dipendente</th><th /></tr></thead>
             <tbody>
               {shown.map(p => (
                 <tr key={p.id} className={p.leave_enabled ? '' : 'off'}>
@@ -558,6 +560,7 @@ export const SettingsTab: React.FC<{ me: LeaveMe; onChanged: () => void }> = ({ 
                       ? <span className="fe-pill">Master</span>
                       : <label className="fe-switch"><input type="checkbox" checked={p.leave_admin} disabled={!me.master} onChange={e => update(p, { leave_admin: e.target.checked })} /><span /></label>}
                   </td>
+                  <td className="ctr"><label className="fe-switch"><input type="checkbox" checked={!!p.leave_employee} onChange={e => update(p, { leave_employee: e.target.checked })} /><span /></label></td>
                   <td className="act">{p.leave_only && <button className="fe-btn ghost sm" onClick={() => resetPw(p)}>Password</button>}</td>
                 </tr>
               ))}

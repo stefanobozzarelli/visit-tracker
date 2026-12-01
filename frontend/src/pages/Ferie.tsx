@@ -2,15 +2,16 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiService } from '../services/api';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country, LeaveCompany,
-  MONTHS, LEAVE_TYPES, SCOPES, todayStr, addDays, ymd, daysInMonth, errorMessage, initials, fmtRange, fmtDate, fmtDays,
+  MONTHS, LEAVE_TYPES, SCOPES, PRESENCE_TYPE, isPresence, isWeekend, todayStr, addDays, ymd, daysInMonth, errorMessage, initials, fmtRange, fmtDate, fmtDays,
 } from '../utils/ferie';
 import { FeriePlanner } from '../components/ferie/FeriePlanner';
 import { LeaveModal, LeaveDraft, ClosureModal, ClosureDraft, Modal, entryToDraft, closureToDraft } from '../components/ferie/FerieModals';
 import { ListTab, ClosuresTab, HolidaysTab, AsiaRangeTab, GoogleTab, SettingsTab } from '../components/ferie/FerieTabs';
+import { EmployeesTab } from '../components/ferie/FerieEmployees';
 import { exportFerieExcel, exportFeriePdf } from '../utils/exportFerie';
 import '../styles/Ferie.css';
 
-type Tab = 'planner' | 'list' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
+type Tab = 'planner' | 'list' | 'employees' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
 
 interface Boot { me: LeaveMe; people: LeavePerson[]; companies: LeaveCompany[]; countries: Country[] }
 interface YearData { entries: LeaveEntry[]; closures: Closure[]; holidays: Holiday[] }
@@ -95,13 +96,21 @@ export const Ferie: React.FC = () => {
   };
   const goToday = () => { setYear(now.getFullYear()); setMonth(now.getMonth()); };
 
-  const newLeave = useCallback((userId?: string, start?: string, end?: string) => {
+  const newLeave = useCallback((userId?: string, start?: string, end?: string, type?: string) => {
     if (!boot) return;
     const s = start || todayStr();
+    const e = end || s;
     const uid = userId || (boot.me.enabled ? boot.me.id : boot.people[0]?.id);
     if (!uid) { flash('Prima attiva almeno un collaboratore in Impostazioni'); return; }
-    setLeaveDraft({ user_id: uid, start_date: s, end_date: end || s, type: 'ferie', period: 'full', note: '' });
-  }, [boot]);
+    // Days picked on the calendar that are all Saturdays, Sundays or holidays: most likely work (e.g. a fair)
+    let t = type;
+    if (!t && start) {
+      let allOff = true;
+      for (let d = s; d <= e; d = addDays(d, 1)) if (!isWeekend(d) && !officeHolidays.has(d)) { allOff = false; break; }
+      t = allOff ? PRESENCE_TYPE : 'ferie';
+    }
+    setLeaveDraft({ user_id: uid, start_date: s, end_date: e, type: t || 'ferie', period: 'full', note: '' });
+  }, [boot, officeHolidays]);
   const newClosure = (start?: string) => {
     const s = start || todayStr();
     setClosureDraft({ company_id: '', start_date: s, end_date: s, scopes: ['totale'], note: '' });
@@ -129,10 +138,10 @@ export const Ferie: React.FC = () => {
 
   // ---- Top cards ----
   const absentToday = people
-    .map(p => ({ p, list: entries.filter(e => e.user_id === p.id && e.start_date <= today && e.end_date >= today) }))
+    .map(p => ({ p, list: entries.filter(e => !isPresence(e) && e.user_id === p.id && e.start_date <= today && e.end_date >= today) }))
     .filter(x => x.list.length);
   const upcomingMine = entries
-    .filter(e => e.user_id === me.id && e.end_date >= today)
+    .filter(e => !isPresence(e) && e.user_id === me.id && e.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
   const closedToday = closures.filter(c => c.start_date <= today && c.end_date >= today);
   const horizon = addDays(today, 14);
@@ -142,13 +151,14 @@ export const Ferie: React.FC = () => {
   const tabs: { key: Tab; label: string; admin?: boolean }[] = [
     { key: 'planner', label: 'Calendario' },
     { key: 'list', label: 'Elenco e riepilogo' },
+    { key: 'employees', label: 'Dipendenti', admin: true },
     { key: 'closures', label: 'Chiusure aziende' },
     { key: 'holidays', label: 'Festività' },
     { key: 'travel', label: 'Festività Asia per periodo' },
     { key: 'google', label: 'Google Calendar' },
     { key: 'settings', label: 'Impostazioni', admin: true },
   ];
-  const activeTab: Tab = tab === 'settings' && !me.admin ? 'planner' : tab;
+  const activeTab: Tab = (tab === 'settings' || tab === 'employees') && !me.admin ? 'planner' : tab;
   const fs = fullscreen && activeTab === 'planner';
 
   return (
@@ -234,7 +244,7 @@ export const Ferie: React.FC = () => {
       </nav>
 
       <div className={fs ? 'fe-fullscreen' : undefined}>
-      {activeTab !== 'google' && activeTab !== 'settings' && activeTab !== 'travel' && (
+      {activeTab !== 'google' && activeTab !== 'settings' && activeTab !== 'travel' && activeTab !== 'employees' && (
         <div className="fe-toolbar">
           {activeTab === 'planner' ? (
             <div className="fe-nav">
@@ -306,6 +316,7 @@ export const Ferie: React.FC = () => {
       {activeTab === 'list' && <ListTab year={year} me={me} people={people} entries={entries} onEdit={e => setLeaveDraft(entryToDraft(e))} />}
       {activeTab === 'closures' && <ClosuresTab year={year} closures={closures} onNew={() => newClosure()} onEdit={c => setClosureDraft(closureToDraft(c))} />}
       {activeTab === 'holidays' && <HolidaysTab year={year} me={me} holidays={holidays} countries={countries} onChanged={refresh} />}
+      {activeTab === 'employees' && <EmployeesTab people={people} year={year} month={month} />}
       {activeTab === 'travel' && <AsiaRangeTab countries={countries} />}
       {activeTab === 'google' && <GoogleTab />}
       {activeTab === 'settings' && <SettingsTab me={me} onChanged={() => { loadBoot(); refresh(); }} />}

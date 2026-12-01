@@ -3,7 +3,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
   LeaveEntry, LeavePerson, Closure, Holiday, Country,
-  LEAVE_TYPES, SCOPES, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
+  LEAVE_TYPES, PRESENCE_TYPE, SCOPES, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
   daysInMonth, ymd, isWeekend, weekday, fmtDate,
 } from './ferie';
 import { downloadBlob } from './downloadBlob';
@@ -20,7 +20,7 @@ export interface FerieExportData {
   countries: Country[];
 }
 
-const SHORT: Record<string, string> = { ferie: 'F', permesso: 'P', malattia: 'M', trasferta: 'T', altro: 'A' };
+const SHORT: Record<string, string> = { ferie: 'F', permesso: 'P', malattia: 'M', trasferta: 'T', altro: 'A', lavoro: 'S' };
 
 function months(from: string, to: string) {
   const out: { y: number; m: number }[] = [];
@@ -116,7 +116,7 @@ export function exportFerieExcel(data: FerieExportData) {
   const sumAoa: any[][] = [['Collaboratore', ...types.map(t => LEAVE_TYPES[t].label), 'Totale']];
   for (const p of people) {
     const t = types.map(k => entries.filter(e => e.user_id === p.id && e.type === k).reduce((a, e) => a + e.working_days, 0));
-    sumAoa.push([p.name, ...t, t.reduce((a, b) => a + b, 0)]);
+    sumAoa.push([p.name, ...t, t.reduce((a, b, i) => a + (types[i] === PRESENCE_TYPE ? 0 : b), 0)]);
   }
   const wsS = XLSX.utils.aoa_to_sheet(sumAoa);
   wsS['!cols'] = [{ wch: 26 }, ...types.map(() => ({ wch: 11 })), { wch: 10 }];
@@ -311,7 +311,7 @@ export function exportFeriePdf(data: FerieExportData) {
   listPage('Riepilogo giorni lavorativi', ['Collaboratore', ...types.map(t => LEAVE_TYPES[t].label), 'Totale'],
     people.map(p => {
       const t = types.map(k => entries.filter(e => e.user_id === p.id && e.type === k).reduce((a, e) => a + e.working_days, 0));
-      return [pdfText(p.name), ...t.map(v => (v ? String(v).replace('.', ',') : '-')), String(t.reduce((a, b) => a + b, 0)).replace('.', ',')];
+      return [pdfText(p.name), ...t.map(v => (v ? String(v).replace('.', ',') : '-')), String(t.reduce((a, b, i) => a + (types[i] === PRESENCE_TYPE ? 0 : b), 0)).replace('.', ',')];
     }));
 
   listPage('Chiusure aziende', ['Azienda', 'Paese', 'Dal', 'Al', 'Chiuso', 'Note'],

@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country,
   LEAVE_TYPES, SCOPES, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
-  ymd, daysInMonth, weekday, isWeekend, todayStr, initials, fmtRange, fmtDate, fmtDays,
+  ymd, daysInMonth, weekday, isWeekend, todayStr, isPresence, dayOffLabel, PRESENCE_TYPE, initials, fmtRange, fmtDate, fmtDays,
 } from '../../utils/ferie';
 
 // Used by pages/Ferie.tsx: month grid of collaborators × days, with Italian and
@@ -17,7 +17,7 @@ interface Props {
   holidays: Holiday[];
   countries: Country[];
   showAsia: boolean;
-  onNewLeave: (userId: string, start: string, end: string) => void;
+  onNewLeave: (userId?: string, start?: string, end?: string, type?: string) => void;
   onEditLeave: (e: LeaveEntry) => void;
   onEditClosure: (c: Closure) => void;
   onNewClosure: (start: string) => void;
@@ -125,9 +125,11 @@ export const FeriePlanner: React.FC<Props> = ({
 
   const isOff = (d: string) => isWeekend(d) || itHol.has(d);
   const presentCount = (d: string) => people.filter(p => {
-    const list = cellMap.get(`${p.id}|${d}`) || [];
+    const list = (cellMap.get(`${p.id}|${d}`) || []).filter(e => !isPresence(e));
     return !list.some(e => e.period === 'full') && list.length < 2;
   }).length;
+  // On days off: how many people are working anyway (e.g. at a fair)
+  const onDutyCount = (d: string) => people.filter(p => (cellMap.get(`${p.id}|${d}`) || []).some(isPresence)).length;
 
   const canEditRow = (userId: string) => me.admin || userId === me.id;
   const inSel = (userId: string, d: string) => {
@@ -144,9 +146,15 @@ export const FeriePlanner: React.FC<Props> = ({
   ].filter(Boolean).join(' ');
 
   // ---- Focused day details ----
-  const focusAbsent = people
-    .map(p => ({ p, list: cellMap.get(`${p.id}|${focusDay}`) || [] }))
+  const focusEntries = people.map(p => ({ p, list: cellMap.get(`${p.id}|${focusDay}`) || [] }));
+  const focusAbsent = focusEntries
+    .map(x => ({ ...x, list: x.list.filter(e => !isPresence(e)) }))
     .filter(x => x.list.length);
+  const focusOnDuty = focusEntries
+    .map(x => ({ ...x, list: x.list.filter(isPresence) }))
+    .filter(x => x.list.length);
+  const focusOffLabel = dayOffLabel(focusDay, itHol);
+  const canAddDuty = me.admin || me.enabled;
   const focusClosures = monthClosures.filter(c => c.start_date <= focusDay && c.end_date >= focusDay);
   const focusHol = [...(itHol.get(focusDay) || []), ...(asiaHol.get(focusDay) || [])];
 
@@ -237,7 +245,8 @@ export const FeriePlanner: React.FC<Props> = ({
                           const t = LEAVE_TYPES[e.type] || LEAVE_TYPES.altro;
                           const start = e.start_date === d || d === from;
                           const end = e.end_date === d || d === to;
-                          const off = isOff(d) && e.start_date !== e.end_date;
+                          // Faded on the days that don't count: days off for an absence, working days for work on days off
+                          const off = e.start_date !== e.end_date && (isPresence(e) ? !isOff(d) : isOff(d));
                           return (
                             <button
                               key={e.id}
@@ -264,7 +273,10 @@ export const FeriePlanner: React.FC<Props> = ({
             <tr className="fe-presence">
               <th className="fe-sticky"><span className="fe-row-label">In ufficio</span></th>
               {days.map(d => {
-                if (isOff(d)) return <td key={d} className={dayClass(d)} />;
+                if (isOff(d)) {
+                  const w = onDutyCount(d);
+                  return <td key={d} className={`${dayClass(d)} ${w ? 'duty' : ''}`} title={w ? `${w} in servizio` : undefined}>{w || ''}</td>;
+                }
                 const c = presentCount(d);
                 const ratio = people.length ? c / people.length : 1;
                 return <td key={d} className={`${dayClass(d)} ${ratio < 0.5 ? 'low' : ratio < 0.8 ? 'mid' : ''}`}>{c}</td>;
@@ -359,13 +371,34 @@ export const FeriePlanner: React.FC<Props> = ({
       <div className="fe-day-panel">
         <div className="fe-day-title">
           <strong>{WEEKDAYS[weekday(focusDay)]} {fmtDate(focusDay, { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
-          {isOff(focusDay) && <span className="fe-pill red">{itHol.has(focusDay) ? 'Festivo' : 'Weekend'}</span>}
+          {focusOffLabel && <span className="fe-pill red">{focusOffLabel}</span>}
           {focusDay === today && <span className="fe-pill">Oggi</span>}
         </div>
         <div className="fe-day-cols">
           <div>
-            <h4>Assenti</h4>
-            {focusAbsent.length ? focusAbsent.map(({ p, list }) => (
+            <h4>{focusOffLabel ? 'Presenze' : 'Assenti'}</h4>
+            {focusOffLabel && (
+              <>
+                {focusOnDuty.length ? focusOnDuty.map(({ p, list }) => (
+                  <div key={p.id} className={`fe-day-item ${canEditRow(p.id) ? 'clickable' : ''}`} onClick={() => { if (canEditRow(p.id)) onEditLeave(list[0]); }}>
+                    <span className="fe-avatar sm" style={{ background: p.color }}>{initials(p.name)}</span>
+                    <span>{p.name}</span>
+                    {list.map(e => (
+                      <span key={e.id} className="fe-tag" style={{ background: LEAVE_TYPES[e.type]?.soft, color: LEAVE_TYPES[e.type]?.text }} title={e.note || undefined}>
+                        {LEAVE_TYPES[e.type]?.label}{e.period !== 'full' ? ` · ${PERIOD_LABELS[e.period].toLowerCase()}` : ''}{e.note ? ` · ${e.note}` : ''}
+                      </span>
+                    ))}
+                  </div>
+                )) : <p className="fe-muted">{focusOffLabel}</p>}
+                {canAddDuty && (
+                  <button className="fe-link fe-small" onClick={() => onNewLeave(undefined, focusDay, focusDay, PRESENCE_TYPE)}>
+                    + Segna chi lavora (es. fiera)
+                  </button>
+                )}
+              </>
+            )}
+            {!focusOffLabel && !focusAbsent.length && <p className="fe-muted">Tutti presenti</p>}
+            {!focusOffLabel && focusAbsent.map(({ p, list }) => (
               <div key={p.id} className="fe-day-item">
                 <span className="fe-avatar sm" style={{ background: p.color }}>{initials(p.name)}</span>
                 <span>{p.name}</span>
@@ -375,7 +408,7 @@ export const FeriePlanner: React.FC<Props> = ({
                   </span>
                 ))}
               </div>
-            )) : <p className="fe-muted">Tutti presenti</p>}
+            ))}
           </div>
           <div>
             <h4>Festività</h4>
