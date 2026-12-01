@@ -1720,6 +1720,74 @@ class ApiService {
     return response.data;
   }
 
+  // ==================== Prezzi clienti ====================
+
+  async getCustomerPriceOverview() {
+    const response = await this.api.get<ApiResponse<any>>('/customer-prices', { timeout: 30000 });
+    return response.data;
+  }
+
+  async searchCustomerPrices(params: { q?: string; company_id?: string; client_id?: string; kind?: string; limit?: number }) {
+    const response = await this.api.get<ApiResponse<any>>('/customer-prices/search', { params, timeout: 30000 });
+    return response.data;
+  }
+
+  async getCustomerPriceCard(clientId: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/customer-prices/clients/${clientId}`, { timeout: 30000 });
+    return response.data;
+  }
+
+  /** Reads the client's Excel file and shows what would be imported; saves nothing. */
+  async previewCustomerPriceImport(clientId: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/import/preview`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000,
+    });
+    return response.data;
+  }
+
+  async importCustomerPrices(clientId: string, file: File, options: { sheets?: string[]; replace?: boolean; supplier_map?: Record<string, string | null> }) {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (options.sheets) formData.append('sheets', JSON.stringify(options.sheets));
+    if (options.replace === false) formData.append('replace', 'false');
+    if (options.supplier_map) formData.append('supplier_map', JSON.stringify(options.supplier_map));
+    const response = await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/import`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300000,
+    });
+    return response.data;
+  }
+
+  async deleteCustomerPriceImport(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/customer-prices/imports/${id}`, { timeout: 60000 });
+    return response.data;
+  }
+
+  async saveCustomerPriceItem(clientId: string, data: any, id?: string) {
+    const response = id
+      ? await this.api.put<ApiResponse<any>>(`/customer-prices/items/${id}`, data)
+      : await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/items`, data);
+    return response.data;
+  }
+
+  async deleteCustomerPriceItem(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/customer-prices/items/${id}`);
+    return response.data;
+  }
+
+  async saveCustomerPriceNote(clientId: string, data: any, id?: string) {
+    const response = id
+      ? await this.api.put<ApiResponse<any>>(`/customer-prices/notes/${id}`, data)
+      : await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/notes`, data);
+    return response.data;
+  }
+
+  async deleteCustomerPriceNote(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/customer-prices/notes/${id}`);
+    return response.data;
+  }
+
   async rematchArticles(companyId: string) {
     const response = await this.api.post<ApiResponse<any>>('/articles/rematch', { company_id: companyId }, { timeout: 120000 });
     return response.data;

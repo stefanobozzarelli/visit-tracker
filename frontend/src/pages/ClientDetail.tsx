@@ -207,6 +207,7 @@ export const ClientDetail: React.FC = () => {
             <span className={`cd-role-badge role-${role === 'architetto-designer' ? 'architect' : role === 'developer' ? 'developer' : 'client'}`}>
               {roleLabels[role] || 'Client'}
             </span>
+            <button className="cd-back" style={{ margin: 0 }} onClick={() => navigate(`/prezzi-clienti/${id}`)}>Prezzi clienti ›</button>
           </div>
         </div>
       </div>
