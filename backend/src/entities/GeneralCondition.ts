@@ -25,6 +25,10 @@ export class GeneralCondition {
   @Column({ type: 'text', nullable: true })
   content: string | null;
 
+  // Files attached to the conditions: [{ id, filename, file_size, s3_key, content_type, uploaded_by, created_at }]
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  attachments: any[];
+
   @Column({ type: 'uuid', nullable: true })
   created_by_user_id: string | null;
 
