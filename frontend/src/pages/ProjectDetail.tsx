@@ -7,6 +7,7 @@ import { SamplesPanel } from '../components/SamplesPanel';
 import { ProjectArticlesPanel } from '../components/ProjectArticlesPanel';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 const formatMonthYear = (d?: string, note?: string, yearOnly?: boolean) => {
@@ -23,19 +24,21 @@ const formatBytes = (b?: number) => {
   return `${(b / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ marginBottom: '2rem' }}>
-    <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '1rem', marginTop: 0, borderBottom: '2px solid #007bff', paddingBottom: '0.5rem' }}>{title}</h3>
+const Card: React.FC<{ title: string; accent?: string; icon?: string; wide?: boolean; children: React.ReactNode }> = ({ title, accent, icon, wide, children }) => (
+  <section className={`pd-card${wide ? ' pd-card-wide' : ''}`} style={accent ? ({ '--pd-accent': accent } as React.CSSProperties) : undefined}>
+    <h3 className="pd-card-title">{icon && <span className="pd-card-icon" aria-hidden>{icon}</span>}{title}</h3>
     {children}
-  </div>
+  </section>
 );
 
 const Field: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div>
-    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{label}</label>
-    <p style={{ margin: 0, fontSize: '1rem' }}>{value || '-'}</p>
+  <div className="pd-field">
+    <span className="pd-field-label">{label}</span>
+    <span className={`pd-field-value${!value || value === '-' ? ' empty' : ''}`}>{value || '—'}</span>
   </div>
 );
+
+const STATUS_CLASS: Record<string, string> = { ATTIVO: 'ok', COMPLETATO: 'done', SOSPESO: 'pause', CANCELLATO: 'stop' };
 
 export const ProjectDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -224,207 +227,179 @@ export const ProjectDetail: React.FC = () => {
   if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
   if (!project) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error || tr('Non trovato')}</div>;
 
-  const linkStyle: React.CSSProperties = { color: '#007bff', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, background: 'none', border: 'none', padding: 0 };
+  const linkStyle: React.CSSProperties = { color: 'var(--pd-link)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, background: 'none', border: 'none', padding: 0 };
+
+  const P = '#6F303A';      // Tibetan Red
+  const SPICE = '#AF6047';  // Spice Route
+  const SUDAN = '#A46F37';  // Sudan Brown
+  const TIGER = '#937D64';  // Tiger's Eye
+  const PALM = '#B0AF6A';   // Palm
+  const AQUA = '#94CCCF';   // Aqua Splash
+  const parties = [project.architect_designer, project.developer, project.contractor].filter(Boolean).length;
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <button onClick={() => navigate(-1)} style={{ marginBottom: '1rem', padding: '0.5rem 1rem', background: '#f0f0f0', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>
-        ← {tr('Indietro')}
-      </button>
+    <div className="pd-page">
+      <button className="pd-back" onClick={() => navigate(-1)}>← {tr('Indietro')}</button>
 
-      <h1 style={{ marginBottom: '1.5rem' }}>{tr('Dettagli progetto')} - {project.project_name || tr('Senza titolo')}</h1>
+      {/* Header */}
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            {project.project_code && <span className="pd-chip pd-chip-code">{project.project_code}</span>}
+            <span className="pd-chip">#{project.project_number}</span>
+            {project.status && <span className={`pd-status ${STATUS_CLASS[project.status] || ''}`}><i />{tr(project.status)}</span>}
+            {project.project_development && <span className="pd-chip pd-chip-soft">{tr(project.project_development)}</span>}
+          </div>
+          <h1 className="pd-title">{project.project_name || tr('Senza titolo')}</h1>
+          <p className="pd-subtitle">
+            {[project.supplier?.name, project.client?.name, project.country].filter(Boolean).join(' · ') || '—'}
+          </p>
+        </div>
+        <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/projects/${project.id}/edit`)}>{tr('Modifica')}</button>
+      </header>
 
-      <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem', marginBottom: '2rem' }}>
-        {/* Basic Information */}
-        <Section title={tr('Informazioni di base')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }}>
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={{ '--pd-accent': P } as React.CSSProperties}>
+          <span>{tr('Valore progetto')}</span>
+          <strong>{formatCurrency(project.project_value)}</strong>
+          <small>{(project as any).project_value_manual
+            ? tr('Valore impostato manualmente')
+            : `${tr('Calcolato dalla somma delle offerte')}${offersTotal != null ? ` (${formatCurrency(offersTotal)})` : ''}`}</small>
+        </div>
+        <div className="pd-kpi" style={{ '--pd-accent': PALM } as React.CSSProperties}>
+          <span>{tr('Valore totale spedito')}</span>
+          <strong>{formatCurrency(project.total_value_shipped)}</strong>
+        </div>
+        <div className="pd-kpi" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+          <span>{tr('Ordine stimato')}</span>
+          <strong>{formatMonthYear(project.estimated_order_date, project.estimated_order_note, project.estimated_order_year_only)}</strong>
+        </div>
+        <div className="pd-kpi" style={{ '--pd-accent': AQUA } as React.CSSProperties}>
+          <span>{tr('Consegna stimata')}</span>
+          <strong>{formatMonthYear(project.estimated_delivery_date, project.estimated_delivery_note, project.estimated_delivery_year_only)}</strong>
+        </div>
+      </div>
+
+      <div className="pd-grid">
+        <Card title={tr('Informazioni di base')} accent={P} icon="◆">
+          <div className="pd-fields">
             <Field label={tr('Codice progetto')} value={project.project_code || ''} />
             <Field label={tr('Progetto # (interno)')} value={String(project.project_number || '')} />
             <Field label={tr('Codice registrazione azienda')} value={project.company_registration_code || ''} />
-            <Field label={tr('Stato')} value={tr(project.status || '')} />
-            <Field label={tr('Data registrazione')} value={formatDate(project.registration_date)} />
+            <Field label={tr('Data registrazione')} value={project.registration_date ? formatDate(project.registration_date) : ''} />
           </div>
-        </Section>
+        </Card>
 
-        {/* Parties */}
-        <Section title={tr('Parti coinvolte')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+        <Card title={tr('Parti coinvolte')} accent={SPICE} icon="●">
+          <div className="pd-fields">
             <Field label={tr('Cliente')} value={project.client?.name || ''} />
             <Field label={tr('Fornitore')} value={project.supplier?.name || ''} />
             <Field label={tr('Paese')} value={project.country || ''} />
-            <Field label={tr('Architetto / Designer')} value={project.architect_designer || ''} />
-            <Field label={tr('Developer')} value={project.developer || ''} />
-            <Field label={tr('Impresa')} value={project.contractor || ''} />
+            {parties === 0 && <Field label={tr('Architetto / Designer')} value="" />}
+            {project.architect_designer && <Field label={tr('Architetto / Designer')} value={project.architect_designer} />}
+            {project.developer && <Field label={tr('Developer')} value={project.developer} />}
+            {project.contractor && <Field label={tr('Impresa')} value={project.contractor} />}
           </div>
-        </Section>
+        </Card>
 
-        {/* Project Details */}
-        <Section title={tr('Dettagli progetto')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
+        <Card title={tr('Dettagli progetto')} accent={TIGER} icon="■">
+          <div className="pd-fields">
             <Field label={tr('Indirizzo progetto')} value={project.project_address || ''} />
             <Field label={tr('Tipo progetto')} value={project.project_type || ''} />
             <Field label={tr('Dettaglio tipo progetto')} value={project.detail_of_project_type || ''} />
             <Field label={tr('Area destinata')} value={project.designated_area || ''} />
+            {project.item && <Field label={tr('Articolo')} value={project.item} />}
+            {project.quantity && <Field label={tr('Quantità')} value={project.quantity} />}
           </div>
-        </Section>
+        </Card>
 
-        {/* Items & Quantities */}
-        {(project.item || project.quantity) && (
-          <Section title={tr('Articoli e quantità')}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-              <Field label={tr('Articolo')} value={project.item || ''} />
-              <Field label={tr('Quantità')} value={project.quantity || ''} />
-            </div>
-          </Section>
-        )}
-
-        {/* Project Development & Registration */}
-        <Section title={tr('Stato e sviluppo')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+        <Card title={tr('Stato e sviluppo')} accent={PALM} icon="▲">
+          <div className="pd-fields">
+            <Field label={tr('Stato')} value={tr(project.status || '')} />
             <Field label={tr('Sviluppo progetto')} value={tr(project.project_development || '')} />
             <Field label={tr('Registrazione progetto')} value={tr(project.project_registration || '')} />
-          </div>
-        </Section>
-
-        {/* Dates */}
-        <Section title={tr('Date importanti')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem' }}>
-            <Field label={tr('Ordine stimato')} value={formatMonthYear(project.estimated_order_date, project.estimated_order_note, project.estimated_order_year_only)} />
-            <Field label={tr('Consegna stimata')} value={formatMonthYear(project.estimated_delivery_date, project.estimated_delivery_note, project.estimated_delivery_year_only)} />
             <Field label={tr('Arrivo stimato')} value={formatMonthYear(project.estimated_arrival_date, project.estimated_arrival_note, project.estimated_arrival_year_only)} />
           </div>
-        </Section>
+        </Card>
 
-        {/* Financial Information */}
-        <Section title={tr('Informazioni economiche')}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Valore progetto')}</label>
-              <p style={{ margin: 0, fontSize: '1rem' }}>{formatCurrency(project.project_value)}</p>
-              <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: '#999' }}>
-                {(project as any).project_value_manual
-                  ? tr('Valore impostato manualmente')
-                  : `${tr('Calcolato dalla somma delle offerte')}${offersTotal != null ? ` (${formatCurrency(offersTotal)})` : ''}`}
-              </p>
-            </div>
-            <Field label={tr('Valore totale spedito')} value={formatCurrency(project.total_value_shipped)} />
-          </div>
-        </Section>
-
-        {/* Notes */}
         {project.note && (
-          <Section title={tr('Note')}>
-            <p style={{ margin: 0, fontSize: '1rem', whiteSpace: 'pre-wrap', color: '#555' }}>{project.note}</p>
-          </Section>
+          <Card title={tr('Note')} accent={SUDAN} icon="✎" wide>
+            <p className="pd-note">{project.note}</p>
+          </Card>
         )}
-
-        <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid #e0e0e0' }}>
-          <button
-            onClick={() => navigate(`/projects/${project.id}/edit`)}
-            style={{ padding: '0.6rem 1.2rem', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
-          >
-            {tr('Modifica')}
-          </button>
-        </div>
       </div>
 
-      {/* Offers section */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>
+      {/* Offers */}
+      <section className="pd-panel" style={{ '--pd-accent': SPICE } as React.CSSProperties}>
+        <div className="pd-panel-head">
+          <h2>
             {tr('Offerte ({n})', { n: offers.length })}
-            {offersTotal != null && (
-              <span style={{ fontSize: '0.9rem', fontWeight: 400, color: '#666', marginLeft: '0.75rem' }}>
-                {tr('Totale offerte:')} <strong>{formatCurrency(offersTotal)}</strong>
-              </span>
-            )}
+            {offersTotal != null && <span className="pd-panel-extra">{tr('Totale offerte:')} <strong>{formatCurrency(offersTotal)}</strong></span>}
           </h2>
-          <button
-            onClick={() => navigate(`/offers/new?projectId=${id}&clientId=${project.client_id}`)}
-            style={{ padding: '0.4rem 0.8rem', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
-          >
-            {tr('+ Nuova offerta')}
-          </button>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/offers/new?projectId=${id}&clientId=${project.client_id}`)}>{tr('+ Nuova offerta')}</button>
         </div>
         {offers.length > 0 ? (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="pd-list">
             {offers.map((offer: any) => (
-              <div
-                key={offer.id}
-                style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
-                onClick={() => navigate(`/offers/${offer.id}`)}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>
-                      {offer.company?.name || tr('Fornitore')} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
-                    </p>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                      {tr('Stato:')} {offer.status || 'draft'} | {tr('Righe:')} {offer.items?.length || 0}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontWeight: 'bold', color: '#007aff' }}>
-                      {offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
-                    </span>
-                    <span style={{ fontSize: '0.8rem', color: '#007bff', fontWeight: '600' }}>{tr('Vedi')} →</span>
-                  </div>
+              <button key={offer.id} className="pd-row" onClick={() => navigate(`/offers/${offer.id}`)}>
+                <div>
+                  <strong>{offer.company?.name || tr('Fornitore')} · {new Date(offer.offer_date).toLocaleDateString('it-IT')}</strong>
+                  <small>{tr('Stato:')} {offer.status || 'draft'} · {tr('Righe:')} {offer.items?.length || 0}</small>
                 </div>
-              </div>
+                <span className="pd-row-amount">
+                  {offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
+                  <span className="pd-row-go">{tr('Vedi')} →</span>
+                </span>
+              </button>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo progetto.')}</p>
+          <p className="pd-empty">{tr('Nessuna offerta collegata a questo progetto.')}</p>
         )}
-      </div>
+      </section>
 
       {/* Articles and prices: invoice and offer lines linked to the project */}
-      {id && <ProjectArticlesPanel projectId={id} />}
+      {id && <section className="pd-panel" style={{ '--pd-accent': P } as React.CSSProperties}><ProjectArticlesPanel projectId={id} /></section>}
 
-      {/* Samples section */}
-      {id && <SamplesPanel projectId={id} />}
+      {/* Samples */}
+      {id && <section className="pd-panel" style={{ '--pd-accent': PALM } as React.CSSProperties}><SamplesPanel projectId={id} /></section>}
 
-      {id && <ChangeHistory entityType="projects" entityId={id} />}
-
-      {/* Attachments section */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>{tr('Allegati ({n})', { n: attachments.length })}</h2>
-          <label style={{ padding: '0.4rem 0.8rem', background: '#007bff', color: 'white', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
+      {/* Attachments */}
+      <section className="pd-panel" style={{ '--pd-accent': TIGER } as React.CSSProperties}>
+        <div className="pd-panel-head">
+          <h2>{tr('Allegati ({n})', { n: attachments.length })}</h2>
+          <label className="pd-btn pd-btn-primary pd-btn-sm">
             {uploadingAttachment ? tr('Caricamento...') : tr('+ Aggiungi allegato')}
             <input type="file" onChange={handleUploadAttachment} disabled={uploadingAttachment} style={{ display: 'none' }} />
           </label>
         </div>
         {attachments.length > 0 ? (
-          <div style={{ display: 'grid', gap: '0.5rem' }}>
+          <div className="pd-list">
             {attachments.map((att: any) => (
-              <div key={att.id} style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div key={att.id} className="pd-row pd-row-static">
                 <div>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem' }}>{att.filename}</p>
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: '#999' }}>
-                    {formatBytes(att.file_size)} · {formatDate(att.created_at)}
-                  </p>
+                  <strong>📎 {att.filename}</strong>
+                  <small>{formatBytes(att.file_size)} · {formatDate(att.created_at)}</small>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                   <button onClick={() => handleDownloadAttachment(att.id)} style={linkStyle}>{tr('Scarica')}</button>
-                  <button onClick={() => handleDeleteAttachment(att.id)} style={{ ...linkStyle, color: '#dc3545' }}>{tr('Elimina')}</button>
+                  <button onClick={() => handleDeleteAttachment(att.id)} style={{ ...linkStyle, color: 'var(--pd-danger)' }}>{tr('Elimina')}</button>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessun allegato.')}</p>
+          <p className="pd-empty">{tr('Nessun allegato.')}</p>
         )}
-      </div>
+      </section>
 
       {/* Movements section (claim-style) */}
-      <div style={{ marginBottom: '2rem' }}>
-        <h2 style={{ margin: '0 0 1rem' }}>{tr('Movimenti ({n})', { n: movements.length })}</h2>
+      <section className="pd-panel" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+        <div className="pd-panel-head"><h2>{tr('Movimenti ({n})', { n: movements.length })}</h2></div>
 
         {/* Add new movement */}
-        <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1rem', marginBottom: '1rem' }}>
+        <div style={{ background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '1rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#666', marginBottom: '0.25rem' }}>{tr('Data')}</label>
@@ -434,7 +409,7 @@ export const ProjectDetail: React.FC = () => {
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#666', marginBottom: '0.25rem' }}>{tr('Azione / Movimento')}</label>
               <input type="text" value={newMovAction} onChange={(e) => setNewMovAction(e.target.value)} placeholder={tr('Descrivi il movimento...')} style={{ width: '100%', padding: '0.5rem', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
             </div>
-            <button onClick={handleAddMovement} disabled={savingMovement || !newMovAction.trim()} style={{ padding: '0.5rem 1rem', background: savingMovement || !newMovAction.trim() ? '#aaa' : '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: savingMovement || !newMovAction.trim() ? 'not-allowed' : 'pointer', fontSize: '0.85rem' }}>
+            <button onClick={handleAddMovement} disabled={savingMovement || !newMovAction.trim()} style={{ padding: '0.5rem 1rem', background: savingMovement || !newMovAction.trim() ? '#aaa' : 'var(--pd-primary)', color: 'white', border: 'none', borderRadius: '4px', cursor: savingMovement || !newMovAction.trim() ? 'not-allowed' : 'pointer', fontSize: '0.85rem' }}>
               {savingMovement ? tr('Salvataggio...') : tr('Aggiungi')}
             </button>
           </div>
@@ -443,19 +418,19 @@ export const ProjectDetail: React.FC = () => {
         {movements.length > 0 ? (
           <div style={{ display: 'grid', gap: '0.75rem' }}>
             {movements.map((m: any) => (
-              <div key={m.id} style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1rem' }}>
+              <div key={m.id} style={{ background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '1rem' }}>
                 {editMovId === m.id ? (
                   <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
                     <input type="date" value={editMovDate} onChange={(e) => setEditMovDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #ddd', borderRadius: '4px' }} />
                     <input type="text" value={editMovAction} onChange={(e) => setEditMovAction(e.target.value)} style={{ flex: 1, minWidth: '200px', padding: '0.5rem', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
-                    <button onClick={handleUpdateMovement} style={{ ...linkStyle, color: '#28a745' }}>{tr('Salva')}</button>
+                    <button onClick={handleUpdateMovement} style={{ ...linkStyle, color: '#5F6230' }}>{tr('Salva')}</button>
                     <button onClick={() => setEditMovId(null)} style={{ ...linkStyle, color: '#666' }}>{tr('Annulla')}</button>
                   </div>
                 ) : (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
-                        <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: '#007bff' }}>{formatDate(m.date)}</p>
+                        <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: 'var(--pd-link)' }}>{formatDate(m.date)}</p>
                         <p style={{ margin: '0.25rem 0 0', fontSize: '0.95rem', whiteSpace: 'pre-wrap' }}>{m.action}</p>
                         {m.created_by_user && (
                           <p style={{ margin: '0.25rem 0 0', fontSize: '0.7rem', color: '#999' }}>
@@ -465,7 +440,7 @@ export const ProjectDetail: React.FC = () => {
                       </div>
                       <div style={{ display: 'flex', gap: '1rem' }}>
                         <button onClick={() => startEditMovement(m)} style={linkStyle}>{tr('Modifica')}</button>
-                        <button onClick={() => handleDeleteMovement(m.id)} style={{ ...linkStyle, color: '#dc3545' }}>{tr('Elimina')}</button>
+                        <button onClick={() => handleDeleteMovement(m.id)} style={{ ...linkStyle, color: 'var(--pd-danger)' }}>{tr('Elimina')}</button>
                       </div>
                     </div>
 
@@ -478,13 +453,13 @@ export const ProjectDetail: React.FC = () => {
                               <span style={{ color: '#555' }}>📎 {att.filename} <span style={{ color: '#aaa' }}>({formatBytes(att.file_size)})</span></span>
                               <div style={{ display: 'flex', gap: '0.75rem' }}>
                                 <button onClick={() => handleDownloadMovAtt(m.id, att.id)} style={linkStyle}>{tr('Scarica')}</button>
-                                <button onClick={() => handleDeleteMovAtt(m.id, att.id)} style={{ ...linkStyle, color: '#dc3545' }}>{tr('Elimina')}</button>
+                                <button onClick={() => handleDeleteMovAtt(m.id, att.id)} style={{ ...linkStyle, color: 'var(--pd-danger)' }}>{tr('Elimina')}</button>
                               </div>
                             </div>
                           ))}
                         </div>
                       )}
-                      <label style={{ fontSize: '0.8rem', color: '#007bff', cursor: 'pointer', fontWeight: 600 }}>
+                      <label style={{ fontSize: '0.8rem', color: 'var(--pd-link)', cursor: 'pointer', fontWeight: 600 }}>
                         {uploadingMovAtt === m.id ? tr('Caricamento...') : tr('+ Allega file')}
                         <input type="file" onChange={(e) => handleUploadMovAtt(m.id, e)} disabled={uploadingMovAtt === m.id} style={{ display: 'none' }} />
                       </label>
@@ -495,9 +470,11 @@ export const ProjectDetail: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessun movimento registrato.')}</p>
+          <p className="pd-empty">{tr('Nessun movimento registrato.')}</p>
         )}
-      </div>
+      </section>
+
+      {id && <ChangeHistory entityType="projects" entityId={id} />}
     </div>
   );
 };

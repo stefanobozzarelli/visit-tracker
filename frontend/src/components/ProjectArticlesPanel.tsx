@@ -71,7 +71,7 @@ export const ProjectArticlesPanel: React.FC<{ projectId: string }> = ({ projectI
                     </td>
                     <td style={td}>{r.company_name || '—'}</td>
                     <td style={{ ...td, whiteSpace: 'nowrap' }}>{r.article_code || '—'}</td>
-                    <td style={{ ...td, fontWeight: 600 }}>{r.description || '—'}</td>
+                    <td style={{ ...td, fontWeight: 600, minWidth: 200 }}>{r.description || '—'}</td>
                     <td style={td}><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></td>
                     <td style={num}>{r.quantity ? `${fmtNum(r.quantity)}${r.unit ? ` ${r.unit}` : ''}` : '—'}</td>
                     <td style={{ ...num, fontWeight: 600 }}>{fmtPrice(r.price)}</td>
