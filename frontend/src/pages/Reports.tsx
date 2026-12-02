@@ -6,6 +6,7 @@ import { openEmailWithPdf } from '../utils/openEmailWithPdf';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Reports.css';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 type TabKey = 'visits' | 'clients' | 'showrooms' | 'projects' | 'claims' | 'orders' | 'company-visits' | 'tasks';
 
@@ -25,6 +26,7 @@ const formatDate = (d: string) => {
 };
 
 export const Reports: React.FC = () => {
+  const { t } = useT();
   const { user } = useAuth();
   const navigate = useNavigate();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
@@ -757,7 +759,7 @@ export const Reports: React.FC = () => {
   return (
     <div className="rpt-page">
       <div className="rpt-header">
-        <h1>Report</h1>
+        <h1>{t('page.reports')}</h1>
         <p className="rpt-subtitle">Export filtered data as PDF or Excel</p>
       </div>
 
@@ -776,7 +778,7 @@ export const Reports: React.FC = () => {
             className={`rpt-tab${activeTab === tab.key ? ' active' : ''}`}
             onClick={() => setActiveTab(tab.key)}
           >
-            {tab.label}
+            {t(tab.key === 'clients' || tab.key === 'showrooms' ? 'reports.' + tab.key : 'page.' + tab.key)}
           </button>
         ))}
       </div>

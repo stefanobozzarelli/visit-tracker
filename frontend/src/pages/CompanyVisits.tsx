@@ -6,6 +6,7 @@ import { Company, CompanyVisit, User } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/CompanyVisits.css';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 // ---- Status helpers ----
 type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
@@ -20,6 +21,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 // ---- Component ----
 export const CompanyVisits: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'manager' || user?.role === 'master_admin';
@@ -175,7 +177,7 @@ export const CompanyVisits: React.FC = () => {
       {/* Header */}
       <div className="cv-header">
         <div className="cv-header-left">
-          <h1>Incontri fornitori</h1>
+          <h1>{t('page.company-visits')}</h1>
           <p className="cv-header-subtitle">Manage supplier meetings</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

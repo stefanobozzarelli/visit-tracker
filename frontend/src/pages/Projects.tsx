@@ -9,6 +9,7 @@ import { Project, Company, Client } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Projects.css';
 import { itNumberFormat, fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -18,6 +19,7 @@ const formatCurrency = (v?: number) => v != null ? itNumberFormat({ style: 'curr
 const STATUS_DOT: Record<string, string> = { ATTIVO: '#7A7E3A', COMPLETATO: '#3C6B94', SOSPESO: '#A46F37', CANCELLATO: '#6F303A' };
 
 export const Projects: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
@@ -275,7 +277,7 @@ export const Projects: React.FC = () => {
       {/* Header */}
       <div className="projects-header">
         <div>
-          <h1>Progetti</h1>
+          <h1>{t('page.projects')}</h1>
           <p>Manage and track project registrations</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

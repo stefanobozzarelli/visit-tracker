@@ -32,6 +32,10 @@ export class User {
   @Column({ type: 'simple-json', nullable: true })
   sidebar_menu_order: string[] | null;
 
+  // Language of the app for this user: it | en | zh
+  @Column({ type: 'varchar', length: 5, default: 'it' })
+  language: string;
+
   // Microsoft 365 / Outlook OAuth (per creare bozze con allegato via Graph)
   // Token segreti: select: false (vedi MicrosoftGraphService.loadUserWithTokens)
   @Column({ type: 'text', nullable: true, select: false })

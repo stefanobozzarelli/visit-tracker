@@ -11,6 +11,7 @@ import { PriceListsTab } from './PriceLists';
 import { ArticlesTab } from './Articles';
 import '../styles/Revenue.css';
 import '../styles/Amministrazione.css';
+import { useT } from '../i18n';
 
 type TopTab = 'fatturato' | 'provvigioni';
 type RevenueSubTab = 'invoices' | 'statistics' | 'articles' | 'pricelists' | 'assistant';
@@ -20,6 +21,7 @@ const canAccess = (user: any) =>
   user?.role === 'master_admin' || user?.role === 'manager' || (user?.role === 'admin' && user?.can_view_revenue);
 
 export const Amministrazione: React.FC = () => {
+  const { t } = useT();
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,7 +55,7 @@ export const Amministrazione: React.FC = () => {
     <div className="admin-page">
       <div className="admin-header">
         <div>
-          <h1 className="admin-title">Amministrazione</h1>
+          <h1 className="admin-title">{t('menu.admin.amministrazione')}</h1>
           <p className="admin-subtitle">Gestisci fatturato, provvigioni e subagenti</p>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { decodeMetadata, METADATA_SECTION } from '../utils/visitMetadata';
 import '../styles/Dashboard.css';
+import { useT } from '../i18n';
 
 interface DashboardData {
   visits: any[];
@@ -33,6 +34,7 @@ const getDisplayReports = (reports?: any[]) => {
 };
 
 export const Dashboard: React.FC = () => {
+  const { t } = useT();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardData>({ visits: [], companyVisits: [], todos: [], companies: [], clients: [], users: [] });
@@ -281,7 +283,7 @@ export const Dashboard: React.FC = () => {
       {/* Header */}
       <div className="dash-header">
         <div className="dash-header-left">
-          <h1>Bentornato, {user?.name?.split(' ')[0]}</h1>
+          <h1>{t('page.dashboard.welcome', { name: user?.name?.split(' ')[0] || '' })}</h1>
           <p className="dash-header-subtitle">Here's what needs your attention today</p>
         </div>
         <button className="dash-btn-primary" onClick={() => navigate('/visits/new')}>

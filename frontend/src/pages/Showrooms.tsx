@@ -6,6 +6,7 @@ import { Client, Company, Showroom, ShowroomStatus } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Showrooms.css';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 // ---- Status helpers ----
 const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string }> = {
@@ -22,6 +23,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 // ---- Component ----
 export const Showrooms: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -192,7 +194,7 @@ export const Showrooms: React.FC = () => {
       {/* Header */}
       <div className="sr-header">
         <div className="sr-header-left">
-          <h1>Showrooms</h1>
+          <h1>{t('page.showrooms')}</h1>
           <p className="sr-header-subtitle">Manage showrooms</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

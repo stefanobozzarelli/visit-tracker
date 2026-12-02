@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Trips.css';
+import { useT } from '../i18n';
 
 interface TripData {
   id: string;
@@ -56,6 +57,7 @@ function countStats(trip: TripData) {
 }
 
 export const Trips: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
@@ -212,7 +214,7 @@ export const Trips: React.FC = () => {
     <div className="trips-page">
       <div className="trips-header">
         <div>
-          <h1 className="trips-title">✈ Viaggi</h1>
+          <h1 className="trips-title">✈ {t('menu.trips')}</h1>
           <p className="trips-subtitle">
             {upcomingTrips.length} {upcomingTrips.length === 1 ? 'viaggio in programma' : 'viaggi in programma'}
             {pastTrips.length > 0 && ` · ${pastTrips.length} passat${pastTrips.length === 1 ? 'o' : 'i'}`}

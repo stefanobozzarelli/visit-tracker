@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { apiService } from '../services/api';
 import '../styles/Settings.css';
+import { useT } from '../i18n';
 
 // ─── Types ────────────────────────────────────────────
 interface UserItem {
@@ -47,6 +48,7 @@ type Tab = 'users' | 'companies' | 'clients' | 'outlook' | 'todoist';
 
 // ─── Component ────────────────────────────────────────
 export const Settings: React.FC = () => {
+  const { t } = useT();
   const { user } = useAuth();
   const { isOnline } = useOnlineStatus();
 
@@ -71,7 +73,7 @@ export const Settings: React.FC = () => {
   if (!isOnline) {
     return (
       <div className="settings-page">
-        <h1>Impostazioni</h1>
+        <h1>{t('page.settings')}</h1>
         <p className="settings-offline-msg">
           Settings are not available offline. Please connect to the internet.
         </p>
@@ -81,7 +83,7 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings-page">
-      <h1>Impostazioni</h1>
+      <h1>{t('page.settings')}</h1>
 
       <div className="settings-tabs">
         {isAdminLevel && (

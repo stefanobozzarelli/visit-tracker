@@ -56,6 +56,7 @@ import { TripDetail } from './pages/TripDetail';
 import { Ferie } from './pages/Ferie';
 import { CustomerPrices } from './pages/CustomerPrices';
 import { CustomerPriceCard } from './pages/CustomerPriceCard';
+import { I18nProvider } from './i18n';
 import './styles/App.css';
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -157,7 +158,9 @@ export const App: React.FC = () => {
   return (
     <Router>
       <AuthProvider>
-        <AppContent />
+        <I18nProvider>
+          <AppContent />
+        </I18nProvider>
       </AuthProvider>
     </Router>
   );

@@ -8,24 +8,28 @@ import { Offer, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
 // ---- Status helpers ----
 type OfferStatusKey = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
 
-const STATUS_CONFIG: Record<OfferStatusKey, { label: string; color: string }> = {
-  draft:    { label: 'Draft',    color: '#b0b0b0' },
-  sent:     { label: 'Sent',     color: '#3498DB' },
-  accepted: { label: 'Accepted', color: '#2ECC71' },
-  rejected: { label: 'Rejected', color: '#E74C3C' },
-  expired:  { label: 'Expired',  color: '#8B7D6E' },
+// Labels come from the texts: t('offers.status.' + key)
+const STATUS_CONFIG: Record<OfferStatusKey, { color: string }> = {
+  draft:    { color: '#b0b0b0' },
+  sent:     { color: '#3498DB' },
+  accepted: { color: '#2ECC71' },
+  rejected: { color: '#E74C3C' },
+  expired:  { color: '#8B7D6E' },
 };
+const STATUS_KEYS = Object.keys(STATUS_CONFIG) as OfferStatusKey[];
 
-const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
+const formatDate = (d: string) => new Date(d).toLocaleDateString(document.documentElement.lang || 'it-IT');
 
 // ---- Component ----
 export const Offers: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -61,8 +65,8 @@ export const Offers: React.FC = () => {
   // Clear alerts
   useEffect(() => {
     if (success) {
-      const t = setTimeout(() => setSuccess(''), 4000);
-      return () => clearTimeout(t);
+      const tm = setTimeout(() => setSuccess(''), 4000);
+      return () => clearTimeout(tm);
     }
   }, [success]);
 
@@ -84,8 +88,8 @@ export const Offers: React.FC = () => {
 
   useEffect(() => {
     if (error) {
-      const t = setTimeout(() => setError(''), 6000);
-      return () => clearTimeout(t);
+      const tm = setTimeout(() => setError(''), 6000);
+      return () => clearTimeout(tm);
     }
   }, [error]);
 
@@ -112,7 +116,7 @@ export const Offers: React.FC = () => {
       }
       await loadOffers();
     } catch {
-      setError('Error loading data');
+      setError(t('common.error-loading'));
     } finally {
       setLoading(false);
     }
@@ -131,7 +135,7 @@ export const Offers: React.FC = () => {
         setOffers(data);
       }
     } catch {
-      setError('Error loading offers');
+      setError(t('offers.error-loading'));
     }
   };
 
@@ -140,11 +144,11 @@ export const Offers: React.FC = () => {
     if (!deleteTarget) return;
     try {
       await apiService.deleteOffer(deleteTarget.id);
-      setSuccess('Offer deleted');
+      setSuccess(t('offers.deleted'));
       setDeleteTarget(null);
       loadOffers();
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Error deleting offer');
+      setError(err?.response?.data?.error || t('offers.delete-error'));
       setDeleteTarget(null);
     }
   };
@@ -223,7 +227,7 @@ export const Offers: React.FC = () => {
         setNlpResults(res.data.data || []);
       }
     } catch {
-      setError('AI search failed');
+      setError(t('common.ai-error'));
     } finally {
       setNlpSearching(false);
     }
@@ -236,7 +240,7 @@ export const Offers: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="off-page"><div className="off-loading">Loading offers...</div></div>;
+    return <div className="off-page"><div className="off-loading">{t('offers.loading')}</div></div>;
   }
 
   return (
@@ -244,8 +248,8 @@ export const Offers: React.FC = () => {
       {/* Header */}
       <div className="off-header">
         <div className="off-header-left">
-          <h1>Offerte</h1>
-          <p className="off-header-subtitle">Track and manage client offers and proposals</p>
+          <h1>{t('page.offers')}</h1>
+          <p className="off-header-subtitle">{t('offers.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -263,7 +267,7 @@ export const Offers: React.FC = () => {
             Excel
           </button>
           <button className="off-btn-new" onClick={() => navigate('/offers/new')}>
-            + New Offer
+            {t('offers.new')}
           </button>
         </div>
       </div>
@@ -280,7 +284,7 @@ export const Offers: React.FC = () => {
           </div>
           <div className="off-kpi-body">
             <div className="off-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="off-kpi-label">Total</div>
+            <div className="off-kpi-label">{t('common.total')}</div>
           </div>
         </div>
         <div className="off-kpi kpi-draft">
@@ -289,7 +293,7 @@ export const Offers: React.FC = () => {
           </div>
           <div className="off-kpi-body">
             <div className="off-kpi-value">{kpis.draft}</div>
-            <div className="off-kpi-label">Draft</div>
+            <div className="off-kpi-label">{t('offers.status.draft')}</div>
           </div>
         </div>
         <div className="off-kpi kpi-sent">
@@ -298,7 +302,7 @@ export const Offers: React.FC = () => {
           </div>
           <div className="off-kpi-body">
             <div className="off-kpi-value">{kpis.sent}</div>
-            <div className="off-kpi-label">Sent</div>
+            <div className="off-kpi-label">{t('offers.status.sent')}</div>
           </div>
         </div>
         <div className="off-kpi kpi-accepted">
@@ -307,7 +311,7 @@ export const Offers: React.FC = () => {
           </div>
           <div className="off-kpi-body">
             <div className="off-kpi-value">{kpis.accepted}</div>
-            <div className="off-kpi-label">Accepted</div>
+            <div className="off-kpi-label">{t('offers.status.accepted')}</div>
           </div>
         </div>
       </div>
@@ -320,7 +324,7 @@ export const Offers: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{t('common.all-clients')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -329,7 +333,7 @@ export const Offers: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Suppliers</option>
+            <option value="">{t('common.all-suppliers')}</option>
             {(isAdmin || userAreaCompanyIds.length === 0 ? companies : companies.filter(c => userAreaCompanyIds.includes(c.id))).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -338,18 +342,14 @@ export const Offers: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="draft">Draft</option>
-            <option value="sent">Sent</option>
-            <option value="accepted">Accepted</option>
-            <option value="rejected">Rejected</option>
-            <option value="expired">Expired</option>
+            <option value="">{t('common.all-statuses')}</option>
+            {STATUS_KEYS.map(k => <option key={k} value={k}>{t('offers.status.' + k)}</option>)}
           </select>
 
           <input
             type="text"
             className="off-search-input"
-            placeholder="Search..."
+            placeholder={t('common.search')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
@@ -365,7 +365,7 @@ export const Offers: React.FC = () => {
                 setLocalSearch('');
               }}
             >
-              Reset Filters
+              {t('common.reset')}
             </button>
           )}
         </div>
@@ -378,7 +378,7 @@ export const Offers: React.FC = () => {
             type="text"
             className="off-search-input"
             style={{ flex: 1 }}
-            placeholder='AI Search... e.g. "offers for client X" or "accepted offers over 10k"'
+            placeholder={t('offers.ai-placeholder')}
             value={nlpQuery}
             onChange={e => setNlpQuery(e.target.value)}
           />
@@ -388,11 +388,11 @@ export const Offers: React.FC = () => {
             className="off-btn-new"
             style={{ opacity: nlpSearching || !nlpQuery.trim() ? 0.5 : 1 }}
           >
-            {nlpSearching ? 'Searching...' : 'AI Search'}
+            {nlpSearching ? t('common.searching') : t('common.ai-search')}
           </button>
           {nlpResults !== null && (
             <button type="button" className="off-reset-btn" onClick={clearNlpSearch}>
-              Clear
+              {t('common.clear')}
             </button>
           )}
         </div>
@@ -402,7 +402,7 @@ export const Offers: React.FC = () => {
       <div className="off-table-wrap">
         {filteredOffers.length > 0 && (
           <div className="off-result-count">
-            {filteredOffers.length} offer{filteredOffers.length !== 1 ? 's' : ''}{nlpResults !== null ? ' (AI search results)' : ''}
+            {filteredOffers.length === 1 ? t('offers.count-one') : t('offers.count', { n: filteredOffers.length })}{nlpResults !== null ? t('offers.ai-results') : ''}
           </div>
         )}
 
@@ -411,29 +411,30 @@ export const Offers: React.FC = () => {
             <div className="off-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
             </div>
-            <div className="off-empty-text">No offers found</div>
-            <div className="off-empty-hint">Try adjusting your filters or create a new offer</div>
+            <div className="off-empty-text">{t('offers.empty')}</div>
+            <div className="off-empty-hint">{t('offers.empty-hint')}</div>
           </div>
         ) : (
           <div className="off-table-scroll">
             <table className="off-table">
               <thead>
                 <tr>
-                  <th style={{ width: '9%' }}>Date</th>
-                  <th style={{ width: '14%' }}>Client</th>
-                  <th style={{ width: '14%' }}>Supplier</th>
-                  <th style={{ width: '9%' }}>Status</th>
-                  <th style={{ width: '5%' }}>Items</th>
-                  <th style={{ width: '10%' }}>Total</th>
-                  <th style={{ width: '4%' }}>Files</th>
-                  <th style={{ width: '9%' }}>Valid Until</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th style={{ width: '9%' }}>{t('common.date')}</th>
+                  <th style={{ width: '14%' }}>{t('common.client')}</th>
+                  <th style={{ width: '14%' }}>{t('common.supplier')}</th>
+                  <th style={{ width: '9%' }}>{t('common.status')}</th>
+                  <th style={{ width: '5%' }}>{t('offers.items')}</th>
+                  <th style={{ width: '10%' }}>{t('common.total')}</th>
+                  <th style={{ width: '4%' }}>{t('common.files')}</th>
+                  <th style={{ width: '9%' }}>{t('offers.valid-until')}</th>
+                  <th style={{ width: '1%' }}>{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredOffers.map(offer => {
                   const itemCount = offer.items?.length || 0;
-                  const statusCfg = STATUS_CONFIG[offer.status as OfferStatusKey] || STATUS_CONFIG.draft;
+                  const statusKey: OfferStatusKey = STATUS_CONFIG[offer.status as OfferStatusKey] ? offer.status as OfferStatusKey : 'draft';
+                  const statusCfg = STATUS_CONFIG[statusKey];
 
                   return (
                     <tr key={offer.id} id={`offer-${offer.id}`} className={highlightId === offer.id ? 'highlighted' : ''} onDoubleClick={() => navigate(`/offers/${offer.id}`)} style={{ cursor: 'pointer' }}>
@@ -458,7 +459,7 @@ export const Offers: React.FC = () => {
                           }}
                         >
                           <span className="off-status-dot" style={{ backgroundColor: statusCfg.color }} />
-                          {statusCfg.label}
+                          {t('offers.status.' + statusKey)}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>{itemCount}</td>
@@ -486,20 +487,20 @@ export const Offers: React.FC = () => {
                             className="off-action-btn primary"
                             onClick={() => navigate(`/offers/${offer.id}`)}
                           >
-                            View
+                            {t('common.view')}
                           </button>
                           <button
                             className="off-action-btn"
                             onClick={() => navigate(`/offers/${offer.id}/edit`)}
                           >
-                            Edit
+                            {t('common.edit')}
                           </button>
                           {canDeleteOffer(offer) && (
                             <button
                               className="off-action-btn danger"
                               onClick={() => setDeleteTarget(offer)}
                             >
-                              Delete
+                              {t('common.delete')}
                             </button>
                           )}
                         </div>
@@ -517,11 +518,11 @@ export const Offers: React.FC = () => {
       {deleteTarget && (
         <div className="off-modal-overlay" onClick={() => setDeleteTarget(null)}>
           <div className="off-modal" onClick={e => e.stopPropagation()}>
-            <h3>Delete Offer</h3>
-            <p>Are you sure you want to delete this offer? This action cannot be undone.</p>
+            <h3>{t('offers.delete-title')}</h3>
+            <p>{t('offers.delete-text')}</p>
             <div className="off-modal-actions">
-              <button className="off-modal-btn cancel" onClick={() => setDeleteTarget(null)}>Cancel</button>
-              <button className="off-modal-btn danger" onClick={confirmDelete}>Delete</button>
+              <button className="off-modal-btn cancel" onClick={() => setDeleteTarget(null)}>{t('common.cancel')}</button>
+              <button className="off-modal-btn danger" onClick={confirmDelete}>{t('common.delete')}</button>
             </div>
           </div>
         </div>

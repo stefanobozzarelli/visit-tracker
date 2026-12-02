@@ -3,8 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/Statistics.css';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 export const Statistics: React.FC = () => {
+  const { t } = useT();
   const { user } = useAuth();
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +53,7 @@ export const Statistics: React.FC = () => {
   return (
     <div className="stats-page">
       <div className="stats-header">
-        <h1>Statistiche</h1>
+        <h1>{t('page.statistics')}</h1>
         <p className="stats-subtitle">Per-user activity statistics</p>
       </div>
 
