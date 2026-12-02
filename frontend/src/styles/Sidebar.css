@@ -156,9 +156,10 @@
 }
 
 .sidebar-link.active {
-  box-shadow: inset 3px 0 0 var(--pantone-aqua-splash, #94CCCF);
-  background: #E0F0F1;
-  color: #2F5878;
+  /* Aqua Splash come evidenziazione della voce selezionata */
+  box-shadow: inset 3px 0 0 #5FAFB5;
+  background: var(--pantone-aqua-splash, #94CCCF);
+  color: #1E3F57;
   font-weight: var(--font-weight-semibold);
 }
 
