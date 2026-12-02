@@ -33,6 +33,7 @@ export class TripService {
       endDate: data.endDate,
       destination: data.destination,
       notes: data.notes,
+      participants: (data as any).participants || null,
       days: data.days || [],
       hotels: data.hotels || [],
       userId,
@@ -48,6 +49,7 @@ export class TripService {
     if (data.endDate !== undefined) trip.endDate = data.endDate;
     if (data.destination !== undefined) trip.destination = data.destination;
     if (data.notes !== undefined) trip.notes = data.notes;
+    if ((data as any).participants !== undefined) trip.participants = (data as any).participants || null;
     if (data.days !== undefined) trip.days = data.days;
     if (data.hotels !== undefined) trip.hotels = data.hotels;
     return this.tripRepo.save(trip);

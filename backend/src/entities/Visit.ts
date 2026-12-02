@@ -4,6 +4,8 @@ import { User } from './User';
 import { VisitReport } from './VisitReport';
 import { CustomerOrder } from './CustomerOrder';
 import { VisitDirectAttachment } from './VisitDirectAttachment';
+import { Trip } from './Trip';
+import { Project } from './Project';
 
 @Entity('visits')
 export class Visit {
@@ -34,6 +36,22 @@ export class Visit {
 
   @Column({ type: 'text', nullable: true })
   participants: string | null;
+
+  /** The trip this meeting belongs to (null = meeting outside a trip) */
+  @Column({ type: 'uuid', nullable: true })
+  trip_id: string | null;
+
+  @ManyToOne(() => Trip, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'trip_id' })
+  trip: Trip | null;
+
+  /** Optional project discussed in the meeting */
+  @Column({ type: 'uuid', nullable: true })
+  project_id: string | null;
+
+  @ManyToOne(() => Project, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'project_id' })
+  project: Project | null;
 
   @CreateDateColumn()
   created_at: Date;

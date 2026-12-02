@@ -148,6 +148,7 @@ router.get('/', async (req: Request, res: Response) => {
       client_id: req.query.client_id as string,
       user_id: req.query.user_id as string,
       status: req.query.status as string,
+      trip_id: req.query.trip_id as string,
     };
 
     let visits = await visitService.getVisits(filters);
@@ -251,8 +252,10 @@ router.put('/:id', async (req: Request, res: Response) => {
     const visit = await visitService.getVisitById(req.params.id);
     if (!visit) return res.status(404).json({ success: false, error: 'Visit not found' });
 
-    const { status, preparation, participants, visit_date, meeting_type } = req.body;
+    const { status, preparation, participants, visit_date, meeting_type, trip_id, project_id } = req.body;
     const updateData: any = {};
+    if (trip_id !== undefined) updateData.trip_id = trip_id || null;
+    if (project_id !== undefined) updateData.project_id = project_id || null;
 
     if (status !== undefined) updateData.status = status;
     if (preparation !== undefined) updateData.preparation = preparation || null;

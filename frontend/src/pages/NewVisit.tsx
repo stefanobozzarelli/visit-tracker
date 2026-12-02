@@ -20,7 +20,7 @@ export const NewVisit: React.FC = () => {
   // Pre-fill from URL params (e.g. from + Visita button in trip)
   const prefillParams = useMemo(() => {
     const p = new URLSearchParams(location.search);
-    return { client: p.get('client') || '', date: p.get('date') || '', returnTo: p.get('returnTo') || '' };
+    return { client: p.get('client') || '', date: p.get('date') || '', returnTo: p.get('returnTo') || '', trip: p.get('trip') || '' };
   }, [location.search]);
   const [clients, setClients] = useState<Client[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -48,8 +48,25 @@ export const NewVisit: React.FC = () => {
     meeting_type: 'in_person',
     preparation: '',
     participants: '',
+    tripId: '',
+    projectId: '',
     reports: [{ companyId: '', section: '', content: '' }],
   });
+  // Trip the meeting belongs to and optional project of the client
+  const [trips, setTrips] = useState<any[]>([]);
+  const [clientProjects, setClientProjects] = useState<any[]>([]);
+  useEffect(() => {
+    apiService.getTrips().then(r => setTrips(Array.isArray(r.data) ? r.data : [])).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (prefillParams.trip && !isEditMode) setFormData(prev => ({ ...prev, tripId: prefillParams.trip }));
+  }, [prefillParams.trip, isEditMode]);
+  useEffect(() => {
+    if (!formData.clientId) { setClientProjects([]); return; }
+    apiService.getProjects({ client_id: formData.clientId })
+      .then(r => setClientProjects(Array.isArray(r.data) ? r.data : []))
+      .catch(() => setClientProjects([]));
+  }, [formData.clientId]);
 
   // Client search filter (for the client select)
   const [clientSearch, setClientSearch] = useState('');
@@ -149,6 +166,10 @@ export const NewVisit: React.FC = () => {
               visitDate: prefillParams.date || prev.visitDate,
             }));
           }
+          // Date alone (e.g. "+ Incontro" from a trip)
+          else if (!isEditMode && prefillParams.date) {
+            setFormData(prev => ({ ...prev, visitDate: prev.visitDate || prefillParams.date }));
+          }
         }
       } catch (err) {
         console.warn('[NewVisit] Failed to load clients:', err);
@@ -227,6 +248,8 @@ export const NewVisit: React.FC = () => {
           meeting_type: visit.meeting_type || 'in_person',
           preparation: visit.preparation || '',
           participants: visit.participants || '',
+          tripId: visit.trip_id || '',
+          projectId: visit.project_id || '',
           reports: existingReportsList.map(r => ({
             companyId: r.companyId,
             section: r.section,
@@ -486,6 +509,8 @@ export const NewVisit: React.FC = () => {
             preparation: formData.preparation || undefined,
             meeting_type: formData.meeting_type,
             participants: formData.participants || undefined,
+            trip_id: formData.tripId || null,
+            project_id: formData.projectId || null,
           });
           if (!updateRes.success) {
             errors.push('Failed to update visit information');
@@ -639,6 +664,8 @@ export const NewVisit: React.FC = () => {
           preparation: formData.preparation || undefined,
           meeting_type: formData.meeting_type,
           participants: formData.participants || undefined,
+          trip_id: formData.tripId || undefined,
+          project_id: formData.projectId || undefined,
         });
         if (!response.success) {
           throw new Error('Error creating visit');
@@ -703,7 +730,7 @@ export const NewVisit: React.FC = () => {
   return (
     <div className="crud-page vx-page">
       <button type="button" onClick={() => navigate(prefillParams.returnTo || '/visits')} className="vx-back">
-        ← {prefillParams.returnTo ? 'Back to Client' : 'Back to Client Meetings'}
+        ← {prefillParams.trip ? 'Torna al viaggio' : prefillParams.returnTo ? 'Back to Client' : 'Back to Client Meetings'}
       </button>
       <div className="vx-head">
         <h1>{isEditMode ? 'Edit Meeting' : 'Register Visit'}</h1>
@@ -860,6 +887,29 @@ export const NewVisit: React.FC = () => {
                 onChange={(e) => setFormData(prev => ({ ...prev, participants: e.target.value }))}
                 placeholder="Names of people attending..."
               />
+            </div>
+          </div>
+
+          <div className="vx-grid">
+            <div className="form-group">
+              <label>Viaggio</label>
+              <select value={formData.tripId} onChange={(e) => setFormData(prev => ({ ...prev, tripId: e.target.value }))}>
+                <option value="">{formData.meeting_type === 'in_person' ? 'Automatico (viaggio in corso in quella data)' : 'Nessun viaggio'}</option>
+                {trips.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}{t.destination ? ` · ${t.destination}` : ''} ({String(t.startDate || '').split('-').reverse().join('/')}){t.user?.name ? ` · ${t.user.name}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Progetto (facoltativo)</label>
+              <select value={formData.projectId} onChange={(e) => setFormData(prev => ({ ...prev, projectId: e.target.value }))} disabled={!formData.clientId}>
+                <option value="">{formData.clientId ? 'Nessun progetto' : 'Scegli prima il cliente'}</option>
+                {clientProjects.map(p => (
+                  <option key={p.id} value={p.id}>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || `Progetto #${p.project_number}`}</option>
+                ))}
+              </select>
             </div>
           </div>
 

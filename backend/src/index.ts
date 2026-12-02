@@ -29,6 +29,8 @@ import articleRoutes from './routes/articles';
 import leaveRoutes from './routes/leave';
 import customerPriceRoutes from './routes/customerPrices';
 import sampleRoutes from './routes/samples';
+import changeRoutes from './routes/changes';
+import { changeLogMiddleware } from './middleware/changeLog';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
 
 require('dotenv').config();
@@ -47,6 +49,8 @@ app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf;
 app.use(cors());
 
 // Routes
+// Change history (author and date of every change), recorded after each successful save
+app.use('/api', changeLogMiddleware);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/clients', clientRoutes);
@@ -60,6 +64,7 @@ app.use('/api/price-lists', priceListRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/customer-prices', customerPriceRoutes);
 app.use('/api/samples', sampleRoutes);
+app.use('/api/changes', changeRoutes);
 app.use('/api/commissions', commissionRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/claims', claimRoutes);
@@ -153,6 +158,16 @@ runPreMigrations().then(() => AppDataSource.initialize())
         CREATE INDEX IF NOT EXISTS idx_articles_company_code_nozeros
         ON articles (company_id, ltrim(normalized_code, '0'));
       `).catch(() => {});
+      // In-person meetings saved before trips held meetings: link each to the
+      // trip of the same person whose dates include the meeting day
+      await qr.query(`
+        UPDATE visits v SET trip_id = t.id
+          FROM trips t
+         WHERE v.trip_id IS NULL AND v.meeting_type = 'in_person'
+           AND t.user_id = v.visited_by_user_id
+           AND t."startDate" ~ '^\\d{4}-\\d{2}-\\d{2}$' AND t."endDate" ~ '^\\d{4}-\\d{2}-\\d{2}$'
+           AND v.visit_date BETWEEN t."startDate"::date AND t."endDate"::date;
+      `).catch((e: any) => console.error('trip backfill:', e.message));
       // Articles marked "fuori produzione" before the three states existed
       await qr.query(`
         UPDATE articles SET lifecycle_status = 'eliminato'

@@ -632,7 +632,7 @@ class ApiService {
   }
 
   // Visits
-  async createVisit(clientId: string, visitDate: string, reports: any[], options?: { status?: string; preparation?: string; meeting_type?: string; participants?: string }) {
+  async createVisit(clientId: string, visitDate: string, reports: any[], options?: { status?: string; preparation?: string; meeting_type?: string; participants?: string; trip_id?: string; project_id?: string }) {
     const response = await this.api.post<ApiResponse<any>>('/visits', {
       client_id: clientId,
       visit_date: visitDate,
@@ -641,16 +641,18 @@ class ApiService {
       ...(options?.preparation && { preparation: options.preparation }),
       ...(options?.meeting_type && { meeting_type: options.meeting_type }),
       ...(options?.participants && { participants: options.participants }),
+      ...(options?.trip_id && { trip_id: options.trip_id }),
+      ...(options?.project_id && { project_id: options.project_id }),
     });
     return response.data;
   }
 
-  async updateVisit(visitId: string, data: { status?: string; preparation?: string | null; visit_date?: string; meeting_type?: string; participants?: string }) {
+  async updateVisit(visitId: string, data: { status?: string; preparation?: string | null; visit_date?: string; meeting_type?: string; participants?: string; trip_id?: string | null; project_id?: string | null }) {
     const response = await this.api.put<ApiResponse<any>>(`/visits/${visitId}`, data);
     return response.data;
   }
 
-  async getVisits(filters?: { client_id?: string; user_id?: string; status?: string }) {
+  async getVisits(filters?: { client_id?: string; user_id?: string; status?: string; trip_id?: string }) {
     const response = await this.cachedGet<ApiResponse<any>>('/visits', { params: filters });
     return response.data;
   }
@@ -2089,6 +2091,38 @@ class ApiService {
 
   async deleteTrip(id: string) {
     const response = await this.api.delete<ApiResponse<any>>(`/trips/${id}`);
+    return response.data;
+  }
+
+  /** Meetings (visits) filed in a trip */
+  async getTripVisits(id: string) {
+    const response = await this.api.get<ApiResponse<any[]>>(`/trips/${id}/visits`);
+    return response.data;
+  }
+  async getTripAttachments(id: string) {
+    const response = await this.api.get<ApiResponse<any[]>>(`/trips/${id}/attachments`);
+    return response.data;
+  }
+  async uploadTripAttachment(id: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await this.api.post<ApiResponse<any>>(`/trips/${id}/attachments`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  }
+  async getTripAttachmentUrl(id: string, attachmentId: string): Promise<string | undefined> {
+    const response = await this.api.get<ApiResponse<any>>(`/trips/${id}/attachments/${attachmentId}/download`);
+    return response.data?.data?.url;
+  }
+  async deleteTripAttachment(id: string, attachmentId: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/trips/${id}/attachments/${attachmentId}`);
+    return response.data;
+  }
+
+  /** Change history: of one record, or of everything linked to a client */
+  async getChanges(params: { entity_type?: string; entity_id?: string; client_id?: string; limit?: number }) {
+    const response = await this.api.get<ApiResponse<any[]>>('/changes', { params });
     return response.data;
   }
 

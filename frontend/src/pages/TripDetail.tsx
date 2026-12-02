@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { TripPdfUpload } from '../components/TripPdfUpload';
 import { exportTripPdf } from '../utils/exportTripPdf';
 import { exportTripExcel } from '../utils/exportTripExcel';
+import { TripMeetingsPanel } from '../components/TripMeetingsPanel';
 import '../styles/TripDetail.css';
 
 // ---- Types ----
@@ -58,6 +59,7 @@ interface Trip {
   endDate: string;
   destination?: string;
   notes?: string;
+  participants?: string | null;
   days: TravelDay[];
   hotels: TripHotel[];
 }
@@ -200,7 +202,7 @@ export const TripDetail: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const pendingTripRef = useRef<Trip | null>(null);
   const savingInFlightRef = useRef(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'list' | 'report'>('list');
+  const [activeTab, setActiveTab] = useState<'overview' | 'list' | 'report' | 'meetings'>('list');
   const [expandedDays, setExpandedDays] = useState<Set<string>>(new Set());
   const [allExpanded, setAllExpanded] = useState(false);
   const [highlightDayId, setHighlightDayId] = useState<string | null>(null);
@@ -234,7 +236,7 @@ export const TripDetail: React.FC = () => {
   const [editingHotel, setEditingHotel] = useState<TripHotel | null>(null);
 
   // Forms
-  const [tripForm, setTripForm] = useState({ name: '', destination: '', startDate: '', endDate: '', notes: '' });
+  const [tripForm, setTripForm] = useState({ name: '', destination: '', startDate: '', endDate: '', notes: '', participants: '' });
   const [dayForm, setDayForm] = useState({ date: '', dateTo: '', location: '', notes: '' });
   const [dayMultiMode, setDayMultiMode] = useState(false);
   const [aptForm, setAptForm] = useState({ time: '', endTime: '', client: '', status: 'programmato', notes: '', allDay: false, endDate: '', targetDayId: '', period: '' as string, aptType: 'cliente' as string, timingMode: 'orario' as string });
@@ -607,6 +609,7 @@ export const TripDetail: React.FC = () => {
       await (apiService as any).updateTrip(trip.id, {
         name: tripForm.name, destination: tripForm.destination,
         startDate: tripForm.startDate, endDate: tripForm.endDate, notes: tripForm.notes,
+        participants: tripForm.participants,
       });
     } catch (e) { console.error(e); }
     setShowEditTripModal(false);
@@ -671,7 +674,7 @@ export const TripDetail: React.FC = () => {
               )}
             </div>
             <button className="td-icon-btn" title="Modifica" onClick={() => {
-              setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '' });
+              setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '', participants: trip.participants || '' });
               setShowEditTripModal(true);
             }}>✏</button>
             <button className="td-icon-btn danger" title="Elimina" onClick={deleteTrip}>🗑</button>
@@ -689,6 +692,9 @@ export const TripDetail: React.FC = () => {
             </button>
             <button className={`td-tab${activeTab === 'report' ? ' active' : ''}`} onClick={() => setActiveTab('report')}>
               📋 Report
+            </button>
+            <button className={`td-tab${activeTab === 'meetings' ? ' active' : ''}`} onClick={() => setActiveTab('meetings')}>
+              🤝 Incontri
             </button>
           </div>
           {activeTab === 'list' && (
@@ -724,6 +730,14 @@ export const TripDetail: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* ===== INCONTRI ===== */}
+      {activeTab === 'meetings' && (
+        <TripMeetingsPanel trip={trip} onEditParticipants={() => {
+          setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '', participants: trip.participants || '' });
+          setShowEditTripModal(true);
+        }} />
+      )}
 
       {/* ===== PANORAMICA ===== */}
       {activeTab === 'overview' && (
@@ -952,7 +966,7 @@ export const TripDetail: React.FC = () => {
                             title="Crea visita e segna come Fatto/Report"
                             onClick={() => {
                               updateAptStatus(day.id, item.a!.id, 'fatto_report');
-                              navigate(`/visits/new?client=${encodeURIComponent(item.a!.client)}&date=${day.date}`);
+                              navigate(`/visits/new?client=${encodeURIComponent(item.a!.client)}&date=${day.date}&trip=${trip.id}&returnTo=${encodeURIComponent(`/trips/${trip.id}`)}`);
                             }}
                           >+ Visita</button>
                         )}
@@ -1254,6 +1268,10 @@ export const TripDetail: React.FC = () => {
                 <label>Data fine</label>
                 <input type="date" value={tripForm.endDate} onChange={e => setTripForm(f => ({ ...f, endDate: e.target.value }))} />
               </div>
+            </div>
+            <div className="form-group">
+              <label>Partecipanti</label>
+              <textarea rows={2} placeholder="Chi viaggia (colleghi, persone delle aziende…)" value={tripForm.participants} onChange={e => setTripForm(f => ({ ...f, participants: e.target.value }))} />
             </div>
             <div className="form-group">
               <label>Note</label>

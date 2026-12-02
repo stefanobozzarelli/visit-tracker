@@ -28,6 +28,10 @@ export class Trip {
   @Column({ nullable: true, type: 'text' })
   notes: string;
 
+  /** Who travels (colleagues, supplier people…) */
+  @Column({ nullable: true, type: 'text' })
+  participants: string | null;
+
   @Column({ type: 'jsonb', default: '[]' })
   days: any[];
 

@@ -1,0 +1,21 @@
+/* "Storico modifiche" panel (client card, meeting, project, offer, trip) */
+.chg-panel { margin: 1.25rem 0; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-white); }
+.chg-toggle { width: 100%; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; padding: 0.7rem 1rem; background: none; border: none; cursor: pointer; font-family: inherit; text-align: left; color: var(--color-text-primary); }
+.chg-caret { width: 0.8rem; color: var(--color-text-tertiary); }
+.chg-title { font-weight: 600; font-size: 0.9rem; }
+.chg-last { font-size: 0.75rem; color: var(--color-text-tertiary); }
+.chg-body { border-top: 1px solid var(--color-border); padding: 0.5rem 1rem 0.8rem; }
+.chg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.chg-row { display: flex; gap: 0.8rem; font-size: 0.8rem; line-height: 1.4; color: var(--color-text-secondary); }
+.chg-when { flex-shrink: 0; width: 7.8rem; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.chg-what { min-width: 0; overflow-wrap: anywhere; }
+.chg-what strong { color: var(--color-text-primary); font-weight: 600; }
+.chg-what a { color: var(--color-info); text-decoration: none; }
+.chg-what a:hover { text-decoration: underline; }
+.chg-fields, .chg-count { color: var(--color-text-tertiary); }
+.chg-empty { font-size: 0.8rem; color: var(--color-text-tertiary); padding: 0.3rem 0; }
+.chg-error { font-size: 0.8rem; color: var(--color-error); margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+  .chg-row { flex-direction: column; gap: 0; }
+  .chg-when { width: auto; }
+}

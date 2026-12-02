@@ -10,6 +10,7 @@ import { openEmailWithPdf } from '../utils/openEmailWithPdf';
 import '../styles/CrudPages.css';
 import '../styles/VisitForms.css';
 import { fmtNum } from '../utils/numberFormat';
+import { ChangeHistory } from '../components/ChangeHistory';
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
@@ -391,6 +392,18 @@ export const VisitDetail: React.FC = () => {
               {visit.meeting_type === 'call' ? '\uD83D\uDCDE Call' : visit.meeting_type === 'video_call' ? '\uD83D\uDCF9 Video Call' : '\uD83C\uDFE2 In Person'}
             </p>
           </div>
+          {(visit as any).trip && (
+            <div>
+              <label className="vx-label">Viaggio</label>
+              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/trips/${(visit as any).trip.id}`} onClick={e => { e.preventDefault(); navigate(`/trips/${(visit as any).trip.id}`); }}>{(visit as any).trip.name || 'Viaggio'}{(visit as any).trip.destination ? ` · ${(visit as any).trip.destination}` : ''}</a></p>
+            </div>
+          )}
+          {(visit as any).project && (
+            <div>
+              <label className="vx-label">Progetto</label>
+              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/projects/${(visit as any).project.id}`} onClick={e => { e.preventDefault(); navigate(`/projects/${(visit as any).project.id}`); }}>{(visit as any).project.project_code ? `${(visit as any).project.project_code} · ` : ''}{(visit as any).project.project_name || `Progetto #${(visit as any).project.project_number}`}</a></p>
+            </div>
+          )}
           {visit.participants && (
             <div>
               <label className="vx-label">Meeting Participants</label>
@@ -766,6 +779,8 @@ export const VisitDetail: React.FC = () => {
           Edit
         </button>
       </div>
+
+      {id && <ChangeHistory entityType="visits" entityId={id} />}
     </div>
   );
 };

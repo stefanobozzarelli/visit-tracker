@@ -148,6 +148,8 @@
 .cs-chip.active { background: var(--color-info); border-color: var(--color-info); color: #fff; }
 .cs-subhead { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
 .cs-subhead:first-child { margin-top: 0; }
+.cs-inline-link { background: none; border: none; padding: 0; font: inherit; color: var(--color-info); cursor: pointer; }
+.cs-inline-link:hover { text-decoration: underline; }
 .cs-lines { overflow-x: auto; padding: 0.25rem 0 0.75rem; }
 .cs-lines table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
 .cs-lines th, .cs-lines td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
