@@ -6,6 +6,7 @@ import '../styles/OfferForm.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ArticlePicker } from '../components/ArticlePicker';
 import { tr } from '../i18n';
+import { offerItemPriceType, PriceTypeSelect } from '../utils/priceTypes';
 
 export const OfferItemForm: React.FC = () => {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export const OfferItemForm: React.FC = () => {
     quantita: '1',
     total_amount: 0,
     data: '',
-    tipo_offerta: 'retail' as 'progetto' | 'retail',
+    tipo_offerta: 'retail' as string, // same kinds of price as the invoice lines
     promozionale: false,
     numero_progetto: '',
     progetto_nome: '',
@@ -102,8 +103,8 @@ export const OfferItemForm: React.FC = () => {
               quantita: String(item.quantita || 1),
               total_amount: item.total_amount || 0,
               data: item.data ? new Date(item.data).toISOString().split('T')[0] : '',
-              tipo_offerta: item.tipo_offerta || 'retail',
-              promozionale: !!item.promozionale,
+              tipo_offerta: offerItemPriceType(item as any),
+              promozionale: offerItemPriceType(item as any) === 'promozionale',
               numero_progetto: item.numero_progetto || '',
               progetto_nome: item.progetto_nome || '',
               fase_progetto: item.fase_progetto || '',
@@ -275,31 +276,16 @@ export const OfferItemForm: React.FC = () => {
           </div>
         </div>
 
-        {/* Row 4: Data, Tipo Offerta, Promozionale */}
+        {/* Row 4: Data, Tipo di prezzo */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
             <label>{tr('Data')}</label>
             <input type="date" name="data" value={formData.data} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>{tr('Tipo Offerta')}</label>
-            <select name="tipo_offerta" value={formData.tipo_offerta} onChange={handleChange} disabled={isLoading}>
-              <option value="retail">{tr('Retail')}</option>
-              <option value="progetto">{tr('Progetto')}</option>
-            </select>
-          </div>
-          <div className="ofrf-form-group">
-            <label>{tr('Promozionale')}</label>
-            <div style={{ paddingTop: '0.375rem' }}>
-              <input
-                type="checkbox"
-                name="promozionale"
-                checked={formData.promozionale}
-                onChange={handleChange}
-                disabled={isLoading}
-                style={{ width: 'auto', cursor: 'pointer' }}
-              />
-            </div>
+            <label>{tr('Tipo di prezzo')}</label>
+            <PriceTypeSelect value={formData.tipo_offerta} disabled={isLoading}
+              onChange={v => setFormData(prev => ({ ...prev, tipo_offerta: v, promozionale: v === 'promozionale' }))} />
           </div>
         </div>
 

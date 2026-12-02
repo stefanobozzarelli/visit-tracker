@@ -85,6 +85,11 @@ export class CustomerPriceItem {
   @Column({ type: 'varchar', nullable: true })
   offer_type: string | null;
 
+  // Kind of price, as on the invoice lines: retail | progetto | promozionale | da_verificare.
+  // Empty on rows imported before it existed: then it is read from offer_type, else "da verificare".
+  @Column({ type: 'varchar', nullable: true })
+  price_type: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   project_name: string | null;
 

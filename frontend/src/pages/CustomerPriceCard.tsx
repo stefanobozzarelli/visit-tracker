@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
 import { tr } from '../i18n';
+import { PriceTypeBadge, PriceTypeSelect, offerItemPriceType } from '../utils/priceTypes';
 
 /* ========================================
    PREZZI CLIENTI — the card of one client, the same for every client:
@@ -20,7 +22,8 @@ type Tab = 'summary' | 'current' | 'purchase' | 'net_price' | 'offer' | 'cited' 
 const PRIORITY = (r: any) => (r.kind === 'purchase' || r.kind === 'invoice' ? 4
   : r.kind === 'offer' ? (/^QUOTAZ/i.test(r.price_source || '') ? 2 : 3) : 1);
 
-const articleKey = (r: any) => [supplierOf(r), r.series, r.article, r.finish, r.size, r.thickness].map(v => String(v || '').toUpperCase().trim()).join('|');
+// The kind of price is part of the key: the same article can have a retail and a project price
+const articleKey = (r: any) => [supplierOf(r), r.series, r.article, r.finish, r.size, r.thickness, r.price_type].map(v => String(v || '').toUpperCase().trim()).join('|');
 
 interface CurrentPrice { key: string; current: any; others: any[]; conflict: boolean }
 
@@ -80,12 +83,15 @@ const matches = (r: any, words: string[]) => {
 
 export const CustomerPriceCard: React.FC = () => {
   const { clientId } = useParams<{ clientId: string }>();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [card, setCard] = useState<Card | null>(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('summary');
   const [noteKind, setNoteKind] = useState('');
   const [filter, setFilter] = useState('');
+  // Only the rows whose kind of price is still to be checked
+  const [onlyToVerify, setOnlyToVerify] = useState(false);
   const [supplier, setSupplier] = useState('');
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
   const [editing, setEditing] = useState<any | null>(null);       // row being edited / created
@@ -132,9 +138,51 @@ export const CustomerPriceCard: React.FC = () => {
       id: `inv:${g.key}`, kind: 'invoice', company_name: g.company_name, series: null, article: g.description,
       article_code: g.article_code, finish: null, size: null, thickness: null, price: g.price, min_price: g.min_price,
       max_price: g.max_price, unit: g.unit, date: g.date, quantities: g.quantities, history: g.history,
+      price_type: g.price_type, promo_name: g.promo_name,
     }));
     return [...inv, ...excel];
   }, [card]);
+
+  // Client price list from the invoices.
+  // Retail: one list price per article, changed only when confirmed (first and last invoice at that price).
+  const retailList = useMemo(() => (card?.invoice_purchases || [])
+    .filter(g => g.price_type === 'retail' && g.list)
+    .map(g => ({
+      id: `list:${g.key}`, key: g.key, article_key: g.article_key, company_id: g.company_id, company_name: g.company_name,
+      article: g.description, article_code: g.article_code, unit: g.unit, price_type: 'retail', list: g.list,
+      price: g.list.price, date: g.list.last_date,
+      supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null, list_name: g.list_name,
+    })), [card]);
+  // Project, promotional and special prices (and those still to check): every invoice, each with its date
+  const specialLines = useMemo(() => (card?.invoice_purchases || [])
+    .filter(g => g.price_type !== 'retail')
+    .flatMap(g => (g.history || []).filter((h: any) => h.price != null).map((h: any, n: number) => ({
+      id: `sp:${g.key}:${n}`, company_name: g.company_name, article: g.description, article_code: g.article_code, unit: g.unit,
+      price_type: g.price_type, promo_name: g.promo_name, price: h.price, date: h.date, quantity: h.quantity,
+      invoice_id: h.invoice_id, invoice_number: h.invoice_number,
+      supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null,
+    })))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '')), [card]);
+  const pendingCount = retailList.filter(r => r.list.pending).length;
+
+  // Opens the invoice a price comes from (only for who can see Amministrazione)
+  const canSeeInvoices = user?.role === 'master_admin' || user?.role === 'manager' || (user?.role === 'admin' && (user as any)?.can_view_revenue);
+  const InvoiceLink: React.FC<{ id?: string | null; children: React.ReactNode; title?: string }> = ({ id, children, title }) =>
+    id && canSeeInvoices
+      ? <button className="cp-linkbtn" title={title || tr('Apri la fattura')} onClick={() => navigate(`/amministrazione/fatturato?invoice=${id}`)}>{children}</button>
+      : <>{children}</>;
+
+  const confirmListPrice = async (r: any) => {
+    const p = r.list.pending;
+    await apiService.confirmCustomerListPrice(clientId!, { company_id: r.company_id, article_key: r.article_key, price: p.price, date: p.date, invoice_id: p.invoice_id, invoice_number: p.invoice_number });
+    load();
+  };
+  const ignoreListPrice = async (r: any) => {
+    await apiService.ignoreCustomerListPrice(clientId!, { company_id: r.company_id, article_key: r.article_key, until: r.list.pending?.date });
+    load();
+  };
+  const discountOf = (price: any, supplierPrice: number | null) =>
+    supplierPrice && price != null ? `${fmtNum(Math.round((1 - Number(price) / supplierPrice) * 1000) / 10)}%` : '';
 
   const byKind = useMemo(() => ({
     purchase: purchases,
@@ -157,15 +205,18 @@ export const CustomerPriceCard: React.FC = () => {
   const shownOffers = useMemo(() => appOffers
     .filter(o => (!supplier || o.company?.name === supplier) && matches({
       company_name: o.company?.name, project_name: [o.project?.project_name, ...(o.items || []).map((i: any) => i.progetto_nome)].filter(Boolean).join(' '), notes: [o.notes, ...(o.items || []).map((i: any) => [i.serie, i.articolo, i.finitura, i.formato, i.progetto_nome].filter(Boolean).join(' '))].filter(Boolean).join(' '),
-    }, words))
-    .sort((a, b) => String(b.offer_date || '').localeCompare(String(a.offer_date || ''))), [appOffers, supplier, words]);
+    }, words) && (!onlyToVerify || (o.items || []).some((i: any) => offerItemPriceType(i) === 'da_verificare')))
+    .sort((a, b) => String(b.offer_date || '').localeCompare(String(a.offer_date || ''))), [appOffers, supplier, words, onlyToVerify]);
   const shownProjects = useMemo(() => appProjects
     .filter(p => (!supplier || p.supplier?.name === supplier) && matches({
       company_name: p.supplier?.name, project_name: [p.project_name, p.project_code, p.item].filter(Boolean).join(' '), notes: p.note,
     }, words))
     .sort((a, b) => String(b.registration_date || b.created_at || '').localeCompare(String(a.registration_date || a.created_at || ''))), [appProjects, supplier, words]);
 
-  const visible = (rows: any[]) => rows.filter(r => (!supplier || supplierOf(r) === supplier) && matches(r, words));
+  const toVerifyCount = useMemo(() => [...byKind.purchase, ...byKind.net_price, ...byKind.offer, ...byKind.cited]
+    .filter(r => r.price_type === 'da_verificare').length, [byKind]);
+
+  const visible = (rows: any[]) => rows.filter(r => (!supplier || supplierOf(r) === supplier) && matches(r, words) && (!onlyToVerify || r.price_type === 'da_verificare'));
 
   const years = useMemo(() => {
     const y = new Set<string>();
@@ -213,7 +264,7 @@ export const CustomerPriceCard: React.FC = () => {
     { key: 'summary', label: 'Riepilogo', n: null },
     { key: 'current', label: 'Prezzi in vigore', n: current.length },
     { key: 'purchase', label: 'Acquistato', n: byKind.purchase.length },
-    { key: 'net_price', label: 'Listini', n: byKind.net_price.length },
+    { key: 'net_price', label: 'Listini', n: byKind.net_price.length + retailList.length + specialLines.length },
     { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length + appOffers.length + appProjects.length },
     { key: 'cited', label: 'Prezzi nei testi', n: byKind.cited.length },
     { key: 'notes', label: 'Relazioni e note', n: card.notes.length },
@@ -264,6 +315,10 @@ export const CustomerPriceCard: React.FC = () => {
             <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>{tr('Tutti')}</button>
             {suppliers.map(s => <button key={s} className={`cp-chip cp-chip-btn ${supplier === s ? 'active' : ''}`} onClick={() => setSupplier(supplier === s ? '' : s)}>{supplierLabel(s)}</button>)}
           </div>
+          <label className="cp-muted" style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+            <input type="checkbox" checked={onlyToVerify} onChange={e => setOnlyToVerify(e.target.checked)} style={{ width: 'auto' }} />
+            {tr('Solo prezzi da verificare')}{toVerifyCount > 0 && ` (${toVerifyCount})`}
+          </label>
         </div>
       )}
 
@@ -272,7 +327,7 @@ export const CustomerPriceCard: React.FC = () => {
       {tab === 'current' && (
         <>
           <p className="cp-muted cp-hint">{tr("Per ogni articolo il prezzo con la data più recente. A parità di data vale il fatturato, poi l'offerta, la quotazione e il listino. In giallo: stessa data con prezzi diversi, da verificare.")}</p>
-          <SupplierGroups rows={current.filter(c => (!supplier || supplierOf(c.current) === supplier) && matches(c.current, words)).map(c => ({ ...c.current, _cp: c }))} empty={tr('Nessun prezzo registrato.')} render={(rows) => (
+          <SupplierGroups rows={current.filter(c => (!supplier || supplierOf(c.current) === supplier) && matches(c.current, words) && (!onlyToVerify || c.current.price_type === 'da_verificare')).map(c => ({ ...c.current, _cp: c }))} empty={tr('Nessun prezzo registrato.')} render={(rows) => (
             <table className="cp-table cp-table-card">
               <thead>
                 <tr><th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Speciale')}</th><th>{tr('Data')}</th><th>{tr('Fonte')}</th><th>{tr('Dettagli')}</th><th>{tr('Storico')}</th></tr>
@@ -300,7 +355,7 @@ export const CustomerPriceCard: React.FC = () => {
               {rows.map(r => (
                 <tr key={r.id}>
                   <td className="cp-strong">{r.series || '—'}</td>
-                  <td>{r.article || '—'}{r.kind === 'invoice' ? <div className="cp-muted">{r.article_code ? `${r.article_code} · ` : ''}<SourceBadge kind="invoice" /></div> : r.article_code && <div className="cp-muted">{r.article_code}</div>}</td>
+                  <td>{r.article || '—'}{r.kind === 'invoice' ? <div className="cp-muted">{r.article_code ? `${r.article_code} · ` : ''}<SourceBadge kind="invoice" /></div> : r.article_code && <div className="cp-muted">{r.article_code}</div>}<div><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></div></td>
                   <td>{r.finish || '—'}</td>
                   <td className="nowrap">{r.size || '—'}</td>
                   <td className="nowrap">{r.thickness || '—'}</td>
@@ -321,6 +376,74 @@ export const CustomerPriceCard: React.FC = () => {
       )}
 
       {tab === 'net_price' && (
+        <>
+          <h3 className="cp-block-title">{tr('Listino retail del cliente')}{pendingCount > 0 && <span className="cp-badge cp-badge-offer" style={{ marginLeft: 8 }}>{tr('{n} prezzi da confermare', { n: pendingCount })}</span>}</h3>
+          <p className="cp-muted cp-hint">{tr('Il prezzo di listino resta fermo: se una fattura ha un prezzo retail diverso, va confermato. Clic sul prezzo per aprire la fattura.')}</p>
+          <SupplierGroups rows={visible(retailList)} empty={tr('Nessun prezzo retail fatturato.')} render={(rows) => (
+            <table className="cp-table cp-table-card">
+              <thead>
+                <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th>{tr('Primo fatturato')}</th><th>{tr('Ultimo fatturato')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Nuovo prezzo da confermare')}</th></tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.id} className={r.list.pending ? 'cp-conflict' : ''}>
+                    <td className="nowrap">{r.article_code || '—'}</td>
+                    <td className="cp-strong">{r.article || '—'}</td>
+                    <td className="num cp-price-strong"><InvoiceLink id={r.list.invoice_id}>{fmtPrice(r.list.price)}</InvoiceLink></td>
+                    <td className="nowrap">{fmtDate(r.list.first_date)}</td>
+                    <td className="nowrap"><InvoiceLink id={r.list.last_invoice_id}>{fmtDate(r.list.last_date)}</InvoiceLink>{r.list.last_invoice_number && <div className="cp-muted">{tr('n. {n}', { n: r.list.last_invoice_number })}</div>}</td>
+                    <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}{r.list_name && <div className="cp-muted">{r.list_name}</div>}</td>
+                    <td className="num">{discountOf(r.list.price, r.supplier_price)}</td>
+                    <td>
+                      {r.list.pending ? (
+                        <>
+                          <InvoiceLink id={r.list.pending.invoice_id}><strong>{fmtPrice(r.list.pending.price)}</strong></InvoiceLink>
+                          <span className="cp-muted"> · {fmtDate(r.list.pending.date)}{r.list.pending.invoice_number ? ` · ${tr('n. {n}', { n: r.list.pending.invoice_number })}` : ''}</span>
+                          {canEdit && (
+                            <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                              <button className="cp-btn cp-btn-primary" onClick={() => confirmListPrice(r)}>{tr('Conferma')}</button>
+                              <button className="cp-btn" onClick={() => ignoreListPrice(r)}>{tr('Ignora')}</button>
+                            </div>
+                          )}
+                        </>
+                      ) : <span className="cp-muted">—</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )} />
+
+          <h3 className="cp-block-title">{tr('Prezzi progetto, promozionali e speciali')}</h3>
+          <p className="cp-muted cp-hint">{tr('Tutti i prezzi fatturati, uno per fattura. Clic sul prezzo per aprire la fattura.')}</p>
+          <SupplierGroups rows={visible(specialLines)} empty={tr('Nessun prezzo progetto o speciale fatturato.')} render={(rows) => (
+            <table className="cp-table cp-table-card">
+              <thead>
+                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Quantità')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.id}>
+                    <td className="nowrap">{fmtDate(r.date)}</td>
+                    <td className="nowrap">{r.article_code || '—'}</td>
+                    <td className="cp-strong">{r.article || '—'}</td>
+                    <td><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></td>
+                    <td className="num cp-price-strong"><InvoiceLink id={r.invoice_id}>{fmtPrice(r.price)}</InvoiceLink></td>
+                    <td className="num nowrap">{r.quantity ? `${fmtNum(r.quantity)} ${r.unit || ''}` : ''}</td>
+                    <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}</td>
+                    <td className="num">{discountOf(r.price, r.supplier_price)}</td>
+                    <td className="nowrap"><InvoiceLink id={r.invoice_id}>{r.invoice_number ? tr('n. {n}', { n: r.invoice_number }) : '—'}</InvoiceLink></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )} />
+
+          {byKind.net_price.length > 0 && <h3 className="cp-block-title">{tr('Dagli Excel caricati')}</h3>}
+        </>
+      )}
+
+      {tab === 'net_price' && byKind.net_price.length > 0 && (
         <SupplierGroups rows={visible(byKind.net_price)} empty={tr('Nessun listino netto per questo cliente.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
@@ -330,7 +453,7 @@ export const CustomerPriceCard: React.FC = () => {
               {rows.map(r => (
                 <tr key={r.id}>
                   <td className="cp-strong">{r.series || '—'}</td>
-                  <td>{r.article || '—'}</td>
+                  <td>{r.article || '—'}<div><PriceTypeBadge type={r.price_type} /></div></td>
                   <td>{r.finish || '—'}</td>
                   <td className="nowrap">{r.size || '—'}</td>
                   <td className="nowrap">{r.thickness || '—'}</td>
@@ -364,7 +487,8 @@ export const CustomerPriceCard: React.FC = () => {
                         <tr key={o.id} onClick={() => navigate(`/offers/${o.id}`)}>
                           <td className="nowrap">{fmtDate(String(o.offer_date || '').slice(0, 10))}</td>
                           <td className="cp-strong">{o.company?.name || '—'}</td>
-                          <td className="cp-wrap">{items.length ? `${items.slice(0, 3).join(', ')}${items.length > 3 ? ` +${items.length - 3}` : ''}` : <span className="cp-muted">—</span>}</td>
+                          <td className="cp-wrap">{items.length ? `${items.slice(0, 3).join(', ')}${items.length > 3 ? ` +${items.length - 3}` : ''}` : <span className="cp-muted">—</span>}
+                            <div>{[...new Set((o.items || []).map((i: any) => offerItemPriceType(i)))].map(t => <PriceTypeBadge key={t as string} type={t as string} style={{ marginRight: 4 }} />)}</div></td>
                           <td>{o.project?.project_name || (o.items || []).map((i: any) => i.progetto_nome).find(Boolean) || '—'}</td>
                           <td><span className={`cp-badge cp-status-${o.status}`}>{OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status}</span></td>
                           <td className="nowrap">{fmtDate(String(o.valid_until || '').slice(0, 10))}</td>
@@ -421,7 +545,7 @@ export const CustomerPriceCard: React.FC = () => {
                   <td className="num cp-price-strong">{fmtPrice(r.price)}{r.project_price != null && <div className="cp-muted">{tr('speciale {price}', { price: fmtPrice(r.project_price) })}</div>}</td>
                   <td className="nowrap">{r.quantity_text || '—'}</td>
                   <td className="num">{r.total_amount != null ? fmtPrice(r.total_amount) : '—'}</td>
-                  <td>{r.offer_type ? <span className={`cp-badge ${/progett/i.test(r.offer_type) ? 'cp-badge-project' : 'cp-badge-retail'}`}>{r.offer_type}</span> : '—'}{/^QUOTAZ/i.test(r.price_source || '') && <div className="cp-muted">{tr('quotazione')}</div>}</td>
+                  <td><PriceTypeBadge type={r.price_type} />{/^QUOTAZ/i.test(r.price_source || '') && <div className="cp-muted">{tr('quotazione')}</div>}</td>
                   <td>{r.project_name || '—'}{(r.project_number || r.project_phase) && <div className="cp-muted">{[r.project_number && tr('n. {n}', { n: r.project_number }), r.project_phase].filter(Boolean).join(' · ')}</div>}</td>
                   <td className="nowrap">{fmtDate(r.delivery_date)}</td>
                   <td className="cp-wrap">{r.notes || ''}</td>
@@ -668,7 +792,7 @@ const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
         <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
         <td className="num">{r.project_price != null ? fmtPrice(r.project_price) : ''}</td>
         <td className="nowrap">{fmtDate(r.date)}</td>
-        <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
+        <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span><div><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></div></td>
         <td className="cp-wrap">{details}{r.notes && <div className="cp-muted cp-note-inline" title={r.notes}>{r.notes}</div>}</td>
         <td className="nowrap">{cp.others.length ? <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? tr('Chiudi') : cp.others.length === 1 ? tr('1 altro') : tr('{n} altri', { n: cp.others.length })}</button> : <span className="cp-muted">—</span>}</td>
       </tr>
@@ -678,7 +802,7 @@ const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
           <td className="num">{fmtPrice(o.price)}</td>
           <td className="num">{o.project_price != null ? fmtPrice(o.project_price) : ''}</td>
           <td className="nowrap">{fmtDate(o.date)}</td>
-          <td><span className={`cp-badge cp-badge-${o.kind}`}>{sourceLabel(o)}</span></td>
+          <td><span className={`cp-badge cp-badge-${o.kind}`}>{sourceLabel(o)}</span> <PriceTypeBadge type={o.price_type} promo={o.promo_name} /></td>
           <td className="cp-wrap cp-muted" colSpan={2}>{[o.offer_type, o.project_name, o.quantity_text, o.notes].filter(Boolean).join(' · ')}</td>
         </tr>
       ))}
@@ -746,7 +870,8 @@ const Field: React.FC<{ label: string; children: React.ReactNode; wide?: boolean
 );
 
 const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]; clientId: string; onClose: () => void; onSaved: () => void }> = ({ item, companies, clientId, onClose, onSaved }) => {
-  const [f, setF] = useState<any>({ ...item, quantities: { ...(item.quantities || {}) } });
+  // A row written by hand is "Standard retail" unless chosen otherwise
+  const [f, setF] = useState<any>({ price_type: 'retail', ...item, quantities: { ...(item.quantities || {}) } });
   const [newYear, setNewYear] = useState(String(new Date().getFullYear()));
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
@@ -757,7 +882,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
     try {
       const body: any = {};
       for (const k of ['kind', 'company_id', 'series', 'article', 'finish', 'size', 'thickness', 'article_code', 'price_source', 'price', 'project_price', 'unit', 'date',
-        'quantities', 'quantity_text', 'total_amount', 'offer_type', 'project_name', 'project_number', 'project_phase', 'delivery_date', 'notes']) {
+        'quantities', 'quantity_text', 'total_amount', 'offer_type', 'price_type', 'project_name', 'project_number', 'project_phase', 'delivery_date', 'notes']) {
         if (f[k] !== undefined) body[k] = f[k];
       }
       if (!f.company_id && f.supplier_name && !item.id) body.supplier_name = f.supplier_name;
@@ -795,6 +920,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
         <Field label={tr('Codice articolo')}><input value={f.article_code || ''} onChange={set('article_code')} /></Field>
         <Field label={tr('Unità')}><input value={f.unit || ''} onChange={set('unit')} placeholder="m2" /></Field>
         <Field label={tr('Prezzo €')}><input inputMode="decimal" value={f.price ?? ''} onChange={set('price')} /></Field>
+        <Field label={tr('Tipo di prezzo')}><PriceTypeSelect value={f.price_type || ''} onChange={v => setF({ ...f, price_type: v })} /></Field>
         <Field label={tr('Prezzo speciale / progetto €')}><input inputMode="decimal" value={f.project_price ?? ''} onChange={set('project_price')} /></Field>
         <Field label={f.kind === 'purchase' ? tr('Data ultimo prezzo') : tr('Data')}><input type="date" value={f.date || ''} onChange={set('date')} /></Field>
 
@@ -825,7 +951,6 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
             </Field>
             <Field label={tr('Quantità')}><input value={f.quantity_text || ''} onChange={set('quantity_text')} placeholder="8000 m2" /></Field>
             <Field label={tr('Totale €')}><input inputMode="decimal" value={f.total_amount ?? ''} onChange={set('total_amount')} /></Field>
-            <Field label={tr('Tipo offerta')}><input value={f.offer_type || ''} onChange={set('offer_type')} placeholder={tr('Retail / Progetto')} /></Field>
             <Field label={tr('Progetto')}><input value={f.project_name || ''} onChange={set('project_name')} /></Field>
             <Field label={tr('N. progetto')}><input value={f.project_number || ''} onChange={set('project_number')} /></Field>
             <Field label={tr('Fase')}><input value={f.project_phase || ''} onChange={set('project_phase')} /></Field>

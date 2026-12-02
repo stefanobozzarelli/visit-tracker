@@ -1,3 +1,4 @@
+import { isPriceType } from '../utils/priceTypes';
 import { AppDataSource } from '../config/database';
 import { Invoice, InvoiceStatus } from '../entities/Invoice';
 import { InvoiceLineItem } from '../entities/InvoiceLineItem';
@@ -51,7 +52,6 @@ function goodsTotal(items: { line_total: any; is_down_payment?: boolean }[]): nu
   return items.filter(i => !i.is_down_payment).reduce((sum, i) => sum + Number(i.line_total || 0), 0);
 }
 
-const PRICE_TYPES = ['retail', 'progetto', 'promozionale', 'da_verificare'];
 /** Only editable line fields; empty references become null, unknown price types are refused. */
 function cleanLine(data: any): Partial<InvoiceLineItem> {
   const { id, invoice_id, article, invoice, created_at, line_number, ...rest } = data || {};
@@ -59,7 +59,7 @@ function cleanLine(data: any): Partial<InvoiceLineItem> {
     if (rest[k] === '') rest[k] = null;
   }
   if (rest.is_down_payment !== undefined) rest.is_down_payment = !!rest.is_down_payment;
-  if (rest.price_type && !PRICE_TYPES.includes(rest.price_type)) throw new Error('Tipo di prezzo non valido');
+  if (rest.price_type && !isPriceType(rest.price_type)) throw new Error('Tipo di prezzo non valido');
   if (rest.price_type && rest.price_type !== 'progetto' && rest.project_id === undefined) rest.project_id = null;
   if (rest.price_type && rest.price_type !== 'promozionale' && rest.promo_name === undefined) rest.promo_name = null;
   return rest;
@@ -75,7 +75,8 @@ export class InvoiceService {
     file: Express.Multer.File,
     companyId: string,
     clientId: string | null,
-    userId: string
+    userId: string,
+    priceType?: string | null,
   ): Promise<Invoice> {
     // The same PDF for the same supplier is refused before anything is stored
     const fileHash = createHash('sha256').update(file.buffer).digest('hex');
@@ -107,6 +108,7 @@ export class InvoiceService {
       file_size: file.size,
       file_hash: fileHash,
       uploaded_by_user_id: userId,
+      price_type: isPriceType(priceType) ? priceType : 'retail',
     });
     await this.invoiceRepo.save(invoice);
 
@@ -308,6 +310,7 @@ CRITICAL — how to identify quantity and unit_price:
     status?: string;
     start_date?: string;
     end_date?: string;
+    to_verify?: boolean;
     page?: number;
     limit?: number;
   } = {}): Promise<{ invoices: Invoice[]; total: number }> {
@@ -322,6 +325,11 @@ CRITICAL — how to identify quantity and unit_price:
     if (filters.status) qb.andWhere('inv.status = :status', { status: filters.status });
     if (filters.start_date) qb.andWhere('inv.invoice_date >= :startDate', { startDate: filters.start_date });
     if (filters.end_date) qb.andWhere('inv.invoice_date <= :endDate', { endDate: filters.end_date });
+    // Invoices with at least one line whose kind of price is still to be checked
+    if (filters.to_verify) {
+      qb.andWhere(`EXISTS (SELECT 1 FROM invoice_line_items tv WHERE tv.invoice_id = inv.id AND tv.is_down_payment = false
+        AND COALESCE(tv.price_type, inv.price_type, 'da_verificare') = 'da_verificare')`);
+    }
 
     qb.orderBy('inv.created_at', 'DESC');
 
@@ -566,7 +574,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
   }
 
   /** Invoice entered by hand (no PDF): header now, rows added afterwards. */
-  async createManual(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string | null; notes?: string | null }, userId: string): Promise<Invoice> {
+  async createManual(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string | null; notes?: string | null; price_type?: string | null }, userId: string): Promise<Invoice> {
     const number = String(data.invoice_number || '').trim();
     if (!number) throw Object.assign(new Error('Indica il numero della fattura'), { status: 400 });
     const twin = await this.findSameNumber(data.company_id, number, data.invoice_date || null);
@@ -583,6 +591,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
       invoice_date: (data.invoice_date || null) as any,
       currency: (data.currency || 'EUR').toUpperCase(),
       notes: data.notes || undefined,
+      price_type: isPriceType(data.price_type) ? data.price_type : 'retail',
       total_amount: 0,
       status: InvoiceStatus.PROCESSED,
       s3_key: '',
@@ -716,6 +725,12 @@ Return ONLY valid JSON:
       const commService = new CommissionService();
       await commService.calculateInvoiceCommission(invoiceId);
     } catch (e) { /* ignore */ }
+  }
+
+  /** Kind of price of the whole invoice: the lines without their own type follow it. */
+  async updateInvoicePriceType(invoiceId: string, priceType: string | null): Promise<void> {
+    if (priceType && !isPriceType(priceType)) throw Object.assign(new Error('Tipo di prezzo non valido'), { status: 400 });
+    await this.invoiceRepo.update(invoiceId, { price_type: priceType || null } as any);
   }
 
   async updateInvoiceTotal(invoiceId: string, total: number): Promise<void> {

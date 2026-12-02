@@ -10,6 +10,7 @@ import { LifecycleBadge } from '../utils/articleLifecycle';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { OfferVersionsPanel } from '../components/OfferVersionsPanel';
 import { tr } from '../i18n';
+import { offerItemPriceType, PriceTypeBadge } from '../utils/priceTypes';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -344,11 +345,8 @@ export const OfferDetail: React.FC = () => {
                     <td>{fmtNum(item.quantita || 0)}</td>
                     <td style={{ fontWeight: 600 }}>€ {fmtNum(item.total_amount || 0, { minimumFractionDigits: 2 })}</td>
                     <td>
-                      <span className={`off-item-tipo ${item.tipo_offerta}`}>
-                        {item.tipo_offerta === 'progetto' ? tr('Prog.') : tr('Retail')}
-                      </span>
-                      {item.promozionale && <span className="off-item-tag promo" style={{ marginLeft: '0.25rem' }} title={[(item as any).promo_name, (item as any).promo_from && tr('dal {d}', { d: formatDate((item as any).promo_from) }), (item as any).promo_to && tr('al {d}', { d: formatDate((item as any).promo_to) })].filter(Boolean).join(' ') || tr('Prezzo promozionale')}>P</span>}
-                      {item.promozionale && (item as any).promo_name && <div style={{ fontSize: '0.7rem', color: 'var(--color-text-tertiary)' }}>{(item as any).promo_name}</div>}
+                      <PriceTypeBadge type={offerItemPriceType(item)} />
+                      {item.promozionale && ((item as any).promo_name || (item as any).promo_from || (item as any).promo_to) && <div style={{ fontSize: '0.7rem', color: 'var(--color-text-tertiary)' }}>{[(item as any).promo_name, (item as any).promo_from && tr('dal {d}', { d: formatDate((item as any).promo_from) }), (item as any).promo_to && tr('al {d}', { d: formatDate((item as any).promo_to) })].filter(Boolean).join(' ')}</div>}
                     </td>
                     <td>{item.consegna_prevista ? formatDate(item.consegna_prevista) : '-'}</td>
                     <td style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.note || ''}>{item.note || '-'}</td>

@@ -2,6 +2,7 @@ import { AppDataSource } from '../config/database';
 import { CustomerPriceItem } from '../entities/CustomerPriceItem';
 import { CustomerPriceNote } from '../entities/CustomerPriceNote';
 import { CustomerPriceImport } from '../entities/CustomerPriceImport';
+import { isPriceType, priceTypeFromText } from '../utils/priceTypes';
 import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness, toIsoDate, toNumber, ParsedItem, ParsedNote } from './CustomerPriceParser';
 
 /**
@@ -14,7 +15,7 @@ const KINDS = ['purchase', 'net_price', 'offer', 'cited'];
 const NOTE_KINDS = ['trip', 'quotation', 'project', 'sample', 'complaint', 'conditions', 'contact', 'other'];
 
 const ITEM_FIELDS = ['kind', 'company_id', 'supplier_name', 'series', 'article', 'finish', 'size', 'thickness', 'article_code', 'price_source', 'price',
-  'project_price', 'unit', 'currency', 'date', 'quantities', 'quantity_text', 'total_amount', 'offer_type', 'project_name',
+  'project_price', 'unit', 'currency', 'date', 'quantities', 'quantity_text', 'total_amount', 'offer_type', 'price_type', 'project_name',
   'project_number', 'project_phase', 'delivery_date', 'notes'] as const;
 
 type Company = { id: string; name: string };
@@ -55,6 +56,7 @@ function buildSearchText(i: Partial<CustomerPriceItem>, companyName?: string | n
 /** One purchased article from the invoices, in the same shape as an Excel row. */
 interface InvoicePurchase {
   key: string;
+  article_key: string;       // article id, or code:<CODE>, or desc:<description>
   client_id: string;
   client_name: string;
   company_id: string;
@@ -68,7 +70,25 @@ interface InvoicePurchase {
   date: string | null;       // last invoice
   quantities: Record<string, number>;
   invoices: number;
-  history: { date: string | null; price: number | null; quantity: number; invoice_number: string | null }[];
+  history: { date: string | null; price: number | null; quantity: number; invoice_number: string | null; invoice_id: string | null }[];
+  list_price: number | null; // current supplier list price of the article (Articoli › Listini)
+  list_name: string | null;
+  price_type: string | null; // retail / progetto / promozionale / da_verificare, chosen on the invoice line
+  promo_name: string | null;
+  // Retail only: the client's list price (confirmed) and a newer invoiced price still to confirm
+  list?: ClientListPrice;
+}
+
+interface ClientListPrice {
+  price: number;
+  date: string | null;
+  first_date: string | null; // first and last invoice at the list price
+  last_date: string | null;
+  last_invoice_id: string | null;
+  last_invoice_number: string | null;
+  invoice_id: string | null;
+  invoice_number: string | null;
+  pending: { price: number; date: string | null; invoice_id: string | null; invoice_number: string | null } | null;
 }
 
 export class CustomerPriceService {
@@ -97,12 +117,15 @@ export class CustomerPriceService {
     const rows: any[] = await AppDataSource.query(
       `SELECT inv.client_id::text AS client_id, cl.name AS client_name, inv.company_id::text AS company_id, c.name AS company_name,
               li.article_id::text AS article_id, li.article_code, COALESCE(NULLIF(a.description, ''), li.description) AS description,
-              li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number
+              li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number, inv.id::text AS invoice_id,
+              COALESCE(a.list_price, li.list_price) AS list_price, pl.name AS list_name,
+              COALESCE(li.price_type, inv.price_type, 'da_verificare') AS price_type, li.promo_name
          FROM invoice_line_items li
          JOIN invoices inv ON inv.id = li.invoice_id
          JOIN clients cl ON cl.id::text = inv.client_id::text
          JOIN companies c ON c.id::text = inv.company_id::text
          LEFT JOIN articles a ON a.id = li.article_id
+         LEFT JOIN price_lists pl ON pl.id = a.price_list_id
         WHERE ${where.join(' AND ')}
         ORDER BY inv.invoice_date DESC, inv.invoice_number DESC, li.line_number DESC
         LIMIT $${params.length}`, params);
@@ -110,16 +133,19 @@ export class CustomerPriceService {
     const groups = new Map<string, InvoicePurchase>();
     for (const r of rows) {
       const art = r.article_id || (r.article_code ? `code:${String(r.article_code).toUpperCase()}` : `desc:${String(r.description).toLowerCase()}`);
-      const key = `${r.client_id}|${r.company_id}|${art}`;
+      // A project or promo price is a different price from retail: keep each type on its own row
+      const key = `${r.client_id}|${r.company_id}|${art}${r.price_type ? `|${r.price_type}` : ''}`;
       const qty = Number(r.quantity) || 0;
       const price = qty > 0 && Number(r.line_total) > 0 ? Number(r.line_total) / qty : num(r.unit_price);
       const date = r.invoice_date ? (r.invoice_date instanceof Date ? r.invoice_date.toISOString().slice(0, 10) : String(r.invoice_date).slice(0, 10)) : null;
       let g = groups.get(key);
       if (!g) {
         g = {
-          key, client_id: r.client_id, client_name: r.client_name, company_id: r.company_id, company_name: r.company_name,
+          key, article_key: art, client_id: r.client_id, client_name: r.client_name, company_id: r.company_id, company_name: r.company_name,
           article_code: r.article_code, description: r.description, unit: r.unit, price, min_price: price, max_price: price,
           date, quantities: {}, invoices: 0, history: [],
+          list_price: r.list_price === null || r.list_price === undefined ? null : Number(r.list_price), list_name: r.list_name || null,
+          price_type: r.price_type || null, promo_name: r.promo_name || null,
         };
         groups.set(key, g);
       }
@@ -129,7 +155,7 @@ export class CustomerPriceService {
       }
       if (date) g.quantities[date.slice(0, 4)] = (g.quantities[date.slice(0, 4)] || 0) + qty;
       g.invoices++;
-      if (g.history.length < 30) g.history.push({ date, price, quantity: qty, invoice_number: r.invoice_number });
+      if (g.history.length < 200) g.history.push({ date, price, quantity: qty, invoice_number: r.invoice_number, invoice_id: r.invoice_id });
     }
     return [...groups.values()];
   }
@@ -211,6 +237,7 @@ export class CustomerPriceService {
         company_id: g.company_id, company_name: g.company_name, supplier_name: g.company_name, series: null,
         article: g.description, article_code: g.article_code, finish: null, size: null, thickness: null,
         price: g.price, min_price: g.min_price, max_price: g.max_price, unit: g.unit, date: g.date, quantities: g.quantities,
+        price_type: g.price_type, promo_name: g.promo_name,
       })),
     ];
 
@@ -235,6 +262,7 @@ export class CustomerPriceService {
       price: num(r.price), project_price: num(r.project_price), total_amount: num(r.total_amount),
       date: r.date ? String(r.date instanceof Date ? r.date.toISOString() : r.date).slice(0, 10) : null,
       delivery_date: r.delivery_date ? String(r.delivery_date instanceof Date ? r.delivery_date.toISOString() : r.delivery_date).slice(0, 10) : null,
+      price_type: r.price_type || priceTypeFromText(r.offer_type) || 'da_verificare',
       search_text: undefined,
     };
   }
@@ -261,6 +289,7 @@ export class CustomerPriceService {
       scope && !scope.all ? Promise.resolve([]) : this.imports().find({ where: { client_id: clientId }, order: { created_at: 'DESC' } }),
       this.invoicePurchases({ client_id: clientId, scope }),
     ]);
+    await this.attachListPrices(clientId, invoice);
     return {
       client,
       items: items.map((r: any) => this.itemOut(r)),
@@ -269,6 +298,69 @@ export class CustomerPriceService {
       invoice_purchases: invoice.sort((a, b) => (a.company_name || '').localeCompare(b.company_name || '') || (a.description || '').localeCompare(b.description || '')),
       invoice_start: INVOICE_START,
     };
+  }
+
+  // ---------------- client retail price list ----------------
+
+  /**
+   * Retail articles: the list price stays as confirmed. The first time an article is seen,
+   * its last invoiced retail price becomes the list price; afterwards a newer invoice with
+   * another price is shown as "to confirm" until it is confirmed or ignored.
+   */
+  private async attachListPrices(clientId: string, groups: InvoicePurchase[]) {
+    const retail = groups.filter(g => g.price_type === 'retail' && g.history.some(h => h.price != null));
+    if (!retail.length) return;
+    const rows: any[] = await AppDataSource.query(
+      `SELECT company_id, article_key, price, date, invoice_id, invoice_number, checked_until
+         FROM customer_list_prices WHERE client_id = $1`, [clientId]);
+    const day = (d: any) => (d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 10) : null);
+    const saved = new Map(rows.map(r => [`${r.company_id}|${r.article_key}`, r]));
+    for (const g of retail) {
+      const priced = g.history.filter(h => h.price != null); // newest first
+      let row = saved.get(`${g.company_id}|${g.article_key}`);
+      if (!row) {
+        const last = priced[0];
+        row = { price: last.price, date: last.date, invoice_id: last.invoice_id, invoice_number: last.invoice_number, checked_until: null };
+        await AppDataSource.query(
+          `INSERT INTO customer_list_prices (client_id, company_id, article_key, price, date, invoice_id, invoice_number)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (client_id, company_id, article_key) DO NOTHING`,
+          [clientId, g.company_id, g.article_key, last.price, last.date, last.invoice_id, last.invoice_number]);
+      }
+      const price = Number(row.price);
+      const seenUntil = [day(row.date), day(row.checked_until)].filter(Boolean).sort().pop() || '';
+      const newer = priced.find(h => (h.date || '') > seenUntil && Math.abs(Number(h.price) - price) > 0.005);
+      const same = priced.filter(h => Math.abs(Number(h.price) - price) <= 0.005); // newest first
+      const lastSame = same[0], firstSame = same[same.length - 1];
+      g.list = {
+        price, date: day(row.date),
+        first_date: firstSame?.date || day(row.date), last_date: lastSame?.date || day(row.date),
+        last_invoice_id: lastSame?.invoice_id || row.invoice_id || null, last_invoice_number: lastSame?.invoice_number || row.invoice_number || null, invoice_id: row.invoice_id || null, invoice_number: row.invoice_number || null,
+        pending: newer ? { price: Number(newer.price), date: newer.date, invoice_id: newer.invoice_id, invoice_number: newer.invoice_number } : null,
+      };
+    }
+  }
+
+  /** Confirms an invoiced retail price as the client's list price for that article. */
+  async confirmListPrice(clientId: string, b: any, userId: string) {
+    if (!b?.company_id || !b?.article_key || b.price == null) throw new Error('Dati mancanti');
+    const price = toNumber(b.price);
+    if (price == null) throw new Error('Prezzo non valido');
+    await AppDataSource.query(
+      `INSERT INTO customer_list_prices (client_id, company_id, article_key, price, date, invoice_id, invoice_number, checked_until, updated_by_user_id, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, $8, now())
+       ON CONFLICT (client_id, company_id, article_key) DO UPDATE SET price = EXCLUDED.price, date = EXCLUDED.date,
+         invoice_id = EXCLUDED.invoice_id, invoice_number = EXCLUDED.invoice_number, checked_until = NULL,
+         updated_by_user_id = EXCLUDED.updated_by_user_id, updated_at = now()`,
+      [clientId, String(b.company_id), String(b.article_key), price, toIsoDate(b.date) || null, b.invoice_id || null, b.invoice_number || null, userId]);
+  }
+
+  /** Keeps the list price: the different prices invoiced up to that day are not asked again. */
+  async ignoreListPrice(clientId: string, b: any, userId: string) {
+    if (!b?.company_id || !b?.article_key) throw new Error('Dati mancanti');
+    await AppDataSource.query(
+      `UPDATE customer_list_prices SET checked_until = $4, updated_by_user_id = $5, updated_at = now()
+        WHERE client_id = $1 AND company_id = $2 AND article_key = $3`,
+      [clientId, String(b.company_id), String(b.article_key), toIsoDate(b.until) || new Date().toISOString().slice(0, 10), userId]);
   }
 
   // ---------------- Excel import ----------------
@@ -396,6 +488,7 @@ export class CustomerPriceService {
     const out: any = {};
     for (const k of ITEM_FIELDS) if (k in body) out[k] = body[k] === '' ? null : body[k];
     if ('kind' in out && !KINDS.includes(out.kind)) throw new Error('Tipo di riga non valido');
+    if (out.price_type && !isPriceType(out.price_type)) throw new Error('Tipo di prezzo non valido');
     for (const k of ['series', 'article', 'finish']) if (out[k]) out[k] = String(out[k]).trim().toUpperCase();
     if ('size' in out) out.size = normalizeSize(out.size);
     if ('thickness' in out) out.thickness = normalizeThickness(out.thickness);

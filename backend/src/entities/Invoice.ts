@@ -60,6 +60,11 @@ export class Invoice {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  // Kind of price of the whole invoice (retail | progetto | promozionale | da_verificare).
+  // Lines without their own type follow it; invoices loaded before it existed have none (= da verificare).
+  @Column({ type: 'varchar', nullable: true })
+  price_type: string | null;
+
   @Column({ type: 'text', nullable: true })
   raw_extracted_text: string;
 

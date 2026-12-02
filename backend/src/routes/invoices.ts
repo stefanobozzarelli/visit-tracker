@@ -33,7 +33,8 @@ router.post('/', upload.single('file'), async (req: Request, res: Response) => {
       req.file,
       req.body.company_id,
       req.body.client_id || null,
-      req.user!.id
+      req.user!.id,
+      req.body.price_type || null,
     );
 
     res.status(201).json({ success: true, data: invoice });
@@ -49,10 +50,10 @@ router.post('/', upload.single('file'), async (req: Request, res: Response) => {
 // Invoice entered by hand (no PDF): number, date, supplier, client; rows are added afterwards
 router.post('/manual', async (req: Request, res: Response) => {
   try {
-    const { company_id, client_id, invoice_number, invoice_date, currency, notes } = req.body || {};
+    const { company_id, client_id, invoice_number, invoice_date, currency, notes, price_type } = req.body || {};
     if (!company_id) return res.status(400).json({ success: false, error: 'company_id is required' });
     const invoice = await invoiceService.createManual(
-      { company_id, client_id, invoice_number, invoice_date, currency, notes },
+      { company_id, client_id, invoice_number, invoice_date, currency, notes, price_type },
       req.user!.id,
     );
     res.status(201).json({ success: true, data: invoice });
@@ -74,6 +75,7 @@ router.get('/', async (req: Request, res: Response) => {
       status: req.query.status as string,
       start_date: req.query.start_date as string,
       end_date: req.query.end_date as string,
+      to_verify: req.query.to_verify === 'true',
       page: req.query.page ? Number(req.query.page) : undefined,
       limit: req.query.limit ? Number(req.query.limit) : undefined,
     };
@@ -196,6 +198,13 @@ router.put('/:id/client', async (req: Request, res: Response) => {
     await invoiceService.updateInvoiceClient(req.params.id, req.body.client_id || null);
     res.json({ success: true });
   } catch (error) { res.status(500).json({ success: false, error: (error as Error).message }); }
+});
+
+router.put('/:id/price-type', async (req: Request, res: Response) => {
+  try {
+    await invoiceService.updateInvoicePriceType(req.params.id, req.body.price_type || null);
+    res.json({ success: true });
+  } catch (error: any) { res.status(error?.status || 500).json({ success: false, error: (error as Error).message }); }
 });
 
 router.put('/:id/total', async (req: Request, res: Response) => {

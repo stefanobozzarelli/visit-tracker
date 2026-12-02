@@ -3,6 +3,7 @@ import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { lifecycleLabel } from '../utils/articleLifecycle';
 import { tr } from '../i18n';
+import { offerItemPriceType, priceTypeName } from '../utils/priceTypes';
 import '../styles/Samples.css';
 import '../styles/Exclusives.css';
 import '../styles/ClientDetail.css';
@@ -143,7 +144,7 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
                           <tr key={i.id}>
                             <td>{[i.serie, i.articolo, i.finitura].filter(Boolean).join(' ') || i.article_code || '-'}{lifecycleLabel(i) ? <span className="smp-muted"> · {lifecycleLabel(i)}</span> : null}</td>
                             <td>{[i.formato, i.spessore_mm ? `${i.spessore_mm} mm` : ''].filter(Boolean).join(' · ') || '-'}</td>
-                            <td>{i.promozionale ? (i.promo_name || tr('Promo')) : i.tipo_offerta === 'progetto' ? tr('Progetto') : tr('Standard')}</td>
+                            <td>{priceTypeName(offerItemPriceType(i))}{i.promozionale && i.promo_name ? `: ${i.promo_name}` : ''}</td>
                             <td className="num">{i.quantita != null ? fmtNum(i.quantita) : '-'} {i.unita_misura || ''}</td>
                             <td className="num">{money(i.prezzo_unitario)}</td>
                             <td className="num">{money(i.total_amount)}</td>
