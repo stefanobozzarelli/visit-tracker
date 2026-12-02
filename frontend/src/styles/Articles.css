@@ -264,3 +264,10 @@
   .art-detail-kpis { grid-template-columns: repeat(2, 1fr); }
   .art-count { margin-left: 0; }
 }
+
+/* Yearly eliminations read from the supplier's PDF / e-mail */
+.elim-read { display: flex; flex-direction: column; gap: 4px; padding: 0.7rem 0.8rem; margin-bottom: 10px; border: 1px dashed var(--color-border); border-radius: 6px; background: rgba(60, 107, 148, 0.04); }
+.elim-read-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.elim-summary { margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.elim-series-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--color-primary); text-align: left; }
+.elim-series-list { max-height: 220px; overflow: auto; margin: 4px 0 0 14px; font-size: var(--text-xs); line-height: 1.6; }

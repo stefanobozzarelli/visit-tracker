@@ -1793,6 +1793,18 @@ class ApiService {
     return response.data;
   }
 
+  /** Reads the supplier's elimination list (PDF, e-mail file or pasted text): returns the codes found, saves nothing */
+  async extractArticleEliminations(companyId: string, file: File | null, text: string) {
+    const fd = new FormData();
+    fd.append('company_id', companyId);
+    if (file) fd.append('file', file);
+    if (text) fd.append('text', text);
+    const response = await this.api.post<ApiResponse<any>>('/articles/eliminations/extract', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' }, timeout: 180000,
+    });
+    return response.data;
+  }
+
   async bulkArticleLifecycle(data: { company_id: string; codes: string; status: string; year: number | null }) {
     const response = await this.api.post<ApiResponse<any>>('/articles/lifecycle', data, { timeout: 60000 });
     return response.data;
