@@ -15,6 +15,9 @@ import { v4 as uuidv4 } from 'uuid';
  *   4. code without a trailing "_x" (price category, LEMUD111198_6 →
  *      LEMUD111198) equals an article's invoice code or code without version  → matched
  *   5. equal after dropping leading zeros                                     → matched
+ *   6. equal after dropping the first letters of the supplier's name, which
+ *      some put before the code (Novabell: NOVWDS380K on the invoice,
+ *      WDS380K in the list)                                                   → matched
  *   otherwise → unmatched (or no_code when the line has no code).
  * When a step finds several articles (the same code in different materials or
  * finishes) the one whose description shares most words with the line wins.
@@ -75,6 +78,24 @@ async function companiesUsing(companyId: string): Promise<string[]> {
   return rows.map((r: any) => r.id).filter((id: string) => id !== companyId);
 }
 
+/**
+ * The code without the supplier's own prefix: some suppliers put the first
+ * letters of their name before the list code on the invoice (Novabell:
+ * NOVWDS380K = WDS380K). Only 2 to 4 letters that start the company name are
+ * removed, and the rest must keep at least 4 characters and a digit, so other
+ * codes never lose letters by chance.
+ */
+export function withoutPrefix(nc: string, companyName: string | null | undefined): string[] {
+  const name = String(companyName || '').toUpperCase().replace(/[^A-Z]+/g, '');
+  const out: string[] = [];
+  for (let p = 4; p >= 2; p--) {
+    if (name.length < p || !nc.startsWith(name.slice(0, p))) continue;
+    const rest = nc.slice(p);
+    if (rest.length >= 4 && /\d/.test(rest)) out.push(rest);
+  }
+  return out;
+}
+
 export const LIFECYCLE = ['in_collezione', 'eliminazione_programmata', 'eliminato'];
 
 export class ArticleService {
@@ -94,20 +115,21 @@ export class ArticleService {
     if (scope.normalizedCode) { params.push(scope.normalizedCode); where.push(`${SQL_NORMALIZE('li.article_code')} = $${params.length}`); }
     if (!where.length) throw new Error('matchLineItems needs a scope');
 
-    const lines: { id: string; company_id: string; article_code: string | null; description: string | null }[] = await AppDataSource.query(
-      `SELECT li.id::text AS id, inv.company_id::text AS company_id, li.article_code, li.description
+    const lines: { id: string; company_id: string; company_name: string | null; article_code: string | null; description: string | null }[] = await AppDataSource.query(
+      `SELECT li.id::text AS id, inv.company_id::text AS company_id, co.name AS company_name, li.article_code, li.description
        FROM invoice_line_items li
        JOIN invoices inv ON inv.id::text = li.invoice_id::text
+       LEFT JOIN companies co ON co.id::text = inv.company_id::text
        WHERE ${where.join(' AND ')}`,
       params,
     );
     if (!lines.length) return { matched: 0, unmatched: 0, no_code: 0 };
 
-    const keysOf = (code: string | null) => {
+    const keysOf = (code: string | null, companyName: string | null = null) => {
       const nc = normalizeCode(code);
       const raw = code || '';
       const base = raw.includes('_') ? normalizeCode(raw.replace(/_[^_]*$/, '')) : '';
-      return { nc, base: base && base !== nc ? base : '', nozeros: nc.replace(/^0+/, '') };
+      return { nc, base: base && base !== nc ? base : '', nozeros: nc.replace(/^0+/, ''), unprefixed: withoutPrefix(nc, companyName) };
     };
     const invoiceCompanies = [...new Set(lines.map(l => l.company_id))];
     const sourcesOf = await articleCompanies(invoiceCompanies);
@@ -115,10 +137,11 @@ export class ArticleService {
     const keys = new Set<string>();
     const zkeys = new Set<string>();
     for (const l of lines) {
-      const k = keysOf(l.article_code);
+      const k = keysOf(l.article_code, l.company_name);
       if (k.nc) keys.add(k.nc);
       if (k.base) keys.add(k.base);
       if (k.nozeros) zkeys.add(k.nozeros);
+      k.unprefixed.forEach(c => keys.add(c));
     }
 
     type Cand = { id: string; company_id: string; match_code: string | null; base_code: string | null; alt_code: string | null; words: Set<string> };
@@ -168,7 +191,7 @@ export class ArticleService {
     const statuses: string[] = [];
     const counts = { matched: 0, unmatched: 0, no_code: 0 };
     for (const l of lines) {
-      const k = keysOf(l.article_code);
+      const k = keysOf(l.article_code, l.company_name);
       let articleId: string | null = null;
       let status = 'unmatched';
       if (!k.nc) {
@@ -186,6 +209,14 @@ export class ArticleService {
           () => find(c => c.base_code === k.nc),
           () => k.base ? find(c => c.match_code === k.base || c.base_code === k.base) : null,
           () => k.nozeros ? find(c => (c.match_code || '').replace(/^0+/, '') === k.nozeros) : null,
+          () => {
+            // longest prefix first (NOV before NO)
+            for (const code of k.unprefixed) {
+              const id = find(c => c.match_code === code || c.alt_code === code || c.base_code === code);
+              if (id) return id;
+            }
+            return null;
+          },
         ];
         for (let s = 0; s < steps.length && !articleId; s++) {
           articleId = steps[s]();
