@@ -28,6 +28,7 @@ import priceListRoutes from './routes/priceLists';
 import articleRoutes from './routes/articles';
 import leaveRoutes from './routes/leave';
 import customerPriceRoutes from './routes/customerPrices';
+import sampleRoutes from './routes/samples';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
 
 require('dotenv').config();
@@ -58,6 +59,7 @@ app.use('/api/invoices', invoiceRoutes);
 app.use('/api/price-lists', priceListRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/customer-prices', customerPriceRoutes);
+app.use('/api/samples', sampleRoutes);
 app.use('/api/commissions', commissionRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/claims', claimRoutes);

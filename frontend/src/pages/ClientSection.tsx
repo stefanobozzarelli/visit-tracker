@@ -1,0 +1,249 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { apiService } from '../services/api';
+import { METADATA_SECTION } from '../utils/visitMetadata';
+import { SamplesPanel } from '../components/SamplesPanel';
+import { fmtNum } from '../utils/numberFormat';
+import '../styles/ClientDetail.css';
+
+/**
+ * One section of the client card ("Quotazioni", "Progetti", "Situazione viaggi",
+ * "Campioni", "Documenti", "Fatture"), with a filter by supplier.
+ */
+export const CLIENT_SECTIONS: { key: string; title: string; sub: string }[] = [
+  { key: 'quotazioni', title: 'Quotazioni', sub: 'Offerte inviate al cliente' },
+  { key: 'progetti', title: 'Progetti', sub: 'Progetti aperti e conclusi' },
+  { key: 'viaggi', title: 'Situazione viaggi', sub: 'Incontri e report' },
+  { key: 'campioni', title: 'Campioni', sub: 'Richieste e invii' },
+  { key: 'documenti', title: 'Documenti', sub: 'File e allegati' },
+  { key: 'fatture', title: 'Fatture', sub: 'Documenti e righe acquistate' },
+];
+
+const fmtDate = (d?: string | null) => {
+  if (!d) return '-';
+  const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : new Date(d).toLocaleDateString('it-IT');
+};
+const fmtMoney = (v: any, cur?: string) => (v == null || v === '' ? '-' : `${cur || '€'} ${fmtNum(Number(v), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const OFFER_STATUS: Record<string, string> = { draft: 'Bozza', sent: 'Inviata', accepted: 'Accettata', rejected: 'Rifiutata', expired: 'Scaduta' };
+const OPEN_PROJECT = ['ATTIVO', 'SOSPESO'];
+const DOC_SOURCE: Record<string, string> = { visit: 'Incontro', report: 'Report', project: 'Progetto', offer: 'Offerta' };
+const MEETING: Record<string, string> = { in_person: 'Di persona', call: 'Telefonata', video_call: 'Videochiamata' };
+
+export const canViewRevenue = (user: any) => user?.role === 'master_admin' || (user?.role === 'admin' && !!user?.can_view_revenue);
+
+const Row: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; onClick?: () => void }> = ({ title, sub, right, onClick }) => (
+  <div className="cd-list-item" onClick={onClick} style={onClick ? undefined : { cursor: 'default' }}>
+    <div className="cd-list-main">
+      <div className="cd-list-title">{title}</div>
+      {sub && <div className="cd-list-sub">{sub}</div>}
+    </div>
+    {right}
+  </div>
+);
+
+export const ClientSection: React.FC = () => {
+  const { id, section } = useParams<{ id: string; section: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin' || user?.role === 'master_admin' || user?.role === 'manager';
+  const meta = CLIENT_SECTIONS.find(s => s.key === section);
+
+  const [client, setClient] = useState<any>(null);
+  const [areaCompanyIds, setAreaCompanyIds] = useState<string[] | null>(null);
+  const [companyFilter, setCompanyFilter] = useState('');
+  const [rows, setRows] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [openInvoice, setOpenInvoice] = useState<{ id: string; items: any[] } | null>(null);
+
+  useEffect(() => {
+    if (!id || !meta) return;
+    let alive = true;
+    (async () => {
+      setLoading(true); setError(''); setRows([]);
+      try {
+        const c = await apiService.getClient(id);
+        if (alive && c.success) setClient(c.data);
+        if (!isAdmin) {
+          try { const r = await apiService.getMyAreas(); if (alive && r.success) setAreaCompanyIds(r.data?.companies?.map((x: any) => x.id) || []); } catch {}
+        }
+        let data: any[] = [];
+        if (section === 'quotazioni') {
+          const r = await apiService.getOffers({ client_id: id });
+          data = (r.data || []).sort((a: any, b: any) => String(b.offer_date).localeCompare(String(a.offer_date)));
+        } else if (section === 'progetti' || section === 'campioni') {
+          const r = await apiService.getProjects({ client_id: id });
+          const list = Array.isArray(r.data) ? r.data : [];
+          if (alive) setProjects(list);
+          data = list;
+        } else if (section === 'viaggi') {
+          const r = await apiService.getVisits({ client_id: id });
+          data = (r.data || []).filter((v: any) => v.client_id === id)
+            .sort((a: any, b: any) => String(b.visit_date).localeCompare(String(a.visit_date)));
+        } else if (section === 'documenti') {
+          const r = await apiService.getClientDocuments(id);
+          data = r.data || [];
+        } else if (section === 'fatture') {
+          if (canViewRevenue(user)) {
+            const r = await apiService.getInvoices({ client_id: id, limit: 500 });
+            data = (r.data?.invoices || []).sort((a: any, b: any) => String(b.invoice_date).localeCompare(String(a.invoice_date)));
+          }
+        }
+        if (alive) setRows(data);
+      } catch (e: any) {
+        if (alive) setError(e?.response?.data?.error || e.message || 'Errore nel caricamento');
+      } finally { if (alive) setLoading(false); }
+    })();
+    return () => { alive = false; };
+  }, [id, section]);
+
+  // Supplier filter: the companies the client works with (only the user's own, for non-admins)
+  const companies = useMemo(() => {
+    let cc: any[] = client?.clientCompanies || [];
+    if (!isAdmin && areaCompanyIds) cc = cc.filter(c => areaCompanyIds.includes(c.company_id));
+    return cc.map(c => ({ id: c.company_id, name: c.company?.name || '' })).filter(c => c.name)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [client, isAdmin, areaCompanyIds]);
+
+  const companyOf = (r: any): string[] => {
+    switch (section) {
+      case 'quotazioni': case 'fatture': return [r.company_id];
+      case 'progetti': return [r.supplier_id];
+      case 'documenti': return [r.company_id];
+      case 'viaggi': return (r.reports || []).filter((x: any) => x.section !== METADATA_SECTION).map((x: any) => x.company_id);
+      default: return [];
+    }
+  };
+  const shown = useMemo(
+    () => (companyFilter && section !== 'campioni' ? rows.filter(r => companyOf(r).includes(companyFilter)) : rows),
+    [rows, companyFilter, section],
+  );
+
+  const toggleInvoice = async (inv: any) => {
+    if (openInvoice?.id === inv.id) { setOpenInvoice(null); return; }
+    try {
+      const r = await apiService.getInvoice(inv.id);
+      setOpenInvoice({ id: inv.id, items: r.data?.items || [] });
+    } catch (e: any) { setError(e?.response?.data?.error || e.message); }
+  };
+
+  if (!meta) return <div className="cd-page"><div className="cd-loading">Sezione non trovata</div></div>;
+
+  const companyName = (cid?: string) => companies.find(c => c.id === cid)?.name || '';
+
+  const renderList = () => {
+    if (section === 'campioni') {
+      return (
+        <SamplesPanel
+          clientId={id!}
+          companies={companies}
+          companyFilter={companyFilter || undefined}
+          projects={projects.map(p => ({ id: p.id, company_id: p.supplier_id, label: [p.project_code, p.project_name].filter(Boolean).join(' · ') || `#${p.project_number}` }))}
+        />
+      );
+    }
+    if (loading) return <div className="cd-empty">Caricamento…</div>;
+    if (section === 'fatture' && !canViewRevenue(user)) return <div className="cd-empty">Le fatture sono visibili solo a chi ha accesso al fatturato.</div>;
+    if (!shown.length) return <div className="cd-empty">Nessun elemento{companyFilter ? ' per questa azienda' : ''}.</div>;
+
+    switch (section) {
+      case 'quotazioni':
+        return <div className="cd-list">{shown.map(o => (
+          <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
+            title={<>{o.company?.name || companyName(o.company_id) || 'Azienda'} · {fmtDate(o.offer_date)}</>}
+            sub={<>{OFFER_STATUS[o.status] || o.status || 'Bozza'} · {o.items?.length || 0} righe{o.project?.project_name ? ` · Progetto ${o.project.project_name}` : ''}{o.valid_until ? ` · valida fino al ${fmtDate(o.valid_until)}` : ''}</>}
+            right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
+        ))}</div>;
+      case 'progetti': {
+        const open = shown.filter(p => OPEN_PROJECT.includes(p.status));
+        const closed = shown.filter(p => !OPEN_PROJECT.includes(p.status));
+        const list = (ps: any[]) => ps.map(p => (
+          <Row key={p.id} onClick={() => navigate(`/projects/${p.id}`)}
+            title={<>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || `Progetto #${p.project_number}`}</>}
+            sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}</>} />
+        ));
+        return <>
+          <h4 className="cs-subhead">Aperti ({open.length})</h4>
+          {open.length ? <div className="cd-list">{list(open)}</div> : <div className="cd-empty">Nessun progetto aperto.</div>}
+          <h4 className="cs-subhead">Conclusi ({closed.length})</h4>
+          {closed.length ? <div className="cd-list">{list(closed)}</div> : <div className="cd-empty">Nessun progetto concluso.</div>}
+        </>;
+      }
+      case 'viaggi':
+        return <div className="cd-list">{shown.map(v => {
+          const reports = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION);
+          const names = [...new Set(reports.map((r: any) => r.company?.name || companyName(r.company_id)).filter(Boolean))];
+          const summary = reports.map((r: any) => String(r.content || '').replace(/<[^>]+>/g, ' ').trim()).find(Boolean) || '';
+          return (
+            <Row key={v.id} onClick={() => navigate(`/visits/${v.id}`)}
+              title={<>{fmtDate(v.visit_date)} · {MEETING[v.meeting_type] || 'Incontro'}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
+              sub={<>{names.length ? `${names.join(', ')} · ` : ''}{summary ? (summary.length > 160 ? summary.slice(0, 160) + '…' : summary) : `${reports.length} report`}</>} />
+          );
+        })}</div>;
+      case 'documenti':
+        return <div className="cd-list">{shown.map(d => (
+          <Row key={`${d.source}-${d.id}`}
+            onClick={() => navigate(d.source === 'project' ? `/projects/${d.parent_id}` : d.source === 'offer' ? `/offers/${d.parent_id}` : `/visits/${d.parent_id}`)}
+            title={d.filename}
+            sub={<>{DOC_SOURCE[d.source] || d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.company_name ? ` · ${d.company_name}` : ''} · caricato il {fmtDate(d.created_at)}{d.uploaded_by ? ` da ${d.uploaded_by}` : ''}</>}
+            right={<span className="cd-link">Apri ›</span>} />
+        ))}</div>;
+      case 'fatture':
+        return <div className="cd-list">{shown.map(inv => (
+          <React.Fragment key={inv.id}>
+            <Row onClick={() => toggleInvoice(inv)}
+              title={<>N. {inv.invoice_number || '-'} · {fmtDate(inv.invoice_date)}</>}
+              sub={<>{inv.company?.name || companyName(inv.company_id)}{inv.original_filename ? ` · ${inv.original_filename}` : ''}</>}
+              right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(inv.total_amount, inv.currency)}</strong>} />
+            {openInvoice?.id === inv.id && (
+              <div className="cs-lines">
+                {openInvoice.items.length === 0 ? <div className="cd-empty">Nessuna riga.</div> : (
+                  <table>
+                    <thead><tr><th>Codice</th><th>Descrizione</th><th className="num">Q.tà</th><th>U.M.</th><th className="num">Prezzo netto</th><th className="num">Totale</th></tr></thead>
+                    <tbody>{openInvoice.items.map((it: any) => (
+                      <tr key={it.id}>
+                        <td>{it.article_code || '-'}</td><td>{it.description || '-'}</td>
+                        <td className="num">{it.quantity != null ? fmtNum(Number(it.quantity)) : '-'}</td><td>{it.unit || ''}</td>
+                        <td className="num">{it.unit_price != null ? fmtNum(Number(it.unit_price), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
+                        <td className="num">{it.line_total != null ? fmtNum(Number(it.line_total), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                )}
+              </div>
+            )}
+          </React.Fragment>
+        ))}</div>;
+    }
+    return null;
+  };
+
+  return (
+    <div className="cd-page">
+      <div className="cd-header">
+        <button className="cd-back" onClick={() => navigate(`/clients/${id}`)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
+          {client?.name || 'Scheda cliente'}
+        </button>
+        <h1>{meta.title}</h1>
+        <div className="cd-header-meta"><span className="cd-header-country">{client?.name}{meta.sub ? ` · ${meta.sub}` : ''}</span></div>
+      </div>
+
+      {error && <div className="cd-alert cd-alert-error">{error}</div>}
+
+      {companies.length > 1 && (
+        <div className="cs-filter">
+          <button className={`cs-chip${!companyFilter ? ' active' : ''}`} onClick={() => setCompanyFilter('')}>Tutte le aziende</button>
+          {companies.map(c => (
+            <button key={c.id} className={`cs-chip${companyFilter === c.id ? ' active' : ''}`} onClick={() => setCompanyFilter(c.id)}>{c.name}</button>
+          ))}
+        </div>
+      )}
+
+      {section === 'campioni' ? renderList() : <div className="cd-card">{renderList()}</div>}
+    </div>
+  );
+};
