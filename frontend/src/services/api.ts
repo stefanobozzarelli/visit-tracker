@@ -6,6 +6,36 @@ import { syncEngine } from './syncEngine';
 
 const API_BASE_URL = config.API_BASE_URL;
 
+// ---- Simultaneous edits --------------------------------------------------
+// When a record is opened (GET /<type>/<id>) the server time is remembered; a
+// later save of that record sends it back, and the server answers 409 if
+// someone else saved the same record in between (see editConflict.ts).
+const RECORD_ID_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
+const loadedAt = new Map<string, string>();
+const recordOf = (url?: string): { key: string; exact: boolean } | null => {
+  const path = String(url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0].replace(/^\/api(?=\/)/, '');
+  const parts = path.split('/').filter(Boolean);
+  const id = parts.slice(1).find(p => RECORD_ID_RE.test(p));
+  if (!parts[0] || !id) return null;
+  return { key: `${parts[0]}/${id}`, exact: parts.length === 2 && parts[1] === id };
+};
+/** Italian names of record fields, for the change history and edit warnings. */
+export const FIELD_LABELS: Record<string, string> = {
+  status: 'stato', notes: 'note', note: 'note', name: 'nome', visit_date: 'data', meeting_type: 'tipo incontro',
+  preparation: 'preparazione', participants: 'partecipanti', trip_id: 'viaggio', project_id: 'progetto',
+  client_id: 'cliente', company_id: 'azienda', supplier_id: 'azienda', content: 'testo', section: 'sezione',
+  description: 'descrizione', quantity: 'quantità', sent_date: 'data invio', requested_date: 'data richiesta',
+  startDate: 'data inizio', endDate: 'data fine', destination: 'destinazione', days: 'programma', hotels: 'hotel',
+  project_name: 'nome progetto', offer_date: 'data offerta', valid_until: 'validità', items: 'righe', file: 'file',
+  email: 'email', phone: 'telefono', address: 'indirizzo', country: 'nazione', city: 'città',
+  exclusivity: 'esclusiva', territory: 'territorio', valid_from: 'valida dal', valid_to: 'valida fino al',
+  series: 'serie', decision: 'decisione', title: 'titolo',
+};
+const fmtConflictTime = (d?: string) => {
+  const x = d ? new Date(d) : null;
+  return x && !isNaN(x.getTime()) ? x.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
+};
+
 class ApiService {
   private api: AxiosInstance;
 
@@ -98,6 +128,13 @@ class ApiService {
         // error interceptor fires near-instantly and can serve from cache.
         // We do NOT reject here because navigator.onLine is unreliable in Safari.
         // Instead we let the request fail fast via timeout.
+        // Simultaneous edits: say when this record was opened
+        const method = (config.method || '').toLowerCase();
+        if (method === 'put' || method === 'patch') {
+          const rec = recordOf(config.url);
+          const at = rec && loadedAt.get(rec.key);
+          if (at && !config.headers['X-Force-Save']) config.headers['X-Loaded-At'] = at;
+        }
         if (!navigator.onLine) {
           config.timeout = 1;
           // Mark the config so the error interceptor knows it was offline
@@ -111,6 +148,15 @@ class ApiService {
     // Response interceptor - cache GET requests and handle offline
     this.api.interceptors.response.use(
       (response) => {
+        // Simultaneous edits: remember when the record was opened or last saved by us
+        const serverTime = response.headers?.['x-server-time'];
+        const rec = serverTime ? recordOf(response.config.url) : null;
+        if (rec && serverTime) {
+          const m = (response.config.method || '').toLowerCase();
+          if ((m === 'get' && rec.exact) || ((m === 'put' || m === 'patch') && loadedAt.has(rec.key))) {
+            loadedAt.set(rec.key, serverTime);
+          }
+        }
         if (response.config.method === 'get' && (response.status === 200 || response.status === 304)) {
           const url = response.config.url || '';
 
@@ -126,6 +172,31 @@ class ApiService {
         return response;
       },
       async (error: AxiosError) => {
+        // Simultaneous edits: someone else saved this record after it was opened here
+        const conflict: any = error.response?.status === 409 ? error.response.data : null;
+        if (conflict?.conflict && error.config) {
+          const when = fmtConflictTime(conflict.changed_at);
+          const what = Array.isArray(conflict.fields) && conflict.fields.length ? `\nCampi toccati: ${conflict.fields.map((f: string) => FIELD_LABELS[f] || f.replace(/_/g, ' ')).join(', ')}.` : '';
+          const overwrite = window.confirm(
+            `${conflict.changed_by || 'Un altro utente'} ha modificato questa scheda${when ? ` alle ${when}` : ''} mentre la stavi modificando.${what}\n\n`
+            + `OK: salva comunque le tue modifiche (sovrascrivono le sue sugli stessi campi).\n`
+            + `Annulla: non salvare, poi ricarica la pagina per vedere le sue modifiche.`);
+          if (overwrite) {
+            const cfg: any = error.config;
+            if (cfg.headers && typeof cfg.headers.set === 'function') {
+              cfg.headers.set('X-Force-Save', '1'); cfg.headers.delete('X-Loaded-At');
+            } else {
+              cfg.headers = { ...(cfg.headers || {}), 'X-Force-Save': '1' };
+              delete cfg.headers['X-Loaded-At'];
+            }
+            return this.api.request(cfg);
+          }
+          // Forms show either response.data.error or error.message: set both
+          const text = `Non salvato: ${conflict.changed_by || 'un altro utente'} ha modificato questa scheda${when ? ` alle ${when}` : ''}. Ricarica la pagina per vedere le sue modifiche.`;
+          conflict.error = text;
+          error.message = text;
+          return Promise.reject(error);
+        }
         // Detect network error: no response at all = server unreachable (offline or server down)
         // Be broad: ANY request that has no response means we couldn't reach the server
         const isNetworkError = !error.response;
