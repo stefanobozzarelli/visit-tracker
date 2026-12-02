@@ -16,7 +16,7 @@ import { tr } from '../i18n';
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
   todo:        { label: 'Da fare',       dot: '#A46F37' },
-  in_progress: { label: 'In corso', dot: '#3C6B94' },
+  in_progress: { label: 'In corso', dot: '#6F303A' },
   waiting:     { label: 'In attesa',     dot: '#6e6e73' },
   completed:   { label: 'Completata',   dot: '#5F6330' },
 };
@@ -451,7 +451,7 @@ export const VisitDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                       <div>
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <span style={{ padding: '0.25rem 0.75rem', borderRadius: '4px', fontSize: '0.875rem', backgroundColor: report.status === 'draft' ? '#fff3cd' : report.status === 'submitted' ? '#d1ecf1' : '#d4edda', color: report.status === 'draft' ? '#856404' : report.status === 'submitted' ? '#0c5460' : '#155724' }}>{report.status}</span>
+                          <span style={{ padding: '0.25rem 0.75rem', borderRadius: '4px', fontSize: '0.875rem', backgroundColor: report.status === 'draft' ? '#fff3cd' : report.status === 'submitted' ? '#f5eaec' : '#d4edda', color: report.status === 'draft' ? '#856404' : report.status === 'submitted' ? '#5a2630' : '#155724' }}>{report.status}</span>
                           {report.delivered_at ? (
                             <button
                               onClick={() => handleToggleDelivery(report.id, true)}
@@ -461,9 +461,9 @@ export const VisitDetail: React.FC = () => {
                                 padding: '0.25rem 0.75rem',
                                 borderRadius: '4px',
                                 fontSize: '0.875rem',
-                                backgroundColor: 'rgba(60, 107, 148, 0.12)',
-                                color: '#2F5878',
-                                border: '1px solid rgba(60, 107, 148, 0.3)',
+                                backgroundColor: 'rgba(111, 48, 58, 0.12)',
+                                color: '#5A2630',
+                                border: '1px solid rgba(111, 48, 58, 0.3)',
                                 cursor: deliveryLoading === report.id ? 'wait' : 'pointer',
                                 whiteSpace: 'nowrap',
                               }}
@@ -758,7 +758,7 @@ export const VisitDetail: React.FC = () => {
                     </p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontWeight: 'bold', color: '#007aff' }}>
+                    <span style={{ fontWeight: 'bold', color: '#6f303a' }}>
                       {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
                     </span>
                     <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>

@@ -42,7 +42,7 @@
 }
 
 .trip-btn-primary:hover {
-  background: #2a4d6b;
+  background: #4e2028;
 }
 
 .trip-btn-secondary {
@@ -116,7 +116,7 @@
 .trip-card-icon {
   width: 44px;
   height: 44px;
-  background: rgba(60, 107, 148, 0.1);
+  background: rgba(111, 48, 58, 0.1);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;

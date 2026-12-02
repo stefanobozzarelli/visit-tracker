@@ -89,7 +89,7 @@
 .profile-form-group select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .profile-form-group input:disabled {
@@ -122,7 +122,7 @@
 }
 
 .profile-btn.primary:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 .profile-btn:disabled {

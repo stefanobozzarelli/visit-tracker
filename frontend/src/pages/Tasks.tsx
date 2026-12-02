@@ -17,7 +17,7 @@ type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
   todo:        { label: 'Da fare',       dot: '#ff9500' },
-  in_progress: { label: 'In corso', dot: '#007aff' },
+  in_progress: { label: 'In corso', dot: '#6f303a' },
   waiting:     { label: 'In attesa',     dot: '#8e8e93' },
   completed:   { label: 'Completata',   dot: '#34c759' },
 };
@@ -672,8 +672,8 @@ export const Tasks: React.FC = () => {
                                 fontWeight: 600,
                                 marginLeft: '6px',
                                 verticalAlign: 'middle',
-                                background: todo.category === 'personal' ? '#e0f2fe' : '#fef3c7',
-                                color: todo.category === 'personal' ? '#0369a1' : '#92400e',
+                                background: todo.category === 'personal' ? '#f5eaec' : '#fef3c7',
+                                color: todo.category === 'personal' ? '#6f303a' : '#92400e',
                               }}
                             >
                               {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}

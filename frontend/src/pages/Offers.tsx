@@ -19,7 +19,7 @@ type OfferStatusKey = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
 // Labels come from the texts: t('offers.status.' + key)
 const STATUS_CONFIG: Record<OfferStatusKey, { color: string }> = {
   draft:    { color: '#b0b0b0' },
-  sent:     { color: '#3498DB' },
+  sent:     { color: '#6F303A' },
   accepted: { color: '#2ECC71' },
   rejected: { color: '#E74C3C' },
   expired:  { color: '#8B7D6E' },

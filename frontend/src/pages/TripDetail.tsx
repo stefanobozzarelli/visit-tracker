@@ -977,7 +977,7 @@ export const TripDetail: React.FC = () => {
                           const key = `${(item.a.client || '').trim().toLowerCase()}|${day.date}`;
                           const delivery = visitDeliveryMap.get(key);
                           if (delivery === 'fully') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(60, 107, 148, 0.12)', color: '#2F5878', borderColor: 'rgba(60, 107, 148, 0.3)' }} title={tr('Tutti i report consegnati al cliente')}>✓ {tr('Consegna completa')}</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(111, 48, 58, 0.12)', color: '#5A2630', borderColor: 'rgba(111, 48, 58, 0.3)' }} title={tr('Tutti i report consegnati al cliente')}>✓ {tr('Consegna completa')}</span>;
                           }
                           if (delivery === 'partial') {
                             return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#87592a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title={tr('Alcuni report consegnati, altri no')}>◐ {tr('Consegna parziale')}</span>;
@@ -1295,11 +1295,11 @@ export const TripDetail: React.FC = () => {
               <div className="form-group" style={{ marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button type="button" onClick={() => setDayMultiMode(false)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#46769E' : 'transparent', color: !dayMultiMode ? '#fff' : '#46769E', fontWeight: !dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#7D3A45' : 'transparent', color: !dayMultiMode ? '#fff' : '#7D3A45', fontWeight: !dayMultiMode ? 600 : 400 }}>
                     {tr('Giorno singolo')}
                   </button>
                   <button type="button" onClick={() => setDayMultiMode(true)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#46769E' : 'transparent', color: dayMultiMode ? '#fff' : '#46769E', fontWeight: dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#7D3A45' : 'transparent', color: dayMultiMode ? '#fff' : '#7D3A45', fontWeight: dayMultiMode ? 600 : 400 }}>
                     {tr('Più giorni (Dal → Al)')}
                   </button>
                 </div>
@@ -1354,9 +1354,9 @@ export const TripDetail: React.FC = () => {
                 {(['cliente', 'impegno'] as const).map(t => (
                   <button key={t} type="button"
                     style={{ flex: 1, padding: '0.45rem', borderRadius: 8, border: '1.5px solid', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
-                      background: aptForm.aptType === t ? '#46769E' : 'white',
-                      color: aptForm.aptType === t ? 'white' : '#46769E',
-                      borderColor: aptForm.aptType === t ? '#46769E' : 'rgba(160,154,148,0.4)' }}
+                      background: aptForm.aptType === t ? '#7D3A45' : 'white',
+                      color: aptForm.aptType === t ? 'white' : '#7D3A45',
+                      borderColor: aptForm.aptType === t ? '#7D3A45' : 'rgba(160,154,148,0.4)' }}
                     onClick={() => setAptForm(f => ({ ...f, aptType: t, client: '' }))}>
                     {t === 'cliente' ? `👤 ${tr('Cliente')}` : `📌 ${tr('Impegno vario')}`}
                   </button>
@@ -1404,7 +1404,7 @@ export const TripDetail: React.FC = () => {
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: 'white', border: '1px solid rgba(160,154,148,0.3)', borderRadius: '0.5rem', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', maxHeight: 200, overflowY: 'auto' }}>
                       {clientSuggestions.map(c => (
                         <div key={c.id} onMouseDown={() => { setAptForm(f => ({ ...f, client: c.name })); setShowSuggestions(false); }}
-                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#46769E', borderBottom: '1px solid rgba(160,154,148,0.1)' }}
+                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#7D3A45', borderBottom: '1px solid rgba(160,154,148,0.1)' }}
                           onMouseEnter={e => (e.currentTarget.style.background = '#F0EEEA')}
                           onMouseLeave={e => (e.currentTarget.style.background = 'white')}>
                           {c.name}

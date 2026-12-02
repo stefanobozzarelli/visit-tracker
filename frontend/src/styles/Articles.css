@@ -95,11 +95,11 @@
 .pl-rownum { color: var(--color-text-tertiary); text-align: right; background: var(--color-bg-tertiary); }
 .pl-header-row td { font-weight: 700; background: var(--color-bg-secondary); }
 .pl-ignored-row td { opacity: 0.45; }
-.pl-raw .col-code { background: rgba(60, 107, 148, 0.12); }
+.pl-raw .col-code { background: rgba(111, 48, 58, 0.12); }
 .pl-raw .col-price { background: rgba(122, 126, 58, 0.14); }
 .pl-raw .col-desc { background: rgba(164, 111, 55, 0.10); }
 .pl-raw .col-unit { background: rgba(175, 96, 71, 0.08); }
-.pl-raw .col-code2 { background: rgba(60, 107, 148, 0.06); }
+.pl-raw .col-code2 { background: rgba(111, 48, 58, 0.06); }
 
 .pl-result { font-size: var(--text-sm); }
 .pl-code-ok { font-size: var(--text-sm); margin: 0.4rem 0; }
@@ -266,7 +266,7 @@
 }
 
 /* Yearly eliminations read from the supplier's PDF / e-mail */
-.elim-read { display: flex; flex-direction: column; gap: 4px; padding: 0.7rem 0.8rem; margin-bottom: 10px; border: 1px dashed var(--color-border); border-radius: 6px; background: rgba(60, 107, 148, 0.04); }
+.elim-read { display: flex; flex-direction: column; gap: 4px; padding: 0.7rem 0.8rem; margin-bottom: 10px; border: 1px dashed var(--color-border); border-radius: 6px; background: rgba(111, 48, 58, 0.04); }
 .elim-read-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .elim-summary { margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
 .elim-series-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--color-primary); text-align: left; }

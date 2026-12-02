@@ -580,7 +580,7 @@ export const Visits: React.FC = () => {
                       type="checkbox"
                       checked={selectedCompanyIds.includes(c.id)}
                       onChange={() => toggleCompanyId(c.id)}
-                      style={{ accentColor: '#3b82f6' }}
+                      style={{ accentColor: '#6f303a' }}
                     />
                     {c.name}
                   </label>

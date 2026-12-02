@@ -106,7 +106,7 @@
 .upload-zone:hover,
 .upload-zone.dragging {
   border-color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 .upload-zone.disabled {
   opacity: 0.5;
@@ -211,7 +211,7 @@
   white-space: nowrap;
 }
 .status-processed { background: rgba(122, 126, 58, 0.1); color: var(--color-success); }
-.status-processing { background: rgba(60, 107, 148, 0.1); color: var(--color-info); }
+.status-processing { background: rgba(111, 48, 58, 0.1); color: var(--color-info); }
 .status-error { background: rgba(175, 96, 71, 0.1); color: var(--color-error); }
 .status-pending { background: rgba(164, 111, 55, 0.1); color: var(--color-warning); }
 
@@ -307,8 +307,8 @@
 }
 .suggestion-btn:disabled { opacity: 0.6; cursor: default; }
 .suggestion-btn-primary {
-  background: var(--color-accent, #2f4a6d);
-  border-color: var(--color-accent, #2f4a6d);
+  background: var(--color-accent, #5a2630);
+  border-color: var(--color-accent, #5a2630);
   color: #fff;
 }
 .client-suggestion-error { color: #b3261e; }
@@ -447,7 +447,7 @@
 .example-chip:hover {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 /* Chat messages */
@@ -468,7 +468,7 @@
   flex-shrink: 0;
 }
 .chat-message.user .message-avatar {
-  background: rgba(60, 107, 148, 0.1);
+  background: rgba(111, 48, 58, 0.1);
   color: var(--color-info);
 }
 .chat-message.assistant .message-avatar {
@@ -529,7 +529,7 @@
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.send-btn:hover { background: #2A4D6B; }
+.send-btn:hover { background: #4E2028; }
 .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Responsive */

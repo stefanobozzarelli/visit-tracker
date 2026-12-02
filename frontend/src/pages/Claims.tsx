@@ -12,7 +12,7 @@ type ClaimStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 
 const STATUS_CONFIG: Record<ClaimStatus, { label: string; color: string }> = {
   open:        { label: 'Open',        color: '#A46F37' },
-  in_progress: { label: 'In Progress', color: '#3C6B94' },
+  in_progress: { label: 'In Progress', color: '#6F303A' },
   resolved:    { label: 'Resolved',    color: '#7A7E3A' },
   closed:      { label: 'Closed',      color: '#8B7D6E' },
 };
@@ -372,7 +372,7 @@ export const Claims: React.FC = () => {
                             backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.4rem center',
                             paddingRight: '1.5rem',
                             ...(claim.status === 'open' ? { background: 'rgba(255, 149, 0, 0.08)', color: '#c77700', borderColor: 'rgba(255, 149, 0, 0.2)' } :
-                               claim.status === 'in_progress' ? { background: 'rgba(0, 122, 255, 0.08)', color: '#0062cc', borderColor: 'rgba(0, 122, 255, 0.2)' } :
+                               claim.status === 'in_progress' ? { background: 'rgba(0, 122, 255, 0.08)', color: '#5a2630', borderColor: 'rgba(0, 122, 255, 0.2)' } :
                                claim.status === 'resolved' ? { background: 'rgba(52, 199, 89, 0.08)', color: '#248a3d', borderColor: 'rgba(52, 199, 89, 0.2)' } :
                                { background: 'rgba(142, 142, 147, 0.08)', color: '#636366', borderColor: 'rgba(142, 142, 147, 0.2)' }),
                           }}

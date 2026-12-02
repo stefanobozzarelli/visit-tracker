@@ -87,7 +87,7 @@
 
 .info-note {
   padding: 12px;
-  background-color: #e5f0ff;
+  background-color: #f5eaec;
   color: var(--color-info);
   border: 1px solid var(--color-info);
   border-radius: var(--radius-md);
@@ -124,7 +124,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #2F5878;
+  background-color: #5A2630;
 }
 
 .btn-secondary {
@@ -204,7 +204,7 @@
 
 .attachment-dropzone.drag-over {
   border-color: var(--color-info);
-  background: #e5f0ff;
+  background: #f5eaec;
 }
 
 .attachment-list {

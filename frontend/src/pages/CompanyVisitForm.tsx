@@ -14,7 +14,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   todo: { label: 'Da fare', color: '#87592A' },
-  in_progress: { label: 'In corso', color: '#3C6B94' },
+  in_progress: { label: 'In corso', color: '#6F303A' },
   waiting: { label: 'In attesa', color: '#6e6e73' },
   done: { label: 'Completata', color: '#5F6330' },
 };

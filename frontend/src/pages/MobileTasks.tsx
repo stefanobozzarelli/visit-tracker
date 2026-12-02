@@ -337,7 +337,7 @@ export const MobileTasks: React.FC = () => {
           <input type="password" placeholder="Password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} required
             style={{ width: '100%', padding: '0.75rem', marginBottom: '1rem', border: '1px solid #ddd', borderRadius: '8px', fontSize: '1rem', boxSizing: 'border-box' }} />
           <button type="submit" disabled={loginLoading}
-            style={{ width: '100%', padding: '0.75rem', background: '#3C6B94', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' }}>
+            style={{ width: '100%', padding: '0.75rem', background: '#6F303A', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' }}>
             {loginLoading ? tr('Accesso in corso...') : tr('Accedi')}
           </button>
         </form>

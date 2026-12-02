@@ -138,7 +138,7 @@ export const ReportDetail: React.FC = () => {
           onDrop={handleDrop}
           style={{
             padding: '2rem',
-            border: '2px dashed ' + (isDragging ? '#667eea' : '#ccc'),
+            border: '2px dashed ' + (isDragging ? '#6F303A' : '#ccc'),
             borderRadius: '4px',
             backgroundColor: isDragging ? '#f0f4ff' : '#fafafa',
             textAlign: 'center',
@@ -156,7 +156,7 @@ export const ReportDetail: React.FC = () => {
             onChange={(e) => handleFileUpload(e.target.files!)}
             style={{ cursor: 'pointer' }}
           />
-          {isUploading && <p style={{ color: '#667eea' }}>{tr('Caricamento in corso...')}</p>}
+          {isUploading && <p style={{ color: '#6F303A' }}>{tr('Caricamento in corso...')}</p>}
         </div>
 
         <p style={{ marginTop: '1rem', color: '#666', fontSize: '0.9rem' }}>

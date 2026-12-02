@@ -655,7 +655,7 @@ const ClientPermissionsTab: React.FC = () => {
                   <span key={c.id} style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                     padding: '0.25rem 0.375rem 0.25rem 0.625rem', borderRadius: '9999px', fontSize: '0.75rem',
-                    background: 'rgba(60, 107, 148, 0.08)', color: '#3C6B94', border: '1px solid rgba(60, 107, 148, 0.15)',
+                    background: 'rgba(111, 48, 58, 0.08)', color: '#6F303A', border: '1px solid rgba(111, 48, 58, 0.15)',
                   }}>
                     {c.name} ({c.country})
                     <button

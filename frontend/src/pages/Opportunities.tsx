@@ -13,7 +13,7 @@ type OppStatus = 'open' | 'in_progress' | 'qualified' | 'negotiation' | 'closed_
 
 const STATUS_CONFIG: Record<OppStatus, { label: string; color: string }> = {
   open:        { label: 'Open',        color: '#A46F37' },
-  in_progress: { label: 'In Progress', color: '#3C6B94' },
+  in_progress: { label: 'In Progress', color: '#6F303A' },
   qualified:   { label: 'Qualified',   color: '#7B68AE' },
   negotiation: { label: 'Negotiation', color: '#C07832' },
   closed_won:  { label: 'Closed Won',  color: '#7A7E3A' },
@@ -198,7 +198,7 @@ export const Opportunities: React.FC = () => {
   const getStatusStyle = (status: string) => {
     switch (status) {
       case 'open': return { background: 'rgba(164, 111, 55, 0.08)', color: '#A46F37', borderColor: 'rgba(164, 111, 55, 0.2)' };
-      case 'in_progress': return { background: 'rgba(60, 107, 148, 0.08)', color: '#3C6B94', borderColor: 'rgba(60, 107, 148, 0.2)' };
+      case 'in_progress': return { background: 'rgba(111, 48, 58, 0.08)', color: '#6F303A', borderColor: 'rgba(111, 48, 58, 0.2)' };
       case 'qualified': return { background: 'rgba(123, 104, 174, 0.08)', color: '#7B68AE', borderColor: 'rgba(123, 104, 174, 0.2)' };
       case 'negotiation': return { background: 'rgba(192, 120, 50, 0.08)', color: '#C07832', borderColor: 'rgba(192, 120, 50, 0.2)' };
       case 'closed_won': return { background: 'rgba(122, 126, 58, 0.08)', color: '#7A7E3A', borderColor: 'rgba(122, 126, 58, 0.2)' };

@@ -60,7 +60,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
 
   const statusColors: Record<string, string> = {
     aggiunta: '#8B7D6E',
-    controllata: '#3C6B94',
+    controllata: '#6F303A',
     fatturata: '#A9793D',
     pagata: '#7A7E3A',
     pagati_sub: '#7A7E3A',
@@ -143,7 +143,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
           <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Fatture')}</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#3C6B94' }}>{fmtCur(totals.total_amount)}</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#6F303A' }}>{fmtCur(totals.total_amount)}</div>
           <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Totale Provvigioni')}</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
@@ -151,7 +151,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
           <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Spese Allocate')}</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#3C6B94' }}>{fmtCur(saldoTotale)}</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#6F303A' }}>{fmtCur(saldoTotale)}</div>
           <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Saldo Totale')}</div>
         </div>
       </div>

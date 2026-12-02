@@ -12,7 +12,7 @@
 .cd-header-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
 .cd-header-country { font-size: 0.813rem; color: var(--color-text-tertiary); }
 .cd-role-badge { display: inline-flex; padding: 0.15rem 0.4rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: var(--font-weight-medium); border: 1px solid transparent; }
-.cd-role-badge.role-client { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cd-role-badge.role-client { background: rgba(111, 48, 58,0.08); color: var(--color-info); border-color: rgba(111, 48, 58,0.2); }
 .cd-role-badge.role-developer { background: rgba(138,127,130,0.08); color: #8A7F82; border-color: rgba(138,127,130,0.2); }
 .cd-role-badge.role-architect { background: rgba(164,111,55,0.08); color: #87592A; border-color: rgba(164,111,55,0.2); }
 
@@ -45,7 +45,7 @@
 .cd-card-header h3 { margin: 0; font-size: 1rem; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 
 .cd-btn-add { padding: 0.35rem 0.75rem; background: var(--color-info); color: #fff; border: none; border-radius: var(--radius-md); font-size: 0.75rem; font-weight: var(--font-weight-medium); font-family: inherit; cursor: pointer; transition: background 0.15s ease; }
-.cd-btn-add:hover { background: #2F5878; }
+.cd-btn-add:hover { background: #5A2630; }
 .cd-link { background: none; border: none; color: var(--color-info); font-size: 0.75rem; font-weight: var(--font-weight-medium); cursor: pointer; padding: 0; font-family: inherit; }
 .cd-link:hover { text-decoration: underline; }
 .cd-empty { padding: 1.25rem 0; text-align: center; color: var(--color-text-tertiary); font-size: 0.813rem; }
@@ -57,7 +57,7 @@
 .cd-form-group.full { grid-column: 1 / -1; }
 .cd-form-group label { display: block; font-size: 0.688rem; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); margin-bottom: 0.15rem; }
 .cd-form-group input { width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.813rem; font-family: inherit; }
-.cd-form-group input:focus { outline: none; border-color: var(--color-info); box-shadow: 0 0 0 2px rgba(60,107,148,0.08); }
+.cd-form-group input:focus { outline: none; border-color: var(--color-info); box-shadow: 0 0 0 2px rgba(111, 48, 58,0.08); }
 .cd-form-actions { display: flex; gap: 0.375rem; margin-top: 0.5rem; }
 .cd-btn-save { padding: 0.35rem 0.75rem; background: var(--color-info); color: #fff; border: none; border-radius: var(--radius-md); font-size: 0.75rem; font-weight: var(--font-weight-medium); font-family: inherit; cursor: pointer; }
 .cd-btn-cancel { padding: 0.35rem 0.625rem; background: var(--color-bg-secondary); color: var(--color-text-primary); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.75rem; font-family: inherit; cursor: pointer; }
@@ -111,7 +111,7 @@
 
 /* Highlight animation */
 @keyframes highlight-fade {
-  0% { background-color: rgba(60, 107, 148, 0.2); }
+  0% { background-color: rgba(111, 48, 58, 0.2); }
   100% { background-color: transparent; }
 }
 .cd-list-item.highlighted {

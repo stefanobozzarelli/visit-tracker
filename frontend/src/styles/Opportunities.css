@@ -47,7 +47,7 @@
 }
 
 .opp-btn-new:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 /* Alerts */
@@ -101,7 +101,7 @@
 }
 
 .opp-kpi.kpi-open { border-left-color: #A46F37; }
-.opp-kpi.kpi-in-progress { border-left-color: #3C6B94; }
+.opp-kpi.kpi-in-progress { border-left-color: #6F303A; }
 .opp-kpi.kpi-qualified { border-left-color: #7B68AE; }
 .opp-kpi.kpi-negotiation { border-left-color: #C07832; }
 .opp-kpi.kpi-closed-won { border-left-color: #7A7E3A; }
@@ -119,7 +119,7 @@
 }
 
 .opp-kpi-icon.orange   { background: rgba(164, 111, 55, 0.1); color: #A46F37; }
-.opp-kpi-icon.blue     { background: rgba(60, 107, 148, 0.1); color: #3C6B94; }
+.opp-kpi-icon.blue     { background: rgba(111, 48, 58, 0.1); color: #6F303A; }
 .opp-kpi-icon.purple   { background: rgba(123, 104, 174, 0.1); color: #7B68AE; }
 .opp-kpi-icon.amber    { background: rgba(192, 120, 50, 0.1); color: #C07832; }
 .opp-kpi-icon.green    { background: rgba(122, 126, 58, 0.1); color: #7A7E3A; }
@@ -179,13 +179,13 @@
 .opp-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .opp-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 .opp-reset-btn {
@@ -321,12 +321,12 @@
 
 .opp-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(60, 107, 148, 0.2);
+  border-color: rgba(111, 48, 58, 0.2);
 }
 
 .opp-action-btn.primary:hover {
-  background: rgba(60, 107, 148, 0.04);
-  border-color: rgba(60, 107, 148, 0.3);
+  background: rgba(111, 48, 58, 0.04);
+  border-color: rgba(111, 48, 58, 0.3);
 }
 
 .opp-action-btn.danger {
@@ -512,7 +512,7 @@
 
 .opp-upload-label:hover {
   border-color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 /* Advances section */
@@ -677,7 +677,7 @@
 }
 
 .opp-advance-add-btn:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 .opp-advance-add-btn:disabled {
@@ -777,7 +777,7 @@
 
 /* Highlight animation */
 @keyframes opp-highlight-fade {
-  0% { background-color: rgba(60, 107, 148, 0.2); }
+  0% { background-color: rgba(111, 48, 58, 0.2); }
   100% { background-color: transparent; }
 }
 

@@ -21,7 +21,7 @@
 .pf-loading-spinner {
   width: 28px; height: 28px;
   border: 3px solid #e5e1db;
-  border-top-color: #3C6B94;
+  border-top-color: #6F303A;
   border-radius: 50%;
   animation: pf-spin 0.7s linear infinite;
 }
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.55rem 1.3rem;
-  background: #3C6B94;
+  background: #6F303A;
   color: #fff;
   font-size: 0.84rem;
   font-weight: 500;
@@ -80,7 +80,7 @@
   transition: background 0.15s;
   white-space: nowrap;
 }
-.pf-btn-primary:hover { background: #2a4d6b; }
+.pf-btn-primary:hover { background: #4e2028; }
 .pf-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .pf-btn-secondary {
@@ -164,7 +164,7 @@
   justify-content: center;
   border-radius: 9px;
   background: #f0eeea;
-  color: #3C6B94;
+  color: #6F303A;
   flex-shrink: 0;
 }
 .pf-card-header h2 {
@@ -245,8 +245,8 @@
 .pf-field input:focus,
 .pf-field select:focus,
 .pf-field textarea:focus {
-  border-color: #3C6B94;
-  box-shadow: 0 0 0 3px rgba(60,107,148,0.1);
+  border-color: #6F303A;
+  box-shadow: 0 0 0 3px rgba(111, 48, 58,0.1);
 }
 .pf-field input::placeholder,
 .pf-field textarea::placeholder {
@@ -264,8 +264,8 @@
 }
 .pf-input-with-prefix:hover { border-color: #bbb6b0; }
 .pf-input-with-prefix:focus-within {
-  border-color: #3C6B94;
-  box-shadow: 0 0 0 3px rgba(60,107,148,0.1);
+  border-color: #6F303A;
+  box-shadow: 0 0 0 3px rgba(111, 48, 58,0.1);
 }
 .pf-prefix {
   display: flex;

@@ -350,7 +350,7 @@ export const ClientForm: React.FC = () => {
                 type="checkbox"
                 checked={formData.has_showroom}
                 onChange={e => setFormData({ ...formData, has_showroom: e.target.checked })}
-                style={{ width: '18px', height: '18px', accentColor: '#3C6B94' }}
+                style={{ width: '18px', height: '18px', accentColor: '#6F303A' }}
               />
               <span>{tr('Ha uno showroom')}</span>
             </label>
@@ -491,7 +491,7 @@ export const ClientForm: React.FC = () => {
                     {!ocrLoading && pendingCardFront && (
                       <div className="cf-file-attached">📎 {pendingCardFront.name}</div>
                     )}
-                    {ocrInfo && <div className="cf-file-attached" style={{ color: 'var(--color-info, #1a73e8)' }}>{ocrInfo}</div>}
+                    {ocrInfo && <div className="cf-file-attached" style={{ color: 'var(--color-info, #6f303a)' }}>{ocrInfo}</div>}
                   </div>
                   <div className="cf-form-group">
                     <label>{tr('Biglietto da visita — Retro')}</label>

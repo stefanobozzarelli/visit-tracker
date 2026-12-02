@@ -482,7 +482,7 @@ export const ProjectForm: React.FC = () => {
                         setIsAddingCountry(false);
                         setNewCountryInput('');
                       }}
-                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #3C6B94', background: '#3C6B94', color: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
+                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #6F303A', background: '#6F303A', color: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
                     >OK</button>
                     <button
                       type="button"
@@ -679,14 +679,14 @@ export const ProjectForm: React.FC = () => {
                       </optgroup>
                     )}
                   </select>
-                  <button type="button" title={tr('Aggiungi nuovo architetto')} onClick={() => { setQuickAddTarget('architect'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
+                  <button type="button" title={tr('Aggiungi nuovo architetto')} onClick={() => { setQuickAddTarget('architect'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#6F303A', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
                 </div>
                 {form.architect_client_ids.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
                     {form.architect_client_ids.map(cid => {
                       const linked = clients.find(c => c.id === cid);
                       return (
-                        <span key={cid} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#e8f3f4', color: '#2c5282', borderRadius: 12, padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>
+                        <span key={cid} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#e8f3f4', color: '#5a2630', borderRadius: 12, padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>
                           {linked?.name || cid}
                           <button type="button" onClick={() => removeArchitectClient(cid)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#888', padding: 0, lineHeight: 1 }}>✕</button>
                         </span>
@@ -727,7 +727,7 @@ export const ProjectForm: React.FC = () => {
                       </optgroup>
                     )}
                   </select>
-                  <button type="button" title={tr('Aggiungi nuovo developer')} onClick={() => { setQuickAddTarget('developer'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
+                  <button type="button" title={tr('Aggiungi nuovo developer')} onClick={() => { setQuickAddTarget('developer'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#6F303A', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
                 </div>
                 {form.developer_client_id && (
                   <button
@@ -909,7 +909,7 @@ export const ProjectForm: React.FC = () => {
             )}
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
               <button type="button" onClick={() => setQuickAddTarget(null)} style={{ padding: '0.5rem 1rem', border: '1px solid #d4d1cc', borderRadius: 8, background: '#f5f3f0', cursor: 'pointer', fontSize: '0.85rem' }}>{tr('Annulla')}</button>
-              <button type="button" onClick={handleQuickAdd} disabled={quickAddSaving} style={{ padding: '0.5rem 1.2rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem' }}>
+              <button type="button" onClick={handleQuickAdd} disabled={quickAddSaving} style={{ padding: '0.5rem 1.2rem', background: '#6F303A', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem' }}>
                 {quickAddSaving ? tr('Salvo...') : tr('Aggiungi')}
               </button>
             </div>

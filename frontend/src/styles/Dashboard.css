@@ -53,7 +53,7 @@
 }
 
 .dash-btn-primary:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 /* ---- KPI Summary Row ---- */
@@ -92,7 +92,7 @@
   flex-shrink: 0;
 }
 
-.dash-kpi-icon.blue   { background: rgba(60, 107, 148, 0.08); color: #3C6B94; }
+.dash-kpi-icon.blue   { background: rgba(111, 48, 58, 0.08); color: #6F303A; }
 .dash-kpi-icon.red    { background: rgba(175, 96, 71, 0.08); color: #AF6047; }
 .dash-kpi-icon.orange { background: rgba(164, 111, 55, 0.08); color: #A46F37; }
 .dash-kpi-icon.green  { background: rgba(122, 126, 58, 0.08); color: #7A7E3A; }
@@ -261,8 +261,8 @@
 }
 
 .dash-task-kpi-meta-tag.client {
-  background: rgba(60, 107, 148, 0.08);
-  color: #3C6B94;
+  background: rgba(111, 48, 58, 0.08);
+  color: #6F303A;
 }
 
 .dash-task-kpi-meta-tag.company {
@@ -304,14 +304,14 @@
   font-family: inherit;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  border: 1px solid #3C6B94;
+  border: 1px solid #6F303A;
   background: transparent;
-  color: #3C6B94;
+  color: #6F303A;
   transition: background 0.15s, color 0.15s;
 }
 
 .dash-add-btn:hover {
-  background: #3C6B94;
+  background: #6F303A;
   color: #fff;
 }
 
@@ -354,7 +354,7 @@
   flex-shrink: 0;
 }
 
-.dash-today-dot.client   { background: #3C6B94; }
+.dash-today-dot.client   { background: #6F303A; }
 .dash-today-dot.supplier { background: #7A7E3A; }
 
 .dash-empty-small {
@@ -488,8 +488,8 @@
 }
 
 .dash-priority-icon.open_followup {
-  background: rgba(60, 107, 148, 0.08);
-  color: #3C6B94;
+  background: rgba(111, 48, 58, 0.08);
+  color: #6F303A;
 }
 
 .dash-priority-content {
@@ -771,8 +771,8 @@
 }
 
 .dash-activity-icon.visit {
-  background: rgba(60, 107, 148, 0.08);
-  color: #3C6B94;
+  background: rgba(111, 48, 58, 0.08);
+  color: #6F303A;
 }
 
 .dash-activity-icon.task {

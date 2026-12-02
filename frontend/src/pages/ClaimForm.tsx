@@ -11,7 +11,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
   todo:        { label: 'Da fare',       dot: '#A46F37' },
-  in_progress: { label: 'In corso', dot: '#3C6B94' },
+  in_progress: { label: 'In corso', dot: '#6F303A' },
   waiting:     { label: 'In attesa',     dot: '#6e6e73' },
   completed:   { label: 'Completata',   dot: '#5F6330' },
 };
@@ -563,7 +563,7 @@ export const ClaimForm: React.FC = () => {
                       const normStatus = t.status === 'done' ? 'completed' : t.status;
                       const statusConf: Record<string, { bg: string; color: string; label: string; dot: string }> = {
                         todo:        { bg: 'rgba(164,111,55,0.08)', color: '#87592A', label: 'To Do', dot: '#A46F37' },
-                        in_progress: { bg: 'rgba(60,107,148,0.08)',  color: '#3C6B94', label: 'In Progress', dot: '#3C6B94' },
+                        in_progress: { bg: 'rgba(111, 48, 58,0.08)',  color: '#6F303A', label: 'In Progress', dot: '#6F303A' },
                         waiting:     { bg: 'rgba(168,162,158,0.08)',color: '#6e6e73', label: 'Waiting', dot: '#6e6e73' },
                         completed:   { bg: 'rgba(122,126,58,0.08)', color: '#5F6330', label: 'Completed', dot: '#5F6330' },
                       };

@@ -21,7 +21,7 @@ const formatFileSize = (bytes: number) => {
 
 const STATUS_CONFIG: Record<OfferStatus, { label: string; color: string }> = {
   draft:    { label: 'Bozza',    color: '#b0b0b0' },
-  sent:     { label: 'Inviata',  color: '#3498DB' },
+  sent:     { label: 'Inviata',  color: '#6F303A' },
   accepted: { label: 'Accettata', color: '#2ECC71' },
   rejected: { label: 'Rifiutata', color: '#E74C3C' },
   expired:  { label: 'Scaduta',  color: '#8B7D6E' },

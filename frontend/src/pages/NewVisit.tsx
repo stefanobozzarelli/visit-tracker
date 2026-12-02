@@ -820,7 +820,7 @@ export const NewVisit: React.FC = () => {
                             setNewCountryInput('');
                           }
                         }}
-                        style={{ padding: '8px 16px', backgroundColor: '#3c6b94', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                        style={{ padding: '8px 16px', backgroundColor: '#6f303a', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                       >
                         OK
                       </button>

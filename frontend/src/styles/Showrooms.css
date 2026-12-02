@@ -47,7 +47,7 @@
 }
 
 .sr-btn-new:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 /* Alerts */
@@ -101,7 +101,7 @@
 }
 
 .sr-kpi.kpi-total {
-  border-left-color: #3C6B94;
+  border-left-color: #6F303A;
 }
 
 .sr-kpi.kpi-open {
@@ -117,7 +117,7 @@
 }
 
 .sr-kpi.kpi-sqm {
-  border-left-color: #3C6B94;
+  border-left-color: #6F303A;
 }
 
 .sr-kpi-icon {
@@ -132,7 +132,7 @@
 }
 
 .sr-kpi-icon.orange  { background: rgba(164, 111, 55, 0.1); color: #A46F37; }
-.sr-kpi-icon.blue    { background: rgba(60, 107, 148, 0.1); color: #3C6B94; }
+.sr-kpi-icon.blue    { background: rgba(111, 48, 58, 0.1); color: #6F303A; }
 .sr-kpi-icon.green   { background: rgba(122, 126, 58, 0.1); color: #7A7E3A; }
 .sr-kpi-icon.gray    { background: rgba(138, 127, 114, 0.1); color: #8B7D6E; }
 
@@ -190,13 +190,13 @@
 .sr-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .sr-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 .sr-filter-input {
@@ -214,7 +214,7 @@
 .sr-filter-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .sr-reset-btn {
@@ -381,12 +381,12 @@
 
 .sr-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(60, 107, 148, 0.2);
+  border-color: rgba(111, 48, 58, 0.2);
 }
 
 .sr-action-btn.primary:hover {
-  background: rgba(60, 107, 148, 0.04);
-  border-color: rgba(60, 107, 148, 0.3);
+  background: rgba(111, 48, 58, 0.04);
+  border-color: rgba(111, 48, 58, 0.3);
 }
 
 .sr-action-btn.danger {
@@ -431,8 +431,8 @@
 
 /* ---- Highlight animation ---- */
 @keyframes highlight-flash {
-  0%   { background-color: rgba(60, 107, 148, 0.25); }
-  50%  { background-color: rgba(60, 107, 148, 0.12); }
+  0%   { background-color: rgba(111, 48, 58, 0.25); }
+  50%  { background-color: rgba(111, 48, 58, 0.12); }
   100% { background-color: transparent; }
 }
 

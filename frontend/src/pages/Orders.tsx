@@ -10,7 +10,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   draft: { bg: '#fff3cd', color: '#856404' },
-  confirmed: { bg: '#d1ecf1', color: '#0c5460' },
+  confirmed: { bg: '#f5eaec', color: '#5a2630' },
   shipped: { bg: '#d4edda', color: '#155724' },
 };
 

@@ -179,7 +179,7 @@
 }
 
 .srd-status-option.selected {
-  background: rgba(60, 107, 148, 0.06);
+  background: rgba(111, 48, 58, 0.06);
   font-weight: var(--font-weight-medium);
 }
 
@@ -304,7 +304,7 @@
 }
 
 .srd-btn-new-album:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 /* Album inline form */
@@ -334,7 +334,7 @@
 .srd-album-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .srd-album-save {
@@ -351,7 +351,7 @@
 }
 
 .srd-album-save:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 .srd-album-cancel {

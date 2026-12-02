@@ -597,7 +597,7 @@ export const Reports: React.FC = () => {
                     deliveryColor = '#5F6330';
                   } else if (deliveredCount === sectionReports.length) {
                     deliveryLabel = tr('Consegnato completamente');
-                    deliveryColor = '#2F5878';
+                    deliveryColor = '#5A2630';
                   } else {
                     deliveryLabel = tr('Parziale ({done}/{total})', { done: deliveredCount, total: sectionReports.length });
                     deliveryColor = '#87592a';
@@ -827,7 +827,7 @@ export const Reports: React.FC = () => {
               className="rpt-btn"
               onClick={handleOutlookDraftMulti}
               disabled={exporting || emailExporting || outlookExporting || selectedIds.size === 0}
-              style={{ background: outlookExporting ? '#999' : '#0F6CBD', color: 'white' }}
+              style={{ background: outlookExporting ? '#999' : '#6F303A', color: 'white' }}
               title={tr('Crea una bozza in Outlook con il PDF delle visite selezionate allegato')}
             >
               {outlookExporting ? '⏳…' : '📧 ' + tr('Bozza Outlook')}

@@ -115,12 +115,12 @@ th.cp-year { color: var(--color-info); }
 
 /* Badges & chips */
 .cp-badge { display: inline-flex; align-items: center; padding: 0.12rem 0.5rem; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: var(--font-weight-medium); border: 1px solid transparent; white-space: nowrap; }
-.cp-badge-purchase { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cp-badge-purchase { background: rgba(111, 48, 58,0.08); color: var(--color-info); border-color: rgba(111, 48, 58,0.2); }
 .cp-badge-net_price { background: rgba(122,126,58,0.08); color: var(--color-success); border-color: rgba(122,126,58,0.25); }
 .cp-badge-offer { background: rgba(164,111,55,0.1); color: #87592A; border-color: rgba(164,111,55,0.3); }
 .cp-badge-invoice { background: rgba(44,41,38,0.06); color: var(--color-text-primary); border-color: rgba(44,41,38,0.15); }
 .cp-badge-project { background: rgba(138,100,160,0.08); color: #7A5A90; border-color: rgba(138,100,160,0.25); }
-.cp-badge-retail { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cp-badge-retail { background: rgba(111, 48, 58,0.08); color: var(--color-info); border-color: rgba(111, 48, 58,0.2); }
 
 .cp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .cp-chip { display: inline-flex; padding: 0.15rem 0.55rem; border-radius: var(--radius-full); background: var(--color-bg-secondary); color: var(--color-text-secondary); font-size: 0.75rem; }
@@ -145,7 +145,7 @@ th.cp-year { color: var(--color-info); }
 .cp-client-top { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .cp-avatar {
   flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #3C6B94, #6F93B3); color: #fff; font-weight: var(--font-weight-semibold); font-size: 0.85rem; letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #6F303A, #6F93B3); color: #fff; font-weight: var(--font-weight-semibold); font-size: 0.85rem; letter-spacing: 0.03em;
 }
 .cp-avatar-lg { width: 56px; height: 56px; border-radius: 14px; font-size: 1.1rem; }
 .cp-client-name { display: flex; flex-direction: column; min-width: 0; }
@@ -305,10 +305,10 @@ tr:hover .cp-row-actions, .cp-note:hover .cp-row-actions { opacity: 1; }
 .cp-table-click tbody tr { cursor: pointer; }
 .cp-table-click tbody tr:hover td { background: rgba(44,41,38,0.04); }
 .cp-status-draft, .cp-status-expired { background: rgba(44,41,38,0.05); color: var(--color-text-secondary); border-color: rgba(44,41,38,0.12); }
-.cp-status-sent { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cp-status-sent { background: rgba(111, 48, 58,0.08); color: var(--color-info); border-color: rgba(111, 48, 58,0.2); }
 .cp-status-accepted, .cp-pstatus-ATTIVO { background: rgba(122,126,58,0.08); color: var(--color-success); border-color: rgba(122,126,58,0.25); }
 .cp-status-rejected, .cp-pstatus-CANCELLATO { background: rgba(111,48,58,0.08); color: #6F303A; border-color: rgba(111,48,58,0.2); }
-.cp-pstatus-COMPLETATO { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cp-pstatus-COMPLETATO { background: rgba(111, 48, 58,0.08); color: var(--color-info); border-color: rgba(111, 48, 58,0.2); }
 .cp-pstatus-SOSPESO { background: rgba(164,111,55,0.1); color: #87592A; border-color: rgba(164,111,55,0.3); }
 
 /* Offer already invoiced (an invoice line is linked to it) */

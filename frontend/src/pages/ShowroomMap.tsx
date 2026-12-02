@@ -17,7 +17,7 @@ L.Icon.Default.mergeOptions({
 });
 
 const SUPPLIER_COLORS = [
-  '#E74C3C', '#3498DB', '#2ECC71', '#F39C12', '#9B59B6',
+  '#E74C3C', '#6F303A', '#2ECC71', '#F39C12', '#9B59B6',
   '#1ABC9C', '#E67E22', '#34495E', '#E91E63', '#00BCD4',
   '#8BC34A', '#FF5722', '#607D8B', '#795548', '#CDDC39',
 ];

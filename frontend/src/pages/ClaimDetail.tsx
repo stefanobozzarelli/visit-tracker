@@ -78,7 +78,7 @@ export const ClaimDetail: React.FC = () => {
         <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid #e0e0e0' }}>
           <button
             onClick={() => navigate(`/claims/${claim.id}/edit`)}
-            style={{ padding: '0.6rem 1.2rem', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
+            style={{ padding: '0.6rem 1.2rem', background: '#6f303a', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
           >
             {tr('Modifica')}
           </button>

@@ -168,7 +168,7 @@
 }
 
 .btn-save-order:hover:not(:disabled) {
-  background: #0066cc;
+  background: #6f303a;
   box-shadow: var(--shadow-md);
 }
 

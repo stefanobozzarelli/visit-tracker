@@ -45,7 +45,7 @@
 .search-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 3px rgba(60, 107, 148, 0.1);
+  box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.1);
 }
 
 .form-card {
@@ -107,7 +107,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 3px rgba(60, 107, 148, 0.1);
+  box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.1);
 }
 
 .form-actions {
@@ -173,11 +173,11 @@ tbody tr:hover {
 }
 
 .btn-primary:hover {
-  background-color: #2F5878;
+  background-color: #5A2630;
 }
 
 .btn-primary:active {
-  background-color: #2A4D6B;
+  background-color: #4E2028;
 }
 
 .btn-secondary {
@@ -210,7 +210,7 @@ tbody tr:hover {
 }
 
 .btn-info:hover {
-  background-color: #2F5878;
+  background-color: #5A2630;
 }
 
 .btn-warning {
@@ -264,7 +264,7 @@ tbody tr:hover {
 }
 
 .info-message {
-  background-color: #e5f0ff;
+  background-color: #f5eaec;
   color: var(--color-info);
   padding: 1rem;
   border-radius: var(--radius-md);

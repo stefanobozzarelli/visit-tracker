@@ -81,7 +81,7 @@ function showOutlookToast(pdfFilename: string, clipboardSuccess: boolean): void 
     z-index: 100002;
     width: 400px;
     max-width: 92vw;
-    background: #1565C0;
+    background: #6F303A;
     color: white;
     border-radius: 12px;
     padding: 1rem 1.25rem;
