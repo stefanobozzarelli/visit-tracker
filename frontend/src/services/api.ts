@@ -1524,16 +1524,17 @@ class ApiService {
 
   // ==================== Invoices ====================
 
-  async createManualInvoice(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string; notes?: string }) {
+  async createManualInvoice(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string; notes?: string; price_type?: string }) {
     const response = await this.api.post<ApiResponse<any>>('/invoices/manual', data);
     return response.data;
   }
 
-  async uploadInvoice(file: File, companyId: string, clientId?: string) {
+  async uploadInvoice(file: File, companyId: string, clientId?: string, priceType?: string) {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('company_id', companyId);
     if (clientId) formData.append('client_id', clientId);
+    if (priceType) formData.append('price_type', priceType);
     const response = await this.api.post<ApiResponse<any>>('/invoices', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 60000,
@@ -1541,7 +1542,7 @@ class ApiService {
     return response.data;
   }
 
-  async getInvoices(filters?: { company_id?: string; client_id?: string; status?: string; start_date?: string; end_date?: string; page?: number; limit?: number }) {
+  async getInvoices(filters?: { company_id?: string; client_id?: string; status?: string; start_date?: string; end_date?: string; to_verify?: boolean; page?: number; limit?: number }) {
     const response = await this.api.get<ApiResponse<any>>('/invoices', { params: filters });
     return response.data;
   }
@@ -1690,6 +1691,12 @@ class ApiService {
 
   async updateInvoiceClient(invoiceId: string, clientId: string | null) {
     const response = await this.api.put<ApiResponse<any>>(`/invoices/${invoiceId}/client`, { client_id: clientId });
+    return response.data;
+  }
+
+  /** Kind of price of the whole invoice; lines without their own type follow it. */
+  async updateInvoicePriceType(invoiceId: string, priceType: string | null) {
+    const response = await this.api.put<ApiResponse<any>>(`/invoices/${invoiceId}/price-type`, { price_type: priceType });
     return response.data;
   }
 

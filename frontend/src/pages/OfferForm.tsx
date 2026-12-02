@@ -6,11 +6,12 @@ import '../styles/OfferForm.css';
 import { ArticlePicker } from '../components/ArticlePicker';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
+import { PriceTypeSelect } from '../utils/priceTypes';
 
 /** A line typed in the new-offer form, saved as an offer item when the offer is created. */
 type DraftItem = {
   key: number; article: any | null; articolo: string; serie: string; finitura: string; formato: string;
-  spessore_mm: string; unita_misura: string; prezzo_unitario: string; quantita: string; tipo_offerta: 'retail' | 'progetto';
+  spessore_mm: string; unita_misura: string; prezzo_unitario: string; quantita: string; tipo_offerta: string;
 };
 let draftKey = 0;
 const emptyItem = (): DraftItem => ({
@@ -231,7 +232,7 @@ export const OfferForm: React.FC = () => {
               serie: i.serie || undefined, articolo: i.articolo || undefined, finitura: i.finitura || undefined,
               formato: i.formato || undefined, spessore_mm: i.spessore_mm ? Number(i.spessore_mm) : undefined,
               unita_misura: i.unita_misura || undefined, prezzo_unitario: price, quantita: qty, total_amount: price * qty,
-              tipo_offerta: i.tipo_offerta, promozionale: false, article_id: i.article?.id || '',
+              tipo_offerta: i.tipo_offerta, promozionale: i.tipo_offerta === 'promozionale', article_id: i.article?.id || '',
             }).catch(() => null);
           }
           navigate(`/offers/${newId}`);
@@ -388,11 +389,8 @@ export const OfferForm: React.FC = () => {
               <div className="ofrf-form-grid">
                 <div className="ofrf-form-group"><label>{tr('Formato')}</label><input value={i.formato} onChange={e => setItem(i.key, { formato: e.target.value })} disabled={isLoading} /></div>
                 <div className="ofrf-form-group"><label>{tr('Spessore mm')}</label><input type="number" value={i.spessore_mm} onChange={e => setItem(i.key, { spessore_mm: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>{tr('Tipo')}</label>
-                  <select value={i.tipo_offerta} onChange={e => setItem(i.key, { tipo_offerta: e.target.value as any })} disabled={isLoading}>
-                    <option value="retail">{tr('Retail')}</option>
-                    <option value="progetto">{tr('Progetto')}</option>
-                  </select>
+                <div className="ofrf-form-group"><label>{tr('Tipo di prezzo')}</label>
+                  <PriceTypeSelect value={i.tipo_offerta} onChange={v => setItem(i.key, { tipo_offerta: v })} disabled={isLoading} />
                 </div>
               </div>
               <div className="ofrf-form-grid">

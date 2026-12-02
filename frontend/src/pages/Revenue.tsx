@@ -7,14 +7,14 @@ import '../styles/Articles.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { tr } from '../i18n';
-
-const PRICE_TYPES: Record<string, string> = { retail: 'Standard retail', progetto: 'Prezzo progetto', promozionale: 'Promozionale', da_verificare: 'Da verificare' };
+import { priceTypeName, PriceTypeBadge, PriceTypeSelect } from '../utils/priceTypes';
 
 type Tab = 'invoices' | 'statistics' | 'assistant';
 
 interface InvoiceItem {
   id: string;
   company_id: string;
+  price_type?: string | null;
   client_id?: string;
   customer_name?: string;
   suggested_client_id?: string;
@@ -111,6 +111,8 @@ export const InvoicesTab: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [uploadCompanyId, setUploadCompanyId] = useState('');
   const [uploadClientId, setUploadClientId] = useState('');
+  // Kind of price of the invoices being loaded: Standard retail unless chosen otherwise, every line can change it
+  const [uploadPriceType, setUploadPriceType] = useState('retail');
   const [uploadMessages, setUploadMessages] = useState<string[]>([]);
   // Invoice entered by hand
   const [manualOpen, setManualOpen] = useState(false);
@@ -122,12 +124,13 @@ export const InvoicesTab: React.FC = () => {
   const [filterCompany, setFilterCompany] = useState('');
   const [filterClient, setFilterClient] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+  const [filterToVerify, setFilterToVerify] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [invRes, compRes, cliRes] = await Promise.all([
-        apiService.getInvoices({ company_id: filterCompany || undefined, client_id: filterClient || undefined, status: filterStatus || undefined }),
+        apiService.getInvoices({ company_id: filterCompany || undefined, client_id: filterClient || undefined, status: filterStatus || undefined, to_verify: filterToVerify || undefined }),
         apiService.getCompanies(),
         apiService.getClients(),
       ]);
@@ -138,7 +141,7 @@ export const InvoicesTab: React.FC = () => {
       console.error('Errore caricamento fatture:', err);
     }
     setLoading(false);
-  }, [filterCompany, filterClient, filterStatus]);
+  }, [filterCompany, filterClient, filterStatus, filterToVerify]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -171,7 +174,7 @@ export const InvoicesTab: React.FC = () => {
     const messages: string[] = [];
     for (const file of Array.from(files)) {
       try {
-        await apiService.uploadInvoice(file, uploadCompanyId, uploadClientId || undefined);
+        await apiService.uploadInvoice(file, uploadCompanyId, uploadClientId || undefined, uploadPriceType);
       } catch (err: any) {
         console.error('Errore upload:', err);
         messages.push(`${file.name}: ${err?.response?.data?.error || err?.message || tr('caricamento non riuscito')}`);
@@ -190,6 +193,7 @@ export const InvoicesTab: React.FC = () => {
       const r = await apiService.createManualInvoice({
         company_id: uploadCompanyId, client_id: uploadClientId || null,
         invoice_number: manual.invoice_number.trim(), invoice_date: manual.invoice_date || null, currency: manual.currency,
+        price_type: uploadPriceType,
       });
       setManualOpen(false);
       setManual({ invoice_number: '', invoice_date: new Date().toISOString().slice(0, 10), currency: 'EUR' });
@@ -259,6 +263,10 @@ export const InvoicesTab: React.FC = () => {
               <option value="">{tr('Seleziona Cliente (opzionale)')}</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+            <label title={tr('Vale per tutte le righe; si può cambiare riga per riga')} style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+              {tr('Tipo di prezzo')}
+              <PriceTypeSelect value={uploadPriceType} onChange={setUploadPriceType} />
+            </label>
           </div>
           <div
             className={`upload-zone ${isDragging ? 'dragging' : ''} ${!uploadCompanyId ? 'disabled' : ''}`}
@@ -326,6 +334,10 @@ export const InvoicesTab: React.FC = () => {
           <option value="error">{tr('Errore')}</option>
           <option value="pending">{tr('In attesa')}</option>
         </select>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+          <input type="checkbox" checked={filterToVerify} onChange={e => setFilterToVerify(e.target.checked)} style={{ width: 'auto' }} />
+          {tr('Solo prezzi da verificare')}
+        </label>
       </div>
 
       {/* Invoice List */}
@@ -541,6 +553,17 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
     setSaving(false);
   };
 
+  // Kind of price of the whole invoice: the lines without their own type follow it
+  const savePriceType = async (priceType: string) => {
+    setSaving(true);
+    try {
+      await apiService.updateInvoicePriceType(invoice.id, priceType || null);
+      onUpdate?.();
+    } catch (err) { console.error(err); }
+    setSaving(false);
+  };
+  const invoiceTypeLabel = `${tr('Come la fattura')} (${priceTypeName(invoice.price_type || 'da_verificare')})`;
+
   const saveTotal = async () => {
     if (!newTotal) return;
     setSaving(true);
@@ -577,6 +600,11 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
             </select>
           </span>
           {invoice.client?.country && <span>{tr('Nazione:')} <strong>{invoice.client.country}</strong></span>}
+          <span title={tr('Vale per le righe senza un tipo proprio')}>
+            {tr('Tipo di prezzo')}:{' '}
+            <PriceTypeSelect value={invoice.price_type || ''} disabled={saving} onChange={savePriceType}
+              empty={invoice.price_type ? undefined : `– ${tr('Da verificare')} –`} />
+          </span>
           <span>{tr('Caricata da:')} {invoice.uploaded_by_user?.name || '–'}</span>
         </div>
         {!invoice.client_id && invoice.status === 'processed' && (
@@ -645,10 +673,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   <td><input type="number" value={editData.discount_percent} onChange={e => setEditData({...editData, discount_percent: e.target.value})} style={{width:'50px'}} step="0.1" /></td>
                   <td className="num">{formatCurrency(Number(editData.quantity) * Number(editData.unit_price))}</td>
                   <td style={{ minWidth: 170 }}>
-                    <select value={editData.price_type} onChange={e => setEditData({ ...editData, price_type: e.target.value })} style={{ width: '100%' }}>
-                      <option value="">–</option>
-                      {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
-                    </select>
+                    <PriceTypeSelect value={editData.price_type} onChange={v => setEditData({ ...editData, price_type: v })} empty={invoiceTypeLabel} style={{ width: '100%' }} />
                     {editData.price_type === 'promozionale' && (
                       <input value={editData.promo_name} onChange={e => setEditData({ ...editData, promo_name: e.target.value })} placeholder={tr('Nome promozione')} style={{ width: '100%', marginTop: 4 }} />
                     )}
@@ -702,9 +727,8 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   <td className="num">{item.discount_percent ? `${item.discount_percent}%` : '–'}</td>
                   <td className="num">{formatCurrency(item.line_total)}</td>
                   <td style={{ fontSize: '0.75rem' }}>
-                    {item.price_type ? (
-                      <span className={`invoice-status ${item.price_type === 'da_verificare' ? 'status-pending' : 'status-processed'}`}>{PRICE_TYPES[item.price_type] ? tr(PRICE_TYPES[item.price_type]) : item.price_type}</span>
-                    ) : <span style={{ color: 'var(--color-text-tertiary)' }}>–</span>}
+                    {/* The line's own type, or (dashed) the one of the whole invoice */}
+                    <PriceTypeBadge type={item.price_type || invoice.price_type || 'da_verificare'} inherited={!item.price_type} />
                     {item.promo_name && <div>{item.promo_name}</div>}
                     {item.project_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{projectLabel(item.project_id) || tr('Progetto collegato')}</div>}
                     {item.offer_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{offerLabel(item.offer_id) || tr('Offerta collegata')}</div>}
@@ -731,10 +755,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                 <td>–</td>
                 <td className="num">{formatCurrency(Number(newRow.quantity || 0) * Number(newRow.unit_price || 0))}</td>
                 <td>
-                  <select value={newRow.price_type} onChange={e => setNewRow({ ...newRow, price_type: e.target.value })}>
-                    <option value="">–</option>
-                    {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
-                  </select>
+                  <PriceTypeSelect value={newRow.price_type} onChange={v => setNewRow({ ...newRow, price_type: v })} empty={invoiceTypeLabel} />
                 </td>
                 <td>
                   <button className="btn-icon" onClick={addRow} disabled={saving} title={tr('Aggiungi')}>

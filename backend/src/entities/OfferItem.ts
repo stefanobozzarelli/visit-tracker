@@ -43,7 +43,7 @@ export class OfferItem {
   data: Date;
 
   @Column({ default: 'retail' })
-  tipo_offerta: string; // 'progetto' | 'retail'
+  tipo_offerta: string; // retail | progetto | promozionale | da_verificare (as on the invoice lines)
 
   @Column({ default: false })
   promozionale: boolean;

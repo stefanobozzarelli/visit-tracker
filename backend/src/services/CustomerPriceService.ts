@@ -2,6 +2,7 @@ import { AppDataSource } from '../config/database';
 import { CustomerPriceItem } from '../entities/CustomerPriceItem';
 import { CustomerPriceNote } from '../entities/CustomerPriceNote';
 import { CustomerPriceImport } from '../entities/CustomerPriceImport';
+import { isPriceType, priceTypeFromText } from '../utils/priceTypes';
 import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness, toIsoDate, toNumber, ParsedItem, ParsedNote } from './CustomerPriceParser';
 
 /**
@@ -14,7 +15,7 @@ const KINDS = ['purchase', 'net_price', 'offer', 'cited'];
 const NOTE_KINDS = ['trip', 'quotation', 'project', 'sample', 'complaint', 'conditions', 'contact', 'other'];
 
 const ITEM_FIELDS = ['kind', 'company_id', 'supplier_name', 'series', 'article', 'finish', 'size', 'thickness', 'article_code', 'price_source', 'price',
-  'project_price', 'unit', 'currency', 'date', 'quantities', 'quantity_text', 'total_amount', 'offer_type', 'project_name',
+  'project_price', 'unit', 'currency', 'date', 'quantities', 'quantity_text', 'total_amount', 'offer_type', 'price_type', 'project_name',
   'project_number', 'project_phase', 'delivery_date', 'notes'] as const;
 
 type Company = { id: string; name: string };
@@ -71,6 +72,8 @@ interface InvoicePurchase {
   history: { date: string | null; price: number | null; quantity: number; invoice_number: string | null }[];
   list_price: number | null; // current supplier list price of the article (Articoli › Listini)
   list_name: string | null;
+  price_type: string | null; // retail / progetto / promozionale / da_verificare, chosen on the invoice line
+  promo_name: string | null;
 }
 
 export class CustomerPriceService {
@@ -100,7 +103,8 @@ export class CustomerPriceService {
       `SELECT inv.client_id::text AS client_id, cl.name AS client_name, inv.company_id::text AS company_id, c.name AS company_name,
               li.article_id::text AS article_id, li.article_code, COALESCE(NULLIF(a.description, ''), li.description) AS description,
               li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number,
-              COALESCE(a.list_price, li.list_price) AS list_price, pl.name AS list_name
+              COALESCE(a.list_price, li.list_price) AS list_price, pl.name AS list_name,
+              COALESCE(li.price_type, inv.price_type, 'da_verificare') AS price_type, li.promo_name
          FROM invoice_line_items li
          JOIN invoices inv ON inv.id = li.invoice_id
          JOIN clients cl ON cl.id::text = inv.client_id::text
@@ -114,7 +118,8 @@ export class CustomerPriceService {
     const groups = new Map<string, InvoicePurchase>();
     for (const r of rows) {
       const art = r.article_id || (r.article_code ? `code:${String(r.article_code).toUpperCase()}` : `desc:${String(r.description).toLowerCase()}`);
-      const key = `${r.client_id}|${r.company_id}|${art}`;
+      // A project or promo price is a different price from retail: keep each type on its own row
+      const key = `${r.client_id}|${r.company_id}|${art}${r.price_type ? `|${r.price_type}` : ''}`;
       const qty = Number(r.quantity) || 0;
       const price = qty > 0 && Number(r.line_total) > 0 ? Number(r.line_total) / qty : num(r.unit_price);
       const date = r.invoice_date ? (r.invoice_date instanceof Date ? r.invoice_date.toISOString().slice(0, 10) : String(r.invoice_date).slice(0, 10)) : null;
@@ -125,6 +130,7 @@ export class CustomerPriceService {
           article_code: r.article_code, description: r.description, unit: r.unit, price, min_price: price, max_price: price,
           date, quantities: {}, invoices: 0, history: [],
           list_price: r.list_price === null || r.list_price === undefined ? null : Number(r.list_price), list_name: r.list_name || null,
+          price_type: r.price_type || null, promo_name: r.promo_name || null,
         };
         groups.set(key, g);
       }
@@ -216,6 +222,7 @@ export class CustomerPriceService {
         company_id: g.company_id, company_name: g.company_name, supplier_name: g.company_name, series: null,
         article: g.description, article_code: g.article_code, finish: null, size: null, thickness: null,
         price: g.price, min_price: g.min_price, max_price: g.max_price, unit: g.unit, date: g.date, quantities: g.quantities,
+        price_type: g.price_type, promo_name: g.promo_name,
       })),
     ];
 
@@ -240,6 +247,7 @@ export class CustomerPriceService {
       price: num(r.price), project_price: num(r.project_price), total_amount: num(r.total_amount),
       date: r.date ? String(r.date instanceof Date ? r.date.toISOString() : r.date).slice(0, 10) : null,
       delivery_date: r.delivery_date ? String(r.delivery_date instanceof Date ? r.delivery_date.toISOString() : r.delivery_date).slice(0, 10) : null,
+      price_type: r.price_type || priceTypeFromText(r.offer_type) || 'da_verificare',
       search_text: undefined,
     };
   }
@@ -401,6 +409,7 @@ export class CustomerPriceService {
     const out: any = {};
     for (const k of ITEM_FIELDS) if (k in body) out[k] = body[k] === '' ? null : body[k];
     if ('kind' in out && !KINDS.includes(out.kind)) throw new Error('Tipo di riga non valido');
+    if (out.price_type && !isPriceType(out.price_type)) throw new Error('Tipo di prezzo non valido');
     for (const k of ['series', 'article', 'finish']) if (out[k]) out[k] = String(out[k]).trim().toUpperCase();
     if ('size' in out) out.size = normalizeSize(out.size);
     if ('thickness' in out) out.thickness = normalizeThickness(out.thickness);

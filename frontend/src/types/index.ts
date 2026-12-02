@@ -511,7 +511,7 @@ export interface OfferItem {
   quantita: number;
   total_amount: number;
   data?: string;
-  tipo_offerta: 'progetto' | 'retail';
+  tipo_offerta: string; // retail | progetto | promozionale | da_verificare
   promozionale: boolean;
   numero_progetto?: string;
   progetto_nome?: string;

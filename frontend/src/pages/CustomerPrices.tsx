@@ -5,6 +5,7 @@ import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, fmtPrice, fmtDate, totalQty, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
 import { useT, tr } from '../i18n';
+import { PriceTypeBadge } from '../utils/priceTypes';
 
 /* ========================================
    PREZZI CLIENTI — search across all clients + list of client cards
@@ -40,6 +41,7 @@ export const CustomerPrices: React.FC = () => {
   const [results, setResults] = useState<{ rows: any[]; stats: any } | null>(null);
   const [searching, setSearching] = useState(false);
   const [clientFilter, setClientFilter] = useState('');
+  const [onlyToVerify, setOnlyToVerify] = useState(false);
   const seq = useRef(0);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export const CustomerPrices: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, companyId, kind]);
 
-  const rows = useMemo(() => (results?.rows || []).slice().sort(SORTS[sort].fn), [results, sort]);
+  const rows = useMemo(() => (results?.rows || []).filter(r => !onlyToVerify || r.price_type === 'da_verificare').sort(SORTS[sort].fn), [results, sort, onlyToVerify]);
   const stats = results?.stats;
 
   const visibleClients = useMemo(() => {
@@ -144,6 +146,10 @@ export const CustomerPrices: React.FC = () => {
               {searching ? tr('Ricerca in corso…') : rows.length ? `${tr('{n} risultati', { n: fmtNum(rows.length) })}${stats?.truncated ? ' ' + tr('(mostrati i primi)') : ''}` : tr('Nessun risultato')}
               {rows.length > 0 && ' · ' + tr('minimo, medio e massimo non contano offerte e prezzi nei testi')}
             </span>
+            <label className="cp-sort">
+              <input type="checkbox" checked={onlyToVerify} onChange={e => setOnlyToVerify(e.target.checked)} style={{ width: 'auto' }} />
+              {tr('Solo prezzi da verificare')}
+            </label>
             <label className="cp-sort">{tr('Ordina per')}
               <select className="cp-input" value={sort} onChange={e => setSort(e.target.value)}>
                 {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{tr(s.label)}</option>)}
@@ -173,7 +179,7 @@ export const CustomerPrices: React.FC = () => {
                         <PriceCell price={r.price} min={stats?.min} max={stats?.max} muted={r.kind === 'offer' || r.kind === 'cited'} unit={r.unit} />
                         {r.project_price != null && <div className="cp-muted">{tr('progetto {price}', { price: fmtPrice(r.project_price) })}</div>}
                       </td>
-                      <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
+                      <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span><div><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></div></td>
                       <td className="nowrap">{fmtDate(r.date)}</td>
                       <td className="num nowrap">{r.quantities ? `${fmtNum(totalQty(r.quantities))} ${r.unit || ''}` : r.quantity_text || '—'}</td>
                     </tr>

@@ -8,6 +8,14 @@ import { ProjectService } from '../services/ProjectService';
 import { authMiddleware } from '../middleware/auth';
 import { AppDataSource } from '../config/database';
 import { canAccessClient, deny } from '../utils/access';
+import { isPriceType } from '../utils/priceTypes';
+
+/** Same kinds of price as the invoice lines; "promozionale" is kept in sync with the old promo flag. */
+function offerPriceType(tipo: any, promo: any): { tipo_offerta: string; promozionale: boolean } {
+  const t = isPriceType(tipo) ? tipo : 'retail';
+  const isPromo = t === 'promozionale' || (!!promo && t === 'retail');
+  return { tipo_offerta: isPromo ? 'promozionale' : t, promozionale: isPromo };
+}
 import multer from 'multer';
 import { v4 as uuidv4 } from 'uuid';
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
@@ -261,20 +269,21 @@ router.post('/:id/items', authMiddleware, async (req: Request, res: Response) =>
     } = req.body;
 
     const computedTotal = (Number(prezzo_unitario) || 0) * (Number(quantita) || 0);
+    const kind = offerPriceType(tipo_offerta, promozionale);
 
     const item = await offerService.addItem(req.params.id, {
       serie, articolo, finitura, formato, spessore_mm,
       prezzo_unitario, unita_misura, quantita,
       total_amount: total_amount != null ? total_amount : computedTotal,
       data: data ? new Date(data) : undefined,
-      tipo_offerta, promozionale, numero_progetto,
+      ...kind, numero_progetto,
       progetto_nome, fase_progetto, sviluppo_progetto,
       project_id,
       consegna_prevista: consegna_prevista ? new Date(consegna_prevista) : undefined,
       note,
-      promo_name: promozionale ? (promo_name || null) : null,
-      promo_from: promozionale && promo_from ? promo_from : null,
-      promo_to: promozionale && promo_to ? promo_to : null,
+      promo_name: kind.promozionale ? (promo_name || null) : null,
+      promo_from: kind.promozionale && promo_from ? promo_from : null,
+      promo_to: kind.promozionale && promo_to ? promo_to : null,
       article_id: article_id || null,
     });
 
@@ -307,7 +316,11 @@ router.put('/:id/items/:itemId', authMiddleware, async (req: Request, res: Respo
     for (const f of ['promo_from', 'promo_to', 'article_id', 'promo_name']) {
       if (updateData[f] === '') updateData[f] = null;
     }
-    if (req.body.promozionale === false) Object.assign(updateData, { promo_name: null, promo_from: null, promo_to: null });
+    if (req.body.tipo_offerta !== undefined) {
+      if (!isPriceType(req.body.tipo_offerta)) return res.status(400).json({ success: false, error: 'Tipo di prezzo non valido' });
+      Object.assign(updateData, offerPriceType(req.body.tipo_offerta, req.body.tipo_offerta === 'retail' ? req.body.promozionale : false));
+    }
+    if (updateData.promozionale === false) Object.assign(updateData, { promo_name: null, promo_from: null, promo_to: null });
     if (req.body.data) updateData.data = new Date(req.body.data);
     if (req.body.consegna_prevista) updateData.consegna_prevista = new Date(req.body.consegna_prevista);
 

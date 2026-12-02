@@ -9,6 +9,7 @@ import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT } from '../i18n';
+import { offerItemPriceType } from '../utils/priceTypes';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -45,6 +46,8 @@ export const Offers: React.FC = () => {
   const [clientId, setClientId] = useState('');
   const [companyId, setCompanyId] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  // Offers with at least one line whose kind of price is still to be checked
+  const [onlyToVerify, setOnlyToVerify] = useState(false);
   const [localSearch, setLocalSearch] = useState('');
 
   // AI Search
@@ -169,7 +172,8 @@ export const Offers: React.FC = () => {
 
   // Local search filter
   const filteredOffers = useMemo(() => {
-    const baseList = nlpResults !== null ? nlpResults : offers;
+    const all = nlpResults !== null ? nlpResults : offers;
+    const baseList = onlyToVerify ? all.filter(o => (o.items || []).some((i: any) => offerItemPriceType(i) === 'da_verificare')) : all;
     if (!localSearch.trim()) return baseList;
     const q = localSearch.toLowerCase();
     return baseList.filter(o => {
@@ -179,7 +183,7 @@ export const Offers: React.FC = () => {
       const notes = (o.notes || '').toLowerCase();
       return clientName.includes(q) || companyName.includes(q) || status.includes(q) || notes.includes(q);
     });
-  }, [offers, nlpResults, localSearch, getClientName, getCompanyName]);
+  }, [offers, nlpResults, localSearch, onlyToVerify, getClientName, getCompanyName]);
 
   // KPIs
   const kpis = useMemo(() => {
@@ -354,7 +358,12 @@ export const Offers: React.FC = () => {
             onChange={e => setLocalSearch(e.target.value)}
           />
 
-          {(clientId || companyId || statusFilter || localSearch) && (
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
+            <input type="checkbox" checked={onlyToVerify} onChange={e => setOnlyToVerify(e.target.checked)} style={{ width: 'auto' }} />
+            {t('Solo prezzi da verificare')}
+          </label>
+
+          {(clientId || companyId || statusFilter || localSearch || onlyToVerify) && (
             <button
               type="button"
               className="off-reset-btn"
@@ -363,6 +372,7 @@ export const Offers: React.FC = () => {
                 setCompanyId('');
                 setStatusFilter('');
                 setLocalSearch('');
+                setOnlyToVerify(false);
               }}
             >
               {t('common.reset')}
