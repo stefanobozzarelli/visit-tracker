@@ -39,6 +39,12 @@ function currentPrices(rows: any[]): CurrentPrice[] {
   }).sort((a, b) => [a.current.series, a.current.article, a.current.finish, a.current.size].join(' ').localeCompare([b.current.series, b.current.article, b.current.finish, b.current.size].join(' ')));
 }
 
+/* Offers and projects registered in the app (sections Offerte and Progetti), shown in "Offerte e progetti" */
+const OFFER_STATUS: Record<string, string> = { draft: 'Bozza', sent: 'Inviata', accepted: 'Accettata', rejected: 'Rifiutata', expired: 'Scaduta' };
+const PROJECT_STATUS: Record<string, string> = { ATTIVO: 'Attivo', COMPLETATO: 'Completato', SOSPESO: 'Sospeso', CANCELLATO: 'Cancellato' };
+const fmtMoney = (v: any, cur = 'EUR') => (v == null || v === '' ? '—' : `${fmtNum(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur === 'EUR' ? '€' : cur}`);
+const listOf = (r: any): any[] => (r?.success && Array.isArray(r.data) ? r.data : []);
+
 const pct = (cur: number, prev: number) => (prev > 0 ? ((cur - prev) / prev) * 100 : null);
 
 interface Card {
@@ -84,6 +90,8 @@ export const CustomerPriceCard: React.FC = () => {
   const [editingNote, setEditingNote] = useState<any | null>(null);
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState('');
+  const [appOffers, setAppOffers] = useState<any[]>([]);
+  const [appProjects, setAppProjects] = useState<any[]>([]);
 
   const load = useCallback(() => {
     if (!clientId) return;
@@ -93,6 +101,19 @@ export const CustomerPriceCard: React.FC = () => {
   }, [clientId]);
 
   useEffect(() => { load(); }, [load]);
+  // Offers and projects from their own sections of the app
+  useEffect(() => {
+    if (!clientId) return;
+    apiService.getOffers({ client_id: clientId }).then(r => setAppOffers(listOf(r))).catch(() => setAppOffers([]));
+    Promise.all([
+      apiService.getProjects({ client_id: clientId }).then(r => listOf(r).map(p => ({ ...p, role: '' }))).catch(() => []),
+      apiService.getProjects({ developer_client_id: clientId }).then(r => listOf(r).map(p => ({ ...p, role: 'Sviluppatore' }))).catch(() => []),
+      apiService.getProjects({ architect_client_id: clientId }).then(r => listOf(r).map(p => ({ ...p, role: 'Architetto' }))).catch(() => []),
+    ]).then(lists => {
+      const seen = new Set<string>();
+      setAppProjects(lists.flat().filter(p => (seen.has(p.id) ? false : (seen.add(p.id), true))));
+    });
+  }, [clientId]);
   useEffect(() => {
     apiService.getCompanies()
       .then(r => r.success && setCompanies((r.data || []).map((c: any) => ({ id: c.id, name: c.name })).sort((a: any, b: any) => a.name.localeCompare(b.name))))
@@ -125,8 +146,22 @@ export const CustomerPriceCard: React.FC = () => {
   const suppliers = useMemo(() => {
     const s = new Set<string>();
     [...byKind.purchase, ...byKind.net_price, ...byKind.offer, ...byKind.cited].forEach(r => s.add(supplierOf(r)));
+    appOffers.forEach(o => o.company?.name && s.add(o.company.name));
+    appProjects.forEach(p => p.supplier?.name && s.add(p.supplier.name));
     return [...s].sort();
-  }, [byKind]);
+  }, [byKind, appOffers, appProjects]);
+
+  // App offers and projects, with the same supplier chip and text filter as the Excel rows
+  const shownOffers = useMemo(() => appOffers
+    .filter(o => (!supplier || o.company?.name === supplier) && matches({
+      company_name: o.company?.name, project_name: [o.project?.project_name, ...(o.items || []).map((i: any) => i.progetto_nome)].filter(Boolean).join(' '), notes: [o.notes, ...(o.items || []).map((i: any) => [i.serie, i.articolo, i.finitura, i.formato, i.progetto_nome].filter(Boolean).join(' '))].filter(Boolean).join(' '),
+    }, words))
+    .sort((a, b) => String(b.offer_date || '').localeCompare(String(a.offer_date || ''))), [appOffers, supplier, words]);
+  const shownProjects = useMemo(() => appProjects
+    .filter(p => (!supplier || p.supplier?.name === supplier) && matches({
+      company_name: p.supplier?.name, project_name: [p.project_name, p.project_code, p.item].filter(Boolean).join(' '), notes: p.note,
+    }, words))
+    .sort((a, b) => String(b.registration_date || b.created_at || '').localeCompare(String(a.registration_date || a.created_at || ''))), [appProjects, supplier, words]);
 
   const visible = (rows: any[]) => rows.filter(r => (!supplier || supplierOf(r) === supplier) && matches(r, words));
 
@@ -145,9 +180,10 @@ export const CustomerPriceCard: React.FC = () => {
     const notes = card?.notes || [];
     const lastTrip = notes.filter(n => n.kind === 'trip' && n.note_date).map(n => n.note_date).sort().pop() || null;
     const lastOffer = [...notes.filter(n => n.kind === 'quotation' || n.kind === 'project').map(n => n.note_date),
-      ...(card?.items || []).filter(i => i.kind === 'offer').map(i => i.date)].filter(Boolean).sort().pop() || null;
+      ...(card?.items || []).filter(i => i.kind === 'offer').map(i => i.date),
+      ...appOffers.map(o => String(o.offer_date || '').slice(0, 10))].filter(Boolean).sort().pop() || null;
     return { lastDate, thisYear, qtyYear, avg, lastTrip, lastOffer };
-  }, [purchases, years, card]);
+  }, [purchases, years, card, appOffers]);
 
   const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(''), 4000); };
 
@@ -176,7 +212,7 @@ export const CustomerPriceCard: React.FC = () => {
     { key: 'current', label: 'Prezzi in vigore', n: current.length },
     { key: 'purchase', label: 'Acquistato', n: byKind.purchase.length },
     { key: 'net_price', label: 'Listini', n: byKind.net_price.length },
-    { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length },
+    { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length + appOffers.length + appProjects.length },
     { key: 'cited', label: 'Prezzi nei testi', n: byKind.cited.length },
     { key: 'notes', label: 'Relazioni e note', n: card.notes.length },
     ...(canEdit ? [{ key: 'imports' as Tab, label: 'File caricati', n: card.imports.length }] : []),
@@ -309,7 +345,64 @@ export const CustomerPriceCard: React.FC = () => {
       )}
 
       {tab === 'offer' && (
-        <SupplierGroups rows={visible(byKind.offer).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty="Nessuna offerta per questo cliente." render={(rows) => (
+        <div className="cp-app-block">
+          <section className="cp-group">
+            <div className="cp-group-head">
+              <h3>Offerte</h3>
+              <span className="cp-muted">dalla sezione Offerte · {shownOffers.length}</span>
+            </div>
+            {shownOffers.length === 0 ? <div className="cp-empty cp-empty-sm">Nessuna offerta registrata per questo cliente.</div> : (
+              <div className="cp-table-wrap">
+                <table className="cp-table cp-table-card cp-table-click">
+                  <thead><tr><th>Data</th><th>Fornitore</th><th>Articoli</th><th>Progetto</th><th>Stato</th><th>Valida fino al</th><th className="num">Totale</th></tr></thead>
+                  <tbody>
+                    {shownOffers.map(o => {
+                      const items = (o.items || []).map((i: any) => [i.serie, i.articolo, i.formato].filter(Boolean).join(' ')).filter(Boolean);
+                      return (
+                        <tr key={o.id} onClick={() => navigate(`/offers/${o.id}`)}>
+                          <td className="nowrap">{fmtDate(String(o.offer_date || '').slice(0, 10))}</td>
+                          <td className="cp-strong">{o.company?.name || '—'}</td>
+                          <td className="cp-wrap">{items.length ? `${items.slice(0, 3).join(', ')}${items.length > 3 ? ` +${items.length - 3}` : ''}` : <span className="cp-muted">—</span>}</td>
+                          <td>{o.project?.project_name || (o.items || []).map((i: any) => i.progetto_nome).find(Boolean) || '—'}</td>
+                          <td><span className={`cp-badge cp-status-${o.status}`}>{OFFER_STATUS[o.status] || o.status}</span></td>
+                          <td className="nowrap">{fmtDate(String(o.valid_until || '').slice(0, 10))}</td>
+                          <td className="num cp-price-strong">{fmtMoney(o.total_amount, o.currency)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <section className="cp-group">
+            <div className="cp-group-head">
+              <h3>Progetti</h3>
+              <span className="cp-muted">dalla sezione Progetti · {shownProjects.length}</span>
+            </div>
+            {shownProjects.length === 0 ? <div className="cp-empty cp-empty-sm">Nessun progetto registrato per questo cliente.</div> : (
+              <div className="cp-table-wrap">
+                <table className="cp-table cp-table-card cp-table-click">
+                  <thead><tr><th>Codice</th><th>Progetto</th><th>Fornitore</th><th>Registrato il</th><th>Stato</th><th>Materiale</th><th className="num">Valore</th></tr></thead>
+                  <tbody>
+                    {shownProjects.map(p => (
+                      <tr key={p.id} onClick={() => navigate(`/projects/${p.id}`)}>
+                        <td className="nowrap">{p.project_code || `#${p.project_number}`}</td>
+                        <td className="cp-strong">{p.project_name || '—'}{p.role && <div className="cp-muted">{p.role}</div>}</td>
+                        <td>{p.supplier?.name || '—'}</td>
+                        <td className="nowrap">{fmtDate(String(p.registration_date || '').slice(0, 10))}</td>
+                        <td><span className={`cp-badge cp-pstatus-${p.status}`}>{PROJECT_STATUS[p.status] || p.status || '—'}</span></td>
+                        <td className="cp-wrap">{[p.item, p.quantity].filter(Boolean).join(' · ') || '—'}</td>
+                        <td className="num cp-price-strong">{p.project_value != null ? fmtMoney(p.project_value) : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          {byKind.offer.length > 0 && <h3 className="cp-block-title">Dagli Excel caricati</h3>}
+        {byKind.offer.length > 0 && <SupplierGroups rows={visible(byKind.offer).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty="Nessuna riga corrisponde al filtro." render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
               <tr><th>Data</th><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo</th><th>Quantità</th><th className="num">Totale</th><th>Tipo</th><th>Progetto</th><th>Consegna</th><th>Note</th>{canEdit && <th />}</tr>
@@ -335,7 +428,8 @@ export const CustomerPriceCard: React.FC = () => {
               ))}
             </tbody>
           </table>
-        )} />
+        )} />}
+        </div>
       )}
 
       {tab === 'cited' && (
