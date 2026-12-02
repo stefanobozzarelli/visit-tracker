@@ -8,6 +8,7 @@ import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { ChangeHistory } from '../components/ChangeHistory';
+import { OfferVersionsPanel } from '../components/OfferVersionsPanel';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -381,6 +382,9 @@ export const OfferDetail: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Sent versions */}
+      <OfferVersionsPanel offer={offer} onRecorded={loadOffer} />
 
       {/* Offer-level Attachments */}
       <div className="off-detail-card">

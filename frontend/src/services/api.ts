@@ -1894,6 +1894,16 @@ class ApiService {
     const response = await this.api.delete<ApiResponse<any>>(`/samples/${id}`);
     return response.data;
   }
+  async getOfferVersions(offerId: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/offers/${offerId}/versions`);
+    return response.data;
+  }
+
+  async recordOfferSent(offerId: string, data: { channel: string; note?: string }) {
+    const response = await this.api.post<ApiResponse<any>>(`/offers/${offerId}/versions`, data);
+    return response.data;
+  }
+
   async getCompanyDocuments(companyId: string) {
     const response = await this.api.get<ApiResponse<any>>(`/companies/${companyId}/documents`);
     return response.data;
