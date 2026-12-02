@@ -86,6 +86,13 @@ export const en: Dict = {
   'RICHIESTA REGISTRAZIONE': 'REGISTRATION REQUESTED',
   'PROGETTO REGISTRATO': 'PROJECT REGISTERED',
   'REGISTRAZIONE RIFIUTATA': 'REGISTRATION REJECTED',
+  'Articoli e prezzi ({n})': 'Articles and prices ({n})',
+  'Fatturato:': 'Invoiced:',
+  'Righe di fatture e offerte collegate a questo progetto.': 'Invoice and offer lines linked to this project.',
+  'Nessun articolo collegato. In fattura, scegli il progetto sulle righe con prezzo progetto.': 'No linked articles. On the invoice, choose the project on the lines with a project price.',
+  'Fonte': 'Source',
+  'Fattura n. {n}': 'Invoice no. {n}',
+  'Apri il progetto': 'Open the project',
 };
 
 export const zh: Dict = {
@@ -174,4 +181,11 @@ export const zh: Dict = {
   'RICHIESTA REGISTRAZIONE': '已申请登记',
   'PROGETTO REGISTRATO': '项目已登记',
   'REGISTRAZIONE RIFIUTATA': '登记被拒绝',
+  'Articoli e prezzi ({n})': '物品和价格（{n}）',
+  'Fatturato:': '已开票：',
+  'Righe di fatture e offerte collegate a questo progetto.': '与此项目关联的发票和报价行。',
+  'Nessun articolo collegato. In fattura, scegli il progetto sulle righe con prezzo progetto.': '没有关联的物品。在发票中，为项目价格行选择项目。',
+  'Fonte': '来源',
+  'Fattura n. {n}': '发票号 {n}',
+  'Apri il progetto': '打开项目',
 };

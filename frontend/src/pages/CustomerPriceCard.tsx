@@ -162,6 +162,7 @@ export const CustomerPriceCard: React.FC = () => {
       id: `sp:${g.key}:${n}`, company_name: g.company_name, article: g.description, article_code: g.article_code, unit: g.unit,
       price_type: g.price_type, promo_name: g.promo_name, price: h.price, date: h.date, quantity: h.quantity,
       invoice_id: h.invoice_id, invoice_number: h.invoice_number,
+      project_id: h.project_id, project_name: h.project_name, project_code: h.project_code,
       supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null,
     })))
     .sort((a, b) => (b.date || '').localeCompare(a.date || '')), [card]);
@@ -452,7 +453,7 @@ export const CustomerPriceCard: React.FC = () => {
           <SupplierGroups rows={visible(specialLines)} empty={tr('Nessun prezzo progetto o speciale fatturato.')} render={(rows) => (
             <table className="cp-table cp-table-card">
               <thead>
-                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
+                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th>{tr('Progetto')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
               </thead>
               <tbody>
                 {rows.map(r => (
@@ -461,6 +462,9 @@ export const CustomerPriceCard: React.FC = () => {
                     <td className="nowrap">{r.article_code || '—'}</td>
                     <td className="cp-strong">{r.article || '—'}</td>
                     <td><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></td>
+                    <td>{r.project_id
+                      ? <button className="cp-linkbtn" title={tr('Apri il progetto')} onClick={() => navigate(`/projects/${r.project_id}`)}>{r.project_name || r.project_code || tr('Progetto')}{r.project_code && r.project_name && <div className="cp-muted">{r.project_code}</div>}</button>
+                      : '—'}</td>
                     <td className="num cp-price-strong"><InvoiceLink id={r.invoice_id}>{fmtPrice(r.price)}</InvoiceLink></td>
                     <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}</td>
                     <td className="num">{discountOf(r.price, r.supplier_price)}</td>

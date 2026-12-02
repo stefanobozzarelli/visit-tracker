@@ -342,6 +342,78 @@ router.get('/:id/offers-total', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/projects/:id/articles
+ * Articles and prices of the project: invoice lines linked to it (Amministrazione › Fatturato)
+ * and offer lines linked to it (directly, or through their offer). Newest first.
+ */
+router.get('/:id/articles', async (req: Request, res: Response) => {
+  try {
+    const userId = (req.user as any)?.id;
+    const userRole = (req.user as any)?.role;
+    const project = await repo().findOne({ where: { id: req.params.id } });
+    if (!project) return res.status(404).json({ success: false, error: 'Project not found' });
+    if (userRole !== 'master_admin' && userRole !== 'admin' && userRole !== 'manager') {
+      const visibleClientIds = await permissionService.getVisibleClients(userId);
+      if (!visibleClientIds.includes('*') && project.client_id && !visibleClientIds.includes(project.client_id)) {
+        return res.status(403).json({ success: false, error: 'Access denied' });
+      }
+    }
+    const id = req.params.id;
+    const day = (d: any) => (d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 10) : null);
+    const n = (v: any) => (v === null || v === undefined || v === '' ? null : Number(v));
+
+    const invoiceRows: any[] = await AppDataSource.query(
+      `SELECT li.id::text AS id, inv.id::text AS invoice_id, inv.invoice_number, inv.invoice_date AS date,
+              c.name AS company_name, cl.name AS client_name, li.article_id::text AS article_id, li.article_code,
+              COALESCE(NULLIF(a.description, ''), li.description) AS description, li.unit, li.quantity, li.unit_price, li.line_total,
+              COALESCE(a.list_price, li.list_price) AS list_price,
+              COALESCE(li.price_type, inv.price_type, 'da_verificare') AS price_type, li.promo_name
+         FROM invoice_line_items li
+         JOIN invoices inv ON inv.id = li.invoice_id
+         LEFT JOIN companies c ON c.id::text = inv.company_id::text
+         LEFT JOIN clients cl ON cl.id::text = inv.client_id::text
+         LEFT JOIN articles a ON a.id = li.article_id
+        WHERE li.project_id::text = $1
+        ORDER BY inv.invoice_date DESC, inv.invoice_number DESC, li.line_number`, [id]);
+
+    const offerRows: any[] = await AppDataSource.query(
+      `SELECT oi.id::text AS id, o.id::text AS offer_id, o.offer_date, o.status, oi.data, c.name AS company_name, cl.name AS client_name,
+              oi.article_id::text AS article_id, a.article_code, oi.serie, oi.articolo, oi.finitura, oi.formato, oi.spessore_mm,
+              oi.unita_misura AS unit, oi.quantita AS quantity, oi.prezzo_unitario AS price, oi.total_amount, oi.tipo_offerta, oi.promozionale,
+              oi.promo_name, a.list_price
+         FROM offer_items oi
+         JOIN offers o ON o.id = oi.offer_id
+         LEFT JOIN companies c ON c.id::text = o.company_id::text
+         LEFT JOIN clients cl ON cl.id::text = o.client_id::text
+         LEFT JOIN articles a ON a.id = oi.article_id
+        WHERE oi.project_id::text = $1 OR (oi.project_id IS NULL AND o.project_id::text = $1)
+        ORDER BY COALESCE(oi.data, o.offer_date) DESC, o.created_at DESC`, [id]);
+
+    const invoices = invoiceRows.map(r => {
+      const qty = n(r.quantity) || 0;
+      const total = n(r.line_total);
+      return {
+        source: 'invoice', id: r.id, invoice_id: r.invoice_id, invoice_number: r.invoice_number, date: day(r.date),
+        company_name: r.company_name, client_name: r.client_name, article_id: r.article_id, article_code: r.article_code,
+        description: r.description, unit: r.unit, quantity: qty,
+        price: qty > 0 && total && total > 0 ? total / qty : n(r.unit_price), total,
+        list_price: n(r.list_price), price_type: r.price_type, promo_name: r.promo_name,
+      };
+    });
+    const offers = offerRows.map(r => ({
+      source: 'offer', id: r.id, offer_id: r.offer_id, offer_status: r.status, date: day(r.data || r.offer_date),
+      company_name: r.company_name, client_name: r.client_name, article_id: r.article_id, article_code: r.article_code,
+      description: [r.serie, r.articolo, r.finitura, r.formato, r.spessore_mm ? `${Number(r.spessore_mm)} mm` : null].filter(Boolean).join(' · '),
+      unit: r.unit, quantity: n(r.quantity), price: n(r.price), total: n(r.total_amount), list_price: n(r.list_price),
+      price_type: r.promozionale ? 'promozionale' : (r.tipo_offerta || 'da_verificare'), promo_name: r.promo_name,
+    }));
+    res.json({ success: true, data: { invoices, offers } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
 // ─── Project Attachments ─────────────────────────────────────────────────────
 
 router.post('/:id/attachments', upload.single('file'), async (req: Request, res: Response) => {

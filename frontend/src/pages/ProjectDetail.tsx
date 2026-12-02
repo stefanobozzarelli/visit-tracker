@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { Project } from '../types';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { SamplesPanel } from '../components/SamplesPanel';
+import { ProjectArticlesPanel } from '../components/ProjectArticlesPanel';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
 
@@ -378,6 +379,9 @@ export const ProjectDetail: React.FC = () => {
           <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo progetto.')}</p>
         )}
       </div>
+
+      {/* Articles and prices: invoice and offer lines linked to the project */}
+      {id && <ProjectArticlesPanel projectId={id} />}
 
       {/* Samples section */}
       {id && <SamplesPanel projectId={id} />}
