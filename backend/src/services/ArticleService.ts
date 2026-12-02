@@ -73,6 +73,8 @@ async function companiesUsing(companyId: string): Promise<string[]> {
   return rows.map((r: any) => r.id).filter((id: string) => id !== companyId);
 }
 
+export const LIFECYCLE = ['in_collezione', 'eliminazione_programmata', 'eliminato'];
+
 export class ArticleService {
   /**
    * Links invoice lines to articles. Pass invoiceIds to match some invoices,
@@ -395,7 +397,7 @@ export class ArticleService {
     const [rows, count] = await Promise.all([
       AppDataSource.query(
         `SELECT a.id, a.company_id, c.name AS company_name, a.code, a.description, a.unit, a.list_price, a.extra,
-                a.manual, a.discontinued,
+                a.manual, a.discontinued, a.lifecycle_status, a.elimination_year,
                 s.quantity, s.revenue, s.lines, s.invoices, s.clients, s.last_date, s.avg_net_price, s.avg_discount
          ${base} ORDER BY ${order} LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params),
       AppDataSource.query(`SELECT count(*)::int AS n ${base}`, params),
@@ -603,7 +605,7 @@ export class ArticleService {
   }
 
   /** Marks an article as out of production and/or replaced by another one. */
-  async updateStatus(id: string, data: { discontinued?: boolean; replaced_by_id?: string | null }) {
+  async updateStatus(id: string, data: { discontinued?: boolean; replaced_by_id?: string | null; lifecycle_status?: string; elimination_year?: number | null; on_request_note?: string | null }) {
     const [article] = await AppDataSource.query(`SELECT id, company_id FROM articles WHERE id::text = $1`, [id]);
     if (!article) throw new Error('Articolo non trovato');
     if (data.replaced_by_id) {
@@ -612,10 +614,78 @@ export class ArticleService {
     }
     const sets: string[] = [];
     const params: any[] = [id];
+    if (data.lifecycle_status !== undefined) {
+      if (!LIFECYCLE.includes(data.lifecycle_status)) throw new Error('Stato articolo non valido');
+      params.push(data.lifecycle_status); sets.push(`lifecycle_status = $${params.length}`);
+      // "Eliminato" is what the rest of the app calls discontinued
+      data.discontinued = data.lifecycle_status === 'eliminato';
+    } else if (typeof data.discontinued === 'boolean') {
+      params.push(data.discontinued ? 'eliminato' : 'in_collezione'); sets.push(`lifecycle_status = $${params.length}`);
+    }
     if (typeof data.discontinued === 'boolean') { params.push(data.discontinued); sets.push(`discontinued = $${params.length}`); }
+    if (data.elimination_year !== undefined) {
+      const y = data.elimination_year === null || (data.elimination_year as any) === '' ? null : Number(data.elimination_year);
+      if (y !== null && (!Number.isInteger(y) || y < 1990 || y > 2100)) throw new Error('Anno di eliminazione non valido');
+      params.push(y); sets.push(`elimination_year = $${params.length}`);
+    }
+    if (data.on_request_note !== undefined) { params.push(data.on_request_note ? String(data.on_request_note) : null); sets.push(`on_request_note = $${params.length}`); }
     if (data.replaced_by_id !== undefined) { params.push(data.replaced_by_id || null); sets.push(`replaced_by_id = $${params.length}::uuid`); }
     if (!sets.length) return;
     await AppDataSource.query(`UPDATE articles SET ${sets.join(', ')}, updated_at = now() WHERE id::text = $1`, params);
+  }
+
+  /**
+   * Yearly eliminations: sets the state of many articles of one supplier at once, by code
+   * (codes written another way and alias codes are recognised too).
+   */
+  async bulkLifecycle(companyId: string, codes: string[], status: string, year: number | null) {
+    if (!LIFECYCLE.includes(status)) throw new Error('Stato articolo non valido');
+    if (year !== null && (!Number.isInteger(year) || year < 1990 || year > 2100)) throw new Error('Anno di eliminazione non valido');
+    const wanted = [...new Set(codes.map(c => String(c || '').trim()).filter(Boolean))];
+    const byKey = new Map<string, string>();
+    for (const c of wanted) byKey.set(normalizeCode(c), c);
+    const keys = [...byKey.keys()].filter(Boolean);
+    if (!keys.length) return { updated: 0, not_found: [] as string[] };
+    const rows: { id: string; key: string; match_code: string | null }[] = await AppDataSource.query(
+      `SELECT a.id::text AS id, a.normalized_code AS key, a.match_code FROM articles a
+        WHERE a.company_id::text = $1 AND (a.normalized_code = ANY($2::text[]) OR a.match_code = ANY($2::text[]))
+       UNION
+       SELECT al.article_id::text, al.normalized_code, NULL FROM article_aliases al
+        WHERE al.company_id::text = $1 AND al.normalized_code = ANY($2::text[])`,
+      [companyId, keys],
+    );
+    const ids = [...new Set(rows.map(r => r.id))];
+    const found = new Set<string>();
+    for (const r of rows) { found.add(r.key); if (r.match_code) found.add(r.match_code); }
+    if (ids.length) {
+      await AppDataSource.query(
+        `UPDATE articles SET lifecycle_status = $2::varchar, discontinued = ($2::varchar = 'eliminato'), elimination_year = $3::int, updated_at = now()
+          WHERE id::text = ANY($1::text[])`,
+        [ids, status, year],
+      );
+    }
+    return { updated: ids.length, not_found: keys.filter(k => !found.has(k)).map(k => byKey.get(k)!) };
+  }
+
+  /**
+   * Small article search for picking a product in offers: open to every user who works
+   * with that supplier (no sales figures, only code, description, list price and state).
+   */
+  async lookup(companyIds: string[], q: string, limit = 20) {
+    const term = String(q || '').trim();
+    if (!companyIds.length || term.length < 2) return [];
+    const nc = normalizeCode(term) || '-';
+    return AppDataSource.query(
+      `SELECT a.id::text AS id, a.company_id::text AS company_id, a.code, a.description, a.unit,
+              a.list_price::float AS list_price, a.lifecycle_status, a.elimination_year, a.on_request_note,
+              a.extra
+         FROM articles a
+        WHERE a.company_id::text = ANY($1::text[])
+          AND (a.normalized_code LIKE $2 || '%' OR a.description ILIKE '%' || $3 || '%')
+        ORDER BY (a.normalized_code = $2) DESC, (a.normalized_code LIKE $2 || '%') DESC, a.code
+        LIMIT $4`,
+      [companyIds, nc, term.replace(/[%_]/g, ''), limit],
+    );
   }
 
   /** Deletes an article created by hand; its invoice lines go back to "not found". */

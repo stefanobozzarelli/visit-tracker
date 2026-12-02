@@ -37,8 +37,13 @@ export class Invoice {
   @Column({ type: 'enum', enum: InvoiceStatus, default: InvoiceStatus.PENDING })
   status: InvoiceStatus;
 
+  // Empty for invoices entered by hand without a PDF
   @Column()
   s3_key: string;
+
+  // sha256 of the uploaded PDF, to refuse the same file twice
+  @Column({ type: 'varchar', nullable: true })
+  file_hash: string | null;
 
   @Column()
   original_filename: string;

@@ -50,6 +50,19 @@ export class InvoiceLineItem {
   @Column({ type: 'varchar', nullable: true })
   match_status: string | null;
 
+  // Kind of price applied: retail | progetto | promozionale | da_verificare
+  @Column({ type: 'varchar', nullable: true })
+  price_type: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  promo_name: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  project_id: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  offer_id: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 

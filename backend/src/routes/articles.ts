@@ -1,13 +1,31 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware } from '../middleware/auth';
 import { expandCompanyGroups } from '../middleware/companyGroups';
-import { ArticleService, SalesFilters } from '../services/ArticleService';
+import { ArticleService, SalesFilters, articleCompanies } from '../services/ArticleService';
+import { AppDataSource } from '../config/database';
 
 const router = Router();
 const service = new ArticleService();
 
-// Same access as invoices: master_admin, or admin with revenue access
 router.use(authMiddleware);
+
+// Article search for offers: every user who works with the supplier (no sales figures)
+router.get('/lookup', async (req: Request, res: Response) => {
+  try {
+    const companyId = String(req.query.company_id || '');
+    if (!companyId) return res.status(400).json({ success: false, error: 'company_id is required' });
+    const user = req.user as any;
+    if (!['master_admin', 'admin', 'manager'].includes(user?.role)) {
+      const rows = await AppDataSource.query(
+        `SELECT 1 FROM user_companies WHERE user_id::text = $1 AND company_id::text = $2 LIMIT 1`, [user?.id, companyId]);
+      if (!rows.length) return res.status(403).json({ success: false, error: 'Access denied to this supplier' });
+    }
+    const sources = (await articleCompanies([companyId])).get(companyId) || [companyId];
+    res.json({ success: true, data: await service.lookup(sources, String(req.query.q || ''), Math.min(Number(req.query.limit) || 20, 50)) });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+// Everything else: same access as invoices (master_admin, or admin with revenue access)
 router.use(expandCompanyGroups(['/', '/summary', '/unmatched']));
 router.use((req: Request, res: Response, next) => {
   const user = req.user as any;
@@ -86,10 +104,21 @@ router.get('/:id', async (req: Request, res: Response) => {
   } catch (e) { fail(res, e); }
 });
 
+// Yearly eliminations: one state and year for a list of codes of one supplier
+router.post('/lifecycle', async (req: Request, res: Response) => {
+  try {
+    const { company_id, codes, status, year } = req.body || {};
+    if (!company_id) return res.status(400).json({ success: false, error: 'company_id is required' });
+    const list: string[] = Array.isArray(codes) ? codes : String(codes || '').split(/[\n,;\t]+/);
+    const y = year === undefined || year === null || year === '' ? null : Number(year);
+    res.json({ success: true, data: await service.bulkLifecycle(company_id, list, status, y) });
+  } catch (e) { fail(res, e, 400); }
+});
+
 router.patch('/:id', async (req: Request, res: Response) => {
   try {
-    const { discontinued, replaced_by_id } = req.body || {};
-    await service.updateStatus(req.params.id, { discontinued, replaced_by_id });
+    const { discontinued, replaced_by_id, lifecycle_status, elimination_year, on_request_note } = req.body || {};
+    await service.updateStatus(req.params.id, { discontinued, replaced_by_id, lifecycle_status, elimination_year, on_request_note });
     res.json({ success: true });
   } catch (e) { fail(res, e, 400); }
 });

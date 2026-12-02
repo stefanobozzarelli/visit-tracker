@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware, roleMiddleware } from '../middleware/auth';
 import { expandCompanyGroups } from '../middleware/companyGroups';
-import { InvoiceService } from '../services/InvoiceService';
+import { InvoiceService, DuplicateInvoiceError } from '../services/InvoiceService';
 import multer from 'multer';
 import { MAX_UPLOAD_BYTES } from '../config/uploads';
 
@@ -38,8 +38,29 @@ router.post('/', upload.single('file'), async (req: Request, res: Response) => {
 
     res.status(201).json({ success: true, data: invoice });
   } catch (error) {
+    if (error instanceof DuplicateInvoiceError) {
+      return res.status(409).json({ success: false, error: error.message, duplicate_of: error.existing });
+    }
     console.error('[INVOICE UPLOAD]', error);
     res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Invoice entered by hand (no PDF): number, date, supplier, client; rows are added afterwards
+router.post('/manual', async (req: Request, res: Response) => {
+  try {
+    const { company_id, client_id, invoice_number, invoice_date, currency, notes } = req.body || {};
+    if (!company_id) return res.status(400).json({ success: false, error: 'company_id is required' });
+    const invoice = await invoiceService.createManual(
+      { company_id, client_id, invoice_number, invoice_date, currency, notes },
+      req.user!.id,
+    );
+    res.status(201).json({ success: true, data: invoice });
+  } catch (error: any) {
+    if (error instanceof DuplicateInvoiceError) {
+      return res.status(409).json({ success: false, error: error.message, duplicate_of: error.existing });
+    }
+    res.status(error?.status || 500).json({ success: false, error: (error as Error).message });
   }
 });
 

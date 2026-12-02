@@ -5,6 +5,7 @@ import { Client } from '../entities/Client';
 import { S3Service } from './S3Service';
 import { ArticleService } from './ArticleService';
 import { v4 as uuidv4 } from 'uuid';
+import { createHash } from 'crypto';
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import Anthropic from '@anthropic-ai/sdk';
 import { pdfText } from './PriceListParser';
@@ -26,6 +27,32 @@ const getS3Client = () => new S3Client({
   },
 });
 
+/** Raised when the same invoice is already in the app; carries the existing one. */
+export class DuplicateInvoiceError extends Error {
+  constructor(message: string, public existing: { id: string; invoice_number: string | null; invoice_date: any }) {
+    super(message);
+  }
+}
+
+const fmtDay = (d: any) => {
+  if (!d) return '';
+  const m = String(d instanceof Date ? d.toISOString() : d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
+
+const PRICE_TYPES = ['retail', 'progetto', 'promozionale', 'da_verificare'];
+/** Only editable line fields; empty references become null, unknown price types are refused. */
+function cleanLine(data: any): Partial<InvoiceLineItem> {
+  const { id, invoice_id, article, invoice, created_at, line_number, ...rest } = data || {};
+  for (const k of ['project_id', 'offer_id', 'price_type', 'promo_name']) {
+    if (rest[k] === '') rest[k] = null;
+  }
+  if (rest.price_type && !PRICE_TYPES.includes(rest.price_type)) throw new Error('Tipo di prezzo non valido');
+  if (rest.price_type && rest.price_type !== 'progetto' && rest.project_id === undefined) rest.project_id = null;
+  if (rest.price_type && rest.price_type !== 'promozionale' && rest.promo_name === undefined) rest.promo_name = null;
+  return rest;
+}
+
 export class InvoiceService {
   private invoiceRepo = AppDataSource.getRepository(Invoice);
   private lineItemRepo = AppDataSource.getRepository(InvoiceLineItem);
@@ -38,6 +65,16 @@ export class InvoiceService {
     clientId: string | null,
     userId: string
   ): Promise<Invoice> {
+    // The same PDF for the same supplier is refused before anything is stored
+    const fileHash = createHash('sha256').update(file.buffer).digest('hex');
+    const sameFile = await this.invoiceRepo.findOne({ where: { company_id: companyId, file_hash: fileHash } });
+    if (sameFile) {
+      throw new DuplicateInvoiceError(
+        `Questo file è già stato caricato${sameFile.invoice_number ? ` (fattura N. ${sameFile.invoice_number}${sameFile.invoice_date ? ` del ${fmtDay(sameFile.invoice_date)}` : ''})` : ''}`,
+        { id: sameFile.id, invoice_number: sameFile.invoice_number, invoice_date: sameFile.invoice_date },
+      );
+    }
+
     // Upload to S3
     const s3Key = `invoices/${uuidv4()}.pdf`;
     const s3Client = getS3Client();
@@ -56,6 +93,7 @@ export class InvoiceService {
       s3_key: s3Key,
       original_filename: file.originalname,
       file_size: file.size,
+      file_hash: fileHash,
       uploaded_by_user_id: userId,
     });
     await this.invoiceRepo.save(invoice);
@@ -175,6 +213,14 @@ CRITICAL — how to identify quantity and unit_price:
       if (parsed.total_amount) invoice.total_amount = parsed.total_amount;
       if (parsed.currency) invoice.currency = parsed.currency;
 
+      // Same number already registered for this supplier in the same year: stop here,
+      // so the purchases and the commissions are not counted twice
+      const twin = await this.findSameNumber(invoice.company_id, invoice.invoice_number, invoice.invoice_date, invoice.id);
+      if (twin) {
+        await this.invoiceRepo.save(invoice);
+        throw new Error(`Fattura già presente: N. ${twin.invoice_number}${twin.invoice_date ? ` del ${fmtDay(twin.invoice_date)}` : ''}. Elimina questa copia.`);
+      }
+
       // Save line items
       if (parsed.line_items && Array.isArray(parsed.line_items)) {
         const lineItems = parsed.line_items.map((item: any, idx: number) => {
@@ -274,7 +320,7 @@ CRITICAL — how to identify quantity and unit_price:
   async getInvoiceById(id: string): Promise<Invoice | null> {
     return this.invoiceRepo.findOne({
       where: { id },
-      relations: ['company', 'client', 'uploaded_by_user', 'items'],
+      relations: ['company', 'client', 'uploaded_by_user', 'items', 'items.article'],
       order: { items: { line_number: 'ASC' } } as any,
     });
   }
@@ -284,7 +330,7 @@ CRITICAL — how to identify quantity and unit_price:
     if (!invoice) throw new Error('Invoice not found');
 
     // Delete from S3
-    try { await this.s3Service.deleteFile(invoice.s3_key); } catch (e) { /* ignore S3 errors */ }
+    try { if (invoice.s3_key) await this.s3Service.deleteFile(invoice.s3_key); } catch (e) { /* ignore S3 errors */ }
 
     // Delete record (cascade deletes line items)
     await this.invoiceRepo.remove(invoice);
@@ -293,6 +339,7 @@ CRITICAL — how to identify quantity and unit_price:
   async reprocessInvoice(id: string): Promise<Invoice> {
     const invoice = await this.invoiceRepo.findOneBy({ id });
     if (!invoice) throw new Error('Invoice not found');
+    if (!invoice.s3_key) throw new Error('Fattura inserita a mano: non c\'è un PDF da rielaborare');
 
     // Delete existing line items
     await this.lineItemRepo.delete({ invoice_id: id });
@@ -478,7 +525,54 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
   async getDownloadUrl(id: string): Promise<string> {
     const invoice = await this.invoiceRepo.findOneBy({ id });
     if (!invoice) throw new Error('Invoice not found');
+    if (!invoice.s3_key) throw new Error('Questa fattura non ha un PDF');
     return this.s3Service.getDownloadUrl(invoice.s3_key);
+  }
+
+  /** An invoice of the same supplier with the same number in the same year, if any. */
+  async findSameNumber(companyId: string, number: string | null, date: any, excludeId?: string): Promise<Invoice | null> {
+    const n = String(number || '').trim();
+    if (!n) return null;
+    const year = date ? String(date instanceof Date ? date.toISOString() : date).slice(0, 4) : null;
+    const rows = await AppDataSource.query(
+      `SELECT id::text AS id FROM invoices
+        WHERE company_id::text = $1
+          AND lower(regexp_replace(invoice_number, '\\s', '', 'g')) = lower(regexp_replace($2, '\\s', '', 'g'))
+          AND ($3::text IS NULL OR invoice_date IS NULL OR to_char(invoice_date, 'YYYY') = $3)
+          AND ($4::text IS NULL OR id::text <> $4)
+          AND status <> 'error'
+        LIMIT 1`,
+      [companyId, n, year, excludeId || null],
+    );
+    return rows.length ? this.invoiceRepo.findOneBy({ id: rows[0].id }) : null;
+  }
+
+  /** Invoice entered by hand (no PDF): header now, rows added afterwards. */
+  async createManual(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string | null; notes?: string | null }, userId: string): Promise<Invoice> {
+    const number = String(data.invoice_number || '').trim();
+    if (!number) throw Object.assign(new Error('Indica il numero della fattura'), { status: 400 });
+    const twin = await this.findSameNumber(data.company_id, number, data.invoice_date || null);
+    if (twin) {
+      throw new DuplicateInvoiceError(
+        `Fattura già presente: N. ${twin.invoice_number}${twin.invoice_date ? ` del ${fmtDay(twin.invoice_date)}` : ''}`,
+        { id: twin.id, invoice_number: twin.invoice_number, invoice_date: twin.invoice_date },
+      );
+    }
+    const invoice = this.invoiceRepo.create({
+      company_id: data.company_id,
+      client_id: data.client_id || undefined,
+      invoice_number: number,
+      invoice_date: (data.invoice_date || null) as any,
+      currency: (data.currency || 'EUR').toUpperCase(),
+      notes: data.notes || undefined,
+      total_amount: 0,
+      status: InvoiceStatus.PROCESSED,
+      s3_key: '',
+      original_filename: '',
+      file_size: 0,
+      uploaded_by_user_id: userId,
+    } as any);
+    return this.invoiceRepo.save(invoice) as any as Promise<Invoice>;
   }
 
   // ─── Line Item Editing ─────────────────────────────────
@@ -486,7 +580,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
   async updateLineItem(invoiceId: string, itemId: string, data: Partial<InvoiceLineItem>): Promise<InvoiceLineItem | null> {
     const item = await this.lineItemRepo.findOne({ where: { id: itemId, invoice_id: invoiceId } });
     if (!item) return null;
-    Object.assign(item, data);
+    Object.assign(item, cleanLine(data));
     if (data.quantity !== undefined || data.unit_price !== undefined) {
       item.line_total = Number(item.quantity) * Number(item.unit_price);
     }
@@ -502,7 +596,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
       .select('MAX(li.line_number)', 'max')
       .getRawOne();
     const item = this.lineItemRepo.create({
-      ...data,
+      ...cleanLine(data),
       invoice_id: invoiceId,
       line_number: (Number(maxLine?.max) || 0) + 1,
       line_total: Number(data.quantity || 0) * Number(data.unit_price || 0),
