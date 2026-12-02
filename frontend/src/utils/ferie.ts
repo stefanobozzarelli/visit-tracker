@@ -37,8 +37,9 @@ const SCOPE_ORDER = ['uffici', 'produzione', 'spedizioni', 'campioni'];
 
 /** Background of a closure day square: one solid colour, or equal stripes for several departments. */
 export function scopeFill(scopes: string[]): string {
-  if (scopes.includes('totale')) return SCOPES.totale.color;
   const list = SCOPE_ORDER.filter(s => scopes.includes(s));
+  // Total closure, or every department closed: red
+  if (scopes.includes('totale') || list.length === SCOPE_ORDER.length) return SCOPES.totale.color;
   if (!list.length) return '#CFC8BF';
   if (list.length === 1) return SCOPES[list[0]].color;
   const w = 100 / list.length;
