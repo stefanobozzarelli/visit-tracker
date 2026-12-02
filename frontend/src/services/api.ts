@@ -237,7 +237,10 @@ class ApiService {
         // --- OFFLINE POST/PUT/DELETE: optimistic updates ---
         // SKIP auth endpoints - they must fail so AuthContext can try offline auth
         const requestUrl = error.config?.url || '';
-        if (isOffline && ['post', 'put', 'delete'].includes(error.config?.method || '') && !requestUrl.includes('/auth/')) {
+        // File uploads (price lists, invoices…) are never queued: they cannot be
+        // replayed later and would leave "1 operazione in sospeso" stuck
+        const isUpload = typeof FormData !== 'undefined' && error.config?.data instanceof FormData;
+        if (isOffline && !isUpload && ['post', 'put', 'delete'].includes(error.config?.method || '') && !requestUrl.includes('/auth/')) {
           const method = error.config?.method?.toUpperCase() || 'POST';
           // Build the FULL URL (baseURL + url) so the sync engine sends to the right server
           const relativeUrl = error.config?.url || '';
