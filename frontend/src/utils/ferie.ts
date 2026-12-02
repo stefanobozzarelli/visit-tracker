@@ -27,11 +27,11 @@ export const PERIOD_LABELS: Record<string, string> = { full: 'Giornata intera', 
 
 // Colours far apart from each other, so the closed departments are told apart at a glance
 export const SCOPES: Record<string, { label: string; short: string; color: string }> = {
-  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#6F303A' },
-  uffici:     { label: 'Uffici',          short: 'UFF', color: '#937D64' },
-  produzione: { label: 'Produzione',      short: 'PRO', color: '#A46F37' },
-  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#8A8A45' },
-  campioni:   { label: 'Campioni',        short: 'CAM', color: '#AF6047' },
+  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#C62828' },
+  uffici:     { label: 'Uffici',          short: 'UFF', color: '#1F8A8A' },
+  produzione: { label: 'Produzione',      short: 'PRO', color: '#EF8A17' },
+  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#3C9D4E' },
+  campioni:   { label: 'Campioni',        short: 'CAM', color: '#8E44AD' },
 };
 const SCOPE_ORDER = ['uffici', 'produzione', 'spedizioni', 'campioni'];
 
