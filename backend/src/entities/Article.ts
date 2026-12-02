@@ -65,6 +65,18 @@ export class Article {
   @Column({ type: 'uuid', nullable: true })
   replaced_by_id: string | null;
 
+  // in_collezione | eliminazione_programmata | eliminato ("discontinued" mirrors eliminato)
+  @Column({ type: 'varchar', default: 'in_collezione' })
+  lifecycle_status: string;
+
+  // Year the article leaves (or left) the collection
+  @Column({ type: 'int', nullable: true })
+  elimination_year: number | null;
+
+  // Production on request: outcome of the check, minimum quantity, lead time
+  @Column({ type: 'text', nullable: true })
+  on_request_note: string | null;
+
   // Other columns of the price list (collection, size, pieces per box, ...)
   @Column({ type: 'jsonb', nullable: true })
   extra: Record<string, any> | null;

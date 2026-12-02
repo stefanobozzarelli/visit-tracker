@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { OfferItem } from '../types';
 import '../styles/OfferForm.css';
 import { fmtNum } from '../utils/numberFormat';
+import { ArticlePicker } from '../components/ArticlePicker';
 
 export const OfferItemForm: React.FC = () => {
   const navigate = useNavigate();
@@ -30,7 +31,34 @@ export const OfferItemForm: React.FC = () => {
     sviluppo_progetto: '',
     consegna_prevista: '',
     note: '',
+    promo_name: '',
+    promo_from: '',
+    promo_to: '',
   });
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  const [article, setArticle] = useState<any | null>(null);
+
+  // Supplier of the offer, for the price-list search
+  useEffect(() => {
+    if (!offerId) return;
+    apiService.getOffer(offerId).then(r => { if (r.success && r.data) setCompanyId(r.data.company_id || null); }).catch(() => {});
+  }, [offerId]);
+
+  const pickArticle = (a: any | null) => {
+    setArticle(a);
+    if (!a) return;
+    const extra = a.extra || {};
+    const pick = (...keys: string[]) => { for (const k of keys) { const v = extra[k]; if (v != null && String(v).trim()) return String(v); } return ''; };
+    setFormData(prev => ({
+      ...prev,
+      articolo: prev.articolo || [a.code, a.description].filter(Boolean).join(' · '),
+      serie: prev.serie || pick('collezione', 'collection', 'serie', 'series'),
+      finitura: prev.finitura || pick('finitura', 'finish'),
+      formato: prev.formato || pick('formato', 'size', 'format'),
+      spessore_mm: prev.spessore_mm || pick('spessore', 'thickness').replace(/[^0-9.,]/g, '').replace(',', '.'),
+      unita_misura: prev.unita_misura || a.unit || '',
+    }));
+  };
 
   // UI
   const [isLoading, setIsLoading] = useState(false);
@@ -81,7 +109,11 @@ export const OfferItemForm: React.FC = () => {
               sviluppo_progetto: item.sviluppo_progetto || '',
               consegna_prevista: item.consegna_prevista ? new Date(item.consegna_prevista).toISOString().split('T')[0] : '',
               note: item.note || '',
+              promo_name: (item as any).promo_name || '',
+              promo_from: (item as any).promo_from ? String((item as any).promo_from).slice(0, 10) : '',
+              promo_to: (item as any).promo_to ? String((item as any).promo_to).slice(0, 10) : '',
             });
+            setArticle((item as any).article || null);
           } else {
             setError('Item not found');
           }
@@ -142,6 +174,10 @@ export const OfferItemForm: React.FC = () => {
         sviluppo_progetto: formData.sviluppo_progetto || undefined,
         consegna_prevista: formData.consegna_prevista || undefined,
         note: formData.note || undefined,
+        promo_name: formData.promozionale ? (formData.promo_name || '') : '',
+        promo_from: formData.promozionale ? (formData.promo_from || '') : '',
+        promo_to: formData.promozionale ? (formData.promo_to || '') : '',
+        article_id: article?.id || '',
       };
 
       if (isEditMode && itemId) {
@@ -181,6 +217,8 @@ export const OfferItemForm: React.FC = () => {
 
       <div className="ofrf-card">
         <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>Item Details</h2>
+
+        <ArticlePicker companyId={companyId} selected={article} onPick={pickArticle} disabled={isLoading} />
 
         {/* Row 1: Serie, Articolo, Finitura */}
         <div className="ofrf-form-grid">
@@ -263,6 +301,23 @@ export const OfferItemForm: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {formData.promozionale && (
+          <div className="ofrf-form-grid">
+            <div className="ofrf-form-group">
+              <label>Nome promozione</label>
+              <input type="text" name="promo_name" value={formData.promo_name} onChange={handleChange} disabled={isLoading} placeholder="Es. Promo primavera" />
+            </div>
+            <div className="ofrf-form-group">
+              <label>Valida dal</label>
+              <input type="date" name="promo_from" value={formData.promo_from} onChange={handleChange} disabled={isLoading} />
+            </div>
+            <div className="ofrf-form-group">
+              <label>Al</label>
+              <input type="date" name="promo_to" value={formData.promo_to} onChange={handleChange} disabled={isLoading} />
+            </div>
+          </div>
+        )}
 
         {/* Row 5: Consegna Prevista */}
         <div className="ofrf-form-grid">

@@ -153,6 +153,11 @@ runPreMigrations().then(() => AppDataSource.initialize())
         CREATE INDEX IF NOT EXISTS idx_articles_company_code_nozeros
         ON articles (company_id, ltrim(normalized_code, '0'));
       `).catch(() => {});
+      // Articles marked "fuori produzione" before the three states existed
+      await qr.query(`
+        UPDATE articles SET lifecycle_status = 'eliminato'
+        WHERE discontinued = true AND lifecycle_status = 'in_collezione';
+      `).catch(() => {});
       // Articles saved before match_code/base_code existed: their code is both
       await qr.query(`
         UPDATE articles SET match_code = normalized_code, base_code = normalized_code

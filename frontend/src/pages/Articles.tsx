@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { LIFECYCLE_OPTIONS, LifecycleBadge } from '../utils/articleLifecycle';
 import { apiService } from '../services/api';
 import '../styles/Revenue.css';
 import '../styles/Articles.css';
@@ -16,7 +17,7 @@ const pct = (n: any) => (n === null || n === undefined ? '–' : `${fmtNum(Numbe
 const date = (d: any) => (d ? new Date(d).toLocaleDateString('it-IT') : '–');
 const errorText = (err: any) => err?.response?.data?.error || err?.message || 'Errore';
 
-type View = 'articles' | 'unmatched';
+type View = 'articles' | 'unmatched' | 'eliminations';
 
 export const ArticlesTab: React.FC = () => {
   const [companies, setCompanies] = useState<any[]>([]);
@@ -98,11 +99,77 @@ export const ArticlesTab: React.FC = () => {
         <button className={`admin-btn ${view === 'unmatched' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('unmatched')}>
           Codici non trovati nei listini{summary?.unmatched_codes ? ` (${summary.unmatched_codes})` : ''}
         </button>
+        <button className={`admin-btn ${view === 'eliminations' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('eliminations')}>
+          Eliminazioni annuali
+        </button>
       </div>
 
-      {view === 'articles'
-        ? <ArticleList filters={filters} />
-        : <UnmatchedList filters={filters} onLinked={() => setReloadKey(k => k + 1)} />}
+      {view === 'articles' && <ArticleList filters={filters} />}
+      {view === 'unmatched' && <UnmatchedList filters={filters} onLinked={() => setReloadKey(k => k + 1)} />}
+      {view === 'eliminations' && <EliminationsForm companies={companies} defaultCompanyId={companyId} />}
+    </div>
+  );
+};
+
+/* ---------- Yearly eliminations ---------- */
+
+const EliminationsForm: React.FC<{ companies: any[]; defaultCompanyId: string }> = ({ companies, defaultCompanyId }) => {
+  const [companyId, setCompanyId] = useState(defaultCompanyId);
+  const [codes, setCodes] = useState('');
+  const [status, setStatus] = useState('eliminato');
+  const [year, setYear] = useState(String(new Date().getFullYear() + 1));
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ updated: number; not_found: string[] } | null>(null);
+  const [error, setError] = useState('');
+
+  const count = codes.split(/[\n,;\t]+/).map(c => c.trim()).filter(Boolean).length;
+  const save = async () => {
+    setBusy(true); setError(''); setResult(null);
+    try {
+      const r = await apiService.bulkArticleLifecycle({ company_id: companyId, codes, status, year: status === 'in_collezione' || !year ? null : Number(year) });
+      setResult(r.data);
+    } catch (e) { setError(errorText(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="revenue-card">
+      <h3 className="card-section-title">Registra le eliminazioni dell'anno</h3>
+      <p className="pl-muted" style={{ marginTop: 0 }}>
+        Incolla i codici articolo (uno per riga, o separati da virgola) della lista eliminazioni dell'azienda.
+        Lo stato compare accanto all'articolo nelle offerte e nelle fatture.
+      </p>
+      <div className="upload-selectors" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+        <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
+          <option value="">Seleziona Azienda *</option>
+          {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select value={status} onChange={e => setStatus(e.target.value)}>
+          {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        {status !== 'in_collezione' && (
+          <input type="number" min={1990} max={2100} value={year} onChange={e => setYear(e.target.value)} placeholder="Anno" style={{ width: 90 }} />
+        )}
+      </div>
+      <textarea
+        value={codes} onChange={e => setCodes(e.target.value)} rows={8}
+        placeholder={'Es.\n0013288\n0013290\nPIE612GR'}
+        style={{ width: '100%', boxSizing: 'border-box', padding: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 4, fontFamily: 'monospace', fontSize: '0.8rem' }}
+      />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
+        <button className="admin-btn admin-btn-primary" disabled={busy || !companyId || !count} onClick={save}>
+          {busy ? 'Salvataggio…' : `Aggiorna ${count || ''} articol${count === 1 ? 'o' : 'i'}`}
+        </button>
+        {error && <span className="client-suggestion-error">{error}</span>}
+      </div>
+      {result && (
+        <div className={`pl-message ${result.not_found.length ? '' : 'pl-message-ok'}`} style={{ marginTop: 12 }}>
+          Aggiornati {result.updated} articoli.
+          {result.not_found.length > 0 && (
+            <> Non trovati nel listino ({result.not_found.length}): <span className="article-code">{result.not_found.join(', ')}</span></>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -183,7 +250,7 @@ const ArticleList: React.FC<{ filters: any }> = ({ filters }) => {
                     <td>
                       {a.description || '–'}
                       {a.manual && <span className="art-badge">fuori listino</span>}
-                      {a.discontinued && <span className="art-badge">fuori produzione</span>}
+                      <LifecycleBadge article={a} />
                     </td>
                     <td>{a.company_name}</td>
                     <td>{a.unit || '–'}</td>
@@ -255,7 +322,7 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
     try { await apiService.unlinkArticleCode(id, code); load(); } catch (e) { alert(errorText(e)); }
   };
 
-  const setStatus = async (data: { discontinued?: boolean; replaced_by_id?: string | null }) => {
+  const setStatus = async (data: { discontinued?: boolean; replaced_by_id?: string | null; lifecycle_status?: string; elimination_year?: number | null; on_request_note?: string | null }) => {
     try { await apiService.updateArticleStatus(id, data); setPickSuccessor(false); load(); } catch (e) { alert(errorText(e)); }
   };
   const remove = async () => {
@@ -279,7 +346,17 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
             )}
           </div>
           <div className="art-status">
-            <label className="pl-checkbox"><input type="checkbox" checked={!!a.discontinued} onChange={e => setStatus({ discontinued: e.target.checked })} /> Fuori produzione</label>
+            <select value={a.lifecycle_status || (a.discontinued ? 'eliminato' : 'in_collezione')} onChange={e => setStatus({ lifecycle_status: e.target.value })} title="Stato nella collezione">
+              {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            {(a.lifecycle_status && a.lifecycle_status !== 'in_collezione') && (
+              <input
+                type="number" min={1990} max={2100} placeholder="Anno" style={{ width: 80 }}
+                defaultValue={a.elimination_year || ''} key={`y-${a.elimination_year}`}
+                onBlur={e => { const v = e.target.value; if (String(v) !== String(a.elimination_year || '')) setStatus({ elimination_year: v ? Number(v) : null }); }}
+                title="Anno di eliminazione"
+              />
+            )}
             {d.replaced_by ? (
               <span>Sostituito da <span className="article-code">{d.replaced_by.code}</span> {d.replaced_by.description}
                 <button className="btn-icon" title="Togli" onClick={() => setStatus({ replaced_by_id: null })}>×</button></span>
@@ -291,6 +368,17 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
           {pickSuccessor && !d.replaced_by && (
             <div className="art-link">
               <ArticleSearch companyId={a.company_id} excludeId={a.id} actionLabel="Scegli" onPick={x => setStatus({ replaced_by_id: x.id })} />
+            </div>
+          )}
+          {a.lifecycle_status && a.lifecycle_status !== 'in_collezione' && (
+            <div className="art-extra" style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 640 }}>
+              <span>Produzione su richiesta (esito della verifica, quantità minima, tempi):</span>
+              <textarea
+                rows={2} key={`n-${a.updated_at}`} defaultValue={a.on_request_note || ''}
+                placeholder="Es. verificato con l'azienda il 10/01: minimo 300 m², 8 settimane"
+                onBlur={e => { if ((e.target.value || '') !== (a.on_request_note || '')) setStatus({ on_request_note: e.target.value }); }}
+                style={{ padding: '0.4rem', border: '1px solid var(--color-border)', borderRadius: 4, fontFamily: 'inherit', fontSize: '0.8rem' }}
+              />
             </div>
           )}
           {d.replaces.length > 0 && (

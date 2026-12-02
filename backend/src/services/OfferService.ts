@@ -24,6 +24,7 @@ export class OfferService {
       .leftJoinAndSelect('o.project', 'project')
       .leftJoinAndSelect('o.created_by_user', 'user')
       .leftJoinAndSelect('o.items', 'items')
+      .leftJoinAndSelect('items.article', 'item_article')
       .leftJoinAndSelect('o.attachments', 'attachments')
       .orderBy('o.created_at', 'DESC');
 
@@ -46,6 +47,7 @@ export class OfferService {
       .leftJoinAndSelect('o.project', 'offer_project')
       .leftJoinAndSelect('o.created_by_user', 'created_user')
       .leftJoinAndSelect('o.items', 'items')
+      .leftJoinAndSelect('items.article', 'item_article')
       .leftJoinAndSelect('o.attachments', 'attachments')
       .leftJoinAndSelect('attachments.uploaded_by_user', 'att_user')
       .where('o.id = :id', { id })

@@ -6,6 +6,7 @@ import { Offer, OfferItem, OfferAttachment, OfferStatus } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
+import { LifecycleBadge } from '../utils/articleLifecycle';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -331,7 +332,7 @@ export const OfferDetail: React.FC = () => {
                 {items.map(item => (
                   <tr key={item.id}>
                     <td>{item.serie || '-'}</td>
-                    <td>{item.articolo || '-'}</td>
+                    <td>{item.articolo || '-'}<LifecycleBadge article={(item as any).article} /></td>
                     <td>{item.finitura || '-'}</td>
                     <td>{item.formato || '-'}</td>
                     <td>{item.spessore_mm != null ? item.spessore_mm : '-'}</td>
@@ -343,7 +344,8 @@ export const OfferDetail: React.FC = () => {
                       <span className={`off-item-tipo ${item.tipo_offerta}`}>
                         {item.tipo_offerta === 'progetto' ? 'Prog.' : 'Retail'}
                       </span>
-                      {item.promozionale && <span className="off-item-tag promo" style={{ marginLeft: '0.25rem' }}>P</span>}
+                      {item.promozionale && <span className="off-item-tag promo" style={{ marginLeft: '0.25rem' }} title={[(item as any).promo_name, (item as any).promo_from && `dal ${formatDate((item as any).promo_from)}`, (item as any).promo_to && `al ${formatDate((item as any).promo_to)}`].filter(Boolean).join(' ') || 'Prezzo promozionale'}>P</span>}
+                      {item.promozionale && (item as any).promo_name && <div style={{ fontSize: '0.7rem', color: 'var(--color-text-tertiary)' }}>{(item as any).promo_name}</div>}
                     </td>
                     <td>{item.consegna_prevista ? formatDate(item.consegna_prevista) : '-'}</td>
                     <td style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.note || ''}>{item.note || '-'}</td>

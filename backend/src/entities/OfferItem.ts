@@ -2,6 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, Jo
 import { Offer } from './Offer';
 import { Project } from './Project';
 import { OfferItemAttachment } from './OfferItemAttachment';
+import { Article } from './Article';
 
 @Entity('offer_items')
 export class OfferItem {
@@ -47,6 +48,20 @@ export class OfferItem {
   @Column({ default: false })
   promozionale: boolean;
 
+  // Promotion name and period, when promozionale
+  @Column({ type: 'varchar', nullable: true })
+  promo_name: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  promo_from: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  promo_to: string | null;
+
+  // Article of the supplier's price list the row was picked from
+  @Column({ type: 'uuid', nullable: true })
+  article_id: string | null;
+
   @Column({ nullable: true })
   numero_progetto: string;
 
@@ -78,6 +93,10 @@ export class OfferItem {
   @ManyToOne(() => Project, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'project_id' })
   project: Project;
+
+  @ManyToOne(() => Article, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'article_id' })
+  article: Article | null;
 
   @OneToMany(() => OfferItemAttachment, att => att.offer_item, { cascade: true })
   attachments: OfferItemAttachment[];

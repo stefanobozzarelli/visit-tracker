@@ -246,7 +246,8 @@ router.post('/:id/items', authMiddleware, async (req: Request, res: Response) =>
       prezzo_unitario, unita_misura, quantita, total_amount,
       data, tipo_offerta, promozionale, numero_progetto,
       progetto_nome, fase_progetto, sviluppo_progetto,
-      project_id, consegna_prevista, note
+      project_id, consegna_prevista, note,
+      promo_name, promo_from, promo_to, article_id
     } = req.body;
 
     const computedTotal = (Number(prezzo_unitario) || 0) * (Number(quantita) || 0);
@@ -261,6 +262,10 @@ router.post('/:id/items', authMiddleware, async (req: Request, res: Response) =>
       project_id,
       consegna_prevista: consegna_prevista ? new Date(consegna_prevista) : undefined,
       note,
+      promo_name: promozionale ? (promo_name || null) : null,
+      promo_from: promozionale && promo_from ? promo_from : null,
+      promo_to: promozionale && promo_to ? promo_to : null,
+      article_id: article_id || null,
     });
 
     await offerService.recalculateTotal(req.params.id);
@@ -284,11 +289,15 @@ router.put('/:id/items/:itemId', authMiddleware, async (req: Request, res: Respo
       'prezzo_unitario', 'unita_misura', 'quantita', 'total_amount',
       'tipo_offerta', 'promozionale', 'numero_progetto',
       'progetto_nome', 'fase_progetto', 'sviluppo_progetto',
-      'project_id', 'note'
+      'project_id', 'note', 'promo_name', 'promo_from', 'promo_to', 'article_id'
     ];
     fields.forEach(f => {
       if (req.body[f] !== undefined) updateData[f] = req.body[f];
     });
+    for (const f of ['promo_from', 'promo_to', 'article_id', 'promo_name']) {
+      if (updateData[f] === '') updateData[f] = null;
+    }
+    if (req.body.promozionale === false) Object.assign(updateData, { promo_name: null, promo_from: null, promo_to: null });
     if (req.body.data) updateData.data = new Date(req.body.data);
     if (req.body.consegna_prevista) updateData.consegna_prevista = new Date(req.body.consegna_prevista);
 

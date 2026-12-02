@@ -1448,6 +1448,11 @@ class ApiService {
 
   // ==================== Invoices ====================
 
+  async createManualInvoice(data: { company_id: string; client_id?: string | null; invoice_number: string; invoice_date?: string | null; currency?: string; notes?: string }) {
+    const response = await this.api.post<ApiResponse<any>>('/invoices/manual', data);
+    return response.data;
+  }
+
   async uploadInvoice(file: File, companyId: string, clientId?: string) {
     const formData = new FormData();
     formData.append('file', file);
@@ -1710,7 +1715,17 @@ class ApiService {
     return response.data;
   }
 
-  async updateArticleStatus(id: string, data: { discontinued?: boolean; replaced_by_id?: string | null }) {
+  async lookupArticles(companyId: string, q: string) {
+    const response = await this.api.get<ApiResponse<any>>('/articles/lookup', { params: { company_id: companyId, q } });
+    return response.data;
+  }
+
+  async bulkArticleLifecycle(data: { company_id: string; codes: string; status: string; year: number | null }) {
+    const response = await this.api.post<ApiResponse<any>>('/articles/lifecycle', data, { timeout: 60000 });
+    return response.data;
+  }
+
+  async updateArticleStatus(id: string, data: { discontinued?: boolean; replaced_by_id?: string | null; lifecycle_status?: string; elimination_year?: number | null; on_request_note?: string | null }) {
     const response = await this.api.patch<ApiResponse<any>>(`/articles/${id}`, data);
     return response.data;
   }
