@@ -1,6 +1,11 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  "Prezzo di listino": "List price",
+  "Ultimo prezzo pagato": "Last price paid",
+  "Sconto": "Discount",
+  "Ultima fattura": "Last invoice",
+  "Listino": "Price list",
   "Senza fornitore": "No supplier",
   "Errore": "Error",
   "Impossibile caricare la scheda": "Unable to load the card",
@@ -173,6 +178,11 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  "Prezzo di listino": "目录价",
+  "Ultimo prezzo pagato": "最近支付价格",
+  "Sconto": "折扣",
+  "Ultima fattura": "最近发票",
+  "Listino": "价目表",
   "Senza fornitore": "无供应商",
   "Errore": "错误",
   "Impossibile caricare la scheda": "无法加载卡片",

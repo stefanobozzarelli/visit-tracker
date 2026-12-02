@@ -136,6 +136,15 @@ export const CustomerPriceCard: React.FC = () => {
     return [...inv, ...excel];
   }, [card]);
 
+  // Supplier list price of the articles bought (from the price lists in Amministrazione)
+  const listed = useMemo(() => (card?.invoice_purchases || [])
+    .filter(g => g.list_price != null && Number(g.list_price) > 0)
+    .map(g => ({
+      id: `list:${g.key}`, company_name: g.company_name, article: g.description, article_code: g.article_code,
+      list_price: Number(g.list_price), list_name: g.list_name, price: g.price, unit: g.unit, date: g.date,
+      discount: g.price != null ? (1 - Number(g.price) / Number(g.list_price)) * 100 : null,
+    })), [card]);
+
   const byKind = useMemo(() => ({
     purchase: purchases,
     net_price: (card?.items || []).filter(i => i.kind === 'net_price'),
@@ -213,7 +222,7 @@ export const CustomerPriceCard: React.FC = () => {
     { key: 'summary', label: 'Riepilogo', n: null },
     { key: 'current', label: 'Prezzi in vigore', n: current.length },
     { key: 'purchase', label: 'Acquistato', n: byKind.purchase.length },
-    { key: 'net_price', label: 'Listini', n: byKind.net_price.length },
+    { key: 'net_price', label: 'Listini', n: byKind.net_price.length + listed.length },
     { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length + appOffers.length + appProjects.length },
     { key: 'cited', label: 'Prezzi nei testi', n: byKind.cited.length },
     { key: 'notes', label: 'Relazioni e note', n: card.notes.length },
@@ -320,7 +329,30 @@ export const CustomerPriceCard: React.FC = () => {
         )} />
       )}
 
-      {tab === 'net_price' && (
+      {tab === 'net_price' && visible(listed).length > 0 && (
+        <SupplierGroups rows={visible(listed)} empty="" render={(rows) => (
+          <table className="cp-table cp-table-card">
+            <thead>
+              <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th className="num">{tr('Ultimo prezzo pagato')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Ultima fattura')}</th><th>{tr('Listino')}</th></tr>
+            </thead>
+            <tbody>
+              {rows.map(r => (
+                <tr key={r.id}>
+                  <td className="nowrap">{r.article_code || '—'}</td>
+                  <td className="cp-strong">{r.article || '—'}</td>
+                  <td className="num">{fmtPrice(r.list_price)}</td>
+                  <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
+                  <td className="num">{r.discount != null ? `${fmtNum(Math.round(r.discount * 10) / 10)}%` : ''}</td>
+                  <td className="nowrap">{fmtDate(r.date)}</td>
+                  <td className="cp-wrap">{r.list_name || ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )} />
+      )}
+
+      {tab === 'net_price' && (byKind.net_price.length > 0 || visible(listed).length === 0) && (
         <SupplierGroups rows={visible(byKind.net_price)} empty={tr('Nessun listino netto per questo cliente.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>

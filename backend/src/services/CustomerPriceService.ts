@@ -69,6 +69,8 @@ interface InvoicePurchase {
   quantities: Record<string, number>;
   invoices: number;
   history: { date: string | null; price: number | null; quantity: number; invoice_number: string | null }[];
+  list_price: number | null; // current supplier list price of the article (Articoli › Listini)
+  list_name: string | null;
 }
 
 export class CustomerPriceService {
@@ -97,12 +99,14 @@ export class CustomerPriceService {
     const rows: any[] = await AppDataSource.query(
       `SELECT inv.client_id::text AS client_id, cl.name AS client_name, inv.company_id::text AS company_id, c.name AS company_name,
               li.article_id::text AS article_id, li.article_code, COALESCE(NULLIF(a.description, ''), li.description) AS description,
-              li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number
+              li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number,
+              COALESCE(a.list_price, li.list_price) AS list_price, pl.name AS list_name
          FROM invoice_line_items li
          JOIN invoices inv ON inv.id = li.invoice_id
          JOIN clients cl ON cl.id::text = inv.client_id::text
          JOIN companies c ON c.id::text = inv.company_id::text
          LEFT JOIN articles a ON a.id = li.article_id
+         LEFT JOIN price_lists pl ON pl.id = a.price_list_id
         WHERE ${where.join(' AND ')}
         ORDER BY inv.invoice_date DESC, inv.invoice_number DESC, li.line_number DESC
         LIMIT $${params.length}`, params);
@@ -120,6 +124,7 @@ export class CustomerPriceService {
           key, client_id: r.client_id, client_name: r.client_name, company_id: r.company_id, company_name: r.company_name,
           article_code: r.article_code, description: r.description, unit: r.unit, price, min_price: price, max_price: price,
           date, quantities: {}, invoices: 0, history: [],
+          list_price: r.list_price === null || r.list_price === undefined ? null : Number(r.list_price), list_name: r.list_name || null,
         };
         groups.set(key, g);
       }
