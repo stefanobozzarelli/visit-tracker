@@ -34,6 +34,10 @@ export const en: Dict = {
   'Aggiorna riga': 'Update row',
   'Aggiungi riga': 'Add row',
   'Annulla': 'Cancel',
+  "Riga offerta": "Offer line",
+  "Articolo, prezzo, quantità e consegna della riga": "Item, price, quantity and delivery of the line",
+  "Prezzo e quantità": "Price and quantity",
+  "Consegna e note": "Delivery and notes",
 };
 
 export const zh: Dict = {
@@ -70,4 +74,8 @@ export const zh: Dict = {
   'Aggiorna riga': '更新行',
   'Aggiungi riga': '添加行',
   'Annulla': '取消',
+  "Riga offerta": "报价行",
+  "Articolo, prezzo, quantità e consegna della riga": "该行的产品、价格、数量和交货",
+  "Prezzo e quantità": "价格和数量",
+  "Consegna e note": "交货和备注",
 };

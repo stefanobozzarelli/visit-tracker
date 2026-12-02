@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './styles/App.css'
 import './styles/Mobile.css'
+import './styles/Theme.css'
+import './styles/restyle/Globals.css'
 import { offlineDB } from './services/offlineDB'
 
 // Initialize offline database

@@ -5,16 +5,18 @@ import { apiService } from '../services/api';
 import { Claim, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Claims.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Claims.css';
 import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 type ClaimStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 
-const STATUS_CONFIG: Record<ClaimStatus, { label: string; color: string }> = {
-  open:        { label: 'Open',        color: '#A46F37' },
-  in_progress: { label: 'In Progress', color: '#3C6B94' },
-  resolved:    { label: 'Resolved',    color: '#7A7E3A' },
-  closed:      { label: 'Closed',      color: '#8B7D6E' },
+const STATUS_CONFIG: Record<ClaimStatus, { label: string; color: string; tone: string }> = {
+  open:        { label: 'Open',        color: '#A46F37', tone: 't-brown' },
+  in_progress: { label: 'In Progress', color: '#6F303A', tone: 't-red' },
+  resolved:    { label: 'Resolved',    color: '#B0AF6A', tone: 't-olive' },
+  closed:      { label: 'Closed',      color: '#937D64', tone: 't-gray' },
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -130,7 +132,7 @@ export const Claims: React.FC = () => {
   const handleStatusChange = async (claimId: string, newStatus: string) => {
     try {
       await apiService.updateClaim(claimId, { status: newStatus });
-      setClaims(prev => prev.map(c => c.id === claimId ? { ...c, status: newStatus } : c));
+      setClaims(prev => prev.map(c => c.id === claimId ? { ...c, status: newStatus as Claim['status'] } : c));
     } catch {
       setError(tr("Errore nell'aggiornamento dello stato"));
     }
@@ -183,243 +185,173 @@ export const Claims: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="claims-page"><div className="claims-loading">{tr('Caricamento reclami...')}</div></div>;
+    return <div className="claims-page rsl-claims"><div className="rsl-loading">{tr('Caricamento reclami...')}</div></div>;
   }
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+
   return (
-    <div className="claims-page">
+    <div className="claims-page rsl-claims">
       {/* Header */}
-      <div className="claims-header">
-        <div className="claims-header-left">
-          <h1>{t('page.claims')}</h1>
-          <p className="claims-header-subtitle">{tr('Gestisci i reclami dei clienti e la loro risoluzione')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{claims.length !== 1 ? tr('{n} reclami', { n: claims.length }) : tr('1 reclamo')}</span>
+          </div>
+          <h1 className="pd-title">{t('page.claims')}</h1>
+          <p className="pd-subtitle">{tr('Gestisci i reclami dei clienti e la loro risoluzione')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="claims-btn-new" onClick={() => navigate('/claims/new')}>
+        <div className="rsl-hero-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/claims/new')}>
             + {tr('Nuovo reclamo')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="claims-alert claims-alert-error">{error}</div>}
-      {success && <div className="claims-alert claims-alert-success">{success}</div>}
+      {error && <div className="rsl-alert rsl-alert-error">{error}</div>}
+      {success && <div className="rsl-alert rsl-alert-success">{success}</div>}
 
       {/* KPI row */}
-      <div className="claims-kpi-row">
-        <div className="claims-kpi kpi-open">
-          <div className="claims-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          </div>
-          <div className="claims-kpi-body">
-            <div className="claims-kpi-value">{kpis.open}</div>
-            <div className="claims-kpi-label">{tr('Aperti')}</div>
-          </div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.open.color)}>
+          <span>{tr('Aperti')}</span><strong>{kpis.open}</strong>
         </div>
-        <div className="claims-kpi kpi-in-progress">
-          <div className="claims-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          </div>
-          <div className="claims-kpi-body">
-            <div className="claims-kpi-value">{kpis.inProgress}</div>
-            <div className="claims-kpi-label">{tr('In corso')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.in_progress.color)}>
+          <span>{tr('In corso')}</span><strong>{kpis.inProgress}</strong>
         </div>
-        <div className="claims-kpi kpi-resolved">
-          <div className="claims-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div className="claims-kpi-body">
-            <div className="claims-kpi-value">{kpis.resolved}</div>
-            <div className="claims-kpi-label">{tr('Risolti')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.resolved.color)}>
+          <span>{tr('Risolti')}</span><strong>{kpis.resolved}</strong>
         </div>
-        <div className="claims-kpi kpi-closed">
-          <div className="claims-kpi-icon gray">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
-          </div>
-          <div className="claims-kpi-body">
-            <div className="claims-kpi-value">{kpis.closed}</div>
-            <div className="claims-kpi-label">{tr('Chiusi')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.closed.color)}>
+          <span>{tr('Chiusi')}</span><strong>{kpis.closed}</strong>
         </div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="claims-toolbar">
-        <div className="claims-filters-row">
-          <select
-            className={`claims-filter-select${clientId ? ' active' : ''}`}
-            value={clientId}
-            onChange={e => setClientId(e.target.value)}
+      <div className="rsl-filters">
+        <select
+          className={clientId ? 'active' : ''}
+          value={clientId}
+          onChange={e => setClientId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i clienti')}</option>
+          {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={companyId ? 'active' : ''}
+          value={companyId}
+          onChange={e => setCompanyId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i fornitori')}</option>
+          {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={statusFilter ? 'active' : ''}
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+        >
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="open">{tr('Aperto')}</option>
+          <option value="in_progress">{tr('In corso')}</option>
+          <option value="resolved">{tr('Risolto')}</option>
+          <option value="closed">{tr('Chiuso')}</option>
+        </select>
+        {(clientId || companyId || statusFilter) && (
+          <button
+            type="button"
+            className="pd-btn pd-btn-sm"
+            onClick={() => {
+              setClientId('');
+              setCompanyId('');
+              setStatusFilter('');
+            }}
           >
-            <option value="">{tr('Tutti i clienti')}</option>
-            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            {tr('Azzera filtri')}
+          </button>
+        )}
+      </div>
 
-          <select
-            className={`claims-filter-select${companyId ? ' active' : ''}`}
-            value={companyId}
-            onChange={e => setCompanyId(e.target.value)}
-          >
-            <option value="">{tr('Tutti i fornitori')}</option>
-            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-
-          <select
-            className={`claims-filter-select${statusFilter ? ' active' : ''}`}
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutti gli stati')}</option>
-            <option value="open">{tr('Aperto')}</option>
-            <option value="in_progress">{tr('In corso')}</option>
-            <option value="resolved">{tr('Risolto')}</option>
-            <option value="closed">{tr('Chiuso')}</option>
-          </select>
-
-          {(clientId || companyId || statusFilter) && (
-            <button
-              type="button"
-              className="claims-reset-btn"
-              onClick={() => {
-                setClientId('');
-                setCompanyId('');
-                setStatusFilter('');
-              }}
-            >
-              {tr('Azzera filtri')}
-            </button>
-          )}
+      {/* List */}
+      {claims.length > 0 && (
+        <div className="rsl-count">
+          {claims.length !== 1 ? tr('{n} reclami', { n: claims.length }) : tr('1 reclamo')}
         </div>
-      </div>
+      )}
 
-      {/* Table */}
-      <div className="claims-table-wrap">
-        {claims.length > 0 && (
-          <div className="claims-result-count">
-            {claims.length !== 1 ? tr('{n} reclami', { n: claims.length }) : tr('1 reclamo')}
-          </div>
-        )}
+      {claims.length === 0 ? (
+        <div className="rsl-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <strong>{tr('Nessun reclamo trovato')}</strong>
+          <div>{tr('Prova a modificare i filtri o crea un nuovo reclamo')}</div>
+        </div>
+      ) : (
+        <div className="rsl-cards">
+          {claims.map(claim => {
+            const movementCount = claim.movements?.length || 0;
+            const cfg = STATUS_CONFIG[claim.status as ClaimStatus] || STATUS_CONFIG.closed;
 
-        {claims.length === 0 ? (
-          <div className="claims-empty">
-            <div className="claims-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-            </div>
-            <div className="claims-empty-text">{tr('Nessun reclamo trovato')}</div>
-            <div className="claims-empty-hint">{tr('Prova a modificare i filtri o crea un nuovo reclamo')}</div>
-          </div>
-        ) : (
-          <div className="claims-table-scroll">
-            <table className="claims-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
-                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
-                  <th style={{ width: '8%' }}>{tr('Data')}</th>
-                  <th>{tr('Commenti')}</th>
-                  <th style={{ width: '10%' }}>{tr('Stato')}</th>
-                  <th style={{ width: '6%' }}>{tr('Mov.')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {claims.map(claim => {
-                  const movementCount = claim.movements?.length || 0;
-
-                  return (
-                    <tr key={claim.id} id={`claim-${claim.id}`} className={highlightId === claim.id ? 'highlighted' : ''} onDoubleClick={() => navigate(`/claims/${claim.id}`)} style={{ cursor: 'pointer' }}>
-                      <td>
-                        <div className="claim-client-name">
-                          {claim.client?.name || getClientName(claim.client_id)}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="claim-company-name" style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' as any, fontSize: '0.813rem' }}>
-                          {claim.company?.name || getCompanyName(claim.company_id)}
-                        </div>
-                      </td>
-                      <td>{formatDate(claim.date)}</td>
-                      <td style={{ maxWidth: '250px', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                        {claim.comments ? (claim.comments.length > 80 ? claim.comments.substring(0, 80) + '...' : claim.comments) : '-'}
-                      </td>
-                      <td>
-                        <select
-                          className={`claim-status-select status-${claim.status}`}
-                          value={claim.status}
-                          onChange={e => { e.stopPropagation(); handleStatusChange(claim.id, e.target.value); }}
-                          onClick={e => e.stopPropagation()}
-                          style={{
-                            padding: '0.25rem 0.5rem', borderRadius: '9999px', fontSize: '0.688rem',
-                            fontWeight: 600, border: '1px solid transparent', cursor: 'pointer',
-                            fontFamily: 'inherit', appearance: 'none', WebkitAppearance: 'none',
-                            backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'10\' height=\'6\' viewBox=\'0 0 10 6\' fill=\'none\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M1 1l4 4 4-4\' stroke=\'%23999\' stroke-width=\'1.5\' stroke-linecap=\'round\'/%3E%3C/svg%3E")',
-                            backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.4rem center',
-                            paddingRight: '1.5rem',
-                            ...(claim.status === 'open' ? { background: 'rgba(255, 149, 0, 0.08)', color: '#c77700', borderColor: 'rgba(255, 149, 0, 0.2)' } :
-                               claim.status === 'in_progress' ? { background: 'rgba(0, 122, 255, 0.08)', color: '#0062cc', borderColor: 'rgba(0, 122, 255, 0.2)' } :
-                               claim.status === 'resolved' ? { background: 'rgba(52, 199, 89, 0.08)', color: '#248a3d', borderColor: 'rgba(52, 199, 89, 0.2)' } :
-                               { background: 'rgba(142, 142, 147, 0.08)', color: '#636366', borderColor: 'rgba(142, 142, 147, 0.2)' }),
-                          }}
-                        >
-                          <option value="open">{tr('Aperto')}</option>
-                          <option value="in_progress">{tr('In corso')}</option>
-                          <option value="resolved">{tr('Risolto')}</option>
-                          <option value="closed">{tr('Chiuso')}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <span className="claim-movement-count">
-                          {movementCount}
-                        </span>
-                      </td>
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="claim-actions">
-                          <button
-                            className="claim-action-btn primary"
-                            onClick={() => navigate(`/claims/${claim.id}`)}
-                          >
-                            {tr('Visualizza')}
-                          </button>
-                          <button
-                            className="claim-action-btn"
-                            onClick={() => navigate(`/claims/${claim.id}/edit`)}
-                          >
-                            {tr('Modifica')}
-                          </button>
-                          {canDeleteClaim(claim) && (
-                            <button
-                              className="claim-action-btn danger"
-                              onClick={() => handleDelete(claim.id)}
-                            >
-                              {tr('Elimina')}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+            return (
+              <div
+                key={claim.id}
+                id={`claim-${claim.id}`}
+                className={`rsl-card${highlightId === claim.id ? ' highlighted' : ''}`}
+                style={{ '--rsl-stripe': cfg.color, '--rsl-facts': 2 } as React.CSSProperties}
+                role="button"
+                tabIndex={0}
+                onDoubleClick={() => navigate(`/claims/${claim.id}`)}
+                onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(`/claims/${claim.id}`); }}
+              >
+                <div className="rsl-card-main">
+                  <div className="rsl-card-top">
+                    <span className="rsl-card-code">{formatDate(claim.date)}</span>
+                    <select
+                      className={`rsl-status ${cfg.tone}`}
+                      value={claim.status}
+                      onChange={e => { e.stopPropagation(); handleStatusChange(claim.id, e.target.value); }}
+                      onClick={e => e.stopPropagation()}
+                      onDoubleClick={e => e.stopPropagation()}
+                    >
+                      <option value="open">{tr('Aperto')}</option>
+                      <option value="in_progress">{tr('In corso')}</option>
+                      <option value="resolved">{tr('Risolto')}</option>
+                      <option value="closed">{tr('Chiuso')}</option>
+                    </select>
+                  </div>
+                  <div className="rsl-card-title">{claim.client?.name || getClientName(claim.client_id)}</div>
+                </div>
+                <dl className="rsl-card-facts">
+                  <div><dt>{tr('Fornitore')}</dt><dd>{claim.company?.name || getCompanyName(claim.company_id)}</dd></div>
+                  <div><dt>{tr('Movimenti')}</dt><dd>{movementCount}</dd></div>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <dt>{tr('Commenti')}</dt>
+                    <dd style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem' }}>
+                      {claim.comments ? (claim.comments.length > 120 ? claim.comments.substring(0, 120) + '…' : claim.comments) : '-'}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="rsl-card-bottom">
+                  <div className="rsl-actions" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                    <button className="rsl-btn primary" onClick={() => navigate(`/claims/${claim.id}`)}>
+                      {tr('Visualizza')}
+                    </button>
+                    <button className="rsl-btn" onClick={() => navigate(`/claims/${claim.id}/edit`)}>
+                      {tr('Modifica')}
+                    </button>
+                    {canDeleteClaim(claim) && (
+                      <button className="rsl-btn delete" onClick={() => handleDelete(claim.id)}>
+                        {tr('Elimina')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

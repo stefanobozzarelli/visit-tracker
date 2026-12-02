@@ -97,17 +97,17 @@ export const CommissionRates: React.FC = () => {
   };
 
   return (
-    <div className="admin-tab-content">
-      <div className="admin-action-row">
-        <span className="admin-count">{tr(rates.length === 1 ? '{n} tasso configurato' : '{n} tassi configurati', { n: rates.length })}</span>
-        <button className="admin-btn admin-btn-primary" onClick={() => { resetForm(); setShowForm(true); }}>
+    <div className="admin-tab-content adm-own">
+      <div className="adm-toolbar">
+        <span className="adm-count">{tr(rates.length === 1 ? '{n} tasso configurato' : '{n} tassi configurati', { n: rates.length })}</span>
+        <button className="pd-btn pd-btn-primary" onClick={() => { resetForm(); setShowForm(true); }}>
           {tr('+ Nuovo Tasso')}
         </button>
       </div>
 
       {/* Add/Edit Form */}
       {showForm && (
-        <div className="admin-form-row">
+        <div className="admin-form-row adm-form">
           <div className="admin-form-group">
             <label>{tr('Azienda *')}</label>
             <select value={formCompanyId} onChange={e => setFormCompanyId(e.target.value)}>
@@ -135,21 +135,22 @@ export const CommissionRates: React.FC = () => {
             <label>{tr('Tasso % *')}</label>
             <input type="number" step="0.1" min="0" max="100" value={formRate} onChange={e => setFormRate(e.target.value)} placeholder={tr('es. 5.0')} />
           </div>
-          <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-end' }}>
-            <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={handleSave} disabled={saving}>
+          <div className="adm-form-actions">
+            <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={saving}>
               {saving ? tr('Salvataggio...') : (editingRateId ? tr('Aggiorna') : tr('Salva'))}
             </button>
-            <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetForm}>{tr('Annulla')}</button>
+            <button className="pd-btn" onClick={resetForm}>{tr('Annulla')}</button>
           </div>
         </div>
       )}
 
       {/* Company list */}
       {loading ? (
-        <div className="admin-empty">{tr('Caricamento...')}</div>
+        <div className="adm-empty">{tr('Caricamento...')}</div>
       ) : (
-        <div className="admin-card">
-          <table className="admin-table">
+        <div className="pd-panel" style={{ ['--pd-accent' as any]: 'var(--pantone-sudan-brown)' }}>
+          <div className="adm-tablewrap">
+          <table className="adm-rows">
             <thead>
               <tr>
                 <th>{tr('AZIENDA')}</th>
@@ -173,7 +174,7 @@ export const CommissionRates: React.FC = () => {
                       <td className="num admin-amount">{defaultRate ? formatPercent(defaultRate.rate_percent) : '-'}</td>
                       <td className="num">{overrides.length}</td>
                       <td onClick={e => e.stopPropagation()}>
-                        <div style={{ display: 'flex', gap: '0.375rem' }}>
+                        <div className="adm-icons">
                           {defaultRate ? (
                             <>
                               <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEdit(defaultRate)}>
@@ -185,7 +186,7 @@ export const CommissionRates: React.FC = () => {
                             </>
                           ) : (
                             <button
-                              className="admin-btn admin-btn-primary admin-btn-sm"
+                              className="pd-btn pd-btn-primary pd-btn-sm"
                               onClick={() => {
                                 resetForm();
                                 setFormCompanyId(company.id);
@@ -199,7 +200,7 @@ export const CommissionRates: React.FC = () => {
                       </td>
                     </tr>
                     {isExpanded && overrides.length > 0 && (
-                      <tr>
+                      <tr className="adm-detail-row">
                         <td colSpan={5} style={{ padding: 0 }}>
                           <div className="admin-sub-table-wrap">
                             <table className="admin-sub-table">
@@ -218,7 +219,7 @@ export const CommissionRates: React.FC = () => {
                                     <td>{rate.client_id ? (rate.client?.name || rate.client_id) : rate.country}</td>
                                     <td className="num">{formatPercent(rate.rate_percent)}</td>
                                     <td>
-                                      <div style={{ display: 'flex', gap: '0.375rem' }}>
+                                      <div className="adm-icons">
                                         <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEdit(rate)}>
                                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                         </button>
@@ -236,7 +237,7 @@ export const CommissionRates: React.FC = () => {
                       </tr>
                     )}
                     {isExpanded && overrides.length === 0 && (
-                      <tr>
+                      <tr className="adm-detail-row">
                         <td colSpan={5} style={{ padding: 0 }}>
                           <div className="admin-sub-table-wrap">
                             <p style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--text-sm)', margin: 0 }}>
@@ -251,6 +252,7 @@ export const CommissionRates: React.FC = () => {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

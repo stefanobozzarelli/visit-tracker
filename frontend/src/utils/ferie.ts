@@ -9,12 +9,12 @@ export interface LeaveMe { id: string; name: string; enabled: boolean; admin: bo
 export interface LeaveCompany { id: string; name: string; country: string }
 
 export const LEAVE_TYPES: Record<string, { label: string; color: string; soft: string; text: string }> = {
-  ferie:     { label: 'Ferie',     color: '#3C6B94', soft: '#DDEEF0', text: '#24506F' },
-  permesso:  { label: 'Permesso',  color: '#C9932E', soft: '#F6EAD2', text: '#7A5410' },
+  ferie:     { label: 'Ferie',     color: '#6F303A', soft: '#F3E4E6', text: '#5A2630' },
+  permesso:  { label: 'Permesso',  color: '#A46F37', soft: '#F3E8DA', text: '#7A5410' },
   malattia:  { label: 'Malattia',  color: '#AF6047', soft: '#F3DEDB', text: '#5A2630' },
-  trasferta: { label: 'Trasferta', color: '#7D5FA3', soft: '#E8E0F1', text: '#4D3570' },
+  trasferta: { label: 'Trasferta', color: '#937D64', soft: '#EEE8E1', text: '#5C4D3C' },
   altro:     { label: 'Altro',     color: '#7A7570', soft: '#E7E4E0', text: '#4A4642' },
-  lavoro:    { label: 'In servizio', color: '#4FA3AA', soft: '#D9EFF0', text: '#2B6A70' },
+  lavoro:    { label: 'In servizio', color: '#2F6E72', soft: '#E3F1F2', text: '#24575A' },
 };
 
 /** 'lavoro' is not an absence: work on a Saturday, Sunday or holiday (e.g. a trade fair) */
@@ -27,11 +27,11 @@ export const PERIOD_LABELS: Record<string, string> = { full: 'Giornata intera', 
 
 // Colours far apart from each other, so the closed departments are told apart at a glance
 export const SCOPES: Record<string, { label: string; short: string; color: string }> = {
-  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#D7263D' },
-  uffici:     { label: 'Uffici',          short: 'UFF', color: '#1F6FEB' },
-  produzione: { label: 'Produzione',      short: 'PRO', color: '#F28C28' },
-  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#2BA84A' },
-  campioni:   { label: 'Campioni',        short: 'CAM', color: '#9B30D9' },
+  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#6F303A' },
+  uffici:     { label: 'Uffici',          short: 'UFF', color: '#937D64' },
+  produzione: { label: 'Produzione',      short: 'PRO', color: '#A46F37' },
+  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#8A8A45' },
+  campioni:   { label: 'Campioni',        short: 'CAM', color: '#AF6047' },
 };
 const SCOPE_ORDER = ['uffici', 'produzione', 'spedizioni', 'campioni'];
 

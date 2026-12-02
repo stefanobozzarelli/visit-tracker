@@ -1,0 +1,21 @@
+/* ============================================================================
+   Incontri fornitori (/company-visits) — list page in the Progetti look.
+   Builds on restyle/ListRows.css (.lr-*) and ProjectDetail.css (.pd-*).
+   CompanyVisits.css is shared with the form page, so overrides live here,
+   scoped under .cvl-page.
+   ============================================================================ */
+.cvl-page .cv-alert { border-radius: 12px; padding: 0.7rem 1rem; font-size: 0.875rem; }
+.cvl-page .cv-alert-error { color: #8E4A36; }
+.cvl-page .cv-alert-success { color: #5F6230; border-color: rgba(176, 175, 106, 0.4); }
+
+.cvl-page .cvl-facts { --lr-cols: 2; }
+.cvl-page .cvl-facts dd { color: var(--color-text-secondary); }
+
+/* Status chips (pd-status) mapped to the meeting states */
+.cvl-page .pd-status.cvl-status-scheduled { background: rgba(164, 111, 55, 0.16); color: #8A5A2B; }
+.cvl-page .pd-status.cvl-status-completed { background: rgba(176, 175, 106, 0.25); color: #5F6230; }
+.cvl-page .pd-status.cvl-status-cancelled { background: rgba(147, 125, 100, 0.16); color: #6E6358; }
+
+@media (max-width: 640px) {
+  .cvl-page .cvl-facts { grid-template-columns: minmax(0, 1fr); }
+}

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, fmtPrice, fmtDate, totalQty, sourceLabel } from './customerPriceShared';
+import '../styles/ProjectDetail.css';
 import '../styles/CustomerPrices.css';
 import { useT, tr } from '../i18n';
 import { PriceTypeBadge } from '../utils/priceTypes';
@@ -98,12 +99,24 @@ export const CustomerPrices: React.FC = () => {
   }, [allClients, overview]);
 
   return (
-    <div className="cp-page">
-      <header className="cp-hero">
-        <h1 className="cp-title">{t('menu.customer-prices')}</h1>
-        <p className="cp-subtitle">
-          {tr('Quanto pagano i clienti ogni prodotto: storico dai file Excel e dalle fatture caricate in Amministrazione.')}
-        </p>
+    <div className="cp-page pd-page">
+      <header className="pd-hero cp-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            {overview && <span className="pd-chip pd-chip-code">{tr('{n} schede clienti', { n: fmtNum(overview.clients.length) })}</span>}
+            {overview?.invoice_start && <span className="pd-chip pd-chip-soft">{tr('Fatture dal {date}', { date: fmtDate(overview.invoice_start) })}</span>}
+          </div>
+          <h1 className="pd-title">{t('menu.customer-prices')}</h1>
+          <p className="pd-subtitle">
+            {tr('Quanto pagano i clienti ogni prodotto: storico dai file Excel e dalle fatture caricate in Amministrazione.')}
+          </p>
+        </div>
+        {!active && overview?.can_edit && (
+          <select className="cp-new-select" value="" onChange={e => e.target.value && navigate(`/prezzi-clienti/${e.target.value}`)} aria-label={tr('Nuova scheda cliente…')}>
+            <option value="">+ {tr('Nuova scheda cliente…')}</option>
+            {withoutCard.map(c => <option key={c.id} value={c.id}>{c.name}{c.country ? ` (${c.country})` : ''}</option>)}
+          </select>
+        )}
       </header>
 
       <section className="cpr-search">
@@ -134,12 +147,12 @@ export const CustomerPrices: React.FC = () => {
 
       {active ? (
         <section className="cp-results">
-          <div className="cp-stats">
-            <Stat label={tr('Clienti')} value={stats ? fmtNum(stats.clients) : '—'} />
-            <Stat label={tr('Righe trovate')} value={stats ? fmtNum(stats.rows) : '—'} />
-            <Stat label={tr('Prezzo minimo')} value={fmtPrice(stats?.min)} tone="low" />
-            <Stat label={tr('Prezzo medio')} value={fmtPrice(stats?.avg)} />
-            <Stat label={tr('Prezzo massimo')} value={fmtPrice(stats?.max)} tone="high" />
+          <div className="cp-stats pd-kpis">
+            <Stat label={tr('Clienti')} value={stats ? fmtNum(stats.clients) : '—'} accent="var(--pantone-tibetan-red)" />
+            <Stat label={tr('Righe trovate')} value={stats ? fmtNum(stats.rows) : '—'} accent="var(--pantone-tigers-eye)" />
+            <Stat label={tr('Prezzo minimo')} value={fmtPrice(stats?.min)} tone="low" accent="var(--pantone-palm)" />
+            <Stat label={tr('Prezzo medio')} value={fmtPrice(stats?.avg)} accent="var(--pantone-sudan-brown)" />
+            <Stat label={tr('Prezzo massimo')} value={fmtPrice(stats?.max)} tone="high" accent="var(--pantone-spice-route)" />
           </div>
           <div className="cp-results-head">
             <span className="cp-muted">
@@ -195,12 +208,6 @@ export const CustomerPrices: React.FC = () => {
             <h2>{tr('Schede clienti')} {overview && <span className="cp-count">{overview.clients.length}</span>}</h2>
             <div className="cp-clients-tools">
               <input className="cp-input" placeholder={tr('Filtra per cliente, nazione o fornitore')} value={clientFilter} onChange={e => setClientFilter(e.target.value)} />
-              {overview?.can_edit && (
-                <select className="cp-input cp-input-accent" value="" onChange={e => e.target.value && navigate(`/prezzi-clienti/${e.target.value}`)}>
-                  <option value="">+ {tr('Nuova scheda cliente…')}</option>
-                  {withoutCard.map(c => <option key={c.id} value={c.id}>{c.name}{c.country ? ` (${c.country})` : ''}</option>)}
-                </select>
-              )}
             </div>
           </div>
           {!overview && !error && <div className="cp-empty">{tr('Caricamento…')}</div>}
@@ -241,8 +248,8 @@ export const CustomerPrices: React.FC = () => {
   );
 };
 
-const Stat: React.FC<{ label: string; value: string; tone?: 'low' | 'high' }> = ({ label, value, tone }) => (
-  <div className={`cp-stat ${tone ? `cp-stat-${tone}` : ''}`}>
+const Stat: React.FC<{ label: string; value: string; tone?: 'low' | 'high'; accent?: string }> = ({ label, value, tone, accent }) => (
+  <div className={`cp-stat pd-kpi ${tone ? `cp-stat-${tone}` : ''}`} style={accent ? { '--pd-accent': accent } as React.CSSProperties : undefined}>
     <span>{label}</span>
     <strong>{value}</strong>
   </div>

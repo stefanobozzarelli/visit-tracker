@@ -61,6 +61,8 @@ export const en: Dict = {
   'Azioni': 'Actions',
   'Elimina': 'Delete',
   'Totale Spese': 'Total Expenses',
+  'Subagente': 'Sub-agent',
+  'Filtri': 'Filters',
 };
 
 export const zh: Dict = {
@@ -124,4 +126,6 @@ export const zh: Dict = {
   'Azioni': '操作',
   'Elimina': '删除',
   'Totale Spese': '费用总额',
+  'Subagente': '分代理',
+  'Filtri': '筛选',
 };

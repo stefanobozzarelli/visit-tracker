@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company } from '../types';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/FormChrome.css';
 import '../styles/ShowroomForm.css';
 
 const AREA_OPTIONS = ['East China', 'North China', 'South China', 'Other'];
@@ -162,28 +164,45 @@ export const ShowroomForm: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="srf-page"><div className="srf-loading">{tr('Caricamento...')}</div></div>;
+    return <div className="srf-page pd-page fc-page"><div className="fc-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
-    <div className="srf-page">
+    <div className="srf-page pd-page fc-page">
+      <button type="button" className="pd-back" onClick={() => navigate(-1)}>
+        &larr; {tr('Indietro')}
+      </button>
+
       {/* Header */}
-      <div className="srf-header">
-        <h1>{isEdit ? tr('Modifica showroom') : tr('Nuovo showroom')}</h1>
-        <button className="srf-back" onClick={() => navigate(-1)}>
-          &larr; {tr('Indietro')}
-        </button>
-      </div>
+      <header className="pd-hero fc-hero">
+        <div className="fc-hero-main">
+          <span className="fc-hero-icon" aria-hidden>▦</span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Showroom')}</span>
+              {status === 'open' && <span className="pd-status ok"><i />{tr('In attività')}</span>}
+              {status === 'opening' && <span className="pd-status pause"><i />{tr('In apertura')}</span>}
+              {status === 'closed' && <span className="pd-status stop"><i />{tr('Chiuso')}</span>}
+            </div>
+            <h1 className="pd-title">{isEdit ? tr('Modifica showroom') : tr('Nuovo showroom')}</h1>
+            <p className="pd-subtitle">
+              {[name, clients.find(c => c.id === clientId)?.name, city].filter(Boolean).join(' · ') || tr('Cliente, posizione e caratteristiche dello showroom')}
+            </p>
+          </div>
+        </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="srf-alert srf-alert-error">{error}</div>}
-      {success && <div className="srf-alert srf-alert-success">{success}</div>}
+      {error && <div className="fc-alert fc-alert-error">{error}</div>}
+      {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
       {/* Form */}
-      <div className="srf-card">
         <form onSubmit={handleSubmit}>
-          <div className="srf-row">
-            <div className="form-group">
+          <div className="fc-stack">
+          <section className="pd-card fc-red">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Informazioni di base')}</h3>
+          <div className="fc-grid">
+            <div className="fc-field">
               <label>{tr('Cliente *')}</label>
               <select value={clientId} onChange={e => setClientId(e.target.value)} required>
                 <option value="">{tr('Seleziona un cliente')}</option>
@@ -192,7 +211,7 @@ export const ShowroomForm: React.FC = () => {
                 ))}
               </select>
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Fornitore')}</label>
               <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
                 <option value="">{tr('Seleziona un fornitore')}</option>
@@ -201,10 +220,7 @@ export const ShowroomForm: React.FC = () => {
                 ))}
               </select>
             </div>
-          </div>
-
-          <div className="srf-row">
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Nome *')}</label>
               <input
                 type="text"
@@ -214,7 +230,7 @@ export const ShowroomForm: React.FC = () => {
                 required
               />
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Stato')}</label>
               <select value={status} onChange={e => setStatus(e.target.value)}>
                 <option value="none">{tr('Nessuno')}</option>
@@ -223,10 +239,7 @@ export const ShowroomForm: React.FC = () => {
                 <option value="opening">{tr('In apertura')}</option>
               </select>
             </div>
-          </div>
-
-          <div className="srf-row">
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Tipo')}</label>
               <select value={type} onChange={e => setType(e.target.value)}>
                 <option value="">{tr('Seleziona tipo')}</option>
@@ -234,7 +247,7 @@ export const ShowroomForm: React.FC = () => {
                 <option value="dedicated">{tr('Dedicato')}</option>
               </select>
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Mq')}</label>
               <input
                 type="number"
@@ -245,8 +258,11 @@ export const ShowroomForm: React.FC = () => {
               />
             </div>
           </div>
+          </section>
 
-          <div className="form-group">
+          <section className="pd-card fc-spice">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Posizione')}</h3>
+          <div className="fc-field">
             <label>{tr('Indirizzo')}</label>
             <textarea
               value={address}
@@ -256,8 +272,8 @@ export const ShowroomForm: React.FC = () => {
             />
           </div>
 
-          <div className="srf-row srf-row-3">
-            <div className="form-group">
+          <div className="fc-grid-3">
+            <div className="fc-field">
               <label>{tr('Città')}</label>
               <input
                 type="text"
@@ -266,7 +282,7 @@ export const ShowroomForm: React.FC = () => {
                 placeholder={tr('Città...')}
               />
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Provincia')}</label>
               <input
                 type="text"
@@ -275,7 +291,7 @@ export const ShowroomForm: React.FC = () => {
                 placeholder={tr('Provincia...')}
               />
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Area')}</label>
               <select value={area} onChange={e => setArea(e.target.value)}>
                 <option value="">{tr('Seleziona area')}</option>
@@ -286,8 +302,8 @@ export const ShowroomForm: React.FC = () => {
             </div>
           </div>
 
-          <div className="srf-row">
-            <div className="form-group">
+          <div className="fc-grid">
+            <div className="fc-field">
               <label>{tr('Latitudine')}</label>
               <input
                 type="number"
@@ -297,7 +313,7 @@ export const ShowroomForm: React.FC = () => {
                 placeholder={tr('es. {v}', { v: '31.2304' })}
               />
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Longitudine')}</label>
               <input
                 type="number"
@@ -309,9 +325,13 @@ export const ShowroomForm: React.FC = () => {
             </div>
           </div>
 
-          <div className="form-group">
-            <label>{tr('Note')}</label>
+          </section>
+
+          <section className="pd-card fc-tiger">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Note')}</h3>
+          <div className="fc-field">
             <textarea
+              aria-label={tr('Note')}
               value={notes}
               onChange={e => setNotes(e.target.value)}
               rows={4}
@@ -319,17 +339,19 @@ export const ShowroomForm: React.FC = () => {
             />
           </div>
 
+          </section>
+          </div>
+
           {/* Form actions */}
-          <div className="srf-actions">
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna showroom') : tr('Crea showroom')}
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
+          <div className="fc-actions">
+            <button type="button" className="pd-btn" onClick={() => navigate(-1)}>
               {tr('Annulla')}
+            </button>
+            <button type="submit" className="pd-btn pd-btn-primary" disabled={submitting}>
+              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna showroom') : tr('Crea showroom')}
             </button>
           </div>
         </form>
-      </div>
     </div>
   );
 };

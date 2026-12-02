@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { apiService } from '../services/api';
 import '../styles/Revenue.css';
 import '../styles/Articles.css';
+import '../styles/restyle/PriceLists.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { tr } from '../i18n';
 
@@ -233,7 +234,7 @@ export const PriceListsTab: React.FC = () => {
   const needsCodeChoice = !!preview?.code_check && !preview.code_check.confident && preview.code_check.source === 'auto';
 
   return (
-    <div className="revenue-tab-content">
+    <div className="revenue-tab-content pl-page">
       {/* Upload */}
       <div className="revenue-card">
         <h3 className="card-section-title">{tr('Carica listino')}</h3>

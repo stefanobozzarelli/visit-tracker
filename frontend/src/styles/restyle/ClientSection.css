@@ -1,0 +1,65 @@
+/* ===== Client / supplier section pages (/clients/:id/:section, /companies/:id/:section) — pd-* look ===== */
+.cs-page .pd-hero { align-items: center; }
+.cs-page .pd-hero::before { background: linear-gradient(180deg, var(--pd-accent), var(--pantone-tibetan-red, #6F303A)); }
+
+/* Filter box */
+.cs-page .cs-filterbox {
+  align-items: center; background: var(--color-white); border: 1px solid var(--color-border);
+  border-radius: 14px; padding: 0.75rem 1rem; box-shadow: var(--shadow-xs); margin-bottom: 1rem;
+}
+.cs-page .cs-filter-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary); margin-right: 0.25rem; }
+.cs-page .cs-chip { padding: 0.35rem 0.85rem; font-weight: 600; transition: border-color 0.15s, background 0.15s; }
+.cs-page .cs-chip:hover { border-color: var(--pd-primary); color: var(--color-text-primary); }
+.cs-page .cs-chip.active { background: var(--pd-primary); border-color: var(--pd-primary); color: #fff; }
+.cs-page .cs-search { border-radius: 10px; padding: 0.55rem 0.85rem; max-width: 420px; }
+.cs-page .cs-search:focus { outline: none; border-color: var(--pd-primary); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); }
+
+/* Main panel */
+.cs-page .cs-panel { padding-top: 1rem; }
+.cs-page .cs-panel > .pd-list + .cs-subhead,
+.cs-page .cs-panel > .cd-empty + .cs-subhead { margin-top: 1.25rem; }
+.cs-page .cs-subhead {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-text-secondary);
+}
+.cs-page .cs-subhead::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--pd-accent); flex-shrink: 0; }
+.cs-page .pd-list + .cs-subhead, .cs-page .pd-list + .ex-sub { margin-top: 1.25rem; }
+.cs-page .cs-panel .cd-empty { padding: 0.9rem 0; text-align: left; font-size: 0.875rem; }
+.cs-page .cs-inline-link { color: var(--pd-link); font-weight: 600; }
+
+/* Rows */
+.cs-page .cs-row-main { flex: 1; min-width: 0; }
+.cs-page .cs-row small { overflow-wrap: anywhere; }
+.cs-page .pd-row-static:hover { border-color: var(--color-border); background: var(--color-bg-tertiary); }
+.cs-page .cs-row .pd-row-amount { flex-shrink: 0; }
+
+/* Invoice lines under a row */
+.cs-page .cs-lines {
+  margin: -0.25rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-top: none;
+  border-radius: 0 0 10px 10px; background: #fff;
+}
+.cs-page .cs-lines th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Panels rendered without our wrapper (samples, exclusives, conditions) */
+.cs-page .cs-plain > .cd-card,
+.cs-page .cs-plain > .pd-panel { margin-bottom: 1rem; }
+
+@media (max-width: 640px) {
+  .cs-page .pd-hero { align-items: stretch; }
+  .cs-page .cdx-hero-actions .pd-btn { width: 100%; }
+  .cs-page .cs-filterbox { flex-wrap: nowrap; overflow-x: auto; padding: 0.6rem 0.75rem; }
+  .cs-page .cs-filterbox .cs-chip { flex-shrink: 0; }
+  .cs-page .cs-search { min-width: 0; max-width: none; width: 100%; }
+  .cs-page .cs-row { align-items: flex-start; }
+}
+
+/* General conditions sit flat inside our panel (Theme.css boxes .gc-panel) */
+#root .cs-page .cs-panel :is(.gc-panel, .smp-panel) { background: none; border: none; box-shadow: none; padding: 0; margin-bottom: 0.5rem; }
+.cs-page .cs-panel .ex-sub:first-child { margin-top: 0; }
+.cs-page .cs-panel .ex-sub h4 { font-weight: 700; letter-spacing: 0.06em; }
+
+@media (max-width: 640px) {
+  .cs-page .cs-row { flex-wrap: wrap; row-gap: 0.4rem; }
+  .cs-page .cs-row-main { flex: 1 1 200px; }
+}
+.cs-page .cs-panel .smp-head h3, .cs-page .cs-panel .smp-head h2 { font-size: 1.1rem; font-weight: 700; margin: 0; }

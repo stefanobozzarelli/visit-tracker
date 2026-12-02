@@ -1,0 +1,43 @@
+/* ===================== Listini (Amministrazione › Fatturato) — Pantone 2027, same look as Progetti ===================== */
+#root .pl-page { gap: 1rem; }
+
+/* Section titles with a coloured marker, like pd-card-title */
+#root .pl-page .card-section-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+#root .pl-page .card-section-title::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--pantone-tibetan-red); }
+
+/* Upload zone */
+#root .pl-page .upload-zone { border-radius: 14px; background: #FBF9F6; border-color: var(--pantone-temple-gray); }
+#root .pl-page .upload-zone:not(.disabled):hover,
+#root .pl-page .upload-zone.dragging { border-color: var(--pantone-tibetan-red); background: rgba(111, 48, 58, 0.04); }
+#root .pl-page .upload-zone .upload-icon { color: var(--pantone-spice-route); }
+#root .pl-page .upload-link { color: var(--pantone-tibetan-red); font-weight: 600; }
+#root .pl-page :is(.upload-selectors select, .pl-mapping select, .pl-save input, .pl-inline-date) { border-radius: 10px; }
+#root .pl-page :is(select, input):focus { outline: none; border-color: var(--pantone-tibetan-red); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); }
+
+/* Preview */
+#root .pl-page .pl-preview { border-top: 1px solid var(--color-border); padding-top: 1rem; }
+#root .pl-page .pl-raw-wrap { border-radius: 12px; }
+#root .pl-page .pl-result { border-radius: 12px; }
+#root .pl-page .pl-code-ask { border-radius: 12px; }
+#root .pl-page .pl-message { border-radius: 12px; }
+
+/* Filter above the list, in a white rounded box */
+#root .pl-page > .revenue-filters {
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px;
+  padding: 0.85rem 1rem; box-shadow: var(--shadow-xs);
+}
+#root .pl-page > .revenue-filters select { border-radius: 10px; }
+
+/* Table of the uploaded lists */
+#root .pl-page .invoice-count { font-weight: 600; color: var(--color-text-secondary); }
+#root .pl-page .revenue-table th { background: #F7F3EE; }
+#root .pl-page .revenue-table th:first-child { border-top-left-radius: 10px; }
+#root .pl-page .revenue-table th:last-child { border-top-right-radius: 10px; }
+#root .pl-page .revenue-table tbody tr:hover td { background: #FCFAF8; }
+#root .pl-page .invoice-cell-primary { font-weight: 600; }
+#root .pl-page .article-code { color: #8E4A36; font-weight: 600; }
+
+@media (max-width: 600px) {
+  #root .pl-page > .revenue-filters { padding: 0.75rem; }
+  #root .pl-page > .revenue-filters select { width: 100%; min-width: 0; }
+}

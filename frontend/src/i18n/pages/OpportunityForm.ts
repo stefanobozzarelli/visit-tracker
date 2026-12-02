@@ -36,6 +36,10 @@ export const en: Dict = {
   'Aggiorna opportunità': 'Update opportunity',
   'Crea opportunità': 'Create opportunity',
   'Annulla': 'Cancel',
+  "Opportunità": "Opportunity",
+  "Cliente, fornitore, stato e valore stimato": "Client, supplier, status and estimated value",
+  "Stato e valore": "Status and value",
+  "Descrizione e collegamenti": "Description and links",
 };
 
 export const zh: Dict = {
@@ -74,4 +78,8 @@ export const zh: Dict = {
   'Aggiorna opportunità': '更新商机',
   'Crea opportunità': '创建商机',
   'Annulla': '取消',
+  "Opportunità": "商机",
+  "Cliente, fornitore, stato e valore stimato": "客户、供应商、状态和预估价值",
+  "Stato e valore": "状态和价值",
+  "Descrizione e collegamenti": "描述和关联",
 };

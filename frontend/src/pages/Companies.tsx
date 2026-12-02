@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company } from '../types';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/ListRows.css';
 import '../styles/Companies.css';
 import { useT, tr } from '../i18n';
 
@@ -224,28 +226,33 @@ export const Companies: React.FC = () => {
     setNewSectorInput('');
   };
 
-  if (isLoading) return <div className="co-page"><div className="co-loading">{tr('Caricamento fornitori...')}</div></div>;
+  if (isLoading) return <div className="co-page lr-page"><div className="lr-loading">{tr('Caricamento fornitori...')}</div></div>;
 
   return (
-    <div className="co-page">
+    <div className="co-page lr-page">
       {/* Header */}
-      <div className="co-header">
-        <div className="co-header-left">
-          <h1>{t('page.companies')}</h1>
-          <p className="co-header-subtitle">{tr('Marchi rappresentati e anagrafica fornitori')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-soft">{filtered.length !== 1 ? tr('{n} fornitori', { n: filtered.length }) : tr('{n} fornitore', { n: 1 })}</span>
+          </div>
+          <h1 className="pd-title">{t('page.companies')}</h1>
+          <p className="pd-subtitle">{tr('Marchi rappresentati e anagrafica fornitori')}</p>
         </div>
         {isAdmin && (
-          <button className="co-btn-new" onClick={() => { resetForm(); setShowForm(true); }}>{tr('+ Aggiungi fornitore')}</button>
+          <div className="lr-hero-actions">
+            <button className="pd-btn pd-btn-primary" onClick={() => { resetForm(); setShowForm(true); }}>{tr('+ Aggiungi fornitore')}</button>
+          </div>
         )}
-      </div>
+      </header>
 
       {error && <div className="co-alert co-alert-error">{error}</div>}
       {success && <div className="co-alert co-alert-success">{success}</div>}
 
       {/* Form */}
       {showForm && isAdmin && (
-        <div className="co-form-card">
-          <h3>{editingId ? tr('Modifica fornitore') : tr('Aggiungi nuovo fornitore')}</h3>
+        <div className="pd-card co-form-card" style={{ '--pd-accent': 'var(--pantone-tibetan-red)' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>{editingId ? '✎' : '+'}</span>{editingId ? tr('Modifica fornitore') : tr('Aggiungi nuovo fornitore')}</h3>
           <form onSubmit={handleSubmit}>
             <div className="co-form-row">
               <div className="co-form-group">
@@ -308,8 +315,8 @@ export const Companies: React.FC = () => {
               </div>
             )}
             <div className="co-form-actions">
-              <button type="submit" className="co-btn-save">{editingId ? tr('Salva modifiche') : tr('Crea fornitore')}</button>
-              <button type="button" className="co-btn-cancel" onClick={resetForm}>{tr('Annulla')}</button>
+              <button type="submit" className="pd-btn pd-btn-primary">{editingId ? tr('Salva modifiche') : tr('Crea fornitore')}</button>
+              <button type="button" className="pd-btn" onClick={resetForm}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>
@@ -326,8 +333,8 @@ export const Companies: React.FC = () => {
           return sa - sb || a.name.localeCompare(b.name);
         });
         return (
-          <div className="co-form-card">
-            <h3>{tr('Unisci {name} a…', { name: source.name })}</h3>
+          <div className="pd-card co-form-card" style={{ '--pd-accent': 'var(--pantone-sudan-brown)' } as React.CSSProperties}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⇄</span>{tr('Unisci {name} a…', { name: source.name })}</h3>
             <p className="co-group-hint">
               {tr('Visite, report, fatture, offerte, articoli e ogni altro collegamento di')} <strong>{source.name}</strong> {tr("vengono spostati sull'azienda che scegli, poi")} <strong>{source.name}</strong> {tr('viene eliminata.')}
             </p>
@@ -346,88 +353,79 @@ export const Companies: React.FC = () => {
               </div>
             </div>
             <div className="co-form-actions">
-              <button type="button" className="co-btn-save" disabled={!merge.targetId || merge.busy} onClick={handleMerge}>
+              <button type="button" className="pd-btn pd-btn-primary" disabled={!merge.targetId || merge.busy} onClick={handleMerge}>
                 {merge.busy ? tr('Unisco…') : tr('Unisci ed elimina')}
               </button>
-              <button type="button" className="co-btn-cancel" onClick={() => setMerge(null)}>{tr('Annulla')}</button>
+              <button type="button" className="pd-btn" onClick={() => setMerge(null)}>{tr('Annulla')}</button>
             </div>
           </div>
         );
       })()}
 
       {/* Search */}
-      <div className="co-toolbar">
-        <input type="text" className="co-search" placeholder={tr('Cerca fornitori...')} value={search} onChange={e => setSearch(e.target.value)} />
+      <div className="lr-filters">
+        <div className="lr-filters-row">
+          <input type="text" placeholder={tr('Cerca fornitori...')} value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="co-table-wrap">
-        {filtered.length > 0 && (
-          <div className="co-result-count">{filtered.length !== 1 ? tr('{n} fornitori', { n: filtered.length }) : tr('{n} fornitore', { n: 1 })}</div>
-        )}
-        {filtered.length === 0 ? (
-          <div className="co-empty">
-            <div className="co-empty-text">{tr('Nessun fornitore trovato')}</div>
-            <div className="co-empty-hint">{tr('Prova a modificare la ricerca')}</div>
-          </div>
-        ) : (
-          <div className="co-table-scroll">
-            <table className="co-table">
-              <thead>
-                <tr>
-                  <th>{tr('Nome')}</th>
-                  <th>{tr('Paese')}</th>
-                  <th>{tr('Settore')}</th>
-                  {isAdmin && <th>{tr('Rapporto')}</th>}
-                  <th>{tr('Ultimo incontro (incontro fornitore)')}</th>
-                  <th style={{ width: '1%' }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ company, kind, count }) => {
-                  const lastVisit = lastVisits.get(company.id);
-                  return (
-                    <tr
-                      key={company.id}
-                      className={kind === 'group' ? 'co-row-group' : kind === 'member' ? 'co-row-member' : undefined}
-                      onDoubleClick={() => navigate(`/companies/${company.id}`)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <td className="co-name">
-                        {kind === 'member' && <span className="co-member-mark" aria-hidden="true">└</span>}
-                        {company.name}
-                        {kind === 'group' && <span className="co-group-badge">{tr('Gruppo · {n} aziende', { n: count ?? 0 })}</span>}
-                      </td>
-                      <td>{company.country}</td>
-                      <td>{company.industry || <span className="co-muted">-</span>}</td>
-                      {isAdmin && (
-                        <td>
-                          {company.rapporto ? (
-                            <span className={`co-rapporto-badge rapporto-${company.rapporto.toLowerCase()}`}>{company.rapporto}</span>
-                          ) : <span className="co-muted">-</span>}
-                        </td>
+      {/* List: one box per supplier */}
+      {filtered.length === 0 ? (
+        <div className="lr-empty">
+          <div className="lr-empty-text">{tr('Nessun fornitore trovato')}</div>
+          <div className="lr-empty-hint">{tr('Prova a modificare la ricerca')}</div>
+        </div>
+      ) : (
+        <div className="lr-list">
+          {rows.map(({ company, kind, count }) => {
+            const lastVisit = lastVisits.get(company.id);
+            return (
+              <div
+                key={company.id}
+                className={`lr-card${kind === 'group' ? ' co-card-group' : kind === 'member' ? ' co-card-member' : ''}`}
+                onDoubleClick={() => navigate(`/companies/${company.id}`)}
+              >
+                <div className="lr-main">
+                  {(kind === 'group' || company.rapporto) && (
+                    <div className="lr-top">
+                      {kind === 'group' && <span className="co-group-badge">{tr('Gruppo · {n} aziende', { n: count ?? 0 })}</span>}
+                      {isAdmin && company.rapporto && (
+                        <span className={`co-rapporto-badge rapporto-${company.rapporto.toLowerCase()}`}>{company.rapporto}</span>
                       )}
-                      <td className="co-last-visit">{lastVisit || <span className="co-muted">-</span>}</td>
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="co-actions">
-                          <button className="co-action-btn primary" onClick={() => navigate(`/companies/${company.id}`)}>{tr('Visualizza')}</button>
-                          {isAdmin && (
-                            <>
-                              <button className="co-action-btn" onClick={() => handleEdit(company)}>{tr('Modifica')}</button>
-                              <button className="co-action-btn" onClick={() => openMerge(company.id)}>{tr('Unisci a…')}</button>
-                              <button className="co-action-btn danger" onClick={() => handleDelete(company.id)}>{tr('Elimina')}</button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    </div>
+                  )}
+                  <div className="lr-title">
+                    {kind === 'member' && <span className="co-member-mark" aria-hidden="true">└</span>}
+                    {company.name}
+                  </div>
+                </div>
+
+                <dl className={`lr-facts${isAdmin ? '' : ' co-facts-3'}`}>
+                  <div><dt>{tr('Paese')}</dt><dd>{company.country || <span className="lr-muted">-</span>}</dd></div>
+                  <div><dt>{tr('Settore')}</dt><dd>{company.industry || <span className="lr-muted">-</span>}</dd></div>
+                  {isAdmin && (
+                    <div><dt>{tr('Rapporto')}</dt><dd>{company.rapporto || <span className="lr-muted">-</span>}</dd></div>
+                  )}
+                  <div><dt>{tr('Ultimo incontro')}</dt><dd>{lastVisit || <span className="lr-muted">-</span>}</dd></div>
+                </dl>
+
+                <div className="lr-side" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                  <div className="lr-actions">
+                    <button className="lr-btn primary" onClick={() => navigate(`/companies/${company.id}`)}>{tr('Visualizza')}</button>
+                    {isAdmin && (
+                      <>
+                        <button className="lr-btn" onClick={() => handleEdit(company)}>{tr('Modifica')}</button>
+                        <button className="lr-btn" onClick={() => openMerge(company.id)}>{tr('Unisci a…')}</button>
+                        <button className="lr-btn danger" onClick={() => handleDelete(company.id)}>{tr('Elimina')}</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

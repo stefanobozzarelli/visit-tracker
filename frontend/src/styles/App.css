@@ -15,7 +15,7 @@
   --pantone-tibetan-red: #6F303A;    /* 19-1934 TCX */
   --pantone-temple-gray: #C7C4C1;    /* 13-0005 TCX */
   --pantone-aqua-splash: #94CCCF;    /* 14-4812 TCX — colore dell'anno */
-  --pantone-sea-of-belize: #3C6B94;  /* 18-4037 TCX */
+  --pantone-sea-of-belize: #6F303A;  /* 18-4037 TCX */
   --pantone-palm: #B0AF6A;           /* 15-0535 TCX */
 
   /* Neutrals — Temple Gray family */
@@ -30,8 +30,8 @@
   --color-border: #DAD7D3;
   --color-border-strong: #C7C4C1;     /* Temple Gray */
 
-  /* Accent — Sea of Belize */
-  --color-info: #3C6B94;
+  /* Accent — Tibetan Red (Sea of Belize prima) */
+  --color-info: #6F303A;
 
   /* Semantic */
   --color-success: #7A7E3A;           /* Palm, scurito per leggibilità */

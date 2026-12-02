@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Offer, OfferItem, OfferAttachment, OfferStatus } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
+import '../styles/ProjectDetail.css';
 import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
@@ -21,11 +22,20 @@ const formatFileSize = (bytes: number) => {
 
 const STATUS_CONFIG: Record<OfferStatus, { label: string; color: string }> = {
   draft:    { label: 'Bozza',    color: '#b0b0b0' },
-  sent:     { label: 'Inviata',  color: '#3498DB' },
-  accepted: { label: 'Accettata', color: '#2ECC71' },
-  rejected: { label: 'Rifiutata', color: '#E74C3C' },
+  sent:     { label: 'Inviata',  color: '#6F303A' },
+  accepted: { label: 'Accettata', color: '#8A8A45' },
+  rejected: { label: 'Rifiutata', color: '#AF6047' },
   expired:  { label: 'Scaduta',  color: '#8B7D6E' },
 };
+
+const STATUS_CLASS: Record<string, string> = { sent: 'pause', accepted: 'ok', rejected: 'stop', expired: 'done' };
+
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const SUDAN = '#A46F37';  // Sudan Brown
+const TIGER = '#937D64';  // Tiger's Eye
+const PALM = '#B0AF6A';   // Palm
+const AQUA = '#94CCCF';   // Aqua Splash
 
 export const OfferDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -160,159 +170,175 @@ export const OfferDetail: React.FC = () => {
   };
 
   // Render
-  if (loading) return <div className="off-page"><div className="off-loading">{tr('Caricamento...')}</div></div>;
-  if (!offer) return <div className="off-page"><div className="off-loading">{tr('Offerta non trovata')}</div></div>;
+  if (loading) return <div className="pd-page od-page"><p className="pd-empty">{tr('Caricamento...')}</p></div>;
+  if (!offer) return <div className="pd-page od-page"><p className="pd-empty">{tr('Offerta non trovata')}</p></div>;
 
   const statusCfg = STATUS_CONFIG[offer.status] || STATUS_CONFIG.draft;
   const items = offer.items || [];
   const attachments = offer.attachments || [];
+  const totalLabel = `${offer.currency || '€'} ${fmtNum(offer.total_amount || 0, { minimumFractionDigits: 2 })}`;
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
   return (
-    <div className="off-page">
+    <div className="pd-page od-page">
+      <button className="pd-back" onClick={() => navigate('/offers')}>← {tr('Torna alle offerte')}</button>
+
       {/* Header */}
-      <div className="off-header">
-        <div className="off-header-left">
-          <button className="off-back-btn" onClick={() => navigate('/offers')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            {tr('Torna alle offerte')}
-          </button>
-          <h1>{tr('Dettagli offerta')}</h1>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Offerta')}</span>
+            <span className={`pd-status ${STATUS_CLASS[offer.status] || ''}`}><i />{tr(statusCfg.label)}</span>
+            {offer.offer_date && <span className="pd-chip">{formatDate(offer.offer_date)}</span>}
+            <span className="pd-chip pd-chip-soft">{offer.currency || 'EUR'}</span>
+          </div>
+          <h1 className="pd-title">{offer.client?.name || tr('Dettagli offerta')}</h1>
+          <p className="pd-subtitle">
+            {[offer.company?.name, offer.project?.project_name].filter(Boolean).join(' · ') || tr('Dettagli offerta')}
+          </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/edit`)}>{tr('Modifica')}</button>
-          {isAdmin && <button className="off-action-btn danger" onClick={handleDelete}>{tr('Elimina')}</button>}
+        <div className="od-hero-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/offers/${id}/edit`)}>{tr('Modifica')}</button>
+          {isAdmin && <button className="pd-btn pd-btn-sm od-btn-danger" onClick={handleDelete}>{tr('Elimina')}</button>}
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
       {error && <div className="off-alert off-alert-error">{error}</div>}
       {success && <div className="off-alert off-alert-success">{success}</div>}
 
-      {/* Info card */}
-      <div className="off-detail-card">
-        <h3 style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>{tr('Informazioni offerta')}</h3>
-        <div className="off-detail-grid">
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Cliente')}</span>
-            <span className="off-detail-value">
-              {offer.client ? (
-                <button type="button" className="off-link" onClick={() => navigate(`/contacts/${offer.client_id}`)}>
-                  {offer.client.name}
-                </button>
-              ) : offer.client_id || '-'}
-            </span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Fornitore')}</span>
-            <span className="off-detail-value">{offer.company?.name || '-'}</span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Progetto')}</span>
-            <span className="off-detail-value">
-              {offer.project_id ? (
-                <button type="button" className="off-link" onClick={() => navigate(`/projects/${offer.project_id}`)}>
-                  {offer.project?.project_name || tr('Progetto #{id}', { id: offer.project_id.substring(0, 8) })}
-                </button>
-              ) : '-'}
-            </span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Data offerta')}</span>
-            <span className="off-detail-value">{formatDate(offer.offer_date)}</span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Valida fino al')}</span>
-            <span className="off-detail-value">{offer.valid_until ? formatDate(offer.valid_until) : '-'}</span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Stato')}</span>
-            <span className="off-detail-value">
-              <span
-                className="off-status-badge"
-                style={{
-                  background: `${statusCfg.color}18`,
-                  color: statusCfg.color,
-                  borderColor: `${statusCfg.color}33`,
-                }}
-              >
-                <span className="off-status-dot" style={{ backgroundColor: statusCfg.color }} />
-                {tr(statusCfg.label)}
-              </span>
-            </span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Importo totale')}</span>
-            <span className="off-detail-value" style={{ fontWeight: 600, fontSize: '1.125rem' }}>
-              {offer.currency || '\u20AC'} {fmtNum(offer.total_amount || 0, { minimumFractionDigits: 2 })}
-            </span>
-          </div>
-          <div className="off-detail-item">
-            <span className="off-detail-label">{tr('Valuta')}</span>
-            <span className="off-detail-value">{offer.currency || 'EUR'}</span>
-          </div>
-          {offer.visit_id && (
-            <div className="off-detail-item">
-              <span className="off-detail-label">{tr('Incontro collegato')}</span>
-              <span className="off-detail-value">
-                <button type="button" className="off-link" onClick={() => navigate(`/visits/${offer.visit_id}`)}>
-                  {offer.visit ? `${formatDate(offer.visit.visit_date)} - ${offer.visit.client?.name || ''}` : tr('Vedi incontro')}
-                </button>
-              </span>
-            </div>
-          )}
-          {offer.company_visit_id && (
-            <div className="off-detail-item">
-              <span className="off-detail-label">{tr('Incontro con il fornitore collegato')}</span>
-              <span className="off-detail-value">
-                <button type="button" className="off-link" onClick={() => navigate(`/company-visits/${offer.company_visit_id}`)}>
-                  {offer.company_visit ? `${formatDate(offer.company_visit.visit_date)} - ${offer.company_visit.company?.name || ''}` : tr('Vedi incontro con il fornitore')}
-                </button>
-              </span>
-            </div>
-          )}
-          {offer.notes && (
-            <div className="off-detail-item off-detail-full">
-              <span className="off-detail-label">{tr('Note')}</span>
-              <span className="off-detail-value off-notes-text">{offer.notes}</span>
-            </div>
-          )}
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(P)}>
+          <span>{tr('Importo totale')}</span>
+          <strong>{totalLabel}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(SPICE)}>
+          <span>{tr('Righe')}</span>
+          <strong>{items.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(SUDAN)}>
+          <span>{tr('Data offerta')}</span>
+          <strong>{offer.offer_date ? formatDate(offer.offer_date) : '-'}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(AQUA)}>
+          <span>{tr('Valida fino al')}</span>
+          <strong>{offer.valid_until ? formatDate(offer.valid_until) : '-'}</strong>
         </div>
       </div>
 
-      {/* Items section - card layout */}
-      <div className="off-detail-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Righe ({n})', { n: items.length })}</h3>
-          <button
-            type="button"
-            className="off-btn-new"
-            style={{ fontSize: '0.8125rem', padding: '0.4rem 0.875rem' }}
-            onClick={() => navigate(`/offers/${id}/items/new`)}
-          >
+      {/* Info cards */}
+      <div className="pd-grid">
+        <section className="pd-card" style={accent(SPICE)}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Parti coinvolte')}</h3>
+          <div className="pd-fields">
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Cliente')}</span>
+              <span className="pd-field-value">
+                {offer.client ? (
+                  <button type="button" className="off-link od-link" onClick={() => navigate(`/contacts/${offer.client_id}`)}>
+                    {offer.client.name}
+                  </button>
+                ) : offer.client_id || '-'}
+              </span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Fornitore')}</span>
+              <span className={`pd-field-value${offer.company?.name ? '' : ' empty'}`}>{offer.company?.name || '—'}</span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Progetto')}</span>
+              <span className={`pd-field-value${offer.project_id ? '' : ' empty'}`}>
+                {offer.project_id ? (
+                  <button type="button" className="off-link od-link" onClick={() => navigate(`/projects/${offer.project_id}`)}>
+                    {offer.project?.project_name || tr('Progetto #{id}', { id: offer.project_id.substring(0, 8) })}
+                  </button>
+                ) : '—'}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="pd-card" style={accent(TIGER)}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Informazioni offerta')}</h3>
+          <div className="pd-fields">
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Data offerta')}</span>
+              <span className="pd-field-value">{formatDate(offer.offer_date)}</span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Valida fino al')}</span>
+              <span className={`pd-field-value${offer.valid_until ? '' : ' empty'}`}>{offer.valid_until ? formatDate(offer.valid_until) : '—'}</span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Stato')}</span>
+              <span className="pd-field-value">
+                <span className={`pd-status ${STATUS_CLASS[offer.status] || ''}`}><i />{tr(statusCfg.label)}</span>
+              </span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Valuta')}</span>
+              <span className="pd-field-value">{offer.currency || 'EUR'}</span>
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Importo totale')}</span>
+              <span className="pd-field-value" style={{ fontWeight: 700 }}>{totalLabel}</span>
+            </div>
+          </div>
+        </section>
+
+        {(offer.visit_id || offer.company_visit_id) && (
+          <section className="pd-card pd-card-wide" style={accent(PALM)}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>▲</span>{tr('Incontri collegati')}</h3>
+            <div className="pd-fields">
+              {offer.visit_id && (
+                <div className="pd-field">
+                  <span className="pd-field-label">{tr('Incontro collegato')}</span>
+                  <span className="pd-field-value">
+                    <button type="button" className="off-link od-link" onClick={() => navigate(`/visits/${offer.visit_id}`)}>
+                      {offer.visit ? `${formatDate(offer.visit.visit_date)} - ${offer.visit.client?.name || ''}` : tr('Vedi incontro')}
+                    </button>
+                  </span>
+                </div>
+              )}
+              {offer.company_visit_id && (
+                <div className="pd-field">
+                  <span className="pd-field-label">{tr('Incontro con il fornitore collegato')}</span>
+                  <span className="pd-field-value">
+                    <button type="button" className="off-link od-link" onClick={() => navigate(`/company-visits/${offer.company_visit_id}`)}>
+                      {offer.company_visit ? `${formatDate(offer.company_visit.visit_date)} - ${offer.company_visit.company?.name || ''}` : tr('Vedi incontro con il fornitore')}
+                    </button>
+                  </span>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {offer.notes && (
+          <section className="pd-card pd-card-wide" style={accent(SUDAN)}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Note')}</h3>
+            <p className="pd-note">{offer.notes}</p>
+          </section>
+        )}
+      </div>
+
+      {/* Items */}
+      <section className="pd-panel" style={accent(P)}>
+        <div className="pd-panel-head">
+          <h2>{tr('Righe ({n})', { n: items.length })}</h2>
+          <button type="button" className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/offers/${id}/items/new`)}>
             {tr('+ Aggiungi riga')}
           </button>
         </div>
 
         {items.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-tertiary)', fontSize: '0.875rem' }}>
-            {tr('Nessuna riga. Clicca "+ Aggiungi riga" per aggiungere righe.')}
-          </div>
+          <p className="pd-empty">{tr('Nessuna riga. Clicca "+ Aggiungi riga" per aggiungere righe.')}</p>
         ) : (
-          <div className="off-table-wrap">
+          <div className="off-table-wrap od-table-wrap">
+            <div className="off-table-scroll">
             <table className="off-table" style={{ fontSize: '0.8125rem' }}>
               <thead>
                 <tr>
@@ -378,21 +404,23 @@ export const OfferDetail: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
+      </section>
+
+      {/* Sent versions (shared component renders its own card; restyled as a panel via .od-versions) */}
+      <div className="od-versions" style={accent(PALM)}>
+        <OfferVersionsPanel offer={offer} onRecorded={loadOffer} />
       </div>
 
-      {/* Sent versions */}
-      <OfferVersionsPanel offer={offer} onRecorded={loadOffer} />
-
       {/* Offer-level Attachments */}
-      <div className="off-detail-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Allegati ({n})', { n: attachments.length })}</h3>
+      <section className="pd-panel" style={accent(TIGER)}>
+        <div className="pd-panel-head">
+          <h2>{tr('Allegati ({n})', { n: attachments.length })}</h2>
           <button
             type="button"
-            className="off-btn-new"
-            style={{ fontSize: '0.8125rem', padding: '0.4rem 0.875rem' }}
+            className="pd-btn pd-btn-primary pd-btn-sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadingAttachment}
           >
@@ -408,19 +436,16 @@ export const OfferDetail: React.FC = () => {
         </div>
 
         {attachments.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-text-tertiary)', fontSize: '0.875rem' }}>
-            {tr('Nessun allegato')}
-          </div>
+          <p className="pd-empty">{tr('Nessun allegato')}</p>
         ) : (
-          <div className="off-attachments-list">
+          <div className="pd-list">
             {attachments.map(att => (
-              <div key={att.id} className="off-attachment-row">
-                <div className="off-attachment-info">
-                  <span className="off-attachment-name">{att.filename}</span>
-                  <span className="off-attachment-size">{formatFileSize(att.file_size)}</span>
-                  <span className="off-attachment-date">{formatDate(att.created_at)}</span>
+              <div key={att.id} className="pd-row pd-row-static">
+                <div style={{ minWidth: 0 }}>
+                  <strong className="od-att-name">📎 {att.filename}</strong>
+                  <small>{formatFileSize(att.file_size)} · {formatDate(att.created_at)}</small>
                 </div>
-                <div className="off-attachment-actions">
+                <div className="od-att-actions">
                   <button type="button" className="off-action-btn primary" onClick={() => handleDownloadAttachment(att.id)}>{tr('Scarica')}</button>
                   <button type="button" className="off-action-btn danger" onClick={() => handleDeleteAttachment(att.id)}>{tr('Elimina')}</button>
                 </div>
@@ -428,7 +453,7 @@ export const OfferDetail: React.FC = () => {
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       {id && <ChangeHistory entityType="offers" entityId={id} />}
     </div>

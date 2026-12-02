@@ -1,6 +1,7 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  'Avanzamenti': 'Advances',
   'Errore nel caricamento dei dati': 'Error loading data',
   'Errore nel caricamento delle opportunità': 'Error loading opportunities',
   'Eliminare questa opportunità?': 'Delete this opportunity?',
@@ -44,6 +45,7 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  'Avanzamenti': '进展',
   'Errore nel caricamento dei dati': '加载数据出错',
   'Errore nel caricamento delle opportunità': '加载商机出错',
   'Eliminare questa opportunità?': '删除此商机？',

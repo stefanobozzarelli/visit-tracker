@@ -120,6 +120,11 @@ export const en: Dict = {
   "Salvataggio...": "Saving...",
   "Salva modifiche": "Save Changes",
   "Registrazione...": "Registering...",
+  "Incontro cliente": "Client meeting",
+  "{n} fornitori": "{n} suppliers",
+  "Cliente, data e report per ogni fornitore": "Client, date and a report for each supplier",
+  "Dati dell'incontro": "Meeting details",
+  "Fornitore {n}": "Supplier {n}",
 };
 
 export const zh: Dict = {
@@ -242,4 +247,9 @@ export const zh: Dict = {
   "Salvataggio...": "正在保存...",
   "Salva modifiche": "保存更改",
   "Registrazione...": "正在登记...",
+  "Incontro cliente": "客户会面",
+  "{n} fornitori": "{n} 个供应商",
+  "Cliente, data e report per ogni fornitore": "客户、日期及每个供应商的报告",
+  "Dati dell'incontro": "会面信息",
+  "Fornitore {n}": "供应商 {n}",
 };

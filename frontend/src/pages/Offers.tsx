@@ -7,6 +7,8 @@ import { config } from '../config';
 import { Offer, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Offers.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT } from '../i18n';
 import { offerItemPriceType } from '../utils/priceTypes';
@@ -17,12 +19,13 @@ const API_BASE_URL = config.API_BASE_URL;
 type OfferStatusKey = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
 
 // Labels come from the texts: t('offers.status.' + key)
-const STATUS_CONFIG: Record<OfferStatusKey, { color: string }> = {
-  draft:    { color: '#b0b0b0' },
-  sent:     { color: '#3498DB' },
-  accepted: { color: '#2ECC71' },
-  rejected: { color: '#E74C3C' },
-  expired:  { color: '#8B7D6E' },
+const P_RED = '#6F303A', P_SPICE = '#AF6047', P_TIGER = '#937D64', P_PALM = '#B0AF6A';
+const STATUS_CONFIG: Record<OfferStatusKey, { color: string; tone: string }> = {
+  draft:    { color: '#C7C4C1', tone: 't-gray' },
+  sent:     { color: P_SPICE,   tone: 't-spice' },
+  accepted: { color: P_PALM,    tone: 't-olive' },
+  rejected: { color: P_RED,     tone: 't-red' },
+  expired:  { color: '#A46F37', tone: 't-brown' },
 };
 const STATUS_KEYS = Object.keys(STATUS_CONFIG) as OfferStatusKey[];
 
@@ -244,285 +247,216 @@ export const Offers: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="off-page"><div className="off-loading">{t('offers.loading')}</div></div>;
+    return <div className="off-page rsl-offers"><div className="rsl-loading">{t('offers.loading')}</div></div>;
   }
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+  const hasFilters = !!(clientId || companyId || statusFilter || localSearch || onlyToVerify);
+
   return (
-    <div className="off-page">
+    <div className="off-page rsl-offers">
       {/* Header */}
-      <div className="off-header">
-        <div className="off-header-left">
-          <h1>{t('page.offers')}</h1>
-          <p className="off-header-subtitle">{t('offers.subtitle')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{filteredOffers.length === 1 ? t('offers.count-one') : t('offers.count', { n: filteredOffers.length })}</span>
+            {nlpResults !== null && <span className="pd-chip pd-chip-soft">{t('common.ai-search')}</span>}
+          </div>
+          <h1 className="pd-title">{t('page.offers')}</h1>
+          <p className="pd-subtitle">{t('offers.subtitle')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="off-btn-new" onClick={() => navigate('/offers/new')}>
+        <div className="rsl-hero-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/offers/new')}>
             {t('offers.new')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="off-alert off-alert-error">{error}</div>}
-      {success && <div className="off-alert off-alert-success">{success}</div>}
+      {error && <div className="rsl-alert rsl-alert-error">{error}</div>}
+      {success && <div className="rsl-alert rsl-alert-success">{success}</div>}
 
       {/* KPI row */}
-      <div className="off-kpi-row">
-        <div className="off-kpi kpi-total">
-          <div className="off-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          </div>
-          <div className="off-kpi-body">
-            <div className="off-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="off-kpi-label">{t('common.total')}</div>
-          </div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(P_RED)}>
+          <span>{t('common.total')}</span><strong>{fmtNum(kpis.total)}</strong>
         </div>
-        <div className="off-kpi kpi-draft">
-          <div className="off-kpi-icon gray">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </div>
-          <div className="off-kpi-body">
-            <div className="off-kpi-value">{kpis.draft}</div>
-            <div className="off-kpi-label">{t('offers.status.draft')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(P_TIGER)}>
+          <span>{t('offers.status.draft')}</span><strong>{kpis.draft}</strong>
         </div>
-        <div className="off-kpi kpi-sent">
-          <div className="off-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          </div>
-          <div className="off-kpi-body">
-            <div className="off-kpi-value">{kpis.sent}</div>
-            <div className="off-kpi-label">{t('offers.status.sent')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(P_SPICE)}>
+          <span>{t('offers.status.sent')}</span><strong>{kpis.sent}</strong>
         </div>
-        <div className="off-kpi kpi-accepted">
-          <div className="off-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div className="off-kpi-body">
-            <div className="off-kpi-value">{kpis.accepted}</div>
-            <div className="off-kpi-label">{t('offers.status.accepted')}</div>
-          </div>
+        <div className="pd-kpi" style={accent(P_PALM)}>
+          <span>{t('offers.status.accepted')}</span><strong>{kpis.accepted}</strong>
         </div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="off-toolbar">
-        <div className="off-filters-row">
-          <select
-            className={`off-filter-select${clientId ? ' active' : ''}`}
-            value={clientId}
-            onChange={e => setClientId(e.target.value)}
+      <div className="rsl-filters">
+        <input
+          type="text"
+          placeholder={t('common.search')}
+          value={localSearch}
+          onChange={e => setLocalSearch(e.target.value)}
+        />
+        <select
+          className={clientId ? 'active' : ''}
+          value={clientId}
+          onChange={e => setClientId(e.target.value)}
+        >
+          <option value="">{t('common.all-clients')}</option>
+          {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={companyId ? 'active' : ''}
+          value={companyId}
+          onChange={e => setCompanyId(e.target.value)}
+        >
+          <option value="">{t('common.all-suppliers')}</option>
+          {(isAdmin || userAreaCompanyIds.length === 0 ? companies : companies.filter(c => userAreaCompanyIds.includes(c.id))).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={statusFilter ? 'active' : ''}
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+        >
+          <option value="">{t('common.all-statuses')}</option>
+          {STATUS_KEYS.map(k => <option key={k} value={k}>{t('offers.status.' + k)}</option>)}
+        </select>
+        <label className="rsl-check">
+          <input type="checkbox" checked={onlyToVerify} onChange={e => setOnlyToVerify(e.target.checked)} />
+          {t('Solo prezzi da verificare')}
+        </label>
+        {hasFilters && (
+          <button
+            type="button"
+            className="pd-btn pd-btn-sm"
+            onClick={() => {
+              setClientId('');
+              setCompanyId('');
+              setStatusFilter('');
+              setLocalSearch('');
+              setOnlyToVerify(false);
+            }}
           >
-            <option value="">{t('common.all-clients')}</option>
-            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-
-          <select
-            className={`off-filter-select${companyId ? ' active' : ''}`}
-            value={companyId}
-            onChange={e => setCompanyId(e.target.value)}
-          >
-            <option value="">{t('common.all-suppliers')}</option>
-            {(isAdmin || userAreaCompanyIds.length === 0 ? companies : companies.filter(c => userAreaCompanyIds.includes(c.id))).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-
-          <select
-            className={`off-filter-select${statusFilter ? ' active' : ''}`}
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-          >
-            <option value="">{t('common.all-statuses')}</option>
-            {STATUS_KEYS.map(k => <option key={k} value={k}>{t('offers.status.' + k)}</option>)}
-          </select>
-
-          <input
-            type="text"
-            className="off-search-input"
-            placeholder={t('common.search')}
-            value={localSearch}
-            onChange={e => setLocalSearch(e.target.value)}
-          />
-
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
-            <input type="checkbox" checked={onlyToVerify} onChange={e => setOnlyToVerify(e.target.checked)} style={{ width: 'auto' }} />
-            {t('Solo prezzi da verificare')}
-          </label>
-
-          {(clientId || companyId || statusFilter || localSearch || onlyToVerify) && (
-            <button
-              type="button"
-              className="off-reset-btn"
-              onClick={() => {
-                setClientId('');
-                setCompanyId('');
-                setStatusFilter('');
-                setLocalSearch('');
-                setOnlyToVerify(false);
-              }}
-            >
-              {t('common.reset')}
-            </button>
-          )}
-        </div>
+            {t('common.reset')}
+          </button>
+        )}
       </div>
 
       {/* AI Search */}
-      <form className="off-toolbar" style={{ marginTop: '0.5rem' }} onSubmit={handleNlpSearch}>
-        <div className="off-filters-row">
-          <input
-            type="text"
-            className="off-search-input"
-            style={{ flex: 1 }}
-            placeholder={t('offers.ai-placeholder')}
-            value={nlpQuery}
-            onChange={e => setNlpQuery(e.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={nlpSearching || !nlpQuery.trim()}
-            className="off-btn-new"
-            style={{ opacity: nlpSearching || !nlpQuery.trim() ? 0.5 : 1 }}
-          >
-            {nlpSearching ? t('common.searching') : t('common.ai-search')}
+      <form className="rsl-filters" onSubmit={handleNlpSearch}>
+        <input
+          type="text"
+          placeholder={t('offers.ai-placeholder')}
+          value={nlpQuery}
+          onChange={e => setNlpQuery(e.target.value)}
+        />
+        <button
+          type="submit"
+          disabled={nlpSearching || !nlpQuery.trim()}
+          className="pd-btn pd-btn-primary pd-btn-sm"
+        >
+          {nlpSearching ? t('common.searching') : t('common.ai-search')}
+        </button>
+        {nlpResults !== null && (
+          <button type="button" className="pd-btn pd-btn-sm" onClick={clearNlpSearch}>
+            {t('common.clear')}
           </button>
-          {nlpResults !== null && (
-            <button type="button" className="off-reset-btn" onClick={clearNlpSearch}>
-              {t('common.clear')}
-            </button>
-          )}
-        </div>
+        )}
       </form>
 
-      {/* Table */}
-      <div className="off-table-wrap">
-        {filteredOffers.length > 0 && (
-          <div className="off-result-count">
-            {filteredOffers.length === 1 ? t('offers.count-one') : t('offers.count', { n: filteredOffers.length })}{nlpResults !== null ? t('offers.ai-results') : ''}
-          </div>
-        )}
+      {/* List */}
+      {filteredOffers.length > 0 && (
+        <div className="rsl-count">
+          {filteredOffers.length === 1 ? t('offers.count-one') : t('offers.count', { n: filteredOffers.length })}{nlpResults !== null ? t('offers.ai-results') : ''}
+        </div>
+      )}
 
-        {filteredOffers.length === 0 ? (
-          <div className="off-empty">
-            <div className="off-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-            </div>
-            <div className="off-empty-text">{t('offers.empty')}</div>
-            <div className="off-empty-hint">{t('offers.empty-hint')}</div>
-          </div>
-        ) : (
-          <div className="off-table-scroll">
-            <table className="off-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '9%' }}>{t('common.date')}</th>
-                  <th style={{ width: '14%' }}>{t('common.client')}</th>
-                  <th style={{ width: '14%' }}>{t('common.supplier')}</th>
-                  <th style={{ width: '9%' }}>{t('common.status')}</th>
-                  <th style={{ width: '5%' }}>{t('offers.items')}</th>
-                  <th style={{ width: '10%' }}>{t('common.total')}</th>
-                  <th style={{ width: '4%' }}>{t('common.files')}</th>
-                  <th style={{ width: '9%' }}>{t('offers.valid-until')}</th>
-                  <th style={{ width: '1%' }}>{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOffers.map(offer => {
-                  const itemCount = offer.items?.length || 0;
-                  const statusKey: OfferStatusKey = STATUS_CONFIG[offer.status as OfferStatusKey] ? offer.status as OfferStatusKey : 'draft';
-                  const statusCfg = STATUS_CONFIG[statusKey];
+      {filteredOffers.length === 0 ? (
+        <div className="rsl-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <strong>{t('offers.empty')}</strong>
+          <div>{t('offers.empty-hint')}</div>
+        </div>
+      ) : (
+        <div className="rsl-cards">
+          {filteredOffers.map(offer => {
+            const itemCount = offer.items?.length || 0;
+            const statusKey: OfferStatusKey = STATUS_CONFIG[offer.status as OfferStatusKey] ? offer.status as OfferStatusKey : 'draft';
+            const statusCfg = STATUS_CONFIG[statusKey];
+            const fileCount = offer.attachments?.length || 0;
 
-                  return (
-                    <tr key={offer.id} id={`offer-${offer.id}`} className={highlightId === offer.id ? 'highlighted' : ''} onDoubleClick={() => navigate(`/offers/${offer.id}`)} style={{ cursor: 'pointer' }}>
-                      <td>{formatDate(offer.offer_date)}</td>
-                      <td>
-                        <div className="off-name">
-                          {offer.client?.name || getClientName(offer.client_id || '')}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="off-name">
-                          {offer.company?.name || getCompanyName(offer.company_id || '')}
-                        </div>
-                      </td>
-                      <td>
+            return (
+              <div
+                key={offer.id}
+                id={`offer-${offer.id}`}
+                className={`rsl-card${highlightId === offer.id ? ' highlighted' : ''}`}
+                style={{ '--rsl-stripe': statusCfg.color } as React.CSSProperties}
+                role="button"
+                tabIndex={0}
+                onDoubleClick={() => navigate(`/offers/${offer.id}`)}
+                onKeyDown={e => { if (e.key === 'Enter') navigate(`/offers/${offer.id}`); }}
+              >
+                <div className="rsl-card-main">
+                  <div className="rsl-card-top">
+                    <span className="rsl-card-code">{formatDate(offer.offer_date)}</span>
+                    <span className={`rsl-status ${statusCfg.tone}`}><i />{t('offers.status.' + statusKey)}</span>
+                  </div>
+                  <div className="rsl-card-title">{offer.client?.name || getClientName(offer.client_id || '')}</div>
+                  {offer.notes && <div className="rsl-card-sub">{offer.notes.length > 90 ? offer.notes.substring(0, 90) + '…' : offer.notes}</div>}
+                </div>
+                <dl className="rsl-card-facts">
+                  <div><dt>{t('common.supplier')}</dt><dd>{offer.company?.name || getCompanyName(offer.company_id || '')}</dd></div>
+                  <div><dt>{t('offers.items')}</dt><dd>{itemCount}</dd></div>
+                  <div>
+                    <dt>{t('common.files')}</dt>
+                    <dd>
+                      {fileCount > 0 ? (
                         <span
-                          className="off-status-badge"
-                          style={{
-                            background: `${statusCfg.color}18`,
-                            color: statusCfg.color,
-                            borderColor: `${statusCfg.color}33`,
+                          style={{ cursor: 'pointer', color: 'var(--pd-link)', fontWeight: 600 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/offers/${offer.id}`);
                           }}
+                          title={(offer.attachments || []).map((a: any) => a.filename).join(', ')}
                         >
-                          <span className="off-status-dot" style={{ backgroundColor: statusCfg.color }} />
-                          {t('offers.status.' + statusKey)}
+                          📎 {fileCount}
                         </span>
-                      </td>
-                      <td style={{ textAlign: 'center' }}>{itemCount}</td>
-                      <td style={{ fontWeight: 600 }}>
-                        {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        {(offer.attachments?.length || 0) > 0 ? (
-                          <span
-                            style={{ cursor: 'pointer', color: 'var(--color-info)', fontSize: '0.8125rem' }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/offers/${offer.id}`);
-                            }}
-                            title={(offer.attachments || []).map((a: any) => a.filename).join(', ')}
-                          >
-                            📎 {offer.attachments!.length}
-                          </span>
-                        ) : '-'}
-                      </td>
-                      <td>{offer.valid_until ? formatDate(offer.valid_until) : '-'}</td>
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="off-actions">
-                          <button
-                            className="off-action-btn primary"
-                            onClick={() => navigate(`/offers/${offer.id}`)}
-                          >
-                            {t('common.view')}
-                          </button>
-                          <button
-                            className="off-action-btn"
-                            onClick={() => navigate(`/offers/${offer.id}/edit`)}
-                          >
-                            {t('common.edit')}
-                          </button>
-                          {canDeleteOffer(offer) && (
-                            <button
-                              className="off-action-btn danger"
-                              onClick={() => setDeleteTarget(offer)}
-                            >
-                              {t('common.delete')}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                      ) : '-'}
+                    </dd>
+                  </div>
+                  <div><dt>{t('offers.valid-until')}</dt><dd>{offer.valid_until ? formatDate(offer.valid_until) : '-'}</dd></div>
+                </dl>
+                <div className="rsl-card-bottom">
+                  <div className="rsl-card-values">
+                    <div>
+                      <span>{t('common.total')}</span>
+                      <strong>{offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}</strong>
+                    </div>
+                  </div>
+                  <div className="rsl-actions" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                    <button className="rsl-btn primary" onClick={() => navigate(`/offers/${offer.id}`)}>
+                      {t('common.view')}
+                    </button>
+                    <button className="rsl-btn" onClick={() => navigate(`/offers/${offer.id}/edit`)}>
+                      {t('common.edit')}
+                    </button>
+                    {canDeleteOffer(offer) && (
+                      <button className="rsl-btn delete" onClick={() => setDeleteTarget(offer)}>
+                        {t('common.delete')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Delete modal */}
       {deleteTarget && (

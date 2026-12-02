@@ -1,0 +1,127 @@
+/* ===== /m/tasks — Pantone look (same as the Projects pages). Scoped under .mtx ===== */
+.mtx {
+  --mt-bg: #F3EFEA;
+  --mt-card: #FFFFFF;
+  --mt-text: #2B2326;
+  --mt-text-secondary: #8A7F78;
+  --mt-border: #E4DDD6;
+  --mt-blue: #6F303A;          /* primary: Tibetan Red */
+  --mt-red: #AF6047;           /* overdue: Spice Route */
+  --mt-orange: #A46F37;        /* due soon: Sudan Brown */
+  --mt-green: #B0AF6A;         /* Palm */
+  --mt-yellow: #A46F37;        /* priority stars */
+  --mt-purple: #937D64;
+  --mt-gray: #937D64;
+  font-family: inherit;
+}
+
+/* Top bar as a small hero */
+.mtx .mt-topbar {
+  position: relative;
+  padding: 12px 16px 12px 22px; padding-top: calc(12px + var(--mt-safe-top));
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(148, 204, 207, 0.55) 0%, rgba(148, 204, 207, 0) 60%),
+    linear-gradient(135deg, #FFFFFF 0%, #F7F3EE 100%);
+  border-bottom: 1px solid var(--mt-border);
+  min-height: 64px;
+}
+.mtx .mt-topbar::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, #6F303A, #AF6047 50%, #A46F37);
+}
+.mtx .mt-topbar-title { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; color: var(--mt-text); }
+.mtx .mtx-topbar-sub { display: block; font-size: 12.5px; color: var(--mt-text-secondary); margin-top: 2px; }
+.mtx .mtx-topbar-sub b { color: var(--mt-red); font-weight: 700; }
+.mtx .mt-sync-dot { background: var(--mt-green); }
+.mtx .mt-sync-dot.syncing { background: var(--mt-orange); }
+.mtx .mt-avatar { background: var(--mt-blue); box-shadow: 0 2px 6px rgba(111, 48, 58, 0.3); }
+
+/* Search + filters in one white rounded box */
+.mtx .mtx-toolbar {
+  flex-shrink: 0; margin: 12px 16px 4px; padding: 10px 0;
+  background: var(--mt-card); border: 1px solid var(--mt-border); border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(43, 35, 38, 0.05);
+}
+.mtx .mtx-search-row { display: flex; gap: 8px; padding: 0 12px 10px; }
+.mtx .mtx-input {
+  min-width: 0; padding: 9px 12px; border: 1px solid var(--mt-border); border-radius: 10px;
+  font: inherit; font-size: 15px; background: var(--mt-bg); color: var(--mt-text); outline: none; box-sizing: border-box;
+}
+.mtx .mtx-input:focus { border-color: var(--mt-blue); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); background: #fff; }
+.mtx .mtx-search { flex: 1 1 auto; }
+.mtx .mtx-select { flex: 0 1 132px; font-size: 13px; color: var(--mt-text-secondary); padding-right: 6px; }
+.mtx .mtx-select.set { color: var(--mt-text); border-color: var(--mt-blue); }
+.mtx .mt-filters { background: none; border-bottom: none; padding: 0; }
+.mtx .mt-filter-row { padding: 0 12px; }
+.mtx .mt-chip { border-width: 1px; background: var(--mt-card); color: var(--mt-text-secondary); min-height: 32px; padding: 5px 13px; }
+.mtx .mt-chip.active { background: var(--mt-blue); border-color: var(--mt-blue); color: #fff; }
+.mtx .mt-chip.active-red { background: var(--mt-red); border-color: var(--mt-red); color: #fff; }
+.mtx .mt-chip-badge { background: var(--mt-red); color: #fff; }
+.mtx .mt-chip.active-red .mt-chip-badge { background: #fff; color: var(--mt-red); }
+
+/* Task cards: white boxes with a status accent on the left */
+.mtx .mt-list-wrap { padding-top: 10px; }
+#root .mt-page.mtx .mt-card {
+  --mtx-accent: #A46F37;
+  position: relative; border: 1px solid var(--mt-border); border-top: 1px solid var(--mt-border); border-left: 4px solid var(--mtx-accent);
+  border-radius: 14px; box-shadow: 0 1px 2px rgba(43, 35, 38, 0.05); margin-bottom: 10px; padding: 14px 14px 14px 16px;
+}
+#root .mt-page.mtx .mt-card.mtx-st-in_progress { --mtx-accent: #6F303A; }
+#root .mt-page.mtx .mt-card.mtx-st-waiting { --mtx-accent: #937D64; }
+#root .mt-page.mtx .mt-card.mtx-st-completed { --mtx-accent: #B0AF6A; }
+#root .mt-page.mtx .mt-card.overdue { --mtx-accent: #AF6047; }
+#root .mt-page.mtx .mt-card.expanded { border-color: var(--mtx-accent); border-top-color: var(--mtx-accent); box-shadow: 0 6px 18px rgba(43, 35, 38, 0.1); }
+.mtx .mt-card-title { font-size: 15.5px; font-weight: 700; color: var(--mt-text); }
+.mtx .mt-card-due { color: var(--mt-text-secondary); }
+.mtx .mt-card-due.overdue { color: var(--mt-red); }
+.mtx .mt-card-due.soon { color: var(--mt-orange); }
+.mtx .mt-star { color: #DCD3CA; }
+.mtx .mt-star.filled { color: var(--mt-yellow); }
+
+/* Status pills / buttons (Pantone tones) */
+.mtx .mt-status-pill.todo, .mtx .mt-status-btn.todo { background: rgba(164, 111, 55, 0.16); color: #8A5A2B; }
+.mtx .mt-status-pill.in_progress, .mtx .mt-status-btn.in_progress { background: rgba(111, 48, 58, 0.12); color: #6F303A; }
+.mtx .mt-status-pill.waiting { background: rgba(147, 125, 100, 0.16); color: #6E6358; }
+.mtx .mt-status-pill.completed, .mtx .mt-status-btn.completed { background: rgba(176, 175, 106, 0.25); color: #5F6230; }
+.mtx .mt-status-pill.todo .mt-status-dot { background: #A46F37; }
+.mtx .mt-status-pill.in_progress .mt-status-dot { background: #6F303A; }
+.mtx .mt-status-pill.waiting .mt-status-dot { background: #937D64; }
+.mtx .mt-status-pill.completed .mt-status-dot { background: #7A7E3A; }
+.mtx .mt-status-btn { border-radius: 10px; }
+.mtx .mt-status-btn.current { outline: 2px solid currentColor; outline-offset: -2px; }
+.mtx .mt-cat-badge.personal { background: rgba(148, 204, 207, 0.35); color: #2F6E72; }
+.mtx .mt-cat-badge.arch { background: rgba(147, 125, 100, 0.16); color: #6E6358; }
+.mtx .mt-detail-row { border-bottom-color: var(--mt-border); }
+.mtx .mt-detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+/* Alerts */
+.mtx .mt-alert.error { background: #F6EBE6; color: #8E4A36; border: 1px solid rgba(175, 96, 71, 0.25); }
+.mtx .mt-alert.success { background: #F2F2E3; color: #5F6230; border: 1px solid rgba(122, 126, 58, 0.25); }
+
+/* Empty state */
+.mtx .mt-empty { background: var(--mt-card); border: 1px dashed var(--mt-border); border-radius: 14px; margin-top: 4px; }
+.mtx .mt-empty-icon { color: var(--mt-blue); opacity: 0.4; }
+
+/* FAB + bottom nav */
+.mtx .mt-fab { background: var(--mt-blue); box-shadow: 0 6px 16px rgba(111, 48, 58, 0.35); }
+.mtx .mt-fab:hover { background: #5A2630; }
+.mtx .mt-bottom-nav { border-top: 1px solid var(--mt-border); }
+.mtx .mt-nav-item.active .mt-nav-label, .mtx .mt-nav-item.active .mt-nav-icon { color: var(--mt-blue); }
+.mtx .mt-nav-badge { background: var(--mt-red); }
+
+/* Inline login */
+.mtx-login-page { display: flex; align-items: center; justify-content: center; }
+.mtx .mtx-login {
+  width: calc(100% - 32px); max-width: 340px; padding: 1.75rem 1.5rem; box-sizing: border-box;
+  background: var(--mt-card); border: 1px solid var(--mt-border); border-top: 4px solid #6F303A; border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(43, 35, 38, 0.08);
+}
+.mtx .mtx-login-title { font-size: 1.4rem; font-weight: 700; text-align: center; margin: 0 0 1.25rem; color: var(--mt-text); }
+.mtx .mtx-login-error { color: #8E4A36; font-size: 0.85rem; text-align: center; margin: 0 0 1rem; }
+.mtx .mtx-login .mtx-input { width: 100%; margin-bottom: 0.75rem; font-size: 1rem; padding: 0.75rem; }
+.mtx .mtx-login-btn {
+  width: 100%; padding: 0.75rem; margin-top: 0.25rem; background: #6F303A; color: #fff; border: none; border-radius: 10px;
+  font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.mtx .mtx-login-btn:hover { background: #5A2630; }
+.mtx .mtx-login-btn:disabled { opacity: 0.7; }

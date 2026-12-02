@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { apiService } from '../services/api';
 import { Showroom, Company } from '../types';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/ShowroomMap.css';
 
 // Fix leaflet default icon issue
@@ -16,10 +17,11 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
+// Pantone palette (no blue): Tibetan Red, Spice Route, Sudan Brown, Tiger's Eye, Palm, Aqua Splash and darker/lighter tones
 const SUPPLIER_COLORS = [
-  '#E74C3C', '#3498DB', '#2ECC71', '#F39C12', '#9B59B6',
-  '#1ABC9C', '#E67E22', '#34495E', '#E91E63', '#00BCD4',
-  '#8BC34A', '#FF5722', '#607D8B', '#795548', '#CDDC39',
+  '#6F303A', '#AF6047', '#A46F37', '#2F6E72', '#B0AF6A',
+  '#937D64', '#94CCCF', '#5F6230', '#8E4A36', '#C99A6B',
+  '#5A2630', '#6E6358', '#D08C70', '#7A7E3A', '#4E8F93',
 ];
 
 const createColoredIcon = (color: string, isGeocoded = false) => {
@@ -150,27 +152,26 @@ export const ShowroomMap: React.FC = () => {
 
   return (
     <div className="sr-map-page">
-      <div className="sr-map-header">
-        <div>
-          <h1>{tr('Mappa showroom')}</h1>
-          <p className="sr-map-subtitle">
+      <header className="pd-hero sr-map-header">
+        <div className="pd-hero-main">
+          <h1 className="pd-title">{tr('Mappa showroom')}</h1>
+          <p className="pd-subtitle">
             {tr('{n} showroom sulla mappa', { n: filtered.length })}
             {geocoding && ` · ${tr('Geocodifica città...')}`}
             {!geocoding && unmappable > 0 && ` · ${tr('{n} senza posizione', { n: unmappable })}`}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="sr-map-actions">
           {unmappable > 0 && (
-            <button onClick={geocodeMissing} className="sr-map-btn" disabled={geocoding}
-              style={{ backgroundColor: geocoding ? '#ccc' : 'var(--color-info)', color: '#fff' }}>
+            <button onClick={geocodeMissing} className="pd-btn pd-btn-primary pd-btn-sm" disabled={geocoding}>
               {geocoding ? tr('⏳ Geocodifica...') : tr('📍 Geocodifica {n} mancanti', { n: unmappable })}
             </button>
           )}
-          <button onClick={() => navigate('/showrooms')} className="sr-map-btn">
+          <button onClick={() => navigate('/showrooms')} className="pd-btn pd-btn-sm">
             {tr('← Vista elenco')}
           </button>
         </div>
-      </div>
+      </header>
 
       <div className="sr-map-toolbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}
@@ -196,8 +197,7 @@ export const ShowroomMap: React.FC = () => {
         )}
         <button
           onClick={() => setMapLang(mapLang === 'local' ? 'en' : 'local')}
-          className="sr-map-filter"
-          style={{ marginLeft: 'auto', fontWeight: 600, minWidth: '90px' }}
+          className="sr-map-filter sr-map-lang"
           title={mapLang === 'local' ? tr('Mostra le etichette della mappa in inglese') : tr('Mostra le etichette della mappa in lingua locale')}
         >
           {mapLang === 'local' ? tr('🌐 Inglese') : tr('🌐 Locale')}

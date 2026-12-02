@@ -54,6 +54,9 @@ export const en: Dict = {
   'Aggiorna offerta': 'Update offer',
   'Crea offerta': 'Create offer',
   'Annulla': 'Cancel',
+  "Offerta": "Offer",
+  "Aggiorna i dati dell'offerta": "Update the offer details",
+  "Cliente, fornitore, collegamenti e articoli dell'offerta": "Client, supplier, links and items of the offer",
 };
 
 export const zh: Dict = {
@@ -110,4 +113,7 @@ export const zh: Dict = {
   'Aggiorna offerta': '更新报价',
   'Crea offerta': '创建报价',
   'Annulla': '取消',
+  "Offerta": "报价",
+  "Aggiorna i dati dell'offerta": "更新报价信息",
+  "Cliente, fornitore, collegamenti e articoli dell'offerta": "报价的客户、供应商、关联和产品",
 };

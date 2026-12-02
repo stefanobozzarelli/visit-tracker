@@ -1,0 +1,190 @@
+/* ============================================================================
+   Form chrome — shared look (Progetti / Pantone 2027) for the entry forms
+   Cliente, Incontro cliente, Incontro fornitore, Showroom, Attività, Reclamo.
+   Everything is scoped under .fc-page. Uses the pd-* classes of
+   ProjectDetail.css for back button, hero, chips, cards and buttons.
+   ============================================================================ */
+.pd-page.fc-page {
+  --pd-primary: var(--pantone-tibetan-red, #6F303A);
+  --pd-primary-hover: #5A2630;
+  --pd-link: #8E4A36;
+  max-width: 980px;
+  min-width: 0;
+}
+
+/* Accents for the cards (pd-card / pd-panel read --pd-accent) */
+.fc-page .fc-red    { --pd-accent: #6F303A; }
+.fc-page .fc-spice  { --pd-accent: #AF6047; }
+.fc-page .fc-sudan  { --pd-accent: #A46F37; }
+.fc-page .fc-tiger  { --pd-accent: #937D64; }
+.fc-page .fc-palm   { --pd-accent: #B0AF6A; }
+.fc-page .fc-aqua   { --pd-accent: #94CCCF; }
+.fc-page .fc-aqua .pd-card-icon { background: #2F6E72; }
+.fc-page .fc-palm .pd-card-icon { background: #7A7E3A; }
+
+/* Hero (small) */
+.fc-page .fc-hero { align-items: center; padding: 1.25rem 1.6rem 1.25rem 1.8rem; }
+.fc-page .fc-hero .pd-title { font-size: 1.6rem; }
+.fc-page .fc-hero-main { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.fc-page .fc-hero-icon {
+  width: 50px; height: 50px; flex: none; border-radius: 14px;
+  display: grid; place-items: center; font-size: 1.3rem; color: #fff;
+  background: linear-gradient(135deg, var(--pantone-tibetan-red, #6F303A), var(--pantone-spice-route, #AF6047));
+  box-shadow: 0 4px 12px rgba(111, 48, 58, 0.22);
+}
+.fc-page .fc-hero .pd-hero-chips { margin-bottom: 0.35rem; }
+.fc-page .fc-hero-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Cards stacked */
+.fc-stack { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; min-width: 0; }
+.fc-page .pd-card { margin: 0; min-width: 0; }
+.fc-page .pd-card-title { justify-content: flex-start; }
+.fc-page .fc-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.fc-page .fc-card-head .pd-card-title { margin: 0; }
+.fc-page .fc-card-sub { margin: -0.45rem 0 1rem; font-size: 0.85rem; color: var(--color-text-tertiary); }
+.fc-page .fc-count { font-weight: 600; font-size: 0.8rem; color: var(--color-text-tertiary); margin-left: 0.15rem; }
+
+/* Field grids */
+.fc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.1rem; }
+.fc-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.1rem; }
+.fc-grid:not(:last-child), .fc-grid-3:not(:last-child) { margin-bottom: 1rem; }
+.fc-grid > *, .fc-grid-3 > * { min-width: 0; }
+.fc-span { grid-column: 1 / -1; }
+
+.fc-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; min-width: 0; }
+.fc-field:last-child { margin-bottom: 0; }
+.fc-grid > .fc-field, .fc-grid-3 > .fc-field { margin-bottom: 0; }
+.fc-page .fc-field > label,
+.fc-page .fc-label {
+  display: block; margin: 0;
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+  font-weight: 600; color: var(--color-text-tertiary);
+}
+.fc-page .fc-hint { font-size: 0.78rem; color: var(--color-text-tertiary); }
+
+/* Inputs: white, rounded, Tibetan Red focus */
+.fc-page .fc-field input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.fc-page .fc-field select,
+.fc-page .fc-field textarea,
+.fc-page .fc-input {
+  width: 100%; box-sizing: border-box;
+  font-family: inherit; font-size: 0.95rem; line-height: 1.4;
+  color: var(--color-text-primary);
+  padding: 0.65rem 0.85rem; min-height: 44px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fc-page .fc-field textarea { resize: vertical; line-height: 1.55; min-height: 90px; }
+.fc-page .fc-field input:not([type=checkbox]):not([type=radio]):not([type=file]):hover,
+.fc-page .fc-field select:hover,
+.fc-page .fc-field textarea:hover { border-color: var(--pantone-temple-gray, #C7C4C1); }
+.fc-page .fc-field input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,
+.fc-page .fc-field select:focus,
+.fc-page .fc-field textarea:focus,
+.fc-page .fc-input:focus {
+  outline: none;
+  border-color: var(--pantone-tibetan-red, #6F303A);
+  box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+}
+.fc-page .fc-field :is(input, select, textarea):disabled { background: var(--color-bg-tertiary); opacity: 0.8; cursor: not-allowed; }
+.fc-page .fc-field input::placeholder,
+.fc-page .fc-field textarea::placeholder { color: var(--color-text-tertiary); }
+.fc-page .fc-field input[type=file] { font-size: 0.85rem; color: var(--color-text-secondary); max-width: 100%; }
+.fc-page .fc-field input[type=file]::file-selector-button {
+  font: inherit; font-weight: 600; margin-right: 0.75rem; cursor: pointer;
+  padding: 0.45rem 0.9rem; border-radius: 8px;
+  border: 1px solid var(--color-border); background: #fff; color: var(--color-text-primary);
+}
+.fc-page .fc-field input[type=file]::file-selector-button:hover { border-color: var(--pantone-tibetan-red, #6F303A); color: var(--pantone-tibetan-red, #6F303A); }
+.fc-page input[type=checkbox], .fc-page input[type=radio] { accent-color: var(--pantone-tibetan-red, #6F303A); }
+
+/* Inline row: input + button */
+.fc-inline { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
+.fc-inline > input, .fc-inline > select { flex: 1 1 auto; min-width: 0; width: auto !important; }
+
+/* Checkbox line */
+.fc-page .fc-check {
+  display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer;
+  font-size: 0.92rem; font-weight: 500; color: var(--color-text-primary);
+  padding: 0.55rem 0.9rem; border-radius: 10px;
+  border: 1px solid var(--color-border); background: var(--color-bg-tertiary);
+}
+.fc-page .fc-check input { width: 18px; height: 18px; margin: 0; }
+.fc-page .fc-check:has(input:checked) { border-color: rgba(111, 48, 58, 0.45); background: rgba(111, 48, 58, 0.06); }
+
+/* Choice chips (suppliers, participants) */
+.fc-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fc-page .fc-chip {
+  display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;
+  padding: 0.45rem 0.85rem; border-radius: 999px;
+  border: 1px solid var(--color-border); background: #fff;
+  font-size: 0.88rem; font-weight: 500; color: var(--color-text-primary);
+  transition: border-color 0.15s, background 0.15s;
+}
+.fc-page .fc-chip:hover { border-color: var(--pantone-temple-gray, #C7C4C1); }
+.fc-page .fc-chip input { width: 16px; height: 16px; margin: 0; }
+.fc-page .fc-chip:has(input:checked),
+.fc-page .fc-chip.selected {
+  border-color: var(--pantone-tibetan-red, #6F303A); background: rgba(111, 48, 58, 0.08);
+  color: var(--pantone-tibetan-red, #6F303A); font-weight: 600;
+}
+
+/* Buttons */
+.fc-page .pd-btn { font-family: inherit; gap: 0.35rem; }
+.fc-page .pd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.fc-page .pd-btn:not(.pd-btn-primary):not(:disabled):hover { border-color: var(--pantone-temple-gray, #C7C4C1); background: #FCFAF8; }
+.fc-page .pd-btn-primary:disabled:hover { background: var(--pd-primary); }
+.fc-page .fc-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  font: inherit; font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  color: var(--pd-link); background: transparent;
+  border: 1.5px dashed var(--pantone-temple-gray, #C7C4C1); border-radius: 10px;
+  padding: 0.55rem 0.9rem; min-height: 44px;
+}
+.fc-page .fc-btn-ghost:hover:not(:disabled) { border-color: var(--pantone-tibetan-red, #6F303A); background: rgba(111, 48, 58, 0.05); }
+.fc-page .fc-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+.fc-page .fc-btn-danger { color: #8E4A36; border-color: rgba(175, 96, 71, 0.35); }
+.fc-page .fc-btn-danger:not(:disabled):hover { background: rgba(175, 96, 71, 0.08) !important; border-color: #AF6047 !important; }
+
+/* Actions box at the bottom */
+.fc-actions {
+  display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.9rem 1.1rem; margin-top: 0.25rem;
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-xs);
+}
+.fc-actions .fc-actions-note { margin-right: auto; font-size: 0.82rem; color: var(--color-text-tertiary); }
+.fc-actions-inline { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.9rem; }
+
+/* Alerts */
+.fc-page .fc-alert { padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 500; border: 1px solid transparent; }
+.fc-page .fc-alert-error { background: #F6EBE6; color: #8E4A36; border-color: rgba(175, 96, 71, 0.3); }
+.fc-page .fc-alert-success { background: #F2F2E3; color: #5F6230; border-color: rgba(176, 175, 106, 0.45); }
+.fc-page .fc-alert-info { background: rgba(148, 204, 207, 0.22); color: #2F6E72; border-color: rgba(148, 204, 207, 0.6); }
+
+/* Sub-panel inside a card (inline mini forms) */
+.fc-page .fc-subpanel {
+  background: #FBF9F6; border: 1px solid var(--color-border); border-radius: 12px;
+  padding: 1rem 1.1rem; margin: 0.25rem 0 1rem;
+}
+.fc-page .fc-empty { margin: 0; font-size: 0.88rem; color: var(--color-text-tertiary); }
+
+.fc-loading { padding: 3rem; text-align: center; color: var(--color-text-tertiary); }
+
+@media (max-width: 720px) {
+  .fc-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .fc-grid, .fc-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .fc-page .fc-hero { flex-direction: row; align-items: center; padding: 1rem 1rem 1rem 1.3rem; }
+  .fc-page .fc-hero .pd-title { font-size: 1.3rem; }
+  .fc-page .fc-hero-icon { width: 42px; height: 42px; font-size: 1.1rem; border-radius: 12px; }
+  .fc-page .pd-card { padding: 1rem 1rem 1.1rem; }
+  .fc-actions { flex-direction: column-reverse; align-items: stretch; }
+  .fc-actions .pd-btn { width: 100%; }
+  .fc-actions .fc-actions-note { margin: 0; text-align: center; }
+  .fc-inline { flex-wrap: wrap; }
+  .fc-inline > .fc-btn-ghost { flex: 1 1 100%; }
+}

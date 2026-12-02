@@ -94,7 +94,7 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
             <div key={lc.id} className="cd-list-item" style={{ cursor: 'default', alignItems: 'flex-start', gap: 12 }}>
               <div style={{ flex: 1 }}>
                 {/* Direction label */}
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: lc.direction === 'referral_to' ? '#3C6B94' : '#6a7e3d', marginBottom: 4 }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: lc.direction === 'referral_to' ? '#6F303A' : '#6a7e3d', marginBottom: 4 }}>
                   {lc.direction === 'referral_to' ? tr('↗ Il suo cliente di riferimento è') : tr('↙ Cliente di riferimento per:')}
                 </div>
                 {/* Client name + role — clickable */}

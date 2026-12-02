@@ -7,6 +7,8 @@ import { TodoItem, Client, Company, User } from '../types';
 import axios from 'axios';
 import { config } from '../config';
 import { downloadBlob } from '../utils/downloadBlob';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/ListChrome.css';
 import '../styles/Tasks.css';
 import { useT, tr } from '../i18n';
 
@@ -16,10 +18,10 @@ const API_BASE_URL = config.API_BASE_URL;
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'Da fare',       dot: '#ff9500' },
-  in_progress: { label: 'In corso', dot: '#007aff' },
-  waiting:     { label: 'In attesa',     dot: '#8e8e93' },
-  completed:   { label: 'Completata',   dot: '#34c759' },
+  todo:        { label: 'Da fare',       dot: '#A46F37' },
+  in_progress: { label: 'In corso', dot: '#6f303a' },
+  waiting:     { label: 'In attesa',     dot: '#937D64' },
+  completed:   { label: 'Completata',   dot: '#7A7E3A' },
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -369,78 +371,63 @@ export const Tasks: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="tasks-page"><div className="tasks-loading">{tr('Caricamento attività...')}</div></div>;
+    return <div className="tasks-page lc-page"><div className="tasks-loading">{tr('Caricamento attività...')}</div></div>;
   }
 
   return (
-    <div className="tasks-page">
+    <div className="tasks-page lc-page">
       {/* Header */}
-      <div className="tasks-header">
-        <div className="tasks-header-left">
-          <h1>{isAdmin ? t('page.tasks') : t('page.my-tasks')}</h1>
-          <p className="tasks-header-subtitle">{tr('Gestisci follow-up, promemoria e azioni del team')}</p>
+      <div className="tasks-header pd-hero lc-hero">
+        <div className="tasks-header-left pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{t('page.tasks')}</span>
+            <span className="pd-chip">{tr('{n} aperte', { n: kpis.open })}</span>
+            {kpis.overdue > 0 && <span className="pd-status stop"><i />{tr('{n} scadute', { n: kpis.overdue })}</span>}
+          </div>
+          <h1 className="pd-title">{isAdmin ? t('page.tasks') : t('page.my-tasks')}</h1>
+          <p className="tasks-header-subtitle pd-subtitle">{tr('Gestisci follow-up, promemoria e azioni del team')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="tasks-btn-new" onClick={() => navigate('/todos/new')}>
+        <div className="lc-hero-actions">
+          <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>
             + {tr('Nuova attività')}
           </button>
         </div>
       </div>
 
       {/* Alerts */}
-      {error && <div className="tasks-alert tasks-alert-error">{error}</div>}
-      {success && <div className="tasks-alert tasks-alert-success">{success}</div>}
+      {error && <div className="lc-alert-box lc-alert-error">{error}</div>}
+      {success && <div className="lc-alert-box lc-alert-ok">{success}</div>}
 
       {/* KPI row */}
-      <div className="tasks-kpi-row">
-        <div className="tasks-kpi">
-          <div className="tasks-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-          </div>
-          <div className="tasks-kpi-body">
-            <div className="tasks-kpi-value">{kpis.open}</div>
-            <div className="tasks-kpi-label">{tr('Attività aperte')}</div>
+      <div className="pd-kpis">
+        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
+          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
+          <div className="lc-kpi-body">
+            <strong>{kpis.open}</strong>
+            <span>{tr('Attività aperte')}</span>
           </div>
         </div>
-        <div className="tasks-kpi">
-          <div className="tasks-kpi-icon red">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          </div>
-          <div className="tasks-kpi-body">
-            <div className={`tasks-kpi-value${kpis.overdue > 0 ? ' alert' : ''}`}>{kpis.overdue}</div>
-            <div className="tasks-kpi-label">{tr('Scadute')}</div>
+        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-spice-route)' }}>
+          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+          <div className="lc-kpi-body">
+            <strong className={kpis.overdue > 0 ? 'lc-alert' : undefined}>{kpis.overdue}</strong>
+            <span>{tr('Scadute')}</span>
           </div>
         </div>
-        <div className="tasks-kpi">
-          <div className="tasks-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          </div>
-          <div className="tasks-kpi-body">
-            <div className="tasks-kpi-value">{kpis.dueThisWeek}</div>
-            <div className="tasks-kpi-label">{tr('In scadenza questa settimana')}</div>
+        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-sudan-brown)' }}>
+          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <div className="lc-kpi-body">
+            <strong>{kpis.dueThisWeek}</strong>
+            <span>{tr('In scadenza questa settimana')}</span>
           </div>
         </div>
-        <div className="tasks-kpi">
-          <div className="tasks-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div className="tasks-kpi-body">
-            <div className="tasks-kpi-value">{kpis.completed}</div>
-            <div className="tasks-kpi-label">{tr('Completate')}</div>
+        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-palm)' }}>
+          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <div className="lc-kpi-body">
+            <strong>{kpis.completed}</strong>
+            <span>{tr('Completate')}</span>
           </div>
         </div>
       </div>
@@ -527,7 +514,7 @@ export const Tasks: React.FC = () => {
           {(clientId || companyId || assignedToUserId || statusFilter || priorityFilter || categoryFilter || overdue || thisWeek || next7Days) && (
             <button
               type="button"
-              className="tasks-chip"
+              className="tasks-chip tasks-chip-reset"
               onClick={() => {
                 setClientId('');
                 setCompanyId('');
@@ -541,7 +528,6 @@ export const Tasks: React.FC = () => {
                 setNext7Days(false);
                 setLocalSearch('');
               }}
-              style={{ background: '#fff3cd', color: '#856404', borderColor: '#ffc107' }}
             >
               ✕ {tr('Azzera filtri')}
             </button>
@@ -672,8 +658,8 @@ export const Tasks: React.FC = () => {
                                 fontWeight: 600,
                                 marginLeft: '6px',
                                 verticalAlign: 'middle',
-                                background: todo.category === 'personal' ? '#e0f2fe' : '#fef3c7',
-                                color: todo.category === 'personal' ? '#0369a1' : '#92400e',
+                                background: todo.category === 'personal' ? 'rgba(111, 48, 58, 0.1)' : 'rgba(164, 111, 55, 0.16)',
+                                color: todo.category === 'personal' ? '#6F303A' : '#8A5A2B',
                               }}
                             >
                               {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}

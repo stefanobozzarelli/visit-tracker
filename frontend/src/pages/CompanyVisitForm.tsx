@@ -5,6 +5,8 @@ import { apiService } from '../services/api';
 import { Company, User, CompanyVisitAttachment, TodoItem } from '../types';
 import '../styles/CrudPages.css';
 import '../styles/CompanyVisits.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/FormChrome.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
@@ -14,7 +16,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   todo: { label: 'Da fare', color: '#87592A' },
-  in_progress: { label: 'In corso', color: '#3C6B94' },
+  in_progress: { label: 'In corso', color: '#6F303A' },
   waiting: { label: 'In attesa', color: '#6e6e73' },
   done: { label: 'Completata', color: '#5F6330' },
 };
@@ -357,25 +359,38 @@ export const CompanyVisitForm: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="cv-form-page"><div className="claims-loading">{tr('Caricamento...')}</div></div>;
+    return <div className="cv-form-page pd-page fc-page vx-page"><div className="fc-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
-    <div className="cv-form-page vx-page">
-      <button type="button" className="vx-back" onClick={() => navigate(-1)}>
+    <div className="cv-form-page pd-page fc-page vx-page">
+      <button type="button" className="pd-back" onClick={() => navigate(-1)}>
         &larr; {tr('Indietro')}
       </button>
-      <div className="vx-head">
-        <h1>{isEdit ? tr('Modifica incontro con il fornitore') : tr('Nuovo incontro con il fornitore')}</h1>
-      </div>
+      <header className="pd-hero fc-hero">
+        <div className="fc-hero-main">
+          <span className="fc-hero-icon" aria-hidden>⌂</span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Incontro fornitore')}</span>
+              {zone && <span className="pd-chip">{zone}</span>}
+            </div>
+            <h1 className="pd-title">{isEdit ? tr('Modifica incontro con il fornitore') : tr('Nuovo incontro con il fornitore')}</h1>
+            <p className="pd-subtitle">
+              {companies.find(c => c.id === companyId)?.name || tr('Fornitore, oggetto, partecipanti e report')}
+            </p>
+          </div>
+        </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="claims-alert claims-alert-error">{error}</div>}
-      {success && <div className="claims-alert claims-alert-success">{success}</div>}
+      {error && <div className="fc-alert fc-alert-error">{error}</div>}
+      {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
       <div>
         <form onSubmit={handleSubmit}>
-          <div className="vx-card">
+          <section className="pd-card fc-red vx-box">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dati dell\'incontro')}</h3>
             <div className="form-group">
               <label>{tr('Fornitore')} *</label>
               <div className="vx-rephead">
@@ -478,14 +493,12 @@ export const CompanyVisitForm: React.FC = () => {
                 </div>
               </div>
             </details>
-          </div>
+          </section>
 
-          <div className="vx-section">
-            <h2>{tr('Report')}</h2>
-          </div>
-          <div className="vx-card vx-report">
+          <section className="pd-card fc-spice vx-box">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Report')}</h3>
           <div className="form-group">
-            <label>{tr('Report')}</label>
+            <label>{tr('Testo del report')}</label>
             <textarea
               className="vx-report-text"
               value={report}
@@ -580,18 +593,16 @@ export const CompanyVisitForm: React.FC = () => {
             )}
           </div>
 
-          </div>
+          </section>
 
           {/* ---- Tasks Section ---- */}
-          <div className="vx-section">
-            <h2>{tr('Attività')}</h2>
-          </div>
-          <div className="cv-tasks-section vx-card">
+          <section className="cv-tasks-section pd-card fc-sudan vx-box">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✓</span>{tr('Attività')}</h3>
 
             {/* Existing tasks linked to this company visit */}
             {isEdit && existingTasks.length > 0 && (
-              <div className="cv-existing-tasks">
-                <table className="claim-existing-tasks-table">
+              <div className="cv-existing-tasks vx-table-wrap">
+                <table className="claim-existing-tasks-table vx-mini-table">
                   <thead>
                     <tr>
                       <th>{tr('Attività')}</th>
@@ -606,7 +617,8 @@ export const CompanyVisitForm: React.FC = () => {
                       return (
                         <tr key={t.id}>
                           <td
-                            style={{ cursor: 'pointer', color: 'var(--color-info)' }}
+                            className="vx-mini-link"
+                            style={{ cursor: 'pointer' }}
                             onClick={() => navigate(`/tasks?highlight=${t.id}`)}
                           >
                             {t.title}
@@ -645,19 +657,19 @@ export const CompanyVisitForm: React.FC = () => {
               </button>
             )}
             {!isEdit && (
-              <p style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
+              <p className="fc-empty">
                 {tr('Salva prima l\'incontro con il fornitore, poi potrai creare le attività.')}
               </p>
             )}
-          </div>
+          </section>
 
           {/* Form actions */}
           <div className="vx-actionbar">
             <div className="vx-actionbar-inner">
-              <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
+              <button type="button" className="pd-btn" onClick={() => navigate(-1)}>
                 {tr('Annulla')}
               </button>
-              <button type="submit" className="btn-primary" disabled={submitting}>
+              <button type="submit" className="pd-btn pd-btn-primary" disabled={submitting}>
                 {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna incontro') : tr('Crea incontro')}
               </button>
             </div>

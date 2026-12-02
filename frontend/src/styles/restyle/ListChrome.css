@@ -1,0 +1,158 @@
+/* ============================================================================
+   List chrome — shared look (Progetti / Pantone 2027) for the list pages
+   Attività, Report, Ordini, Viaggi, Ferie. Everything is scoped under .lc-page.
+   Uses the pd-* classes of ProjectDetail.css for hero, chips, KPI tiles, buttons.
+   ============================================================================ */
+.lc-page {
+  --pd-primary: var(--pantone-tibetan-red, #6F303A);
+  --pd-primary-hover: #5A2630;
+  --pd-link: #8E4A36;
+  --lc-teal: #2F6E72;
+  --lc-palm-dark: #5F6230;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Hero header */
+.lc-page .lc-hero { align-items: center; }
+.lc-page .lc-hero-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.lc-page .lc-hero .pd-title { font-size: 1.9rem; }
+.lc-page .pd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.lc-page .pd-btn:not(.pd-btn-primary):not(.lc-btn-pdf):not(.lc-btn-xls):hover { border-color: var(--pantone-temple-gray); background: #FCFAF8; }
+.lc-page .lc-btn-pdf { background: var(--pantone-spice-route, #AF6047); border-color: var(--pantone-spice-route, #AF6047); color: #fff; }
+.lc-page .lc-btn-pdf:hover { background: #974F3A; }
+.lc-page .lc-btn-xls { background: #7A7E3A; border-color: #7A7E3A; color: #fff; }
+.lc-page .lc-btn-xls:hover { background: #666A2F; }
+
+/* KPI tiles (pd-kpi) with an icon */
+.lc-page .pd-kpis { margin-bottom: 1rem; }
+.lc-page .lc-kpi { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.8rem; }
+.lc-page .lc-kpi-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; background: var(--pd-accent, var(--pantone-temple-gray));
+}
+.lc-page .lc-kpi-body { min-width: 0; }
+.lc-page .pd-kpi strong.lc-alert { color: var(--pantone-spice-route, #AF6047); }
+
+/* Filters box */
+.lc-page .lc-filters {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+}
+.lc-page .lc-filters input[type="text"],
+.lc-page .lc-filters input[type="search"],
+.lc-page .lc-filters input[type="date"],
+.lc-page .lc-filters select {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--color-text-primary);
+  min-width: 0;
+}
+.lc-page .lc-filters input[type="text"] { flex: 1 1 240px; }
+.lc-page .lc-check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--color-text-secondary); cursor: pointer; }
+.lc-page .lc-check input { accent-color: var(--pantone-tibetan-red, #6F303A); }
+.lc-page .lc-summary { margin-left: auto; font-size: 0.88rem; color: var(--color-text-secondary); white-space: nowrap; }
+.lc-page .lc-summary strong { color: var(--pantone-tibetan-red, #6F303A); }
+
+/* Count line above the rows */
+.lc-page .lc-count { padding: 0.25rem 0.25rem 0.75rem; font-size: 0.85rem; color: var(--color-text-secondary); }
+
+/* Row boxes (one per item, like Progetti) */
+.lc-page .lc-rows { display: flex; flex-direction: column; gap: 0.75rem; }
+.lc-page .lc-row {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 1rem 1.25rem 1rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(280px, 2fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+  overflow: hidden;
+  text-align: left;
+}
+.lc-page .lc-row::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--lc-stripe, var(--pantone-aqua-splash, #94CCCF));
+}
+.lc-page .lc-row:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--pantone-temple-gray); }
+.lc-page .lc-row:focus-visible { outline: 2px solid var(--pantone-spice-route); outline-offset: 2px; }
+.lc-page .lc-row-main { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.lc-page .lc-row-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.lc-page .lc-row-code {
+  font-weight: 700; font-size: 0.8rem; letter-spacing: 0.03em;
+  color: var(--pantone-tibetan-red, #6F303A); background: rgba(111, 48, 58, 0.08);
+  padding: 0.15rem 0.5rem; border-radius: 6px;
+}
+.lc-page .lc-row-title { font-size: 1.02rem; font-weight: 700; line-height: 1.3; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.lc-page .lc-row-sub { font-size: 0.78rem; color: var(--color-text-tertiary); }
+.lc-page .lc-facts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem 1.25rem;
+  margin: 0; padding-left: 1.5rem; border-left: 1px solid var(--color-border);
+}
+.lc-page .lc-facts dt { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-tertiary); font-weight: 600; }
+.lc-page .lc-facts dd { margin: 0; font-size: 0.88rem; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.lc-page .lc-row-side {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;
+  padding-left: 1.5rem; border-left: 1px solid var(--color-border); text-align: right;
+}
+.lc-page .lc-row-side span { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-tertiary); font-weight: 600; }
+.lc-page .lc-row-side strong { font-size: 1rem; white-space: nowrap; }
+.lc-page .lc-row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Empty state */
+.lc-page .lc-empty {
+  background: #fff; border: 1px dashed var(--pantone-temple-gray, #C7C4C1); border-radius: 14px;
+  padding: 2.5rem 1.5rem; text-align: center; color: var(--color-text-tertiary);
+}
+.lc-page .lc-empty strong { display: block; color: var(--color-text-secondary); font-size: 1rem; margin-bottom: 0.25rem; }
+
+/* Alerts */
+.lc-page .lc-alert-box { padding: 0.7rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-size: 0.88rem; }
+.lc-page .lc-alert-error { background: rgba(175, 96, 71, 0.1); color: #8E4A36; border: 1px solid rgba(175, 96, 71, 0.3); }
+.lc-page .lc-alert-ok { background: rgba(176, 175, 106, 0.2); color: #5F6230; border: 1px solid rgba(176, 175, 106, 0.45); }
+
+/* Wide tables: scroll inside their own box, never the page */
+.lc-page .lc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+
+@media (max-width: 1100px) {
+  .lc-page .lc-row { grid-template-columns: 1fr auto; }
+  .lc-page .lc-facts { grid-column: 1 / -1; grid-row: 2; padding-left: 0; border-left: none; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+}
+@media (max-width: 900px) {
+  .lc-page .pd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .lc-page .pd-hero { flex-direction: column; align-items: stretch; padding: 1.2rem 1.2rem 1.2rem 1.4rem; }
+  .lc-page .lc-hero .pd-title { font-size: 1.45rem; }
+  .lc-page .lc-hero-actions { justify-content: flex-start; }
+  .lc-page .lc-hero-actions .pd-btn-primary { flex: 1 1 100%; }
+  .lc-page .pd-kpis { gap: 0.5rem; }
+  .lc-page .pd-kpi { padding: 0.7rem 0.75rem 0.7rem 1rem; }
+  .lc-page .lc-kpi { gap: 0.55rem; }
+  .lc-page .lc-kpi-icon { width: 28px; height: 28px; border-radius: 8px; }
+  .lc-page .lc-filters { flex-direction: column; align-items: stretch; padding: 0.75rem; }
+  .lc-page .lc-filters input[type="text"],
+  .lc-page .lc-filters input[type="date"],
+  .lc-page .lc-filters select { width: 100%; flex: 0 0 auto; font-size: 16px; }
+  .lc-page .lc-summary { margin-left: 0; white-space: normal; }
+  .lc-page .lc-row { grid-template-columns: 1fr; gap: 0.75rem; padding: 0.9rem 1rem 0.9rem 1.25rem; }
+  .lc-page .lc-facts { grid-template-columns: 1fr 1fr; grid-row: auto; }
+  .lc-page .lc-row-side { align-items: flex-start; text-align: left; padding-left: 0; border-left: none; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+  .lc-page .lc-row-actions { justify-content: flex-start; }
+}

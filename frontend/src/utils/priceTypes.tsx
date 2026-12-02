@@ -15,10 +15,10 @@ export const PRICE_TYPES: Record<PriceType, string> = {
 export const PRICE_TYPE_KEYS = Object.keys(PRICE_TYPES) as PriceType[];
 
 const COLORS: Record<PriceType, { bg: string; fg: string; border: string }> = {
-  retail: { bg: 'rgba(60,107,148,0.08)', fg: '#3C6B94', border: 'rgba(60,107,148,0.25)' },
-  progetto: { bg: 'rgba(138,100,160,0.08)', fg: '#7A5A90', border: 'rgba(138,100,160,0.25)' },
+  retail: { bg: 'rgba(111, 48, 58,0.08)', fg: '#6F303A', border: 'rgba(111, 48, 58,0.25)' },
+  progetto: { bg: 'rgba(47,110,114,0.08)', fg: '#2F6E72', border: 'rgba(47,110,114,0.28)' },
   promozionale: { bg: 'rgba(164,111,55,0.1)', fg: '#87592A', border: 'rgba(164,111,55,0.3)' },
-  da_verificare: { bg: 'rgba(200,60,60,0.08)', fg: '#B03A3A', border: 'rgba(200,60,60,0.3)' },
+  da_verificare: { bg: 'rgba(175,96,71,0.1)', fg: '#AF6047', border: 'rgba(175,96,71,0.35)' },
 };
 
 export const priceTypeName = (t: string | null | undefined): string =>

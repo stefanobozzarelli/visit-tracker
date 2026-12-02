@@ -164,16 +164,16 @@
 }
 
 .status-select.status-in_progress {
-  color: #004085;
-  background-color: #cfe2ff;
-  border-color: #0066cc;
+  color: #5a2630;
+  background-color: #ecd6da;
+  border-color: #6f303a;
 }
 
 .status-select.status-done,
 .status-select.status-completed {
   color: #155724;
   background-color: #d4edda;
-  border-color: #34c759;
+  border-color: #8A8A45;
 }
 
 .due-date {
@@ -204,7 +204,7 @@
 }
 
 .btn-primary:hover {
-  background-color: #0051cc;
+  background-color: #5a2630;
 }
 
 .btn-small {

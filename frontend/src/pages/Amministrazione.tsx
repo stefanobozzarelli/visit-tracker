@@ -11,6 +11,8 @@ import { PriceListsTab } from './PriceLists';
 import { ArticlesTab } from './Articles';
 import '../styles/Revenue.css';
 import '../styles/Amministrazione.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Amministrazione.css';
 import { useT, tr } from '../i18n';
 
 type TopTab = 'fatturato' | 'provvigioni';
@@ -52,24 +54,27 @@ export const Amministrazione: React.FC = () => {
   if (!user || !canAccess(user)) return null;
 
   return (
-    <div className="admin-page">
-      <div className="admin-header">
-        <div>
-          <h1 className="admin-title">{t('menu.admin.amministrazione')}</h1>
-          <p className="admin-subtitle">{tr('Gestisci fatturato, provvigioni e subagenti')}</p>
+    <div className="pd-page adm-rs">
+      <div className="pd-hero adm-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{topTab === 'fatturato' ? tr('Fatturato') : tr('Provvigioni')}</span>
+          </div>
+          <h1 className="pd-title">{t('menu.admin.amministrazione')}</h1>
+          <p className="pd-subtitle">{tr('Gestisci fatturato, provvigioni e subagenti')}</p>
         </div>
       </div>
 
       {/* Top-level tabs */}
-      <div className="admin-top-tabs">
+      <div className="adm-tabs">
         <button
-          className={`admin-top-tab ${topTab === 'fatturato' ? 'active' : ''}`}
+          className={`adm-tab ${topTab === 'fatturato' ? 'active' : ''}`}
           onClick={() => handleTopTabChange('fatturato')}
         >
           {tr('Fatturato')}
         </button>
         <button
-          className={`admin-top-tab ${topTab === 'provvigioni' ? 'active' : ''}`}
+          className={`adm-tab ${topTab === 'provvigioni' ? 'active' : ''}`}
           onClick={() => handleTopTabChange('provvigioni')}
         >
           {tr('Provvigioni')}
@@ -79,7 +84,7 @@ export const Amministrazione: React.FC = () => {
       {/* Fatturato section */}
       {topTab === 'fatturato' && (
         <>
-          <div className="revenue-tabs">
+          <div className="adm-tabs adm-tabs-sub">
             {([
               { key: 'invoices' as RevenueSubTab, label: 'Fatture' },
               { key: 'statistics' as RevenueSubTab, label: 'Statistiche' },
@@ -89,7 +94,7 @@ export const Amministrazione: React.FC = () => {
             ]).map(tab => (
               <button
                 key={tab.key}
-                className={`revenue-tab ${revenueSubTab === tab.key ? 'active' : ''}`}
+                className={`adm-tab ${revenueSubTab === tab.key ? 'active' : ''}`}
                 onClick={() => setRevenueSubTab(tab.key)}
               >
                 {tr(tab.label)}
@@ -107,7 +112,7 @@ export const Amministrazione: React.FC = () => {
       {/* Provvigioni section */}
       {topTab === 'provvigioni' && (
         <>
-          <div className="admin-sub-tabs">
+          <div className="adm-tabs adm-tabs-sub">
             {([
               { key: 'dashboard' as CommissionSubTab, label: 'Dashboard' },
               { key: 'summary' as CommissionSubTab, label: 'Dashboard Riepilogativa' },
@@ -117,7 +122,7 @@ export const Amministrazione: React.FC = () => {
             ]).map(tab => (
               <button
                 key={tab.key}
-                className={`admin-sub-tab ${commissionSubTab === tab.key ? 'active' : ''}`}
+                className={`adm-tab ${commissionSubTab === tab.key ? 'active' : ''}`}
                 onClick={() => setCommissionSubTab(tab.key)}
               >
                 {tr(tab.label)}

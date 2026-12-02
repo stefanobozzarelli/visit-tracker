@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import '../styles/ProjectDetail.css';
 import '../styles/Statistics.css';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
@@ -45,17 +46,29 @@ export const Statistics: React.FC = () => {
 
   // Completion rate color
   const rateColor = (rate: number) => {
-    if (rate >= 70) return '#5F6330';
+    if (rate >= 70) return '#5F6230';
     if (rate >= 40) return '#A46F37';
     return '#6F303A';
   };
 
+  // Totals for the KPI tiles (display only)
+  const sum = (k: string) => data.reduce((acc, u: any) => acc + (Number(u[k]) || 0), 0);
+  const totalAssigned = sum('tasks_assigned');
+  const totalCompleted = sum('tasks_completed');
+  const overallRate = totalAssigned > 0 ? Math.round((totalCompleted / totalAssigned) * 100) : null;
+
   return (
-    <div className="stats-page">
-      <div className="stats-header">
-        <h1>{t('page.statistics')}</h1>
-        <p className="stats-subtitle">{tr('Statistiche di attività per utente')}</p>
-      </div>
+    <div className="pd-page stats-page">
+      <header className="pd-hero stats-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{t('page.statistics')}</span>
+            <span className="pd-chip pd-chip-soft">{fmtDate(startDate)} → {fmtDate(endDate)}</span>
+          </div>
+          <h1 className="pd-title">{t('page.statistics')}</h1>
+          <p className="pd-subtitle">{tr('Statistiche di attività per utente')} · {tr('{n} utenti', { n: data.length })}</p>
+        </div>
+      </header>
 
       <div className="stats-filters">
         <div className="stats-filter-group">
@@ -66,15 +79,43 @@ export const Statistics: React.FC = () => {
           <label>{tr('Data fine')}</label>
           <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} />
         </div>
-        <button className="stats-apply-btn" onClick={loadData}>{tr('Applica filtri')}</button>
+        <button className="pd-btn pd-btn-primary stats-apply-btn" onClick={loadData}>{tr('Applica filtri')}</button>
       </div>
 
       {error && <div className="stats-error">{error}</div>}
 
-      <div className="stats-summary">{tr('{n} utenti', { n: data.length })}</div>
+      {!loading && (
+        <div className="pd-kpis">
+          <div className="pd-kpi" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+            <span>{tr('Incontri clienti')}</span>
+            <strong>{fmtNum(sum('visits_count'))}</strong>
+            <small>{tr('Report')}: {fmtNum(sum('reports_count'))}</small>
+          </div>
+          <div className="pd-kpi" style={{ '--pd-accent': '#B0AF6A' } as React.CSSProperties}>
+            <span>{tr('Completamento %')}</span>
+            <strong>{overallRate != null ? `${overallRate}%` : '-'}</strong>
+            <small>{tr('Attività assegnate')}: {fmtNum(totalAssigned)}</small>
+          </div>
+          <div className="pd-kpi" style={{ '--pd-accent': '#A46F37' } as React.CSSProperties}>
+            <span>{tr('Valore offerte')}</span>
+            <strong>{fmtCurrency(sum('offers_total_value'))}</strong>
+            <small>{tr('Offerte')}: {fmtNum(sum('offers_count'))}</small>
+          </div>
+          <div className="pd-kpi" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>
+            <span>{tr('Valore ordini')}</span>
+            <strong>{fmtCurrency(sum('orders_total_value'))}</strong>
+            <small>{tr('Ordini')}: {fmtNum(sum('orders_count'))}</small>
+          </div>
+        </div>
+      )}
+
+      <section className="pd-panel stats-panel" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
+        <div className="pd-panel-head">
+          <h2>{tr('Dettaglio per utente')}<span className="pd-panel-extra">{tr('{n} utenti', { n: data.length })}</span></h2>
+        </div>
 
       {loading ? (
-        <p style={{ textAlign: 'center', padding: '2rem' }}>{tr('Caricamento...')}</p>
+        <p className="stats-loading">{tr('Caricamento...')}</p>
       ) : (
         <div className="stats-table-wrap">
           <table className="stats-table">
@@ -105,7 +146,7 @@ export const Statistics: React.FC = () => {
                   : 0;
                 return (
                   <tr key={u.id}>
-                    <td>
+                    <td className="stats-col-name">
                       <span className="stats-user-name">{u.name}</span>
                       <span className="stats-role-badge">{u.role}</span>
                     </td>
@@ -114,9 +155,12 @@ export const Statistics: React.FC = () => {
                     <td className="stats-col-num">{u.tasks_created || 0}</td>
                     <td className="stats-col-num">{u.tasks_assigned || 0}</td>
                     <td className="stats-col-num">
-                      <span style={{ color: rateColor(completionRate), fontWeight: 600 }}>
-                        {u.tasks_assigned > 0 ? `${completionRate}%` : '-'}
-                      </span>
+                      {u.tasks_assigned > 0 ? (
+                        <span className="stats-rate">
+                          <span className="stats-rate-bar"><i style={{ width: `${Math.min(100, completionRate)}%`, background: rateColor(completionRate) }} /></span>
+                          <span style={{ color: rateColor(completionRate), fontWeight: 600 }}>{completionRate}%</span>
+                        </span>
+                      ) : '-'}
                     </td>
                     <td className="stats-col-num">{u.offers_count || 0}</td>
                     <td className="stats-col-num">{fmtCurrency(u.offers_total_value)}</td>
@@ -127,7 +171,7 @@ export const Statistics: React.FC = () => {
                     <td className="stats-col-num">{u.showrooms_count || 0}</td>
                     <td className="stats-col-num">{u.files_uploaded || 0}</td>
                     <td className="stats-col-num">{u.login_count || 0}</td>
-                    <td>{fmtDate(u.last_login)}</td>
+                    <td className="stats-col-date">{fmtDate(u.last_login)}</td>
                   </tr>
                 );
               })}
@@ -135,6 +179,7 @@ export const Statistics: React.FC = () => {
           </table>
         </div>
       )}
+      </section>
     </div>
   );
 };

@@ -1,37 +1,79 @@
-.stats-page { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
-.stats-header h1 { margin: 0; font-size: 1.5rem; }
-.stats-subtitle { color: var(--color-text-secondary); margin: 0.25rem 0 0; font-size: 0.875rem; }
+/* ===================== Statistics — look of the Progetti section ===================== */
+.stats-page.pd-page { max-width: 1400px; }
 
-.stats-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; margin: 1rem 0; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 10px; align-items: flex-end; }
-.stats-filter-group { display: flex; flex-direction: column; gap: 0.25rem; min-width: 140px; }
-.stats-filter-group label { font-size: 0.75rem; font-weight: 600; color: var(--color-text-secondary); }
-.stats-filter-group input { padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 6px; font-size: 0.8125rem; }
-.stats-apply-btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; background: var(--color-info); color: white; transition: all 0.15s; margin-left: auto; }
-.stats-apply-btn:hover { opacity: 0.9; }
+/* Filters: white rounded box */
+.stats-page .stats-filters {
+  display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: flex-end;
+  padding: 1rem 1.2rem; margin: 0 0 1rem;
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-xs);
+}
+.stats-page .stats-filter-group { display: flex; flex-direction: column; gap: 0.3rem; min-width: 170px; }
+.stats-page .stats-filter-group label {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.stats-page .stats-filter-group input {
+  padding: 0.55rem 0.75rem; border: 1px solid var(--color-border); border-radius: 10px;
+  font-size: 0.875rem; font-family: inherit; background: #fff; color: var(--color-text-primary);
+}
+.stats-page .stats-filter-group input:focus {
+  outline: none; border-color: var(--pantone-tibetan-red, #6F303A); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+}
+.stats-page .stats-apply-btn { margin-left: auto; }
 
-.stats-error { padding: 0.75rem 1rem; border-radius: 8px; margin: 1rem 0; font-size: 0.875rem; background: #fef2f2; color: #8E3A3F; border: 1px solid #fecaca; }
+.stats-page .stats-error {
+  padding: 0.75rem 1rem; border-radius: 12px; margin: 0 0 1rem; font-size: 0.875rem;
+  background: rgba(175, 96, 71, 0.08); color: #8E4A36; border: 1px solid rgba(175, 96, 71, 0.25);
+}
+.stats-page .stats-loading { text-align: center; padding: 2rem; color: var(--color-text-tertiary); margin: 0; }
 
-.stats-summary { padding: 0.75rem 0; font-size: 0.875rem; color: var(--color-text-secondary); }
+/* Table: row boxes inside the panel, wide table scrolls inside its wrapper */
+.stats-page .stats-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: -0.5rem 0 -0.4rem; }
+.stats-page .stats-table {
+  width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.85rem;
+}
+.stats-page .stats-table thead th {
+  padding: 0.35rem 0.75rem; text-align: left; white-space: nowrap;
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  color: var(--color-text-tertiary); background: transparent !important; border: none;
+}
+.stats-page .stats-table thead,
+.stats-page .stats-table thead tr { background: transparent !important; }
+.stats-page .stats-table thead th.stats-col-num { text-align: right; }
+.stats-page .stats-table tbody td {
+  padding: 0.7rem 0.75rem; white-space: nowrap; background: var(--color-bg-tertiary, #FAF8F5);
+  border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
+  transition: background 0.15s, border-color 0.15s;
+}
+.stats-page .stats-table tbody td:first-child {
+  border-left: 5px solid var(--pantone-aqua-splash, #94CCCF); border-radius: 12px 0 0 12px;
+}
+.stats-page .stats-table tbody td:last-child { border-right: 1px solid var(--color-border); border-radius: 0 12px 12px 0; }
+.stats-page .stats-table tbody tr:hover td { background: #fff; border-color: var(--pantone-temple-gray, #C7C4C1); }
+.stats-page .stats-table tbody tr:hover td:first-child { border-left-color: var(--pantone-tibetan-red, #6F303A); }
 
-.stats-table-wrap { overflow-x: auto; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 10px; }
-.stats-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
-.stats-table thead th { position: sticky; top: 0; padding: 0.625rem 0.75rem; text-align: left; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-secondary); border-bottom: 2px solid var(--color-border); background: var(--color-bg-secondary); white-space: nowrap; }
-.stats-table tbody td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
-.stats-table tbody tr:last-child td { border-bottom: none; }
-.stats-table tbody tr:hover { background: var(--color-bg-primary); }
+.stats-page .stats-col-num { text-align: right; font-variant-numeric: tabular-nums; }
+.stats-page .stats-col-date { color: var(--color-text-secondary); }
 
-.stats-col-num { text-align: right; }
+.stats-page .stats-user-name { font-weight: 700; color: var(--color-text-primary); }
+.stats-page .stats-role-badge {
+  display: inline-block; margin-left: 0.5rem; padding: 0.15rem 0.55rem; vertical-align: middle;
+  font-size: 0.68rem; font-weight: 600; border-radius: 999px;
+  background: rgba(147, 125, 100, 0.14); color: #6E6358;
+}
 
-.stats-user-name { font-weight: 600; }
-.stats-role-badge { display: inline-block; margin-left: 0.5rem; padding: 0.125rem 0.5rem; font-size: 0.6875rem; font-weight: 500; border-radius: 9999px; background: var(--color-bg-secondary); color: var(--color-text-secondary); vertical-align: middle; }
-
-.stats-completion-badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; color: white; }
-.stats-completion-green { background: #5F6330; }
-.stats-completion-yellow { background: #A46F37; }
-.stats-completion-red { background: #6F303A; }
+/* Completion rate: small bar + percentage */
+.stats-page .stats-rate { display: inline-flex; align-items: center; gap: 0.5rem; justify-content: flex-end; }
+.stats-page .stats-rate-bar {
+  width: 54px; height: 6px; border-radius: 999px; background: rgba(147, 125, 100, 0.18); overflow: hidden; display: inline-block;
+}
+.stats-page .stats-rate-bar i { display: block; height: 100%; border-radius: 999px; }
 
 @media (max-width: 768px) {
-  .stats-filters { flex-direction: column; }
-  .stats-filter-group { min-width: 100%; }
-  .stats-apply-btn { margin-left: 0; width: 100%; }
+  .stats-page .stats-filters { flex-direction: column; align-items: stretch; }
+  .stats-page .stats-filter-group { min-width: 0; width: 100%; }
+  .stats-page .stats-apply-btn { margin-left: 0; width: 100%; }
+}
+@media (max-width: 560px) {
+  .stats-page .pd-kpis { grid-template-columns: 1fr; }
+  .stats-page .pd-panel { padding: 1rem 0.9rem; }
 }

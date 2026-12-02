@@ -3,7 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { OrderLineItems } from '../components/OrderLineItems';
 import { CustomerOrder, CustomerOrderItem, Visit, Company } from '../types';
+import '../styles/ProjectDetail.css';
 import '../styles/OrderForm.css';
+import '../styles/restyle/FormPages.css';
 import { tr } from '../i18n';
 
 export const OrderForm: React.FC = () => {
@@ -328,22 +330,30 @@ export const OrderForm: React.FC = () => {
   const totalAmount = items.reduce((sum, item) => sum + item.total_line, 0);
 
   if (!visit && urlVisitId) {
-    return <div className="loading">{tr('Caricamento...')}</div>;
+    return <div className="pd-page fp-page order-form-page"><div className="order-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
-    <div className="order-form-page">
-      <div className="order-form-container">
-        <div className="order-header">
-          <h1>📦 {order ? tr('Modifica ordine cliente') : tr('Crea ordine cliente')}</h1>
-          <button onClick={() => navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits')} className="btn-back">← {tr('Indietro')}</button>
-        </div>
+    <div className="pd-page fp-page order-form-page">
+        <button onClick={() => navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits')} className="pd-back">← {tr('Indietro')}</button>
 
-        {error && <div className="alert alert-error">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
+        <header className="pd-hero fp-hero">
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-soft">{tr('Ordine cliente')}</span>
+              {visit?.client?.name && <span className="pd-chip">{visit.client.name}</span>}
+            </div>
+            <h1 className="pd-title">{order ? tr('Modifica ordine cliente') : tr('Crea ordine cliente')}</h1>
+            <p className="pd-subtitle">{order ? tr('Testata e righe dell\'ordine') : tr('Compila la testata, poi aggiungi le righe dopo il salvataggio')}</p>
+          </div>
+        </header>
 
-        <div className="order-testata">
-          <h2>{tr('Testata ordine')}</h2>
+        {error && <div className="fp-alert fp-alert-error">{error}</div>}
+        {success && <div className="fp-alert fp-alert-success">{success}</div>}
+
+        <div className="fp-stack">
+        <section className="pd-card" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Testata ordine')}</h3>
 
           <div className="testata-grid">
             <div className="testata-field">
@@ -365,7 +375,7 @@ export const OrderForm: React.FC = () => {
 
             <div className="testata-field">
               <label>{tr('Cliente')}</label>
-              <input type="text" value={visit?.client?.name || ''} disabled className="input-disabled" />
+              <input type="text" value={visit?.client?.name || ''} disabled />
             </div>
 
             <div className="testata-field">
@@ -418,9 +428,10 @@ export const OrderForm: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
+        </section>
 
         {order && (
+          <section className="pd-card order-lines-card" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
           <OrderLineItems
             items={items}
             orderId={order.id}
@@ -430,56 +441,57 @@ export const OrderForm: React.FC = () => {
             onDeleteItem={handleDeleteItem}
             onReorderItems={handleReorderItems}
           />
+          </section>
         )}
+        </div>
 
-        <div className="order-actions">
-          <button
-            onClick={handleSaveOrder}
-            disabled={isLoading}
-            className="btn-save-order"
-          >
-            {isLoading ? tr('Salvataggio...') : order ? tr('Aggiorna ordine') : tr('Crea ordine')}
-          </button>
-
+        <div className="fp-actions">
           {order && (
             <>
               <button
                 onClick={handleExportPdf}
                 disabled={isLoading}
-                className="btn-export"
+                className="pd-btn"
                 title={tr("Scarica l'ordine in PDF")}
               >
-                📄 PDF
+                PDF
               </button>
 
               <button
                 onClick={handleExportExcel}
                 disabled={isLoading}
-                className="btn-export"
+                className="pd-btn"
                 title={tr("Scarica l'ordine in Excel")}
               >
-                📊 Excel
+                Excel
               </button>
 
               <button
                 onClick={handleDeleteOrder}
                 disabled={isLoading}
-                className="btn-delete-order"
+                className="pd-btn fp-btn-danger"
               >
                 {tr('Elimina ordine')}
               </button>
+              <span className="fp-actions-spacer" />
             </>
           )}
 
           <button
             onClick={() => navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits')}
             disabled={isLoading}
-            className="btn-cancel"
+            className="pd-btn"
           >
             {tr('Annulla')}
           </button>
+          <button
+            onClick={handleSaveOrder}
+            disabled={isLoading}
+            className="pd-btn pd-btn-primary"
+          >
+            {isLoading ? tr('Salvataggio...') : order ? tr('Aggiorna ordine') : tr('Crea ordine')}
+          </button>
         </div>
-      </div>
     </div>
   );
 };

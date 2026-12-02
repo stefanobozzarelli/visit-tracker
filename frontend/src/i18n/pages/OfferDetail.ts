@@ -66,6 +66,10 @@ export const en: Dict = {
   'Accettata': 'Accepted',
   'Rifiutata': 'Rejected',
   'Scaduta': 'Expired',
+  'Offerta': 'Offer',
+  'Righe': 'Rows',
+  'Parti coinvolte': 'Parties involved',
+  'Incontri collegati': 'Linked meetings',
 };
 
 export const zh: Dict = {
@@ -134,4 +138,8 @@ export const zh: Dict = {
   'Accettata': '已接受',
   'Rifiutata': '已拒绝',
   'Scaduta': '已过期',
+  'Offerta': '报价',
+  'Righe': '行数',
+  'Parti coinvolte': '相关方',
+  'Incontri collegati': '关联会面',
 };

@@ -130,6 +130,10 @@ export const en: Dict = {
   "Rinnova l'autorizzazione senza perdere i collegamenti dei task": "Renew the authorization without losing the task links",
   "Ricollega": "Reconnect",
   "Collega Todoist": "Connect Todoist",
+  'Amministrazione': 'Administration',
+  'Account personale': 'Personal account',
+  'Utenti, fornitori, paesi e integrazioni': 'Users, suppliers, countries and integrations',
+  'Collega i tuoi account Outlook e Todoist': 'Connect your Outlook and Todoist accounts',
 };
 
 export const zh: Dict = {
@@ -262,4 +266,8 @@ export const zh: Dict = {
   "Rinnova l'autorizzazione senza perdere i collegamenti dei task": "续订授权，且不丢失任务关联",
   "Ricollega": "重新连接",
   "Collega Todoist": "连接 Todoist",
+  'Amministrazione': '管理',
+  'Account personale': '个人账户',
+  'Utenti, fornitori, paesi e integrazioni': '用户、供应商、国家和集成',
+  'Collega i tuoi account Outlook e Todoist': '连接您的 Outlook 和 Todoist 账户',
 };

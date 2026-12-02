@@ -56,6 +56,70 @@
   gap: 0.5rem;
 }
 
+/* ---------- Progetti look (pd-page + restyle/FormChrome.css) ---------- */
+.pd-page.vx-page {
+  max-width: 980px;
+  padding-bottom: 120px; /* room for the fixed action bar */
+}
+.vx-page .vx-box { margin-bottom: 1rem; }
+.vx-page .vx-box .pd-card-title { font-size: 1.05rem; }
+.vx-page .vx-box .pd-card-icon { font-size: 0.8rem; font-weight: 700; }
+.vx-sec {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  margin: 1.6rem 0 0.75rem; padding: 0 0.25rem;
+}
+.vx-sec h2 { font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--color-text-primary); }
+.vx-sec span { font-size: 0.88rem; color: var(--color-text-tertiary); }
+
+.vx-page .vx-pickrow { margin-bottom: 0.6rem; }
+
+.vx-page .vx-file {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.5rem 0.75rem; margin-bottom: 0.35rem;
+  background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: 10px;
+  font-size: 0.88rem; min-width: 0;
+}
+.vx-page .vx-file-info { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1 1 auto; }
+.vx-page .vx-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vx-page .vx-file-size { font-size: 0.75rem; color: var(--color-text-tertiary); white-space: nowrap; }
+.vx-page .vx-file-link { color: #8E4A36; text-decoration: underline; overflow-wrap: anywhere; }
+.vx-page .vx-x {
+  background: none; border: 0; cursor: pointer; font-size: 1.05rem; line-height: 1;
+  color: #AF6047; padding: 0.2rem 0.35rem; border-radius: 6px;
+}
+.vx-page .vx-x:hover { background: rgba(175, 96, 71, 0.1); }
+
+.vx-page .vx-block { margin: 1rem 0; }
+.vx-page .vx-block-title {
+  display: block; margin-bottom: 0.5rem;
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  color: var(--color-text-tertiary);
+}
+.vx-page .vx-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.vx-page .vx-mini-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 0.88rem; min-width: 460px; }
+.vx-page .vx-mini-table th {
+  text-align: left; padding: 0.25rem 0.75rem; background: transparent; border: 0;
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.vx-page .vx-mini-table td {
+  padding: 0.6rem 0.75rem; background: #fff;
+  border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
+}
+.vx-page .vx-mini-table td:first-child { border-left: 4px solid #94CCCF; border-radius: 10px 0 0 10px; }
+.vx-page .vx-mini-table td:last-child { border-right: 1px solid var(--color-border); border-radius: 0 10px 10px 0; }
+.vx-page .vx-mini-table tbody tr { cursor: pointer; }
+.vx-page .vx-mini-table tbody tr:hover td { background: #FCFAF8; }
+.vx-page .vx-mini-table tbody tr:hover td:first-child { border-left-color: #6F303A; }
+.vx-page .vx-mini-link { color: #8E4A36; font-weight: 600; }
+
+.vx-page .vx-order-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; flex-wrap: wrap; }
+
+.vx-page .vx-newtask { margin: 0 0 0.6rem; }
+.vx-page .vx-taskgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 0.75rem; align-items: end; }
+.vx-page .vx-taskgrid .form-group { margin-bottom: 0; min-width: 0; }
+.vx-page .vx-taskx { align-self: center; margin-top: 1.4rem; }
+.vx-page .vx-attach { min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+
 /* ---------- cards ---------- */
 .vx-card {
   background: var(--color-white);
@@ -64,9 +128,7 @@
   padding: clamp(18px, 2.6vw, 30px);
   margin-bottom: 1.25rem;
 }
-.vx-report {
-  border-left: 5px solid var(--color-info);
-}
+.vx-report { min-width: 0; }
 
 .vx-section {
   display: flex;
@@ -95,12 +157,12 @@
 .vx-page .form-group > label,
 .vx-label {
   display: block;
-  font-size: 15px;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--color-text-secondary);
-  margin-bottom: 0.5rem;
-  text-transform: none;
-  letter-spacing: 0;
+  color: var(--color-text-tertiary);
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .vx-page .form-group input:not([type=checkbox]):not([type=radio]),
@@ -108,32 +170,33 @@
 .vx-page .form-group textarea {
   width: 100%;
   font-family: inherit;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--color-text-primary);
-  background: var(--color-bg-tertiary);
-  border: 1.5px solid transparent;
+  background: #fff;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  padding: 13px 16px;
-  min-height: 50px;
+  padding: 11px 14px;
+  min-height: 46px;
   box-sizing: border-box;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 .vx-page .form-group input:not([type=checkbox]):not([type=radio]):hover,
 .vx-page .form-group select:hover,
 .vx-page .form-group textarea:hover {
-  border-color: var(--color-border);
+  border-color: var(--pantone-temple-gray, #C7C4C1);
 }
 .vx-page .form-group input:not([type=checkbox]):not([type=radio]):focus,
 .vx-page .form-group select:focus,
 .vx-page .form-group textarea:focus {
   outline: none;
-  border-color: var(--color-info);
+  border-color: #6F303A;
   background: var(--color-white);
-  box-shadow: 0 0 0 4px rgba(60, 107, 148, 0.12);
+  box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
 }
 .vx-page .form-group input:disabled,
 .vx-page .form-group select:disabled {
-  opacity: 0.75;
+  background: var(--color-bg-tertiary);
+  opacity: 0.8;
   cursor: not-allowed;
 }
 .vx-page .form-group textarea {
@@ -143,7 +206,7 @@
 .vx-page .form-group textarea.vx-report-text { min-height: 220px; }
 
 .vx-page .form-group input.vx-title {
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -168,11 +231,11 @@
   justify-content: center;
   gap: 8px;
   font: inherit;
-  font-size: 16px;
-  padding: 11px 14px;
-  min-height: 48px;
+  font-size: 15px;
+  padding: 10px 14px;
+  min-height: 46px;
   border-radius: 10px;
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border);
   background: var(--color-white);
   color: var(--color-text-primary);
   cursor: pointer;
@@ -182,14 +245,14 @@
 .vx-seg button:hover { border-color: var(--color-border-strong); }
 .vx-seg button svg { width: 18px; height: 18px; flex: none; }
 .vx-seg button[aria-pressed=true] {
-  border-color: var(--color-info);
-  background: rgba(60, 107, 148, 0.09);
-  color: var(--color-info);
+  border-color: #6F303A;
+  background: rgba(111, 48, 58, 0.08);
+  color: #6F303A;
   font-weight: 600;
 }
-.vx-seg button[data-tone=green][aria-pressed=true] { border-color: var(--color-success); color: var(--color-success); background: rgba(122, 126, 58, 0.11); }
-.vx-seg button[data-tone=gold][aria-pressed=true] { border-color: var(--color-warning); color: #87592a; background: rgba(164, 111, 55, 0.12); }
-.vx-seg button[data-tone=red][aria-pressed=true] { border-color: var(--color-error); color: var(--color-error); background: rgba(175, 96, 71, 0.1); }
+.vx-seg button[data-tone=green][aria-pressed=true] { border-color: #B0AF6A; color: #5F6230; background: rgba(176, 175, 106, 0.2); }
+.vx-seg button[data-tone=gold][aria-pressed=true] { border-color: #A46F37; color: #8A5A2B; background: rgba(164, 111, 55, 0.12); }
+.vx-seg button[data-tone=red][aria-pressed=true] { border-color: #AF6047; color: #8E4A36; background: rgba(175, 96, 71, 0.1); }
 
 /* ---------- checkboxes as chips (supplier internal participants) ---------- */
 .vx-page .cv-participants-checkboxes {
@@ -201,22 +264,22 @@
   display: inline-flex !important;
   align-items: center;
   gap: 8px;
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 500 !important;
   color: var(--color-text-primary) !important;
-  padding: 9px 14px;
+  padding: 8px 14px;
   margin: 0 !important;
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   cursor: pointer;
   background: var(--color-white);
 }
 .vx-page .cv-participant-checkbox,
 .vx-page .cv-participant-checkbox span { text-transform: none !important; letter-spacing: 0 !important; }
-.vx-page .cv-participant-checkbox input { width: 18px; height: 18px; accent-color: var(--color-info); margin: 0; }
+.vx-page .cv-participant-checkbox input { width: 18px; height: 18px; accent-color: #6F303A; margin: 0; }
 .vx-page .cv-participant-checkbox:has(input:checked) {
-  border-color: var(--color-info);
-  background: rgba(60, 107, 148, 0.09);
+  border-color: #6F303A;
+  background: rgba(111, 48, 58, 0.09);
   color: var(--color-info) !important;
 }
 
@@ -232,7 +295,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -255,7 +318,7 @@
   width: 44px;
   height: 44px;
   border-radius: 11px;
-  background: var(--color-info);
+  background: linear-gradient(135deg, #6F303A, #AF6047);
   color: #fff;
   display: grid;
   place-items: center;
@@ -270,14 +333,14 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.vx-rephead select { flex: 1 1 220px; width: auto !important; font-size: 19px !important; font-weight: 600; }
+.vx-rephead select { flex: 1 1 220px; width: auto !important; font-size: 17px !important; font-weight: 600; }
 
 /* ---------- buttons ---------- */
 .vx-ghost {
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-info);
+  font-size: 14px;
+  font-weight: 600;
+  color: #8E4A36;
   background: none;
   border: 1.5px dashed var(--color-border-strong);
   border-radius: 10px;
@@ -286,7 +349,7 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.vx-ghost:hover { border-color: var(--color-info); background: rgba(60, 107, 148, 0.07); }
+.vx-ghost:hover { border-color: #6F303A; background: rgba(111, 48, 58, 0.07); }
 .vx-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .vx-link-danger {
@@ -303,17 +366,17 @@
 .vx-add {
   width: 100%;
   font: inherit;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--color-info);
-  background: transparent;
-  border: 2px dashed var(--color-border-strong);
+  color: #8E4A36;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px dashed var(--pantone-temple-gray, #C7C4C1);
   border-radius: 14px;
-  padding: 18px;
+  padding: 16px;
   cursor: pointer;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
-.vx-add:hover { border-color: var(--color-info); background: rgba(60, 107, 148, 0.06); }
+.vx-add:hover { border-color: #6F303A; background: rgba(111, 48, 58, 0.06); }
 
 .vx-btn {
   display: inline-flex;
@@ -354,16 +417,18 @@
 }
 .vx-page .cv-attachment-dropzone:hover,
 .vx-page .cv-attachment-dropzone.drag-over {
-  border-color: var(--color-info) !important;
-  background: rgba(60, 107, 148, 0.05) !important;
+  border-color: #6F303A !important;
+  background: rgba(111, 48, 58, 0.05) !important;
 }
-.vx-page .cv-attachment-dropzone svg { color: var(--color-info); width: 24px; height: 24px; }
+.vx-page .cv-attachment-dropzone svg { color: #6F303A; width: 24px; height: 24px; }
 .vx-page .cv-attachments-section > label {
   display: block;
-  font-size: 15px;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--color-text-secondary);
-  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+  margin-bottom: 0.4rem;
 }
 
 .vx-extras {
@@ -390,7 +455,7 @@
   margin: 0 !important;
 }
 .vx-actionbar-inner {
-  max-width: 940px;
+  max-width: 980px;
   margin: 0 auto;
   display: flex;
   gap: 12px;
@@ -398,12 +463,13 @@
   align-items: center;
 }
 .vx-actionbar .btn-primary,
-.vx-actionbar .btn-secondary {
-  font-size: 17px !important;
+.vx-actionbar .btn-secondary,
+.vx-actionbar .pd-btn {
+  font-size: 15px !important;
   font-weight: 600;
-  padding: 12px 26px !important;
+  padding: 11px 24px !important;
   border-radius: 10px !important;
-  min-height: 48px;
+  min-height: 46px;
 }
 
 /* ---------- detail (View) ---------- */
@@ -459,6 +525,15 @@
 @media (max-width: 768px) {
   .vx-actionbar { left: 0; padding-left: 1rem; padding-right: 1rem; }
   .vx-actionbar .btn-primary,
-  .vx-actionbar .btn-secondary { flex: 1; padding: 12px 14px !important; }
+  .vx-actionbar .btn-secondary,
+  .vx-actionbar .pd-btn { flex: 1; padding: 12px 14px !important; }
   .vx-rephead .vx-ghost { flex: 1 1 auto; }
+  .vx-page .vx-taskgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vx-page .vx-taskx { grid-column: 1 / -1; justify-self: end; margin-top: 0; }
+}
+@media (max-width: 560px) {
+  .vx-page .vx-taskgrid { grid-template-columns: minmax(0, 1fr); }
+  .vx-page .vx-pickrow { flex-wrap: wrap; }
+  .vx-page .vx-pickrow > .vx-ghost { flex: 1 1 100%; }
+  .vx-page .vx-seg button { flex: 1 1 calc(50% - 8px); }
 }

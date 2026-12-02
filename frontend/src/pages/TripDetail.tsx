@@ -5,6 +5,7 @@ import { TripPdfUpload } from '../components/TripPdfUpload';
 import { exportTripPdf } from '../utils/exportTripPdf';
 import { exportTripExcel } from '../utils/exportTripExcel';
 import { TripMeetingsPanel } from '../components/TripMeetingsPanel';
+import '../styles/ProjectDetail.css';
 import '../styles/TripDetail.css';
 import { tr } from '../i18n';
 
@@ -519,7 +520,7 @@ export const TripDetail: React.FC = () => {
     if (!trip || !hotelForm.name.trim() || !hotelForm.checkIn || !hotelForm.checkOut) return;
     let hotels: TripHotel[];
     if (editingHotel) {
-      hotels = trip.hotels.map(h => h.id === editingHotel.id ? { ...h, ...hotelForm } : h);
+      hotels = trip.hotels.map(h => h.id === editingHotel.id ? ({ ...h, ...hotelForm } as TripHotel) : h);
     } else {
       hotels = [...(trip.hotels || []), { id: `h${uid()}`, ...hotelForm } as TripHotel];
     }
@@ -543,7 +544,8 @@ export const TripDetail: React.FC = () => {
   const saveApt = () => {
     if (!trip || !aptContext) return;
     const isPeriodMode = aptForm.timingMode !== 'orario' && aptForm.timingMode !== 'allday';
-    const aptData = {
+    // Typed loosely: form fields are plain strings, Appointment uses unions
+    const aptData: any = {
       ...aptForm,
       time: (aptForm.timingMode === 'allday' || isPeriodMode) ? '' : aptForm.time,
       endTime: (aptForm.timingMode === 'allday' || isPeriodMode) ? '' : aptForm.endTime,
@@ -635,22 +637,15 @@ export const TripDetail: React.FC = () => {
   }, {} as Record<string, number>);
 
   return (
-    <div className="td-page">
+    <div className="pd-page trip-pd">
+      <button className="pd-back" onClick={() => navigate('/trips')}>← {tr('Viaggi')}</button>
 
       {/* ===== HEADER ===== */}
-      <div className="td-header-bar">
-        <button className="td-back-btn" onClick={() => navigate('/trips')}>← {tr('Viaggi')}</button>
-        <div className="td-header-main">
-          <div>
-            <h1 className="td-title">{trip.name}</h1>
-            <p className="td-subtitle">
-              {new Date(trip.startDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
-              {' — '}
-              {new Date(trip.endDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
-              {' · '}{tr('{n} giorni', { n: trip.days.length })}
-            </p>
-          </div>
-          <div className="td-header-actions">
+      <header className="pd-hero trip-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('{n} giorni', { n: trip.days.length })}</span>
+            {trip.destination && <span className="pd-chip pd-chip-soft">📍 {trip.destination}</span>}
             {saveStatus === 'saving' && <span className="td-save-status saving">{tr('Salvataggio…')}</span>}
             {saveStatus === 'saved' && <span className="td-save-status saved">{tr('Salvato')} ✓</span>}
             {saveStatus === 'error' && (
@@ -658,78 +653,107 @@ export const TripDetail: React.FC = () => {
                 ⚠ {tr('Salvataggio non riuscito — Riprova')}
               </button>
             )}
-            <button className="td-btn-upload" onClick={() => setShowPdfUpload(true)}>↑ {tr('Carica file prenotazione')}</button>
-            <div className="td-export-wrap" ref={exportMenuRef}>
-              <button className="td-btn-export" onClick={() => setShowExportMenu(v => !v)}>↓ {tr('Esporta')} ▾</button>
-              {showExportMenu && (
-                <div className="td-export-menu">
-                  <button onClick={() => {
-                    setExportFrom(trip.startDate); setExportTo(trip.endDate);
-                    setShowExportModal('pdf'); setShowExportMenu(false);
-                  }}>📄 {tr('Esporta PDF')}</button>
-                  <button onClick={() => {
-                    setExportFrom(trip.startDate); setExportTo(trip.endDate);
-                    setShowExportModal('excel'); setShowExportMenu(false);
-                  }}>📊 {tr('Esporta Excel')}</button>
-                </div>
-              )}
-            </div>
-            <button className="td-icon-btn" title={tr('Modifica')} onClick={() => {
-              setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '', participants: trip.participants || '' });
-              setShowEditTripModal(true);
-            }}>✏</button>
-            <button className="td-icon-btn danger" title={tr('Elimina')} onClick={deleteTrip}>🗑</button>
           </div>
+          <h1 className="pd-title">{trip.name}</h1>
+          <p className="pd-subtitle">
+            {new Date(trip.startDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
+            {' — '}
+            {new Date(trip.endDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
+            {trip.participants ? ` · ${trip.participants}` : ''}
+          </p>
         </div>
+        <div className="trip-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => setShowPdfUpload(true)}>↑ {tr('Carica file prenotazione')}</button>
+          <div className="td-export-wrap" ref={exportMenuRef}>
+            <button className="pd-btn pd-btn-sm" onClick={() => setShowExportMenu(v => !v)}>↓ {tr('Esporta')} ▾</button>
+            {showExportMenu && (
+              <div className="td-export-menu">
+                <button onClick={() => {
+                  setExportFrom(trip.startDate); setExportTo(trip.endDate);
+                  setShowExportModal('pdf'); setShowExportMenu(false);
+                }}>📄 {tr('Esporta PDF')}</button>
+                <button onClick={() => {
+                  setExportFrom(trip.startDate); setExportTo(trip.endDate);
+                  setShowExportModal('excel'); setShowExportMenu(false);
+                }}>📊 {tr('Esporta Excel')}</button>
+              </div>
+            )}
+          </div>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" title={tr('Modifica')} onClick={() => {
+            setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '', participants: trip.participants || '' });
+            setShowEditTripModal(true);
+          }}>{tr('Modifica')}</button>
+          <button className="pd-btn pd-btn-sm trip-del" title={tr('Elimina')} onClick={deleteTrip}>🗑</button>
+        </div>
+      </header>
 
-        {/* Tabs */}
-        <div className="td-tabs" style={{ justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex' }}>
-            <button className={`td-tab${activeTab === 'overview' ? ' active' : ''}`} onClick={() => setActiveTab('overview')}>
-              📊 {tr('Panoramica')}
-            </button>
-            <button className={`td-tab${activeTab === 'list' ? ' active' : ''}`} onClick={() => setActiveTab('list')}>
-              ☰ {tr('Lista')}
-            </button>
-            <button className={`td-tab${activeTab === 'report' ? ' active' : ''}`} onClick={() => setActiveTab('report')}>
-              📋 {tr('Report')}
-            </button>
-            <button className={`td-tab${activeTab === 'meetings' ? ' active' : ''}`} onClick={() => setActiveTab('meetings')}>
-              🤝 {tr('Incontri')}
-            </button>
-          </div>
-          {activeTab === 'list' && (
-            <button
-              onClick={() => {
-                if (!trip) return;
-                if (allExpanded) {
-                  // Capture the topmost visible day before collapsing
-                  const headerBar = document.querySelector('.td-header-bar') as HTMLElement;
-                  const headerBottom = headerBar ? headerBar.getBoundingClientRect().bottom + 12 : 80;
-                  const dayEls = document.querySelectorAll('[id^="trip-day-"]');
-                  let topDayId: string | null = null;
-                  for (const el of Array.from(dayEls)) {
-                    if (el.getBoundingClientRect().bottom > headerBottom) {
-                      topDayId = el.id.replace('trip-day-', '');
-                      break;
-                    }
-                  }
-                  const todayDay = trip.days.find(d => d.date === todayStr);
-                  // Schedule scroll to that day AFTER collapse commits to DOM
-                  pendingScrollDayIdRef.current = topDayId ?? (todayDay ? todayDay.id : null);
-                  setExpandedDays(new Set(todayDay ? [todayDay.id] : []));
-                  setAllExpanded(false);
-                } else {
-                  setExpandedDays(new Set(trip.days.map(d => d.id)));
-                  setAllExpanded(true);
-                }
-              }}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 6, background: 'var(--color-white)', cursor: 'pointer', color: 'var(--color-text-secondary)', alignSelf: 'center', marginRight: '0.25rem' }}
-            >
-              {allExpanded ? `▲ ${tr('Comprimi')}` : `▼ ${tr('Espandi tutti')}`}
-            </button>
-          )}
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+          <span>📍 {tr('Destinazioni')}</span>
+          <strong>{locations.length}</strong>
         </div>
+        <div className="pd-kpi" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>
+          <span>✈ {tr('Voli')}</span>
+          <strong>{totalFlights}</strong>
+        </div>
+        <div className="pd-kpi" style={{ '--pd-accent': '#937D64' } as React.CSSProperties}>
+          <span>🏨 {tr('Hotel')}</span>
+          <strong>{hotelNames.length}</strong>
+        </div>
+        <div className="pd-kpi" style={{ '--pd-accent': '#B0AF6A' } as React.CSSProperties}>
+          <span>📅 {tr('Appuntamenti')}</span>
+          <strong>{totalApts}</strong>
+        </div>
+      </div>
+
+      {/* Tabs (sticky; class td-header-bar is used for scroll offsets) */}
+      <div className="td-header-bar trip-tabbar">
+        <div className="td-tabs">
+          <button className={`td-tab${activeTab === 'overview' ? ' active' : ''}`} onClick={() => setActiveTab('overview')}>
+            📊 {tr('Panoramica')}
+          </button>
+          <button className={`td-tab${activeTab === 'list' ? ' active' : ''}`} onClick={() => setActiveTab('list')}>
+            ☰ {tr('Lista')}
+          </button>
+          <button className={`td-tab${activeTab === 'report' ? ' active' : ''}`} onClick={() => setActiveTab('report')}>
+            📋 {tr('Report')}
+          </button>
+          <button className={`td-tab${activeTab === 'meetings' ? ' active' : ''}`} onClick={() => setActiveTab('meetings')}>
+            🤝 {tr('Incontri')}
+          </button>
+        </div>
+        {activeTab === 'list' && (
+          <button
+            className="trip-expand-btn"
+            onClick={() => {
+              if (!trip) return;
+              if (allExpanded) {
+                // Capture the topmost visible day before collapsing
+                const headerBar = document.querySelector('.td-header-bar') as HTMLElement;
+                const headerBottom = headerBar ? headerBar.getBoundingClientRect().bottom + 12 : 80;
+                const dayEls = document.querySelectorAll('[id^="trip-day-"]');
+                let topDayId: string | null = null;
+                for (const el of Array.from(dayEls)) {
+                  if (el.getBoundingClientRect().bottom > headerBottom) {
+                    topDayId = el.id.replace('trip-day-', '');
+                    break;
+                  }
+                }
+                const todayDay = trip.days.find(d => d.date === todayStr);
+                // Schedule scroll to that day AFTER collapse commits to DOM
+                pendingScrollDayIdRef.current = topDayId ?? (todayDay ? todayDay.id : null);
+                setExpandedDays(new Set(todayDay ? [todayDay.id] : []));
+                setAllExpanded(false);
+              } else {
+                setExpandedDays(new Set(trip.days.map(d => d.id)));
+                setAllExpanded(true);
+              }
+            }}
+          >
+            {allExpanded ? `▲ ${tr('Comprimi')}` : `▼ ${tr('Espandi tutti')}`}
+          </button>
+        )}
       </div>
 
       {/* ===== INCONTRI ===== */}
@@ -743,28 +767,38 @@ export const TripDetail: React.FC = () => {
       {/* ===== PANORAMICA ===== */}
       {activeTab === 'overview' && (
         <div className="td-overview">
-          <div className="td-stats-grid">
-            <div className="td-stat-card teal">
-              <div className="td-stat-label">📍 {tr('Destinazioni')}</div>
-              <div className="td-stat-value">{locations.length}</div>
-            </div>
-            <div className="td-stat-card blue">
-              <div className="td-stat-label">✈ {tr('Voli')}</div>
-              <div className="td-stat-value">{totalFlights}</div>
-            </div>
-            <div className="td-stat-card purple">
-              <div className="td-stat-label">🏨 {tr('Hotel')}</div>
-              <div className="td-stat-value">{hotelNames.length}</div>
-            </div>
-            <div className="td-stat-card green">
-              <div className="td-stat-label">📅 {tr('Appuntamenti')}</div>
-              <div className="td-stat-value">{totalApts}</div>
-            </div>
-          </div>
-
-          <div className="td-overview-grid">
-            <div className="td-overview-card">
-              <h3 className="td-overview-card-title">{tr('Voli')}</h3>
+          <div className="pd-grid">
+            <section className="pd-card" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Panoramica')}</h3>
+              <div className="pd-fields">
+                <div className="pd-field">
+                  <span className="pd-field-label">{tr('Destinazione')}</span>
+                  <span className={`pd-field-value${trip.destination ? '' : ' empty'}`}>{trip.destination || '—'}</span>
+                </div>
+                <div className="pd-field">
+                  <span className="pd-field-label">{tr('Partecipanti')}</span>
+                  <span className={`pd-field-value${trip.participants ? '' : ' empty'}`}>{trip.participants || '—'}</span>
+                </div>
+                <div className="pd-field" style={{ gridColumn: '1 / -1' }}>
+                  <span className="pd-field-label">{tr('Destinazioni')}</span>
+                  <span className={`pd-field-value${locations.length ? '' : ' empty'}`}>{locations.join(' · ') || '—'}</span>
+                </div>
+              </div>
+            </section>
+            <section className="pd-card" style={{ '--pd-accent': '#B0AF6A' } as React.CSSProperties}>
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>▲</span>{tr('Stato Appuntamenti')}</h3>
+              <div className="td-overview-list">
+                {Object.entries(statusCounts).map(([s, count]) => (
+                  <div key={s} className="td-overview-status-row">
+                    <span>{STATUS_LABELS[s] ? tr(STATUS_LABELS[s]) : s}</span>
+                    <strong>{count}</strong>
+                  </div>
+                ))}
+                {totalApts === 0 && <p className="pd-empty">{tr('Nessun appuntamento')}</p>}
+              </div>
+            </section>
+            <section className="pd-card" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✈</span>{tr('Voli')}</h3>
               <div className="td-overview-list">
                 {sortedDays.flatMap(d => d.flights.map(f => (
                   <div key={f.id} className="td-overview-item">
@@ -775,31 +809,24 @@ export const TripDetail: React.FC = () => {
                     </div>
                   </div>
                 )))}
-                {totalFlights === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>{tr('Nessun volo')}</span>}
+                {totalFlights === 0 && <p className="pd-empty">{tr('Nessun volo')}</p>}
               </div>
-            </div>
-            <div className="td-overview-card">
-              <h3 className="td-overview-card-title">{tr('Stato Appuntamenti')}</h3>
-              <div className="td-overview-list">
-                {Object.entries(statusCounts).map(([s, count]) => (
-                  <div key={s} className="td-overview-status-row">
-                    <span>{STATUS_LABELS[s] ? tr(STATUS_LABELS[s]) : s}</span>
-                    <strong>{count}</strong>
-                  </div>
-                ))}
-                {totalApts === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>{tr('Nessun appuntamento')}</span>}
-              </div>
-            </div>
+            </section>
+            <section className="pd-card" style={{ '--pd-accent': '#937D64' } as React.CSSProperties}>
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>■</span>{tr('Hotel')}</h3>
+              {hotelNames.length > 0 ? (
+                <div className="td-hotels-wrap">
+                  {hotelNames.map(h => <span key={h} className="td-hotel-chip">{h}</span>)}
+                </div>
+              ) : <p className="pd-empty">—</p>}
+            </section>
+            {trip.notes && (
+              <section className="pd-card pd-card-wide" style={{ '--pd-accent': '#A46F37' } as React.CSSProperties}>
+                <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Note')}</h3>
+                <p className="pd-note">{trip.notes}</p>
+              </section>
+            )}
           </div>
-
-          {hotelNames.length > 0 && (
-            <div className="td-overview-card">
-              <h3 className="td-overview-card-title">{tr('Hotel')}</h3>
-              <div className="td-hotels-wrap">
-                {hotelNames.map(h => <span key={h} className="td-hotel-chip">{h}</span>)}
-              </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -938,8 +965,8 @@ export const TripDetail: React.FC = () => {
                         <span className="td-flight-icon">{TRANSPORT_ICONS[item.f.type || 'volo']}</span>
                         <div className="td-flight-info">
                           <span className="td-flight-route">{item.f.route}</span>
-                          {item.f.departureTime && <span style={{ fontSize: '0.75rem', color: '#4FA3AA', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{item.f.departureTime}{item.f.arrivalTime ? ` → ${item.f.arrivalTime}` : ''}</span>}
-                          {item.f.endDate && <span style={{ fontSize: '0.7rem', color: '#4FA3AA', marginLeft: 4 }}>→ {fmtMed(item.f.endDate)}</span>}
+                          {item.f.departureTime && <span style={{ fontSize: '0.75rem', color: '#8E4A36', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{item.f.departureTime}{item.f.arrivalTime ? ` → ${item.f.arrivalTime}` : ''}</span>}
+                          {item.f.endDate && <span style={{ fontSize: '0.7rem', color: '#8E4A36', marginLeft: 4 }}>→ {fmtMed(item.f.endDate)}</span>}
                           {item.f.details && <span className="td-flight-details">{item.f.details}</span>}
                         </div>
                         <StatusDropdown status={item.f.status} statuses={FLIGHT_STATUSES} onChange={s => updateFlightStatus(day.id, item.f!.id, s)} type="flight" />
@@ -977,7 +1004,7 @@ export const TripDetail: React.FC = () => {
                           const key = `${(item.a.client || '').trim().toLowerCase()}|${day.date}`;
                           const delivery = visitDeliveryMap.get(key);
                           if (delivery === 'fully') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(60, 107, 148, 0.12)', color: '#2F5878', borderColor: 'rgba(60, 107, 148, 0.3)' }} title={tr('Tutti i report consegnati al cliente')}>✓ {tr('Consegna completa')}</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(111, 48, 58, 0.12)', color: '#5A2630', borderColor: 'rgba(111, 48, 58, 0.3)' }} title={tr('Tutti i report consegnati al cliente')}>✓ {tr('Consegna completa')}</span>;
                           }
                           if (delivery === 'partial') {
                             return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#87592a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title={tr('Alcuni report consegnati, altri no')}>◐ {tr('Consegna parziale')}</span>;
@@ -1047,7 +1074,7 @@ export const TripDetail: React.FC = () => {
                 <tbody>
                   {sortedDays.map(day => (
                     <tr key={day.id} onDoubleClick={() => goToDay(day.id)} style={{ cursor: 'pointer' }} title={tr('Doppio click per aprire nella lista')}>
-                      <td style={{ whiteSpace: 'nowrap', color: '#4FA3AA', fontWeight: 600 }}>{fmtShort(day.date)}</td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#8E4A36', fontWeight: 600 }}>{fmtShort(day.date)}</td>
                       <td style={{ fontWeight: 600 }}>{day.location}</td>
                       <td>
                         {[...day.flights].sort((a, b) => flightSortTime(a).localeCompare(flightSortTime(b))).map(f => (
@@ -1055,7 +1082,7 @@ export const TripDetail: React.FC = () => {
                             <div className="td-rpt-main">
                               <span style={{ marginRight: '4px' }}>{TRANSPORT_ICONS[f.type || 'volo']}</span>
                               <span className="td-report-route">{f.route}</span>
-                              {f.departureTime && <span style={{ fontSize: '0.78rem', color: '#4FA3AA', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{f.departureTime}{f.arrivalTime ? ` → ${f.arrivalTime}` : ''}</span>}
+                              {f.departureTime && <span style={{ fontSize: '0.78rem', color: '#8E4A36', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{f.departureTime}{f.arrivalTime ? ` → ${f.arrivalTime}` : ''}</span>}
                               {f.details && <span className="td-report-muted"> {f.details}</span>}
                             </div>
                             <StatusDropdown status={f.status} statuses={FLIGHT_STATUSES} onChange={s => updateFlightStatus(day.id, f.id, s)} type="flight" />
@@ -1295,11 +1322,11 @@ export const TripDetail: React.FC = () => {
               <div className="form-group" style={{ marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button type="button" onClick={() => setDayMultiMode(false)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#46769E' : 'transparent', color: !dayMultiMode ? '#fff' : '#46769E', fontWeight: !dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#6F303A' : 'transparent', color: !dayMultiMode ? '#fff' : '#6F303A', fontWeight: !dayMultiMode ? 600 : 400 }}>
                     {tr('Giorno singolo')}
                   </button>
                   <button type="button" onClick={() => setDayMultiMode(true)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#46769E' : 'transparent', color: dayMultiMode ? '#fff' : '#46769E', fontWeight: dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#6F303A' : 'transparent', color: dayMultiMode ? '#fff' : '#6F303A', fontWeight: dayMultiMode ? 600 : 400 }}>
                     {tr('Più giorni (Dal → Al)')}
                   </button>
                 </div>
@@ -1354,9 +1381,9 @@ export const TripDetail: React.FC = () => {
                 {(['cliente', 'impegno'] as const).map(t => (
                   <button key={t} type="button"
                     style={{ flex: 1, padding: '0.45rem', borderRadius: 8, border: '1.5px solid', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
-                      background: aptForm.aptType === t ? '#46769E' : 'white',
-                      color: aptForm.aptType === t ? 'white' : '#46769E',
-                      borderColor: aptForm.aptType === t ? '#46769E' : 'rgba(160,154,148,0.4)' }}
+                      background: aptForm.aptType === t ? '#6F303A' : 'white',
+                      color: aptForm.aptType === t ? 'white' : '#6F303A',
+                      borderColor: aptForm.aptType === t ? '#6F303A' : 'rgba(160,154,148,0.4)' }}
                     onClick={() => setAptForm(f => ({ ...f, aptType: t, client: '' }))}>
                     {t === 'cliente' ? `👤 ${tr('Cliente')}` : `📌 ${tr('Impegno vario')}`}
                   </button>
@@ -1404,7 +1431,7 @@ export const TripDetail: React.FC = () => {
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: 'white', border: '1px solid rgba(160,154,148,0.3)', borderRadius: '0.5rem', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', maxHeight: 200, overflowY: 'auto' }}>
                       {clientSuggestions.map(c => (
                         <div key={c.id} onMouseDown={() => { setAptForm(f => ({ ...f, client: c.name })); setShowSuggestions(false); }}
-                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#46769E', borderBottom: '1px solid rgba(160,154,148,0.1)' }}
+                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#6F303A', borderBottom: '1px solid rgba(160,154,148,0.1)' }}
                           onMouseEnter={e => (e.currentTarget.style.background = '#F0EEEA')}
                           onMouseLeave={e => (e.currentTarget.style.background = 'white')}>
                           {c.name}

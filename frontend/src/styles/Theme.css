@@ -1,0 +1,135 @@
+/* ============================================================================
+   Theme — the look of the Progetti section applied to the whole app
+   (Pantone 2027: Tibetan Red, Spice Route, Tiger's Eye, Palm, Sudan Brown,
+   Aqua Splash; white rounded boxes, Pantone accent stripes, row boxes in lists).
+   Loaded after the page styles; #root raises specificity over them.
+   ============================================================================ */
+
+:root {
+  --accent-1: var(--pantone-tibetan-red, #6F303A);
+  --accent-2: var(--pantone-spice-route, #AF6047);
+  --accent-3: var(--pantone-tigers-eye, #937D64);
+  --accent-4: var(--pantone-palm, #B0AF6A);
+  --accent-5: var(--pantone-sudan-brown, #A46F37);
+  --accent-6: var(--pantone-aqua-splash, #94CCCF);
+  --color-primary: #6F303A;
+}
+
+/* ---------- Boxes (cards and panels) ---------- */
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .trip-card, .fe-card,
+          .mt-card, .ex-card, .ca-card, .contact-card, .table-section, .filters-section, .attachments-section,
+          .gc-panel, .smp-panel, .crud-card, .settings-card, .stats-card, .summary-card) {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+}
+/* Pantone accent on top of the boxes, one colour after the other */
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .fe-card, .mt-card,
+          .ex-card, .ca-card, .settings-card, .stats-card, .summary-card) {
+  border-top: 4px solid var(--accent-1);
+}
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .fe-card, .mt-card,
+          .ex-card, .ca-card, .settings-card, .stats-card, .summary-card):nth-of-type(5n+2) { border-top-color: var(--accent-2); }
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .fe-card, .mt-card,
+          .ex-card, .ca-card, .settings-card, .stats-card, .summary-card):nth-of-type(5n+3) { border-top-color: var(--accent-3); }
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .fe-card, .mt-card,
+          .ex-card, .ca-card, .settings-card, .stats-card, .summary-card):nth-of-type(5n+4) { border-top-color: var(--accent-4); }
+#root :is(.cd-card, .admin-card, .revenue-card, .vx-card, .vx-section, .dash-card, .pf-card, .ofrf-card,
+          .form-card, .profile-card, .cf-card, .srf-card, .oppf-card, .tm-card, .fe-card, .mt-card,
+          .ex-card, .ca-card, .settings-card, .stats-card, .summary-card):nth-of-type(5n) { border-top-color: var(--accent-5); }
+
+/* ---------- KPI tiles ---------- */
+#root [class*="kpi-card"] {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+#root [class*="kpi-card"]::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent-1);
+}
+#root [class*="kpi-card"]:nth-child(5n+2)::before { background: var(--accent-4); }
+#root [class*="kpi-card"]:nth-child(5n+3)::before { background: var(--accent-5); }
+#root [class*="kpi-card"]:nth-child(5n+4)::before { background: var(--accent-6); }
+#root [class*="kpi-card"]:nth-child(5n)::before { background: var(--accent-2); }
+#root [class*="kpi-icon"] { background: rgba(111, 48, 58, 0.08); color: var(--accent-1); }
+
+/* ---------- Lists: every row in its own box ---------- */
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) {
+  border-collapse: separate !important;
+  border-spacing: 0 8px !important;
+  background: transparent !important;
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) th {
+  background: transparent !important;
+  border: none !important;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) tbody td {
+  background: #fff;
+  border-top: 1px solid var(--color-border) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  border-left: none;
+  border-right: none;
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) tbody td:first-child {
+  border-left: 5px solid var(--accent-6) !important;
+  border-radius: 12px 0 0 12px;
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) tbody td:last-child {
+  border-right: 1px solid var(--color-border) !important;
+  border-radius: 0 12px 12px 0;
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) tbody tr:hover td {
+  background: #FCFAF8;
+  border-color: var(--pantone-temple-gray) !important;
+}
+#root :is(.clients-table, .claims-table, .co-table, .cv-table, .fe-table, .off-table, .opp-table, .sr-table,
+          .tasks-table, .todos-table, .visits-table, .users-table, .admin-table, .rpt-table, .settings-table,
+          .orders-table, .trips-table, .showrooms-table, .companies-table, .subagents-table) tbody tr:hover td:first-child {
+  border-left-color: var(--accent-1) !important;
+}
+/* Wrappers of those lists: no grey slab behind the row boxes */
+#root :is(.clients-table-wrapper, .claims-table-wrapper, .visits-table-wrapper, .tasks-table-wrapper,
+          .offers-table-wrapper, .opp-table-wrapper, .orders-table-wrapper, .trips-table-wrapper,
+          .sr-table-wrapper, .co-table-wrapper, .cv-table-wrapper) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* ---------- Filters and inputs ---------- */
+#root :is([class$="-filters"], .filters-section) :is(input, select) {
+  border-radius: 10px;
+  background: #fff;
+}
+#root :is(input, select, textarea):focus {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+  outline: none;
+}
+

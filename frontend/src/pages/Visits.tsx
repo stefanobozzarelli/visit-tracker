@@ -9,6 +9,9 @@ import axios from 'axios';
 import { config } from '../config';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Visits.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/ListRows.css';
+import '../styles/restyle/VisitsList.css';
 import { useT, tr } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
@@ -438,78 +441,56 @@ export const Visits: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="visits-page"><div className="visits-loading">{tr('Caricamento incontri...')}</div></div>;
+    return <div className="visits-page lr-page vl-page"><div className="lr-loading">{tr('Caricamento incontri...')}</div></div>;
   }
 
   return (
-    <div className="visits-page">
+    <div className="visits-page lr-page vl-page">
       {/* Header */}
-      <div className="visits-header">
-        <div className="visits-header-left">
-          <h1>{t('page.visits')}</h1>
-          <p className="visits-header-subtitle">{tr('Segui incontri con i clienti, report e follow-up')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-soft">
+              {visibleVisits.length !== 1 ? tr('{n} incontri', { n: visibleVisits.length }) : tr('{n} incontro', { n: visibleVisits.length })}
+              {nlpResults !== null && ` (${tr('risultati ricerca AI')})`}
+            </span>
+          </div>
+          <h1 className="pd-title">{t('page.visits')}</h1>
+          <p className="pd-subtitle">{tr('Segui incontri con i clienti, report e follow-up')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button className="visits-btn-new" onClick={() => navigate('/visits/new')}>
+        <div className="lr-hero-actions">
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/visits/new')}>
             {tr('+ Registra nuovo incontro')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
       {error && <div className="visits-alert visits-alert-error">{error}</div>}
       {success && <div className="visits-alert visits-alert-success">{success}</div>}
 
       {/* KPI row */}
-      <div className="visits-kpi-row">
-        <div className="visits-kpi">
-          <div className="visits-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-          </div>
-          <div className="visits-kpi-body">
-            <div className="visits-kpi-value">{kpis.thisMonth}</div>
-            <div className="visits-kpi-label">{tr('Questo mese')}</div>
-          </div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-tibetan-red)' } as React.CSSProperties}>
+          <span>{tr('Questo mese')}</span>
+          <strong>{kpis.thisMonth}</strong>
         </div>
-        <div className="visits-kpi">
-          <div className="visits-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" />
-            </svg>
-          </div>
-          <div className="visits-kpi-body">
-            <div className={`visits-kpi-value${kpis.reportsPending > 0 ? ' alert' : ''}`}>{kpis.reportsPending}</div>
-            <div className="visits-kpi-label">{tr('Report in sospeso')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-sudan-brown)' } as React.CSSProperties}>
+          <span>{tr('Report in sospeso')}</span>
+          <strong className={kpis.reportsPending > 0 ? 'lr-alert' : undefined}>{kpis.reportsPending}</strong>
         </div>
-        <div className="visits-kpi">
-          <div className="visits-kpi-icon red">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-          </div>
-          <div className="visits-kpi-body">
-            <div className={`visits-kpi-value${kpis.openFollowups > 0 ? ' alert' : ''}`}>{kpis.openFollowups}</div>
-            <div className="visits-kpi-label">{tr('Follow-up aperti')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-spice-route)' } as React.CSSProperties}>
+          <span>{tr('Follow-up aperti')}</span>
+          <strong className={kpis.openFollowups > 0 ? 'lr-alert' : undefined}>{kpis.openFollowups}</strong>
         </div>
-        <div className="visits-kpi">
-          <div className="visits-kpi-icon gray">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="23" y1="11" x2="17" y2="11" />
-            </svg>
-          </div>
-          <div className="visits-kpi-body">
-            <div className="visits-kpi-value">{kpis.neglected}</div>
-            <div className="visits-kpi-label">{tr('Non visitati (60 gg)')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-aqua-splash)' } as React.CSSProperties}>
+          <span>{tr('Non visitati (60 gg)')}</span>
+          <strong>{kpis.neglected}</strong>
         </div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="visits-toolbar">
+      <div className="visits-toolbar lr-filters">
         <div className="visits-filters-row">
           <input
             type="text"
@@ -573,14 +554,14 @@ export const Visits: React.FC = () => {
                       padding: '0.4rem 0.75rem',
                       cursor: 'pointer',
                       fontSize: '0.8125rem',
-                      background: selectedCompanyIds.includes(c.id) ? 'var(--color-bg-hover, #f0f4ff)' : 'transparent',
+                      background: selectedCompanyIds.includes(c.id) ? 'rgba(111, 48, 58, 0.06)' : 'transparent',
                     }}
                   >
                     <input
                       type="checkbox"
                       checked={selectedCompanyIds.includes(c.id)}
                       onChange={() => toggleCompanyId(c.id)}
-                      style={{ accentColor: '#3b82f6' }}
+                      style={{ accentColor: '#6f303a' }}
                     />
                     {c.name}
                   </label>
@@ -626,7 +607,7 @@ export const Visits: React.FC = () => {
           {(clientId || selectedCompanyIds.length > 0 || countryFilter || visitedBy || statusFilter || thisMonth || last30Days || withReport || missingReport || partialDeliveredFilter || fullyDeliveredFilter || followUpNeeded || localSearch) && (
             <button
               type="button"
-              className="visits-chip"
+              className="lr-reset"
               onClick={() => {
                 setClientId('');
                 setSelectedCompanyIds([]);
@@ -642,7 +623,6 @@ export const Visits: React.FC = () => {
                 setFollowUpNeeded(false);
                 setLocalSearch('');
               }}
-              style={{ background: '#fff3cd', color: '#856404', borderColor: '#ffc107' }}
             >
               ✕ {tr('Azzera filtri')}
             </button>
@@ -723,181 +703,137 @@ export const Visits: React.FC = () => {
         </form>
       </div>
 
-      {/* Table */}
-      <div className="visits-table-wrap">
-        {visibleVisits.length > 0 && (
-          <div className="visits-result-count">
-            {visibleVisits.length !== 1 ? tr('{n} incontri', { n: visibleVisits.length }) : tr('{n} incontro', { n: visibleVisits.length })}
-            {nlpResults !== null && ` (${tr('risultati ricerca AI')})`}
+      {/* List: one box per visit */}
+      {visibleVisits.length === 0 ? (
+        <div className="lr-empty">
+          <div className="lr-empty-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
           </div>
-        )}
+          <div className="lr-empty-text">{tr('Nessun incontro trovato per questo periodo')}</div>
+          <div className="lr-empty-hint">{tr('Prova a cambiare i filtri o registra un nuovo incontro')}</div>
+        </div>
+      ) : (
+        <div className="lr-list">
+          {visibleVisits.map(visit => {
+            const clientName = visit.client?.name || getClientName(visit.client_id);
+            const visitorName = visit.visited_by_user?.name || getUserName(visit.visited_by_user_id);
+            const companyNames = getVisitCompanies(visit);
+            const meta = decodeMetadata(visit.reports || []);
+            const reportStatus = getReportStatus(visit.reports);
+            const reportConf = REPORT_STATUS_CONFIG[reportStatus];
+            const displayReports = getDisplayReports(visit.reports);
+            const followUp = visitFollowUp.get(visit.id) || 'none';
+            const followUpConf = FOLLOWUP_CONFIG[followUp];
+            const needsAttention = reportStatus === 'missing' || followUp === 'needed' || followUp === 'open';
+            const st = (visit.status || 'scheduled') as 'scheduled' | 'completed' | 'cancelled';
+            const statusConfigs: Record<string, { label: string; className: string }> = {
+              scheduled:  { label: 'Programmato',  className: 'visit-status-scheduled' },
+              completed:  { label: 'Completato',  className: 'visit-status-completed' },
+              cancelled:  { label: 'Annullato',  className: 'visit-status-cancelled' },
+            };
+            const statusConf = statusConfigs[st] || statusConfigs.scheduled;
 
-        {visibleVisits.length === 0 ? (
-          <div className="visits-empty">
-            <div className="visits-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <div className="visits-empty-text">{tr('Nessun incontro trovato per questo periodo')}</div>
-            <div className="visits-empty-hint">{tr('Prova a cambiare i filtri o registra un nuovo incontro')}</div>
-          </div>
-        ) : (
-          <div className="visits-table-scroll">
-            <table className="visits-table">
-              <thead>
-                <tr>
-                  <th>{tr('Incontro')}</th>
-                  <th>{tr('Data')}</th>
-                  <th>{tr('Stato')}</th>
-                  <th>{tr('Visitato da')}</th>
-                  <th>{tr('Report')}</th>
-                  <th>{tr('Follow-up')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleVisits.map(visit => {
-                  const clientName = visit.client?.name || getClientName(visit.client_id);
-                  const visitorName = visit.visited_by_user?.name || getUserName(visit.visited_by_user_id);
-                  const companyNames = getVisitCompanies(visit);
-                  const meta = decodeMetadata(visit.reports || []);
-                  const reportStatus = getReportStatus(visit.reports);
-                  const reportConf = REPORT_STATUS_CONFIG[reportStatus];
-                  const displayReports = getDisplayReports(visit.reports);
-                  const followUp = visitFollowUp.get(visit.id) || 'none';
-                  const followUpConf = FOLLOWUP_CONFIG[followUp];
-                  const needsAttention = reportStatus === 'missing' || followUp === 'needed' || followUp === 'open';
+            return (
+              <div
+                id={`visit-${visit.id}`}
+                key={visit.id}
+                className={`lr-card${needsAttention ? ' lr-attention' : ''}${highlightId === visit.id ? ' highlighted' : ''}${openMoreId === visit.id ? ' vl-menu-open' : ''}`}
+                onDoubleClick={() => navigate(`/visits/${visit.id}`)}
+              >
+                {/* Visit — date, status, client, companies, metadata */}
+                <div className="lr-main">
+                  <div className="lr-top">
+                    <span className="lr-code">{formatDate(visit.visit_date)}</span>
+                    <span className={`visit-status-pill ${statusConf.className}`}>
+                      <span className="visit-status-dot" />
+                      {tr(statusConf.label)}
+                    </span>
+                  </div>
+                  <div className="lr-title">{clientName}</div>
+                  {companyNames.length > 0 && (
+                    <div className="lr-sub-strong">{companyNames.join(' · ')}</div>
+                  )}
+                  {meta?.purpose && <div className="lr-sub lr-clamp">{meta.purpose}</div>}
+                  {meta?.location && <div className="lr-sub">{meta.location}</div>}
+                </div>
 
-                  return (
-                    <tr
-                      id={`visit-${visit.id}`}
-                      key={visit.id}
-                      className={`${needsAttention ? 'row-needs-attention' : ''}${highlightId === visit.id ? ' highlighted' : ''}`}
-                      onDoubleClick={() => navigate(`/visits/${visit.id}`)}
-                      style={{ cursor: 'pointer' }}
+                <dl className="lr-facts vl-facts">
+                  <div>
+                    <dt>{tr('Visitato da')}</dt>
+                    <dd>
+                      <div className="visit-visitor">
+                        <span className="visit-avatar">{getInitials(visitorName)}</span>
+                        <span className="visit-visitor-name">{visitorName}</span>
+                      </div>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{tr('Report')}</dt>
+                    <dd>
+                      <span className={`visit-report-pill ${reportConf.className}`}>
+                        <span className="visit-report-dot" />
+                        {tr(reportConf.label)}
+                        {displayReports.length > 1 && (
+                          <span className="visit-report-count">{displayReports.length}</span>
+                        )}
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{tr('Follow-up')}</dt>
+                    <dd>
+                      <span
+                        className={`visit-followup-pill ${followUpConf.className}${followUp === 'open' || followUp === 'needed' ? ' clickable' : ''}`}
+                        onClick={followUp === 'open' || followUp === 'needed' ? () => navigate('/tasks') : undefined}
+                      >
+                        {tr(followUpConf.label)}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Actions */}
+                <div className="lr-side" onDoubleClick={e => e.stopPropagation()}>
+                  <div className="lr-actions">
+                    <button className="lr-btn primary" onClick={() => navigate(`/visits/${visit.id}`)}>
+                      {tr('Apri')}
+                    </button>
+                    <button className="lr-btn" onClick={() => navigate(`/visits/${visit.id}`)}>
+                      {tr('Modifica')}
+                    </button>
+                    <button className="lr-btn danger" onClick={() => handleDelete(visit.id)}>
+                      {tr('Elimina')}
+                    </button>
+                    <div
+                      className="visit-more-wrap"
+                      ref={openMoreId === visit.id ? moreRef : undefined}
                     >
-                      {/* Visit — Client + Company + metadata */}
-                      <td className="visit-context-cell">
-                        <div className="visit-client-name">{clientName}</div>
-                        {companyNames.length > 0 && (
-                          <div className="visit-company-names">
-                            {companyNames.join(' · ')}
-                          </div>
-                        )}
-                        {meta?.purpose && (
-                          <div className="visit-purpose">{meta.purpose}</div>
-                        )}
-                        {meta?.location && (
-                          <div className="visit-location">{meta.location}</div>
-                        )}
-                      </td>
-
-                      {/* Date */}
-                      <td>
-                        <span className="visit-date">{formatDate(visit.visit_date)}</span>
-                      </td>
-
-                      {/* Status */}
-                      <td>
-                        {(() => {
-                          const st = (visit.status || 'scheduled') as 'scheduled' | 'completed' | 'cancelled';
-                          const configs: Record<string, { label: string; className: string }> = {
-                            scheduled:  { label: 'Programmato',  className: 'visit-status-scheduled' },
-                            completed:  { label: 'Completato',  className: 'visit-status-completed' },
-                            cancelled:  { label: 'Annullato',  className: 'visit-status-cancelled' },
-                          };
-                          const c = configs[st] || configs.scheduled;
-                          return (
-                            <span className={`visit-status-pill ${c.className}`}>
-                              <span className="visit-status-dot" />
-                              {tr(c.label)}
-                            </span>
-                          );
-                        })()}
-                      </td>
-
-                      {/* Visited By */}
-                      <td>
-                        <div className="visit-visitor">
-                          <span className="visit-avatar">{getInitials(visitorName)}</span>
-                          <span className="visit-visitor-name">{visitorName}</span>
+                      <button
+                        className="visit-more-btn"
+                        onClick={() => setOpenMoreId(openMoreId === visit.id ? null : visit.id)}
+                      >
+                        &#x22EE;
+                      </button>
+                      {openMoreId === visit.id && (
+                        <div className="visit-more-menu">
+                          <button
+                            className="visit-more-item"
+                            onClick={() => { setOpenMoreId(null); navigate('/todos/new'); }}
+                          >
+                            {tr('Crea follow-up')}
+                          </button>
                         </div>
-                      </td>
-
-                      {/* Report Status */}
-                      <td>
-                        <span className={`visit-report-pill ${reportConf.className}`}>
-                          <span className="visit-report-dot" />
-                          {tr(reportConf.label)}
-                          {displayReports.length > 1 && (
-                            <span className="visit-report-count">{displayReports.length}</span>
-                          )}
-                        </span>
-                      </td>
-
-                      {/* Follow-up */}
-                      <td>
-                        <span
-                          className={`visit-followup-pill ${followUpConf.className}${followUp === 'open' || followUp === 'needed' ? ' clickable' : ''}`}
-                          onClick={followUp === 'open' || followUp === 'needed' ? () => navigate('/tasks') : undefined}
-                        >
-                          {tr(followUpConf.label)}
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td>
-                        <div className="visit-actions">
-                          <button
-                            className="visit-action-btn primary"
-                            onClick={() => navigate(`/visits/${visit.id}`)}
-                          >
-                            {tr('Apri')}
-                          </button>
-                          <button
-                            className="visit-action-btn"
-                            onClick={() => navigate(`/visits/${visit.id}`)}
-                          >
-                            {tr('Modifica')}
-                          </button>
-                          <button
-                            className="visit-action-btn danger"
-                            onClick={() => handleDelete(visit.id)}
-                          >
-                            {tr('Elimina')}
-                          </button>
-                          <div
-                            className="visit-more-wrap"
-                            ref={openMoreId === visit.id ? moreRef : undefined}
-                          >
-                            <button
-                              className="visit-more-btn"
-                              onClick={() => setOpenMoreId(openMoreId === visit.id ? null : visit.id)}
-                            >
-                              &#x22EE;
-                            </button>
-                            {openMoreId === visit.id && (
-                              <div className="visit-more-menu">
-                                <button
-                                  className="visit-more-item"
-                                  onClick={() => { setOpenMoreId(null); navigate('/todos/new'); }}
-                                >
-                                  {tr('Crea follow-up')}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

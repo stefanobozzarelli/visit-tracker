@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import '../styles/Revenue.css';
 import '../styles/Articles.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Amministrazione.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { tr } from '../i18n';
@@ -68,19 +70,19 @@ export const Revenue: React.FC = () => {
   if (!user || !canAccessRevenue(user)) return null;
 
   return (
-    <div className="revenue-page">
-      <div className="revenue-header">
-        <div>
-          <h1 className="revenue-title">{tr('Fatturato')}</h1>
-          <p className="revenue-subtitle">{tr('Gestisci fatture, analizza il fatturato e ottieni analisi AI')}</p>
+    <div className="pd-page adm-rs">
+      <div className="pd-hero adm-hero">
+        <div className="pd-hero-main">
+          <h1 className="pd-title">{tr('Fatturato')}</h1>
+          <p className="pd-subtitle">{tr('Gestisci fatture, analizza il fatturato e ottieni analisi AI')}</p>
         </div>
       </div>
 
-      <div className="revenue-tabs">
+      <div className="adm-tabs">
         {(['invoices', 'statistics', 'assistant'] as Tab[]).map(tab => (
           <button
             key={tab}
-            className={`revenue-tab ${activeTab === tab ? 'active' : ''}`}
+            className={`adm-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
             {tab === 'invoices' ? tr('Fatture') : tab === 'statistics' ? tr('Statistiche') : tr('Assistente AI')}
@@ -260,10 +262,10 @@ export const InvoicesTab: React.FC = () => {
   };
 
   return (
-    <div className="revenue-tab-content">
+    <div className="revenue-tab-content adm-own">
       {/* Upload Section */}
-      <div className="revenue-card">
-        <h3 className="card-section-title">{tr('Carica Fattura')}</h3>
+      <div className="pd-panel" style={{ ['--pd-accent' as any]: 'var(--pantone-spice-route)' }}>
+        <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Carica Fattura')}</h2></div>
         <div className="upload-controls">
           <div className="upload-selectors">
             <select value={uploadCompanyId} onChange={e => setUploadCompanyId(e.target.value)}>
@@ -329,14 +331,14 @@ export const InvoicesTab: React.FC = () => {
       </div>
 
       {focusInvoice && (
-        <div className="revenue-card" style={{ borderColor: 'var(--color-info)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <h3 className="card-section-title" style={{ margin: 0 }}>
-              {tr('Fattura')} {focusInvoice.invoice_number || tr('N/D')} · {focusInvoice.company?.name || ''} · {focusInvoice.client?.name || ''} · {formatDate(focusInvoice.invoice_date)}
-            </h3>
+        <div className="pd-panel adm-focus" style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
+          <div className="pd-panel-head">
+            <h2 className="adm-head-title">
+              <i className="adm-dot" />{tr('Fattura')} {focusInvoice.invoice_number || tr('N/D')} · {focusInvoice.company?.name || ''} · {focusInvoice.client?.name || ''} · {formatDate(focusInvoice.invoice_date)}
+            </h2>
             <div style={{ display: 'flex', gap: 6 }}>
-              {focusInvoice.original_filename && <button className="suggestion-btn" onClick={() => handleDownload(focusInvoice.id)}>{tr('Scarica PDF')}</button>}
-              <button className="suggestion-btn" onClick={closeFocus}>{tr('Chiudi')}</button>
+              {focusInvoice.original_filename && <button className="pd-btn pd-btn-sm" onClick={() => handleDownload(focusInvoice.id)}>{tr('Scarica PDF')}</button>}
+              <button className="pd-btn pd-btn-sm" onClick={closeFocus}>{tr('Chiudi')}</button>
             </div>
           </div>
           <InvoiceDetail invoice={focusInvoice} clients={clients} onUpdate={async () => { await loadFocus(); await loadData(); }} />
@@ -344,7 +346,7 @@ export const InvoicesTab: React.FC = () => {
       )}
 
       {/* Filters */}
-      <div className="revenue-filters">
+      <div className="adm-filterbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
           <option value="">{tr('Tutte le Aziende')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -360,32 +362,36 @@ export const InvoicesTab: React.FC = () => {
           <option value="error">{tr('Errore')}</option>
           <option value="pending">{tr('In attesa')}</option>
         </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+        <label>
           <input type="checkbox" checked={filterToVerify} onChange={e => setFilterToVerify(e.target.checked)} style={{ width: 'auto' }} />
           {tr('Solo prezzi da verificare')}
         </label>
       </div>
 
       {/* Invoice List */}
-      <div className="revenue-card">
-        <div className="invoice-count">{tr(invoices.length === 1 ? '{n} fattura' : '{n} fatture', { n: invoices.length })}</div>
+      <div className="pd-panel" style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
+        <div className="pd-panel-head">
+          <h2 className="adm-head-title"><i className="adm-dot" />{tr('Fatture')}</h2>
+          <span className="adm-count">{tr(invoices.length === 1 ? '{n} fattura' : '{n} fatture', { n: invoices.length })}</span>
+        </div>
 
         {loading && invoices.length === 0 ? (
-          <div className="revenue-empty">{tr('Caricamento fatture...')}</div>
+          <div className="adm-empty">{tr('Caricamento fatture...')}</div>
         ) : invoices.length === 0 ? (
-          <div className="revenue-empty">
-            <p>{tr('Nessuna fattura trovata')}</p>
+          <div className="adm-empty">
+            <p style={{ margin: 0 }}>{tr('Nessuna fattura trovata')}</p>
             <p className="empty-hint">{tr('Carica una fattura PDF per iniziare')}</p>
           </div>
         ) : (
-          <table className="revenue-table">
+          <div className="adm-tablewrap">
+          <table className="revenue-table adm-rows">
             <thead>
               <tr>
                 <th>{tr('FATTURA')}</th>
                 <th>{tr('AZIENDA')}</th>
                 <th>{tr('CLIENTE')}</th>
                 <th>{tr('DATA')}</th>
-                <th>{tr('TOTALE')}</th>
+                <th className="num">{tr('TOTALE')}</th>
                 <th>{tr('STATO')}</th>
                 <th>{tr('AZIONI')}</th>
               </tr>
@@ -407,10 +413,11 @@ export const InvoicesTab: React.FC = () => {
                           ? <span className="client-to-confirm">{tr('Da confermare')}</span>
                           : '–')}
                       </td>
-                      <td>{formatDate(inv.invoice_date)}</td>
-                      <td className="invoice-amount">{formatCurrency(inv.total_amount)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{formatDate(inv.invoice_date)}</td>
+                      <td className="invoice-amount num">{formatCurrency(inv.total_amount)}</td>
                       <td><span className={`invoice-status ${sc.cls}`}>{sc.label}</span></td>
-                      <td className="invoice-actions" onClick={e => e.stopPropagation()}>
+                      <td onClick={e => e.stopPropagation()}>
+                        <div className="invoice-actions adm-icons">
                         {inv.original_filename && (
                         <button className="btn-icon" title={tr('Scarica PDF')} onClick={() => handleDownload(inv.id)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -424,10 +431,11 @@ export const InvoicesTab: React.FC = () => {
                         <button className="btn-icon btn-icon-danger" title={tr('Elimina')} onClick={() => handleDelete(inv.id)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         </button>
+                        </div>
                       </td>
                     </tr>
                     {isExpanded && expandedInvoice && (
-                      <tr className="invoice-detail-row">
+                      <tr className="invoice-detail-row adm-detail-row">
                         <td colSpan={7}>
                           <InvoiceDetail invoice={expandedInvoice} clients={clients} onUpdate={async () => {
                             const res = await apiService.getInvoice(expandedId!);
@@ -442,6 +450,7 @@ export const InvoicesTab: React.FC = () => {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>
@@ -828,7 +837,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
       ) : (
         <div>
           <p className="no-items">{tr('Nessuna riga estratta.')}</p>
-          <button className="admin-btn admin-btn-primary" onClick={() => setAddingRow(true)} style={{marginTop:'0.5rem'}}>{tr('+ Aggiungi Riga')}</button>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => setAddingRow(true)} style={{marginTop:'0.5rem'}}>{tr('+ Aggiungi Riga')}</button>
         </div>
       )}
     </div>
@@ -905,13 +914,19 @@ export const StatisticsTab: React.FC = () => {
   const formatNum = (n: number) =>
     itNumberFormat({ maximumFractionDigits: 2 }).format(Number(n) || 0);
 
-  if (loading) return <div className="revenue-tab-content"><div className="revenue-empty">{tr('Caricamento statistiche...')}</div></div>;
-  if (!stats) return <div className="revenue-tab-content"><div className="revenue-empty">{tr('Nessun dato disponibile')}</div></div>;
+  if (loading) return <div className="revenue-tab-content adm-own"><div className="adm-empty">{tr('Caricamento statistiche...')}</div></div>;
+  if (!stats) return <div className="revenue-tab-content adm-own"><div className="adm-empty">{tr('Nessun dato disponibile')}</div></div>;
+
+  const maxOf = (rows: any[]) => Math.max(1, ...rows.map(r => Number(r.total) || 0));
+  const bar = (value: number, max: number) => (
+    <span className="adm-bar"><i style={{ width: `${Math.max(2, Math.round(((Number(value) || 0) / max) * 100))}%` }} /></span>
+  );
+  const accent = (c: string) => ({ ['--pd-accent' as any]: c } as React.CSSProperties);
 
   return (
-    <div className="revenue-tab-content">
+    <div className="revenue-tab-content adm-own">
       {/* Filters */}
-      <div className="revenue-filters" style={{ flexWrap: 'wrap' }}>
+      <div className="adm-filterbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
           <option value="">{tr('Tutte le Aziende')}</option>
           <option value="gruppo_abk" style={{ fontWeight: 700 }}>── {tr('Gruppo ABK')} ──</option>
@@ -926,155 +941,165 @@ export const StatisticsTab: React.FC = () => {
       </div>
 
       {/* Summary KPI */}
-      <div className="stats-kpi-row">
-        <div className="stats-kpi-card">
-          <div className="stats-kpi-value">{formatCurrency(stats.grand_total)}</div>
-          <div className="stats-kpi-label">{tr('FATTURATO TOTALE')}</div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent('var(--pantone-tibetan-red)')}>
+          <span>{tr('FATTURATO TOTALE')}</span>
+          <strong>{formatCurrency(stats.grand_total)}</strong>
         </div>
-        <div className="stats-kpi-card">
-          <div className="stats-kpi-value">{fmtNum(stats.invoice_count)}</div>
-          <div className="stats-kpi-label">{tr('FATTURE')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-palm)')}>
+          <span>{tr('FATTURE')}</span>
+          <strong>{fmtNum(stats.invoice_count)}</strong>
         </div>
-        <div className="stats-kpi-card">
-          <div className="stats-kpi-value">
-            {formatNum(stats.unit_totals?.find((u: any) => u.unit === 'm2')?.total_quantity || 0)} m²
-          </div>
-          <div className="stats-kpi-label">{tr('TOTALE M²')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-sudan-brown)')}>
+          <span>{tr('TOTALE M²')}</span>
+          <strong>{formatNum(stats.unit_totals?.find((u: any) => u.unit === 'm2')?.total_quantity || 0)} m²</strong>
         </div>
-        <div className="stats-kpi-card">
-          <div className="stats-kpi-value">
-            {stats.invoice_count > 0 ? formatCurrency(stats.grand_total / stats.invoice_count) : '–'}
-          </div>
-          <div className="stats-kpi-label">{tr('MEDIA FATTURA')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-aqua-splash)')}>
+          <span>{tr('MEDIA FATTURA')}</span>
+          <strong>{stats.invoice_count > 0 ? formatCurrency(stats.grand_total / stats.invoice_count) : '–'}</strong>
         </div>
       </div>
 
+      <div className="adm-sum-grid">
       {/* Revenue by Company */}
       {stats.revenue_by_company?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Fatturato per Azienda')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('AZIENDA')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.revenue_by_company.map((r: any) => (
-                <tr key={r.company_id}>
-                  <td><strong>{r.company_name}</strong></td>
-                  <td>{fmtNum(r.count)}</td>
-                  <td className="num">{formatCurrency(r.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-tibetan-red)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Fatturato per Azienda')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('AZIENDA')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.revenue_by_company.map((r: any) => (
+                  <tr key={r.company_id}>
+                    <td><strong>{r.company_name}</strong>{bar(r.total, maxOf(stats.revenue_by_company))}</td>
+                    <td className="num">{fmtNum(r.count)}</td>
+                    <td className="num">{formatCurrency(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Revenue by Country */}
       {stats.revenue_by_country?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Fatturato per Nazione')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('NAZIONE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.revenue_by_country.map((r: any) => (
-                <tr key={r.country}>
-                  <td><strong>{r.country}</strong></td>
-                  <td>{fmtNum(r.count)}</td>
-                  <td className="num">{formatCurrency(r.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-spice-route)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Fatturato per Nazione')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('NAZIONE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.revenue_by_country.map((r: any) => (
+                  <tr key={r.country}>
+                    <td><strong>{r.country}</strong>{bar(r.total, maxOf(stats.revenue_by_country))}</td>
+                    <td className="num">{fmtNum(r.count)}</td>
+                    <td className="num">{formatCurrency(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Revenue by Client */}
       {stats.revenue_by_client?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Fatturato per Cliente')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('CLIENTE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.revenue_by_client.map((r: any) => (
-                <tr key={r.client_id}>
-                  <td><strong>{r.client_name}</strong></td>
-                  <td>{fmtNum(r.count)}</td>
-                  <td className="num">{formatCurrency(r.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-sudan-brown)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Fatturato per Cliente')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('CLIENTE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.revenue_by_client.map((r: any) => (
+                  <tr key={r.client_id}>
+                    <td><strong>{r.client_name}</strong>{bar(r.total, maxOf(stats.revenue_by_client))}</td>
+                    <td className="num">{fmtNum(r.count)}</td>
+                    <td className="num">{formatCurrency(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Revenue by Month */}
       {stats.revenue_by_month?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Fatturato per Mese')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('MESE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.revenue_by_month.map((r: any) => (
-                <tr key={r.month}>
-                  <td>{r.month}</td>
-                  <td>{fmtNum(r.count)}</td>
-                  <td className="num">{formatCurrency(r.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-aqua-splash)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Fatturato per Mese')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('MESE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.revenue_by_month.map((r: any) => (
+                  <tr key={r.month}>
+                    <td>{r.month}{bar(r.total, maxOf(stats.revenue_by_month))}</td>
+                    <td className="num">{fmtNum(r.count)}</td>
+                    <td className="num">{formatCurrency(r.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
+      </div>
 
       {/* Top Articles */}
       {stats.top_articles?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Articoli Principali')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('ARTICOLO')}</th><th>{tr('DESCRIZIONE')}</th><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ')}</th><th className="num">{tr('PREZZO MEDIO')}</th><th className="num">{tr('FATTURATO')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.top_articles.map((a: any, idx: number) => (
-                <tr key={idx}>
-                  <td className="article-code">{a.article_code}</td>
-                  <td>{a.description}</td>
-                  <td>{a.unit}</td>
-                  <td className="num">{formatNum(a.total_quantity)}</td>
-                  <td className="num">{formatCurrency(a.avg_price)}</td>
-                  <td className="num">{formatCurrency(a.total_revenue)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-tigers-eye)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Articoli Principali')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('ARTICOLO')}</th><th>{tr('DESCRIZIONE')}</th><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ')}</th><th className="num">{tr('PREZZO MEDIO')}</th><th className="num">{tr('FATTURATO')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.top_articles.map((a: any, idx: number) => (
+                  <tr key={idx}>
+                    <td className="article-code">{a.article_code}</td>
+                    <td>{a.description}</td>
+                    <td>{a.unit}</td>
+                    <td className="num">{formatNum(a.total_quantity)}</td>
+                    <td className="num">{formatCurrency(a.avg_price)}</td>
+                    <td className="num">{formatCurrency(a.total_revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Unit Totals */}
       {stats.unit_totals?.length > 0 && (
-        <div className="revenue-card">
-          <h3 className="card-section-title">{tr('Totali per Unità')}</h3>
-          <table className="revenue-table stats-table">
-            <thead>
-              <tr><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ TOTALE')}</th><th className="num">{tr('FATTURATO TOTALE')}</th></tr>
-            </thead>
-            <tbody>
-              {stats.unit_totals.map((u: any) => (
-                <tr key={u.unit}>
-                  <td>{u.unit}</td>
-                  <td className="num">{formatNum(u.total_quantity)}</td>
-                  <td className="num">{formatCurrency(u.total_revenue)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-palm)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Totali per Unità')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="revenue-table stats-table adm-rows">
+              <thead>
+                <tr><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ TOTALE')}</th><th className="num">{tr('FATTURATO TOTALE')}</th></tr>
+              </thead>
+              <tbody>
+                {stats.unit_totals.map((u: any) => (
+                  <tr key={u.unit}>
+                    <td>{u.unit}</td>
+                    <td className="num">{formatNum(u.total_quantity)}</td>
+                    <td className="num">{formatCurrency(u.total_revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
@@ -1116,7 +1141,7 @@ export const AssistantTab: React.FC = () => {
   };
 
   return (
-    <div className="revenue-tab-content assistant-tab">
+    <div className="revenue-tab-content assistant-tab adm-own">
       <div className="assistant-messages">
         {messages.length === 0 && (
           <div className="assistant-welcome">

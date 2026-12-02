@@ -47,7 +47,7 @@
 }
 
 .cv-btn-new:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 /* Alerts */
@@ -113,7 +113,7 @@
 }
 
 .cv-kpi.kpi-total {
-  border-left-color: #3C6B94;
+  border-left-color: #6F303A;
 }
 
 .cv-kpi-icon {
@@ -128,7 +128,7 @@
 }
 
 .cv-kpi-icon.orange  { background: rgba(164, 111, 55, 0.1); color: #A46F37; }
-.cv-kpi-icon.blue    { background: rgba(60, 107, 148, 0.1); color: #3C6B94; }
+.cv-kpi-icon.blue    { background: rgba(111, 48, 58, 0.1); color: #6F303A; }
 .cv-kpi-icon.green   { background: rgba(122, 126, 58, 0.1); color: #7A7E3A; }
 .cv-kpi-icon.gray    { background: rgba(138, 127, 114, 0.1); color: #8B7D6E; }
 
@@ -186,13 +186,13 @@
 .cv-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .cv-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 .cv-reset-btn {
@@ -343,12 +343,12 @@
 
 .cv-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(60, 107, 148, 0.2);
+  border-color: rgba(111, 48, 58, 0.2);
 }
 
 .cv-action-btn.primary:hover {
-  background: rgba(60, 107, 148, 0.04);
-  border-color: rgba(60, 107, 148, 0.3);
+  background: rgba(111, 48, 58, 0.04);
+  border-color: rgba(111, 48, 58, 0.3);
 }
 
 .cv-action-btn.danger {
@@ -466,7 +466,7 @@
 .cv-form-card .form-group textarea:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .cv-form-card .form-group textarea {
@@ -500,7 +500,7 @@
 }
 
 .cv-form-actions .btn-primary:hover {
-  background: #2F5878;
+  background: #5A2630;
 }
 
 .cv-form-actions .btn-primary:disabled {
@@ -561,7 +561,7 @@
 
 .cv-participant-checkbox:hover {
   border-color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 .cv-participant-checkbox input[type="checkbox"] {
@@ -596,7 +596,7 @@
 .cv-report-textarea:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 /* ---- Attachments Section ---- */
@@ -632,7 +632,7 @@
 
 .cv-attachment-dropzone.drag-over {
   border-color: var(--color-info);
-  background: #e5f0ff;
+  background: #f5eaec;
 }
 
 .cv-attachment-list {
@@ -768,8 +768,8 @@
 }
 
 .cv-tasks-section .task-status-pill.status-in_progress {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: #f5eaec;
+  color: #6f303a;
 }
 
 .cv-tasks-section .task-status-pill.status-resolved {

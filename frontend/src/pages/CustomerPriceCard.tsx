@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge, sourceLabel } from './customerPriceShared';
+import '../styles/ProjectDetail.css';
 import '../styles/CustomerPrices.css';
 import { tr } from '../i18n';
 import { PriceTypeBadge, PriceTypeSelect, offerItemPriceType } from '../utils/priceTypes';
@@ -276,8 +277,8 @@ export const CustomerPriceCard: React.FC = () => {
     load();
   };
 
-  if (error) return <div className="cp-page"><button className="cp-back" onClick={() => navigate('/prezzi-clienti')}>‹ {tr('Prezzi clienti')}</button><div className="cp-alert">{error}</div></div>;
-  if (!card) return <div className="cp-page"><div className="cp-empty">{tr('Caricamento…')}</div></div>;
+  if (error) return <div className="cp-page pd-page"><button className="pd-back" onClick={() => navigate('/prezzi-clienti')}>‹ {tr('Prezzi clienti')}</button><div className="cp-alert">{error}</div></div>;
+  if (!card) return <div className="cp-page pd-page"><div className="cp-empty">{tr('Caricamento…')}</div></div>;
 
   const canEdit = card.can_edit;
   const tabs: { key: Tab; label: string; n: number | null }[] = [
@@ -292,30 +293,35 @@ export const CustomerPriceCard: React.FC = () => {
   ];
 
   return (
-    <div className="cp-page">
-      <button className="cp-back" onClick={() => navigate(-1)}>‹ {tr('Indietro')}</button>
-      <header className="cp-card-head">
+    <div className="cp-page pd-page">
+      <button className="pd-back" onClick={() => navigate(-1)}>‹ {tr('Indietro')}</button>
+      <header className="pd-hero cp-card-head">
         <div className="cp-client-top">
           <span className="cp-avatar cp-avatar-lg">{card.client.name.slice(0, 2).toUpperCase()}</span>
-          <div className="cp-client-name">
-            <h1 className="cp-title">{card.client.name}</h1>
-            <span>{[card.client.city, card.client.country].filter(Boolean).join(', ')} · <button className="cp-linkbtn" onClick={() => navigate(`/clients/${card.client.id}`)}>{tr('scheda cliente')}</button></span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Prezzi clienti')}</span>
+              {(card.client.city || card.client.country) && <span className="pd-chip">{[card.client.city, card.client.country].filter(Boolean).join(', ')}</span>}
+              {pendingCount > 0 && <span className="pd-status pause"><i />{tr('{n} prezzi da confermare', { n: pendingCount })}</span>}
+            </div>
+            <h1 className="pd-title">{card.client.name}</h1>
+            <p className="pd-subtitle"><button className="cp-linkbtn" onClick={() => navigate(`/clients/${card.client.id}`)}>{tr('scheda cliente')} ›</button></p>
           </div>
         </div>
         {canEdit && (
           <div className="cp-head-actions">
-            <button className="cp-btn" onClick={() => setImporting(true)}>{tr('Carica Excel')}</button>
-            <button className="cp-btn cp-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' || tab === 'cited' ? tab : 'purchase', unit: 'm2' })}>+ {tr('Aggiungi riga')}</button>
+            <button className="pd-btn" onClick={() => setImporting(true)}>{tr('Carica Excel')}</button>
+            <button className="pd-btn pd-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' || tab === 'cited' ? tab : 'purchase', unit: 'm2' })}>+ {tr('Aggiungi riga')}</button>
           </div>
         )}
       </header>
 
-      <div className="cp-stats">
-        <div className="cp-stat"><span>{tr('Articoli acquistati')}</span><strong>{fmtNum(byKind.purchase.length)}</strong></div>
-        <div className="cp-stat"><span>{tr('Ultima spedizione')}</span><strong>{fmtDate(kpi.lastDate)}</strong></div>
-        <div className="cp-stat"><span>{kpi.thisYear ? tr('Quantità {year}', { year: kpi.thisYear }) : tr('Quantità')}</span><strong>{kpi.thisYear ? `${fmtNum(kpi.qtyYear)} m²` : '—'}</strong></div>
-        <div className="cp-stat"><span>{tr('Ultima visita')}</span><strong>{fmtDate(kpi.lastTrip)}</strong></div>
-        <div className="cp-stat"><span>{tr('Ultima offerta')}</span><strong>{fmtDate(kpi.lastOffer)}</strong></div>
+      <div className="cp-stats pd-kpis">
+        <div className="cp-stat pd-kpi" style={{ '--pd-accent': 'var(--pantone-tibetan-red)' } as React.CSSProperties}><span>{tr('Articoli acquistati')}</span><strong>{fmtNum(byKind.purchase.length)}</strong></div>
+        <div className="cp-stat pd-kpi" style={{ '--pd-accent': 'var(--pantone-spice-route)' } as React.CSSProperties}><span>{tr('Ultima spedizione')}</span><strong>{fmtDate(kpi.lastDate)}</strong></div>
+        <div className="cp-stat pd-kpi" style={{ '--pd-accent': 'var(--pantone-sudan-brown)' } as React.CSSProperties}><span>{kpi.thisYear ? tr('Quantità {year}', { year: kpi.thisYear }) : tr('Quantità')}</span><strong>{kpi.thisYear ? `${fmtNum(kpi.qtyYear)} m²` : '—'}</strong></div>
+        <div className="cp-stat pd-kpi" style={{ '--pd-accent': 'var(--pantone-aqua-splash)' } as React.CSSProperties}><span>{tr('Ultima visita')}</span><strong>{fmtDate(kpi.lastTrip)}</strong></div>
+        <div className="cp-stat pd-kpi" style={{ '--pd-accent': 'var(--pantone-palm)' } as React.CSSProperties}><span>{tr('Ultima offerta')}</span><strong>{fmtDate(kpi.lastOffer)}</strong></div>
       </div>
 
       {message && <div className="cp-ok">{message}</div>}

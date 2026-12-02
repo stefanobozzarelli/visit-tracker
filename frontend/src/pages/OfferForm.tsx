@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Offer, Client, Company, Visit, Project } from '../types';
+import '../styles/ProjectDetail.css';
 import '../styles/OfferForm.css';
+import '../styles/restyle/FormPages.css';
 import { ArticlePicker } from '../components/ArticlePicker';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
@@ -19,6 +21,10 @@ const emptyItem = (): DraftItem => ({
   unita_misura: '', prezzo_unitario: '', quantita: '1', tipo_offerta: 'retail',
 });
 const isFilled = (i: DraftItem) => !!(i.article || i.articolo.trim() || i.serie.trim() || Number(i.prezzo_unitario));
+
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
 export const OfferForm: React.FC = () => {
   const navigate = useNavigate();
@@ -248,21 +254,24 @@ export const OfferForm: React.FC = () => {
   };
 
   return (
-    <div className="ofrf-page">
-      <div className="ofrf-header">
-        <h1>{isEditMode ? tr('Modifica offerta') : tr('Nuova offerta')}</h1>
-        <button className="ofrf-back" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {tr('Indietro')}
-        </button>
-      </div>
+    <div className="pd-page fp-page ofrf-page">
+      <button className="pd-back" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')}>← {tr('Indietro')}</button>
 
-      {error && <div className="ofrf-alert ofrf-alert-error">{error}</div>}
-      {success && <div className="ofrf-alert ofrf-alert-success">{success}</div>}
+      <header className="pd-hero fp-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips"><span className="pd-chip pd-chip-soft">{tr('Offerta')}</span></div>
+          <h1 className="pd-title">{isEditMode ? tr('Modifica offerta') : tr('Nuova offerta')}</h1>
+          <p className="pd-subtitle">{isEditMode ? tr('Aggiorna i dati dell\'offerta') : tr('Cliente, fornitore, collegamenti e articoli dell\'offerta')}</p>
+        </div>
+      </header>
 
+      {error && <div className="fp-alert fp-alert-error">{error}</div>}
+      {success && <div className="fp-alert fp-alert-success">{success}</div>}
+
+      <div className="fp-stack">
       {/* Form card */}
-      <div className="ofrf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli offerta')}</h2>
+      <section className="pd-card" style={accent(P)}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli offerta')}</h3>
 
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
@@ -309,7 +318,7 @@ export const OfferForm: React.FC = () => {
           </div>
         </div>
 
-        <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>{tr('Collegamenti')}</h3>
+        <h4 className="fp-subtitle">{tr('Collegamenti')}</h4>
 
         <div className="ofrf-form-group">
           <label>{tr('Progetto (facoltativo)')}</label>
@@ -361,23 +370,22 @@ export const OfferForm: React.FC = () => {
           <label>{tr('Note')}</label>
           <textarea name="notes" value={formData.notes} onChange={handleChange} placeholder={tr('Note aggiuntive...')} disabled={isLoading} rows={3} />
         </div>
-      </div>
+      </section>
 
       {!isEditMode && (
-        <div className="ofrf-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>{tr('Articoli')}</h2>
-            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-tertiary)' }}>
+        <section className="pd-card" style={accent(SPICE)}>
+          <div className="fp-card-head-row">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>■</span>{tr('Articoli')}</h3>
+            <span className="fp-hint">
               {formData.company_id ? tr('Cerca nel listino del fornitore scelto, oppure scrivi l\'articolo a mano.') : tr('Scegli il fornitore per cercare nel suo listino; puoi anche scrivere l\'articolo a mano.')}
             </span>
           </div>
           {items.map((i, n) => (
-            <div key={i.key} style={{ borderTop: n ? '1px solid var(--color-border)' : 'none', paddingTop: n ? '1rem' : 0, marginTop: n ? '0.25rem' : 0 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <strong style={{ fontSize: '0.85rem' }}>{tr('Riga {n}', { n: n + 1 })}</strong>
+            <div key={i.key} className="fp-item-row">
+              <div className="fp-item-row-head">
+                <strong>{tr('Riga {n}', { n: n + 1 })}</strong>
                 {items.length > 1 && (
-                  <button type="button" onClick={() => setItems(list => list.filter(x => x.key !== i.key))} disabled={isLoading}
-                    style={{ background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '0.8rem' }}>{tr('Togli riga')}</button>
+                  <button type="button" className="fp-link-btn" onClick={() => setItems(list => list.filter(x => x.key !== i.key))} disabled={isLoading}>{tr('Togli riga')}</button>
                 )}
               </div>
               <ArticlePicker companyId={formData.company_id || null} selected={i.article} onPick={a => pickArticle(i.key, a)} disabled={isLoading} />
@@ -396,29 +404,29 @@ export const OfferForm: React.FC = () => {
               <div className="ofrf-form-grid">
                 <div className="ofrf-form-group"><label>{tr('Prezzo unitario')}</label><input type="number" step="0.01" value={i.prezzo_unitario} onChange={e => setItem(i.key, { prezzo_unitario: e.target.value })} disabled={isLoading} /></div>
                 <div className="ofrf-form-group"><label>{tr('Quantità')} {i.unita_misura ? `(${i.unita_misura})` : ''}</label><input type="number" value={i.quantita} onChange={e => setItem(i.key, { quantita: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>{tr('Totale')}</label>
-                  <input type="text" readOnly disabled value={fmtNum((Number(i.prezzo_unitario) || 0) * (Number(i.quantita) || 0), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    style={{ background: 'var(--color-bg-secondary)', fontWeight: 600 }} />
+                <div className="ofrf-form-group fp-total"><label>{tr('Totale')}</label>
+                  <input type="text" readOnly disabled value={fmtNum((Number(i.prezzo_unitario) || 0) * (Number(i.quantita) || 0), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
                 </div>
               </div>
             </div>
           ))}
-          <button type="button" className="ofrf-btn-cancel" onClick={() => setItems(list => [...list, emptyItem()])} disabled={isLoading} style={{ marginTop: '0.25rem' }}>
+          <button type="button" className="pd-btn pd-btn-sm" onClick={() => setItems(list => [...list, emptyItem()])} disabled={isLoading}>
             {tr('+ Aggiungi articolo')}
           </button>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: '0.5rem' }}>
+          <p className="fp-hint" style={{ marginTop: '0.6rem' }}>
             {tr('Le righe vuote non vengono salvate. Promozioni, consegna e note della riga si aggiungono dall\'offerta dopo il salvataggio.')}
-          </div>
-        </div>
+          </p>
+        </section>
       )}
+      </div>
 
       {/* Actions */}
-      <div className="ofrf-form-actions">
-        <button className="ofrf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna offerta') : tr('Crea offerta')}
-        </button>
-        <button className="ofrf-btn-cancel" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')} disabled={isLoading}>
+      <div className="fp-actions">
+        <button className="pd-btn" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')} disabled={isLoading}>
           {tr('Annulla')}
+        </button>
+        <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={isLoading}>
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna offerta') : tr('Crea offerta')}
         </button>
       </div>
     </div>

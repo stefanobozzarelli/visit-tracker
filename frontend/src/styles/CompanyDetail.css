@@ -32,3 +32,10 @@
   .sd-bar-track { height: 80px; }
   .sd-bar-label { font-size: 0.55rem; }
 }
+
+/* ===== Supplier detail in the Project-detail (pd-*) look ===== */
+.pd-page .pd-kpis.cpd-kpis-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pd-page .sd-kpis > div { background: var(--color-bg-tertiary); border-radius: 10px; }
+.pd-page .sd-bar { background: linear-gradient(180deg, var(--pantone-spice-route, #AF6047), var(--pantone-tibetan-red, #6F303A)); }
+.pd-page .sd-bar-track { background: rgba(147, 125, 100, 0.1); }
+@media (max-width: 900px) { .pd-page .pd-kpis.cpd-kpis-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -67,7 +67,7 @@
 .sidebar-logo-icon {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, #3C6B94 0%, #4F8FA8 100%);
+  background: linear-gradient(135deg, #6F303A 0%, #4F8FA8 100%);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -183,7 +183,7 @@
   /* Aqua Splash come evidenziazione della voce selezionata */
   box-shadow: inset 3px 0 0 #5FAFB5;
   background: var(--pantone-aqua-splash, #94CCCF);
-  color: #1E3F57;
+  color: #4E2028;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -260,7 +260,7 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: #3C6B94;
+  background: #6F303A;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -58,6 +58,9 @@ export const en: Dict = {
   "Salvataggio...": "Saving...",
   "Aggiorna reclamo": "Update Claim",
   "Crea reclamo": "Create Claim",
+  "Reclamo": "Claim",
+  "Cliente, fornitore e dettagli del reclamo": "Client, supplier and claim details",
+  "Dati del reclamo": "Claim details",
 };
 
 export const zh: Dict = {
@@ -118,4 +121,7 @@ export const zh: Dict = {
   "Salvataggio...": "保存中...",
   "Aggiorna reclamo": "更新投诉",
   "Crea reclamo": "创建投诉",
+  "Reclamo": "投诉",
+  "Cliente, fornitore e dettagli del reclamo": "客户、供应商及投诉详情",
+  "Dati del reclamo": "投诉信息",
 };

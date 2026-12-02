@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Claim, ClaimMovement, Client, Company, User, TodoItem } from '../types';
 import '../styles/Claims.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/FormChrome.css';
+import '../styles/restyle/ClaimForm.css';
 import { tr } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -11,7 +14,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
   todo:        { label: 'Da fare',       dot: '#A46F37' },
-  in_progress: { label: 'In corso', dot: '#3C6B94' },
+  in_progress: { label: 'In corso', dot: '#6F303A' },
   waiting:     { label: 'In attesa',     dot: '#6e6e73' },
   completed:   { label: 'Completata',   dot: '#5F6330' },
 };
@@ -324,28 +327,47 @@ export const ClaimForm: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="claim-form-page"><div className="claims-loading">{tr('Caricamento...')}</div></div>;
+    return <div className="claim-form-page pd-page fc-page"><div className="fc-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
-    <div className="claim-form-page">
+    <div className="claim-form-page pd-page fc-page">
+      <button type="button" className="pd-back" onClick={() => navigate(searchParams.get('returnTo') || '/claims')}>
+        &larr; {tr('Torna ai reclami')}
+      </button>
+
       {/* Header */}
-      <div className="claim-form-header">
-        <h1>{isEdit ? tr('Modifica reclamo') : tr('Nuovo reclamo')}</h1>
-        <button className="claim-form-back" onClick={() => navigate(searchParams.get('returnTo') || '/claims')}>
-          &larr; {tr('Torna ai reclami')}
-        </button>
-      </div>
+      <header className="pd-hero fc-hero">
+        <div className="fc-hero-main">
+          <span className="fc-hero-icon" aria-hidden>!</span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Reclamo')}</span>
+              {isEdit && (
+                <span className={`pd-status ${status === 'resolved' ? 'ok' : status === 'closed' ? 'done' : status === 'in_progress' ? 'pause' : 'stop'}`}>
+                  <i />{status === 'resolved' ? tr('Risolto') : status === 'closed' ? tr('Chiuso') : status === 'in_progress' ? tr('In corso') : tr('Aperto')}
+                </span>
+              )}
+            </div>
+            <h1 className="pd-title">{isEdit ? tr('Modifica reclamo') : tr('Nuovo reclamo')}</h1>
+            <p className="pd-subtitle">
+              {[clients.find(c => c.id === clientId)?.name, companies.find(c => c.id === companyId)?.name].filter(Boolean).join(' · ') || tr('Cliente, fornitore e dettagli del reclamo')}
+            </p>
+          </div>
+        </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="claims-alert claims-alert-error">{error}</div>}
-      {success && <div className="claims-alert claims-alert-success">{success}</div>}
+      {error && <div className="fc-alert fc-alert-error">{error}</div>}
+      {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
       {/* Form */}
-      <div className="claim-form-card">
         <form onSubmit={handleSubmit}>
-          <div className="claim-form-row">
-            <div className="form-group">
+          <div className="fc-stack">
+          <section className="pd-card fc-red">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dati del reclamo')}</h3>
+          <div className="fc-grid">
+            <div className="fc-field">
               <label>{tr('Cliente')} *</label>
               <select value={clientId} onChange={e => setClientId(e.target.value)} required>
                 <option value="">{tr('Seleziona un cliente')}</option>
@@ -354,7 +376,7 @@ export const ClaimForm: React.FC = () => {
                 ))}
               </select>
             </div>
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Fornitore')} *</label>
               <select value={companyId} onChange={e => setCompanyId(e.target.value)} required>
                 <option value="">{tr('Seleziona un fornitore')}</option>
@@ -363,10 +385,7 @@ export const ClaimForm: React.FC = () => {
                 ))}
               </select>
             </div>
-          </div>
-
-          <div className="claim-form-row">
-            <div className="form-group">
+            <div className="fc-field">
               <label>{tr('Data')} *</label>
               <input
                 type="date"
@@ -376,7 +395,7 @@ export const ClaimForm: React.FC = () => {
               />
             </div>
             {isEdit && (
-              <div className="form-group">
+              <div className="fc-field">
                 <label>{tr('Stato')}</label>
                 <select value={status} onChange={e => setStatus(e.target.value)}>
                   <option value="open">{tr('Aperto')}</option>
@@ -387,24 +406,28 @@ export const ClaimForm: React.FC = () => {
               </div>
             )}
           </div>
+          </section>
 
-          <div className="form-group">
-            <label>{tr('Commenti')}</label>
+          <section className="pd-card fc-tiger">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Commenti')}</h3>
+          <div className="fc-field">
             <textarea
+              aria-label={tr('Commenti')}
               value={comments}
               onChange={e => setComments(e.target.value)}
               rows={4}
               placeholder={tr('Descrivi i dettagli del reclamo...')}
             />
           </div>
+          </section>
 
           {/* ---- Movements Section (edit mode only) ---- */}
           {isEdit && id && (
-            <div className="claim-movements-section">
-              <h3>{tr('Movimenti')}</h3>
+            <section className="claim-movements-section pd-card fc-spice">
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>↻</span>{tr('Movimenti')} <span className="fc-count">({movements.length})</span></h3>
 
               {movements.length === 0 && (
-                <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
+                <p className="fc-empty" style={{ marginBottom: '0.75rem' }}>
                   {tr('Nessun movimento.')}
                 </p>
               )}
@@ -445,7 +468,7 @@ export const ClaimForm: React.FC = () => {
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button
-                            type="button" className="claim-movement-delete" style={{ color: 'var(--color-info)' }}
+                            type="button" className="claim-movement-delete claim-movement-edit"
                             onClick={() => { setEditingMovementId(mov.id); setEditMovDate(mov.date?.substring(0, 10) || ''); setEditMovAction(mov.action || ''); }}
                           >{tr('Modifica')}</button>
                           <button type="button" className="claim-movement-delete" onClick={() => handleDeleteMovement(mov.id)}>{tr('Elimina')}</button>
@@ -539,17 +562,17 @@ export const ClaimForm: React.FC = () => {
                   ))}
                 </div>
               </div>
-            </div>
+            </section>
           )}
 
           {/* ---- Tasks Section ---- */}
-          <div className="claim-tasks-section">
-            <h3>{tr('Attività')}</h3>
+          <section className="claim-tasks-section pd-card fc-sudan">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✓</span>{tr('Attività')}</h3>
 
             {/* Existing tasks linked to this claim */}
             {isEdit && existingTasks.length > 0 && (
-              <div className="claim-existing-tasks">
-                <table className="claim-existing-tasks-table">
+              <div className="claim-existing-tasks clf-table-wrap">
+                <table className="claim-existing-tasks-table clf-mini-table">
                   <thead>
                     <tr>
                       <th>{tr('Attività')}</th>
@@ -563,7 +586,7 @@ export const ClaimForm: React.FC = () => {
                       const normStatus = t.status === 'done' ? 'completed' : t.status;
                       const statusConf: Record<string, { bg: string; color: string; label: string; dot: string }> = {
                         todo:        { bg: 'rgba(164,111,55,0.08)', color: '#87592A', label: 'To Do', dot: '#A46F37' },
-                        in_progress: { bg: 'rgba(60,107,148,0.08)',  color: '#3C6B94', label: 'In Progress', dot: '#3C6B94' },
+                        in_progress: { bg: 'rgba(111, 48, 58,0.08)',  color: '#6F303A', label: 'In Progress', dot: '#6F303A' },
                         waiting:     { bg: 'rgba(168,162,158,0.08)',color: '#6e6e73', label: 'Waiting', dot: '#6e6e73' },
                         completed:   { bg: 'rgba(122,126,58,0.08)', color: '#5F6330', label: 'Completed', dot: '#5F6330' },
                       };
@@ -571,7 +594,8 @@ export const ClaimForm: React.FC = () => {
                       return (
                         <tr key={t.id}>
                           <td
-                            style={{ cursor: 'pointer', color: 'var(--color-info)' }}
+                            className="clf-mini-link"
+                            style={{ cursor: 'pointer' }}
                             onClick={() => navigate(`/tasks?highlight=${t.id}`)}
                           >
                             {t.title}
@@ -601,30 +625,30 @@ export const ClaimForm: React.FC = () => {
             {isEdit && id && (
               <button
                 type="button"
-                className="claim-add-task-btn"
+                className="fc-btn-ghost"
                 onClick={() => navigate(`/todos/new?clientId=${clientId}&companyId=${companyId}&claimId=${id}`)}
               >
                 + {tr('Crea attività')}
               </button>
             )}
             {!isEdit && (
-              <p className="claim-tasks-hint" style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
+              <p className="claim-tasks-hint fc-empty">
                 {tr('Salva prima il reclamo, poi potrai creare attività.')}
               </p>
             )}
+          </section>
           </div>
 
           {/* Form actions */}
-          <div className="claim-form-actions">
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna reclamo') : tr('Crea reclamo')}
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => navigate('/claims')}>
+          <div className="fc-actions">
+            <button type="button" className="pd-btn" onClick={() => navigate('/claims')}>
               {tr('Annulla')}
+            </button>
+            <button type="submit" className="pd-btn pd-btn-primary" disabled={submitting}>
+              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna reclamo') : tr('Crea reclamo')}
             </button>
           </div>
         </form>
-      </div>
     </div>
   );
 };

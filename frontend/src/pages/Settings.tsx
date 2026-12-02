@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { apiService } from '../services/api';
+import '../styles/ProjectDetail.css';
 import '../styles/Settings.css';
 import { useT, tr } from '../i18n';
 
@@ -70,10 +71,25 @@ export const Settings: React.FC = () => {
     if (user && !isAdminLevel) setActiveTab(prev => (prev === 'todoist' ? 'todoist' : 'outlook'));
   }, [user, isAdminLevel]);
 
+  const hero = (
+    <header className="pd-hero settings-hero">
+      <div className="pd-hero-main">
+        <div className="pd-hero-chips">
+          <span className="pd-chip pd-chip-code">{isAdminLevel ? tr('Amministrazione') : tr('Account personale')}</span>
+          {user?.email && <span className="pd-chip pd-chip-soft">{user.email}</span>}
+        </div>
+        <h1 className="pd-title">{t('page.settings')}</h1>
+        <p className="pd-subtitle">
+          {isAdminLevel ? tr('Utenti, fornitori, paesi e integrazioni') : tr('Collega i tuoi account Outlook e Todoist')}
+        </p>
+      </div>
+    </header>
+  );
+
   if (!isOnline) {
     return (
-      <div className="settings-page">
-        <h1>{t('page.settings')}</h1>
+      <div className="pd-page settings-page">
+        {hero}
         <p className="settings-offline-msg">
           {tr('Le impostazioni non sono disponibili offline. Connettiti a internet.')}
         </p>
@@ -82,10 +98,10 @@ export const Settings: React.FC = () => {
   }
 
   return (
-    <div className="settings-page">
-      <h1>{t('page.settings')}</h1>
+    <div className="pd-page settings-page">
+      {hero}
 
-      <div className="settings-tabs">
+      <div className="settings-tabs" role="tablist">
         {isAdminLevel && (
           <>
             <button
@@ -265,8 +281,8 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
       {success && <div className="alert alert-success">{success}</div>}
 
       <div className="settings-split">
-        <div className="settings-form-panel">
-          <h3>{editingUserId ? tr('Modifica utente') : tr('Crea nuovo utente')}</h3>
+        <section className="pd-card settings-form-panel" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>{editingUserId ? '✎' : '+'}</span>{editingUserId ? tr('Modifica utente') : tr('Crea nuovo utente')}</h3>
           <form onSubmit={editingUserId ? handleUpdate : handleCreate}>
             {editingUserId ? (
               <>
@@ -301,8 +317,8 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
               </>
             )}
             <div className="settings-form-actions">
-              <button type="submit" className="btn btn-primary">{editingUserId ? tr('Salva modifiche') : tr('Crea utente')}</button>
-              {editingUserId && <button type="button" className="btn btn-secondary" onClick={resetForm}>{tr('Annulla')}</button>}
+              {editingUserId && <button type="button" className="pd-btn" onClick={resetForm}>{tr('Annulla')}</button>}
+              <button type="submit" className="pd-btn pd-btn-primary">{editingUserId ? tr('Salva modifiche') : tr('Crea utente')}</button>
             </div>
           </form>
 
@@ -326,22 +342,25 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
               </button>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="settings-table-panel">
+        <section className="pd-panel settings-table-panel" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
+          <div className="pd-panel-head">
+            <h2>{tr('Utenti')}<span className="pd-panel-extra">{filteredUsers.length}</span></h2>
+          </div>
           <div className="settings-table-controls">
             <input type="text" placeholder={tr('Cerca per email o nome...')} value={searchText} onChange={e => setSearchText(e.target.value)} className="settings-search" />
-            {editingUserId && <button className="btn btn-primary btn-small" onClick={resetForm}>+ {tr('Nuovo utente')}</button>}
+            {editingUserId && <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={resetForm}>+ {tr('Nuovo utente')}</button>}
           </div>
 
           {loading ? <p className="settings-loading">{tr('Caricamento utenti...')}</p> : filteredUsers.length === 0 ? <p className="settings-empty">{tr('Nessun utente trovato')}</p> : (
+            <div className="settings-table-scroll">
             <table className="settings-table">
-              <thead><tr><th>{tr('Email')}</th><th>{tr('Nome')}</th><th>{tr('Ruolo')}</th>{isMasterAdmin && <th>{tr('Fatturato')}</th>}<th>{tr('Azioni')}</th></tr></thead>
+              <thead><tr><th>{tr('Nome')} / {tr('Email')}</th><th>{tr('Ruolo')}</th>{isMasterAdmin && <th>{tr('Fatturato')}</th>}<th>{tr('Azioni')}</th></tr></thead>
               <tbody>
                 {filteredUsers.map(u => (
                   <tr key={u.id}>
-                    <td>{u.email}</td>
-                    <td>{u.name}</td>
+                    <td className="settings-user-cell"><strong>{u.name}</strong><small>{u.email}</small></td>
                     <td><span className={`role-badge role-${u.role}`}>{u.role === 'master_admin' ? tr('Master Admin') : u.role}</span></td>
                     {isMasterAdmin && (
                       <td>
@@ -368,8 +387,9 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
-        </div>
+        </section>
       </div>
 
       {deleteConfirm && (
@@ -378,8 +398,8 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
             <h2>{tr('Conferma eliminazione')}</h2>
             <p>{tr('Vuoi davvero eliminare')} <strong>{deleteConfirm.email}</strong>? {tr('Verranno eliminati anche tutti i dati collegati.')}</p>
             <div className="modal-actions">
+              <button className="pd-btn" onClick={() => setDeleteConfirm(null)}>{tr('Annulla')}</button>
               <button className="btn btn-danger" onClick={handleDelete}>{tr('Elimina utente')}</button>
-              <button className="btn btn-secondary" onClick={() => setDeleteConfirm(null)}>{tr('Annulla')}</button>
             </div>
           </div>
         </div>
@@ -456,6 +476,10 @@ const CompanyAccessTab: React.FC = () => {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
+      <section className="pd-panel settings-access-panel" style={{ '--pd-accent': '#A46F37' } as React.CSSProperties}>
+      <div className="pd-panel-head">
+        <h2>{tr('Fornitori')}</h2>
+      </div>
       <div className="ca-header">
         <div className="form-group">
           <label>{tr('Seleziona utente')}</label>
@@ -494,16 +518,17 @@ const CompanyAccessTab: React.FC = () => {
               );
             })}
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-              {saving ? tr('Salvataggio...') : tr('Salva accesso fornitori')}
-            </button>
-            <span style={{ marginLeft: '0.75rem', fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
+          <div className="settings-save-bar">
+            <span className="settings-save-count">
               {userCompanyIds.length === 1 ? tr('1 fornitore selezionato') : tr('{n} fornitori selezionati', { n: userCompanyIds.length })}
             </span>
+            <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={saving}>
+              {saving ? tr('Salvataggio...') : tr('Salva accesso fornitori')}
+            </button>
           </div>
         </>
       )}
+      </section>
     </>
   );
 };
@@ -595,6 +620,10 @@ const ClientPermissionsTab: React.FC = () => {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
+      <section className="pd-panel settings-access-panel" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>
+      <div className="pd-panel-head">
+        <h2>{tr('Paesi e accessi')}</h2>
+      </div>
       <div className="cp-header">
         <div className="form-group">
           <label>{tr('Seleziona utente')}</label>
@@ -633,13 +662,13 @@ const ClientPermissionsTab: React.FC = () => {
             })}
           </div>
 
-          <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-              {saving ? tr('Salvataggio...') : tr('Salva accesso paesi')}
-            </button>
-            <span style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
+          <div className="settings-save-bar">
+            <span className="settings-save-count">
               {userCountries.length === 1 ? tr('1 paese selezionato') : tr('{n} paesi selezionati', { n: userCountries.length })}
             </span>
+            <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={saving}>
+              {saving ? tr('Salvataggio...') : tr('Salva accesso paesi')}
+            </button>
           </div>
 
           {visibleClients.length > 0 && (
@@ -655,7 +684,7 @@ const ClientPermissionsTab: React.FC = () => {
                   <span key={c.id} style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                     padding: '0.25rem 0.375rem 0.25rem 0.625rem', borderRadius: '9999px', fontSize: '0.75rem',
-                    background: 'rgba(60, 107, 148, 0.08)', color: '#3C6B94', border: '1px solid rgba(60, 107, 148, 0.15)',
+                    background: 'rgba(111, 48, 58, 0.08)', color: '#6F303A', border: '1px solid rgba(111, 48, 58, 0.15)',
                   }}>
                     {c.name} ({c.country})
                     <button
@@ -742,6 +771,7 @@ const ClientPermissionsTab: React.FC = () => {
           )}
         </>
       )}
+      </section>
     </>
   );
 };
@@ -815,39 +845,39 @@ const OutlookTab: React.FC = () => {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
-      <div style={{ maxWidth: 640 }}>
-        <h3 style={{ marginTop: 0 }}>{tr('Integrazione Outlook')}</h3>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+      <section className="pd-card settings-integration" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>O</span>{tr('Integrazione Outlook')}</h3>
+        <p className="settings-integration-text">
           {tr('Collega il tuo account Microsoft per creare automaticamente')} <strong>{tr('bozze in Outlook')}</strong> {tr('con il PDF del report già allegato. La bozza non viene inviata: la apri, controlli il destinatario e invii tu.')}
         </p>
 
         {status && !status.configured && (
-          <div className="alert alert-error" style={{ marginTop: '1rem' }}>
+          <div className="alert alert-error settings-integration-alert">
             {tr("L'integrazione Microsoft non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.")}
           </div>
         )}
 
-        <div style={{ marginTop: '1.5rem', padding: '1.25rem', border: '1px solid var(--color-border, #e0e0e0)', borderRadius: 8, background: 'var(--color-surface, #fff)' }}>
+        <div className="settings-integration-box">
           {status?.connected ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+            <div className="settings-integration-row">
               <div>
-                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ {tr('Collegato')}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || tr('Account Microsoft')}</div>
+                <div className="pd-status ok"><i />{tr('Collegato')}</div>
+                <div className="settings-integration-email">{status.email || tr('Account Microsoft')}</div>
               </div>
               <button className="btn btn-danger-outline" onClick={handleDisconnect} disabled={working}>
                 {working ? tr('Attendere...') : tr('Scollega')}
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>{tr('Nessun account collegato.')}</div>
-              <button className="btn btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
+            <div className="settings-integration-row">
+              <div className="settings-integration-none"><span className="pd-status"><i />{tr('Nessun account collegato.')}</span></div>
+              <button className="pd-btn pd-btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
                 {working ? tr('Reindirizzamento...') : tr('Collega Outlook')}
               </button>
             </div>
           )}
         </div>
-      </div>
+      </section>
     </>
   );
 };
@@ -934,12 +964,12 @@ const TodoistTab: React.FC = () => {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
-      <div style={{ maxWidth: 640 }}>
-        <h3 style={{ marginTop: 0 }}>{tr('Integrazione Todoist')}</h3>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+      <section className="pd-card settings-integration" style={{ '--pd-accent': '#B0AF6A' } as React.CSSProperties}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>T</span>{tr('Integrazione Todoist')}</h3>
+        <p className="settings-integration-text">
           {tr('Collega il tuo account Todoist per avere i')} <strong>{tr('task assegnati a te')}</strong> {tr('anche su Todoist, in progetti "Visit Tracker". La sincronizzazione è nei due sensi: se completi, modifichi o crei un task in quei progetti su Todoist, Visit Tracker si aggiorna.')}
         </p>
-        <ul style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem', lineHeight: 1.5, paddingLeft: '1.2rem' }}>
+        <ul className="settings-integration-list">
           <li>{tr('Priorità bassa / media / alta → P3 / P2 / P1')}</li>
           <li>{tr('"In corso" → etichetta')} <code>in-corso</code></li>
           <li>{tr('Cliente, azienda e link alla scheda vengono aggiunti alla descrizione')}</li>
@@ -947,24 +977,24 @@ const TodoistTab: React.FC = () => {
         </ul>
 
         {status && !status.configured && (
-          <div className="alert alert-error" style={{ marginTop: '1rem' }}>
+          <div className="alert alert-error settings-integration-alert">
             {tr("L'integrazione Todoist non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.")}
           </div>
         )}
 
-        <div style={{ marginTop: '1.5rem', padding: '1.25rem', border: '1px solid var(--color-border, #e0e0e0)', borderRadius: 8, background: 'var(--color-surface, #fff)' }}>
+        <div className="settings-integration-box">
           {status?.connected ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+            <div className="settings-integration-row">
               <div>
-                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ {tr('Collegato')}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || tr('Account Todoist')}</div>
+                <div className="pd-status ok"><i />{tr('Collegato')}</div>
+                <div className="settings-integration-email">{status.email || tr('Account Todoist')}</div>
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <button className="btn btn-secondary" onClick={handleSync} disabled={working}>
+              <div className="settings-integration-actions">
+                <button className="pd-btn pd-btn-sm" onClick={handleSync} disabled={working}>
                   {tr('Sincronizza ora')}
                 </button>
                 <button
-                  className="btn btn-secondary"
+                  className="pd-btn pd-btn-sm"
                   onClick={handleConnect}
                   disabled={working}
                   title={tr("Rinnova l'autorizzazione senza perdere i collegamenti dei task")}
@@ -977,15 +1007,15 @@ const TodoistTab: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>{tr('Nessun account collegato.')}</div>
-              <button className="btn btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
+            <div className="settings-integration-row">
+              <div className="settings-integration-none"><span className="pd-status"><i />{tr('Nessun account collegato.')}</span></div>
+              <button className="pd-btn pd-btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
                 {working ? tr('Reindirizzamento...') : tr('Collega Todoist')}
               </button>
             </div>
           )}
         </div>
-      </div>
+      </section>
     </>
   );
 };

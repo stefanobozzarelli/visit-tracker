@@ -78,6 +78,7 @@ export const en: Dict = {
   'Trasferta': 'Business trip',
   'Altro': 'Other',
   'In servizio': 'On duty',
+  "Responsabile ferie": "Leave manager",
 };
 
 export const zh: Dict = {
@@ -158,4 +159,5 @@ export const zh: Dict = {
   'Trasferta': '出差',
   'Altro': '其他',
   'In servizio': '在岗',
+  "Responsabile ferie": "休假负责人",
 };

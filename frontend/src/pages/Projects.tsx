@@ -277,27 +277,28 @@ export const Projects: React.FC = () => {
       {/* Header */}
       <div className="projects-header">
         <div>
+          <span className="projects-header-chip">{t('page.projects')}</span>
           <h1>{t('page.projects')}</h1>
           <p>{tr('Gestisci e segui le registrazioni dei progetti')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div className="projects-header-actions">
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            className="projects-hbtn"
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            className="projects-hbtn"
           >
             Excel
           </button>
           <button
             onClick={() => setDuplicateMode(m => !m)}
-            style={{ padding: '0.5rem 0.75rem', background: duplicateMode ? '#7c3aed' : '#6b7280', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            className={'projects-hbtn' + (duplicateMode ? ' active' : '')}
           >
             {duplicateMode ? '✕ ' + tr('Duplicati') : '⚡ ' + tr('Duplicati')}
           </button>

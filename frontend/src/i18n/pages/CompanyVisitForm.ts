@@ -55,6 +55,10 @@ export const en: Dict = {
   "In corso": "In progress",
   "In attesa": "Waiting",
   "Completata": "Completed",
+  "Incontro fornitore": "Supplier meeting",
+  "Fornitore, oggetto, partecipanti e report": "Supplier, subject, participants and report",
+  "Dati dell'incontro": "Meeting details",
+  "Testo del report": "Report text",
 };
 
 export const zh: Dict = {
@@ -112,4 +116,8 @@ export const zh: Dict = {
   "In corso": "进行中",
   "In attesa": "等待中",
   "Completata": "已完成",
+  "Incontro fornitore": "供应商会面",
+  "Fornitore, oggetto, partecipanti e report": "供应商、主题、参与者及报告",
+  "Dati dell'incontro": "会面信息",
+  "Testo del report": "报告内容",
 };

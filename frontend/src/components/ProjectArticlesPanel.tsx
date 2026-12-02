@@ -13,7 +13,7 @@ const fmtPrice = (v: any) => (v === null || v === undefined ? '—' : fmtEur(v, 
 const th: React.CSSProperties = { textAlign: 'left', padding: '0.45rem 0.6rem', borderBottom: '1px solid var(--color-border, #e0e0e0)', fontSize: '0.8rem', color: 'var(--color-text-secondary, #666)', fontWeight: 600, whiteSpace: 'nowrap' };
 const td: React.CSSProperties = { padding: '0.45rem 0.6rem', borderBottom: '1px solid var(--color-border, #eee)', fontSize: '0.85rem', verticalAlign: 'top' };
 const num: React.CSSProperties = { ...td, textAlign: 'right', whiteSpace: 'nowrap' };
-const link: React.CSSProperties = { background: 'none', border: 'none', padding: 0, color: 'var(--color-primary, #007bff)', cursor: 'pointer', font: 'inherit', textAlign: 'left' };
+const link: React.CSSProperties = { background: 'none', border: 'none', padding: 0, color: 'var(--color-primary, #6f303a)', cursor: 'pointer', font: 'inherit', textAlign: 'left' };
 
 export const ProjectArticlesPanel: React.FC<{ projectId: string }> = ({ projectId }) => {
   const navigate = useNavigate();

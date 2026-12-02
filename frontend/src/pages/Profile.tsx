@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { useT, LANGUAGES, Lang } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/Profile.css';
 
 export const Profile: React.FC = () => {
@@ -86,15 +87,30 @@ export const Profile: React.FC = () => {
     }
   };
 
-  return (
-    <div className="profile-page">
-      <h1>{t('profile.title')}</h1>
-      <p className="profile-subtitle">{t('profile.subtitle')}</p>
+  const initials = (user?.name || user?.email || '?')
+    .split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('');
+  const roleLabel = user?.role === 'master_admin' ? 'Master Admin' : (user?.role || '');
 
-      <div className="profile-grid">
+  return (
+    <div className="pd-page profile-page">
+      <header className="pd-hero profile-hero">
+        <div className="profile-hero-id">
+          <div className="profile-avatar" aria-hidden>{initials}</div>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{t('profile.title')}</span>
+              {roleLabel && <span className="pd-chip pd-chip-soft">{roleLabel}</span>}
+            </div>
+            <h1 className="pd-title">{user?.name || t('profile.title')}</h1>
+            <p className="pd-subtitle">{user?.email ? `${user.email} · ` : ''}{t('profile.subtitle')}</p>
+          </div>
+        </div>
+      </header>
+
+      <div className="pd-grid profile-grid">
         {/* Profile Info */}
-        <div className="profile-card">
-          <h3>{t('profile.info')}</h3>
+        <section className="pd-card profile-section" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{t('profile.info')}</h3>
           {profileError && <div className="profile-alert error">{profileError}</div>}
           {profileSuccess && <div className="profile-alert success">{profileSuccess}</div>}
 
@@ -117,29 +133,17 @@ export const Profile: React.FC = () => {
                 placeholder={t('profile.name-placeholder')}
               />
             </div>
-            <button type="submit" className="profile-btn primary" disabled={profileLoading}>
-              {profileLoading ? t('common.saving') : t('common.save')}
-            </button>
+            <div className="profile-actions">
+              <button type="submit" className="pd-btn pd-btn-primary" disabled={profileLoading}>
+                {profileLoading ? t('common.saving') : t('common.save')}
+              </button>
+            </div>
           </form>
-        </div>
-
-        {/* Language: saved on the user, so it follows them on every device */}
-        <div className="profile-card">
-          <h3>{t('profile.language')}</h3>
-          {langMsg === 'ok' && <div className="profile-alert success">{t('profile.language-saved')}</div>}
-          {langMsg === 'error' && <div className="profile-alert error">{t('profile.update-error')}</div>}
-          <div className="profile-form-group">
-            <label>{t('profile.language')}</label>
-            <select value={lang} onChange={e => changeLanguage(e.target.value as Lang)}>
-              {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
-            </select>
-            <span className="profile-hint">{t('profile.language-hint')}</span>
-          </div>
-        </div>
+        </section>
 
         {/* Change Password */}
-        <div className="profile-card">
-          <h3>{t('profile.password')}</h3>
+        <section className="pd-card profile-section" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{t('profile.password')}</h3>
           {passwordError && <div className="profile-alert error">{passwordError}</div>}
           {passwordSuccess && <div className="profile-alert success">{passwordSuccess}</div>}
 
@@ -171,11 +175,27 @@ export const Profile: React.FC = () => {
                 placeholder={t('profile.confirm-password-placeholder')}
               />
             </div>
-            <button type="submit" className="profile-btn primary" disabled={passwordLoading}>
-              {passwordLoading ? t('profile.changing') : t('profile.password')}
-            </button>
+            <div className="profile-actions">
+              <button type="submit" className="pd-btn pd-btn-primary" disabled={passwordLoading}>
+                {passwordLoading ? t('profile.changing') : t('profile.password')}
+              </button>
+            </div>
           </form>
-        </div>
+        </section>
+
+        {/* Language: saved on the user, so it follows them on every device */}
+        <section className="pd-card pd-card-wide profile-section" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◎</span>{t('profile.language')}</h3>
+          {langMsg === 'ok' && <div className="profile-alert success">{t('profile.language-saved')}</div>}
+          {langMsg === 'error' && <div className="profile-alert error">{t('profile.update-error')}</div>}
+          <div className="profile-form-group profile-lang">
+            <label>{t('profile.language')}</label>
+            <select value={lang} onChange={e => changeLanguage(e.target.value as Lang)}>
+              {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+            <span className="profile-hint">{t('profile.language-hint')}</span>
+          </div>
+        </section>
       </div>
     </div>
   );

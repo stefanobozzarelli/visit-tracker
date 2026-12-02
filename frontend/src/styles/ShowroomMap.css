@@ -31,7 +31,7 @@
 
 .sr-map-btn {
   padding: 0.5rem 1.125rem;
-  background: var(--color-info);
+  background: var(--pantone-tibetan-red, #6F303A);
   color: #fff;
   border: none;
   border-radius: var(--radius-md);
@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 
-.sr-map-btn:hover { background: #2F5878; }
+.sr-map-btn:hover { background: #5A2630; }
 
 .sr-map-toolbar {
   display: flex;
@@ -72,14 +72,14 @@
 
 .sr-map-filter:focus {
   outline: none;
-  border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
+  border-color: var(--pantone-tibetan-red, #6F303A);
+  box-shadow: 0 0 0 2px rgba(111, 48, 58, 0.08);
 }
 
 .sr-map-filter.active {
-  border-color: var(--color-info);
-  color: var(--color-info);
-  background: rgba(60, 107, 148, 0.04);
+  border-color: var(--pantone-tibetan-red, #6F303A);
+  color: var(--pantone-tibetan-red, #6F303A);
+  background: rgba(111, 48, 58, 0.04);
 }
 
 .sr-map-filter-clear {
@@ -155,7 +155,7 @@
 }
 
 .sr-map-legend-item.active {
-  background: rgba(60, 107, 148, 0.08);
+  background: rgba(111, 48, 58, 0.08);
   font-weight: var(--font-weight-medium);
 }
 
@@ -206,7 +206,7 @@
   display: block;
   width: 100%;
   padding: 0.375rem;
-  background: var(--color-info);
+  background: var(--pantone-tibetan-red, #6F303A);
   color: white;
   border: none;
   border-radius: var(--radius-sm);
@@ -217,7 +217,7 @@
   text-align: center;
 }
 
-.sr-map-popup-link:hover { background: #2F5878; }
+.sr-map-popup-link:hover { background: #5A2630; }
 
 /* Marker fix */
 .sr-map-marker { background: none !important; border: none !important; }
@@ -237,3 +237,40 @@
   .sr-map-filter { max-width: none; }
   .sr-map-legend { bottom: 8px; right: 8px; max-width: 140px; }
 }
+
+/* ===================== Progetti look (Pantone 2027) ===================== */
+.sr-map-page {
+  --pd-primary: var(--pantone-tibetan-red, #6F303A);
+  --pd-primary-hover: #5A2630;
+  min-height: 560px;
+}
+.sr-map-page .sr-map-header { align-items: center; margin-bottom: 1rem; flex-shrink: 0; }
+.sr-map-page .sr-map-header h1 { font-size: 2rem; font-weight: 700; }
+.sr-map-page .pd-subtitle { font-size: 0.9rem; }
+.sr-map-page .pd-btn:disabled { opacity: 0.55; cursor: progress; }
+.sr-map-page .pd-btn:not(.pd-btn-primary):hover { border-color: var(--pantone-temple-gray, #C7C4C1); background: #FCFAF8; }
+.sr-map-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; flex-shrink: 0; }
+.sr-map-toolbar { border-radius: 14px; padding: 0.85rem 1rem; flex-shrink: 0; }
+.sr-map-filter { border-radius: 10px; padding: 0.55rem 0.8rem; font-size: 0.85rem; }
+.sr-map-filter:focus { box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); }
+.sr-map-filter-clear { border-radius: 10px; padding: 0.5rem 0.8rem; font-weight: 600; }
+.sr-map-lang { margin-left: auto; font-weight: 600; min-width: 90px; }
+.sr-map-container { border-radius: 14px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--pantone-aqua-splash, #94CCCF); }
+.sr-map-container .leaflet-container { border-radius: 0 12px 12px 0; }
+.sr-map-legend { border-radius: 12px; border-top: 4px solid var(--pantone-tibetan-red, #6F303A); }
+.sr-map-legend-item.active { color: var(--pantone-tibetan-red, #6F303A); }
+.sr-map-popup-link { border-radius: 8px; padding: 0.45rem; font-weight: 600; }
+
+@media (max-width: 768px) {
+  .sr-map-page { height: auto; }
+  .sr-map-page .sr-map-header { flex-direction: column; align-items: stretch; }
+  .sr-map-actions { justify-content: flex-start; }
+  .sr-map-lang { margin-left: 0; }
+  .sr-map-filter { font-size: 16px; }
+  .sr-map-container { height: 62vh; flex: none; }
+}
+@media (max-width: 560px) {
+  .sr-map-page .sr-map-header h1 { font-size: 1.5rem; }
+}
+.sr-map-page .sr-map-header { padding: 1.2rem 1.6rem; }
+.sr-map-container .leaflet-control-attribution a { color: #8E4A36; }

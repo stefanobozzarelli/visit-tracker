@@ -5,11 +5,13 @@ import { apiService } from '../services/api';
 import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
 import { CompanyExclusives } from '../components/CompanyExclusives';
 import { LifecycleBadge } from '../utils/articleLifecycle';
-import { canViewRevenue } from './ClientSection';
+import { canViewRevenue, SECTION_ACCENT } from './ClientSection';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/ClientDetail.css';
 import '../styles/Exclusives.css';
+import '../styles/restyle/ClientSection.css';
 
 /**
  * One section of the supplier card ("Clienti", "Listino", "Documenti",
@@ -38,12 +40,12 @@ const listOf = (r: any) => (Array.isArray(r?.data) ? r.data : []);
 const norm = (s: any) => String(s || '').toLowerCase();
 
 const Row: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; onClick?: () => void }> = ({ title, sub, right, onClick }) => (
-  <div className="cd-list-item" onClick={onClick} style={onClick ? undefined : { cursor: 'default' }}>
-    <div className="cd-list-main">
-      <div className="cd-list-title">{title}</div>
-      {sub && <div className="cd-list-sub">{sub}</div>}
+  <div className={`pd-row cs-row${onClick ? '' : ' pd-row-static'}`} onClick={onClick}>
+    <div className="cs-row-main">
+      <strong>{title}</strong>
+      {sub && <small>{sub}</small>}
     </div>
-    {right}
+    {right && <span className="pd-row-amount">{right}</span>}
   </div>
 );
 
@@ -114,12 +116,12 @@ export const CompanySection: React.FC = () => {
     } catch (e: any) { setError(e?.response?.data?.error || e.message); }
   };
 
-  if (!meta) return <div className="cd-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
+  if (!meta) return <div className="pd-page cs-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
 
   const renderList = () => {
     if (section === 'condizioni') {
       return <>
-        <div className="cd-card"><GeneralConditionsPanel companyIds={[id!]} editable title={tr('Condizioni generali')} /></div>
+        <section className="pd-panel cs-panel"><GeneralConditionsPanel companyIds={[id!]} editable title={tr('Condizioni generali')} /></section>
         <CompanyExclusives companyId={id!} />
       </>;
     }
@@ -130,13 +132,13 @@ export const CompanySection: React.FC = () => {
     switch (section) {
       case 'clienti': {
         const relation = new Map(terms.map(t => [t.client_id, t]));
-        return <div className="cd-list">{shown.map(c => {
+        return <div className="pd-list">{shown.map(c => {
           const t = relation.get(c.id);
           return (
             <Row key={c.id} onClick={() => navigate(`/clients/${c.id}`)}
               title={c.name}
               sub={[c.city, c.country, t?.territory].filter(Boolean).join(' · ') || '-'}
-              right={t?.exclusivity ? <span className={`ex-badge ${t.exclusivity}`}>{t.exclusivity === 'esclusiva' ? tr('Esclusiva') : tr('Non esclusiva')}</span> : undefined} />
+              right={<>{t?.exclusivity ? <span className={`ex-badge ${t.exclusivity}`}>{t.exclusivity === 'esclusiva' ? tr('Esclusiva') : tr('Non esclusiva')}</span> : null}<span className="pd-row-go">›</span></>} />
           );
         })}</div>;
       }
@@ -152,21 +154,21 @@ export const CompanySection: React.FC = () => {
             <h4 className="cs-subhead">
               {cid !== '-' ? <button className="cs-inline-link" onClick={() => navigate(`/clients/${cid}/quotazioni`)}>{g.name}</button> : g.name} ({g.list.length})
             </h4>
-            <div className="cd-list">{g.list.map(o => (
+            <div className="pd-list">{g.list.map(o => (
               <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
                 title={<>{fmtDate(o.offer_date)} · {OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status || tr('Bozza')}</>}
                 sub={<>{tr('{n} righe', { n: o.items?.length || 0 })}{o.project?.project_name ? ` · ${tr('Progetto {name}', { name: o.project.project_name })}` : ''}{o.valid_until ? ` · ${tr('valida fino al {date}', { date: fmtDate(o.valid_until) })}` : ''}{o.company_id !== id && o.company?.name ? ` · ${o.company.name}` : ''}</>}
-                right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
+                right={fmtMoney(o.total_amount, o.currency)} />
             ))}</div>
           </React.Fragment>
         ));
       }
       case 'listino':
-        return <div className="cd-list">{shown.map(p => (
+        return <div className="pd-list">{shown.map(p => (
           <Row key={p.id}
             title={p.name}
             sub={<>{p.company_id !== id && p.company?.name ? `${p.company.name} · ` : ''}{p.valid_from ? tr('valido dal {date}', { date: fmtDate(p.valid_from) }) : tr('caricato il {date}', { date: fmtDate(p.created_at) })} · {tr('{n} articoli', { n: fmtNum(p.article_count || 0) })}{p.original_filename ? ` · ${p.original_filename}` : ''}</>}
-            right={p.s3_key ? <button className="cd-link" onClick={() => download(p)}>{tr('Scarica')}</button> : undefined} />
+            right={p.s3_key ? <button className="pd-btn pd-btn-sm" onClick={() => download(p)}>{tr('Scarica')}</button> : undefined} />
         ))}</div>;
       case 'eliminazioni': {
         const years = new Map<string, any[]>();
@@ -177,7 +179,7 @@ export const CompanySection: React.FC = () => {
         return [...years.entries()].map(([y, list]) => (
           <React.Fragment key={y}>
             <h4 className="cs-subhead">{y} ({list.length})</h4>
-            <div className="cd-list">{list.map(a => (
+            <div className="pd-list">{list.map(a => (
               <Row key={a.id}
                 title={<>{a.code}<LifecycleBadge article={a} /></>}
                 sub={[a.description, a.replaced_by_code ? tr('sostituito da {code}', { code: a.replaced_by_code }) : '', a.on_request_note, a.company_id !== id ? a.company_name : ''].filter(Boolean).join(' · ') || '-'} />
@@ -186,12 +188,12 @@ export const CompanySection: React.FC = () => {
         ));
       }
       case 'documenti':
-        return <div className="cd-list">{shown.map(d => (
+        return <div className="pd-list">{shown.map(d => (
           <Row key={`${d.source}-${d.id}`}
             onClick={() => navigate(`${DOC_LINK[d.source] || '/visits/'}${d.parent_id}`)}
             title={d.filename}
             sub={<>{DOC_SOURCE[d.source] ? tr(DOC_SOURCE[d.source]) : d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.client_name ? ` · ${d.client_name}` : ''}{d.company_id !== id && d.company_name ? ` · ${d.company_name}` : ''} · {tr('caricato il {date}', { date: fmtDate(d.created_at) })}{d.uploaded_by ? ` ${tr('da {name}', { name: d.uploaded_by })}` : ''}</>}
-            right={<span className="cd-link">{tr('Apri ›')}</span>} />
+            right={<span className="pd-row-go">{tr('Apri ›')}</span>} />
         ))}</div>;
     }
     return null;
@@ -199,30 +201,40 @@ export const CompanySection: React.FC = () => {
 
   const searchable = section !== 'condizioni' && !(section === 'listino' && !revenue);
 
+  const accent = SECTION_ACCENT[section || ''] || '#937D64';
+  const count = section === 'condizioni' || loading || (section === 'listino' && !revenue) ? null : shown.length;
+
   return (
-    <div className="cd-page">
-      <div className="cd-header">
-        <button className="cd-back" onClick={() => navigate(`/companies/${id}`)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {company?.name || tr('Scheda azienda')}
-        </button>
-        <h1>{tr(meta.title)}</h1>
-        <div className="cd-header-meta"><span className="cd-header-country">{company?.name}{meta.sub ? ` · ${tr(meta.sub)}` : ''}</span></div>
-      </div>
+    <div className="pd-page cs-page" style={{ '--pd-accent': accent } as React.CSSProperties}>
+      <button className="pd-back" onClick={() => navigate(`/companies/${id}`)}>← {company?.name || tr('Scheda azienda')}</button>
+
+      <header className="pd-hero cs-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Scheda azienda')}</span>
+            {company?.name && <span className="pd-chip">{company.name}</span>}
+            {count != null && <span className="pd-chip pd-chip-soft">{tr('{n} elementi', { n: count })}</span>}
+          </div>
+          <h1 className="pd-title">{tr(meta.title)}</h1>
+          {meta.sub && <p className="pd-subtitle">{tr(meta.sub)}</p>}
+        </div>
+        {section === 'eliminazioni' && revenue && (
+          <div className="cdx-hero-actions">
+            <button className="pd-btn pd-btn-primary" onClick={() => navigate('/amministrazione/fatturato')}>{tr('Gestisci eliminazioni annuali')}</button>
+          </div>
+        )}
+      </header>
 
       {error && <div className="cd-alert cd-alert-error">{error}</div>}
 
       {searchable && (
-        <div className="cs-filter">
+        <div className="cs-filter cs-filterbox">
           <input className="cs-search" value={search} placeholder={section === 'eliminazioni' ? tr('Cerca codice o descrizione') : tr('Cerca')}
             onChange={e => setSearch(e.target.value)} />
-          {section === 'eliminazioni' && revenue && (
-            <button className="cs-chip" onClick={() => navigate('/amministrazione/fatturato')}>{tr('Gestisci eliminazioni annuali')}</button>
-          )}
         </div>
       )}
 
-      {section === 'condizioni' ? renderList() : <div className="cd-card">{renderList()}</div>}
+      {section === 'condizioni' ? <div className="cs-plain">{renderList()}</div> : <section className="pd-panel cs-panel">{renderList()}</section>}
     </div>
   );
 };

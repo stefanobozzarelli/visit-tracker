@@ -4,8 +4,8 @@ import { apiService } from '../services/api';
 import { openSignedLink } from '../utils/openSignedLink';
 import { config } from '../config';
 import { CompanyVisit, CompanyVisitAttachment } from '../types';
-import '../styles/CrudPages.css';
-import '../styles/VisitForms.css';
+import '../styles/ProjectDetail.css';
+import '../styles/Visits.css';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
 
@@ -16,6 +16,27 @@ const formatFileSize = (bytes: number) => {
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
 };
+
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const SUDAN = '#A46F37';  // Sudan Brown
+const TIGER = '#937D64';  // Tiger's Eye
+const PALM = '#B0AF6A';   // Palm
+const AQUA = '#94CCCF';   // Aqua Splash
+
+const Card: React.FC<{ title: string; accent?: string; icon?: string; wide?: boolean; children: React.ReactNode }> = ({ title, accent, icon, wide, children }) => (
+  <section className={`pd-card${wide ? ' pd-card-wide' : ''}`} style={accent ? ({ '--pd-accent': accent } as React.CSSProperties) : undefined}>
+    <h3 className="pd-card-title">{icon && <span className="pd-card-icon" aria-hidden>{icon}</span>}{title}</h3>
+    {children}
+  </section>
+);
+
+const Field: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+  <div className="pd-field">
+    <span className="pd-field-label">{label}</span>
+    <span className={`pd-field-value${!value || value === '-' ? ' empty' : ''}`} style={{ whiteSpace: 'pre-wrap' }}>{value || '—'}</span>
+  </div>
+);
 
 export const CompanyVisitDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -156,24 +177,27 @@ export const CompanyVisitDetail: React.FC = () => {
   const renderAttachmentSection = (title: string, type: string) => {
     const filtered = attachments.filter((a: any) => (a.attachment_type || 'post_visit') === type);
     return (
-      <div style={{ marginTop: '1.25rem', paddingTop: '1.1rem', borderTop: '1px solid var(--color-border)' }}>
-        <div className="vx-label">{title} ({filtered.length})</div>
+      <div className="vd-sub">
+        <div className="vd-sub-head"><h4 className="vd-sub-title">{title} ({filtered.length})</h4></div>
         {filtered.length > 0 && (
-          <div style={{ marginBottom: '0.75rem' }}>
+          <div className="pd-list" style={{ marginBottom: '0.75rem' }}>
             {filtered.map((att: any) => (
-              <div key={att.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', fontSize: '15px', padding: '0.5rem 0', borderBottom: '1px solid var(--color-border)' }}>
-                <span>📎</span>
-                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{att.filename}</span>
-                <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px', whiteSpace: 'nowrap' }}>{att.file_size ? formatFileSize(att.file_size) : ''}</span>
-                <button className="vx-btn vx-sm" onClick={() => handleViewAttachment(att.id)}>{tr('Apri')}</button>
-                <button className="vx-btn vx-sm vx-primary" onClick={() => handleDownloadAttachment(att.id, att.filename)}>{tr('Scarica')}</button>
-                <button className="vx-link-danger" style={{ marginLeft: 0 }} onClick={() => handleDeleteAttachment(att.id)} title={tr('Elimina')}>✕</button>
+              <div key={att.id} className="pd-row pd-row-static">
+                <div>
+                  <strong>📎 {att.filename}</strong>
+                  <small>{att.file_size ? formatFileSize(att.file_size) : ''}</small>
+                </div>
+                <div className="vd-file-actions">
+                  <button className="vd-textbtn" onClick={() => handleViewAttachment(att.id)}>{tr('Apri')}</button>
+                  <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => handleDownloadAttachment(att.id, att.filename)}>{tr('Scarica')}</button>
+                  <button className="vd-textbtn danger" onClick={() => handleDeleteAttachment(att.id)} title={tr('Elimina')}>✕</button>
+                </div>
               </div>
             ))}
           </div>
         )}
         <div
-          className={`cv-attachment-dropzone ${dragOver ? 'drag-over' : ''}`}
+          className={`vd-drop${dragOver ? ' on' : ''}`}
           onDragOver={e => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={e => { e.preventDefault(); setDragOver(false); Array.from(e.dataTransfer.files).forEach(f => handleUploadAttachment(f, type)); }}
@@ -189,13 +213,13 @@ export const CompanyVisitDetail: React.FC = () => {
   };
 
   if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
-  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div>;
+  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--pantone-spice-route)' }}>{tr('Non trovato')}</div>;
 
   const v: any = visit;
-  const statusTone: Record<string, { color: string; bg: string; label: string }> = {
-    scheduled: { color: '#87592a', bg: 'rgba(164, 111, 55, 0.14)', label: 'Programmato' },
-    completed: { color: 'var(--color-success)', bg: 'rgba(122, 126, 58, 0.13)', label: 'Completato' },
-    cancelled: { color: 'var(--color-error)', bg: 'rgba(175, 96, 71, 0.12)', label: 'Annullato' },
+  const statusTone: Record<string, { cls: string; label: string }> = {
+    scheduled: { cls: 'pause', label: 'Programmato' },
+    completed: { cls: 'ok', label: 'Completato' },
+    cancelled: { cls: 'stop', label: 'Annullato' },
   };
   const st = statusTone[visit.status] || statusTone.scheduled;
   let internalNames = '';
@@ -203,161 +227,193 @@ export const CompanyVisitDetail: React.FC = () => {
     const ids: string[] = visit.participants_user_ids ? JSON.parse(visit.participants_user_ids) : [];
     internalNames = ids.map(uid => users.find(u => u.id === uid)?.name || '').filter(Boolean).join(', ');
   } catch {}
+  const meetingLabel = visit.meeting_type === 'call' ? '📞 ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '📹 ' + tr('Videochiamata') : '🏢 ' + tr('Di persona');
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
   return (
-    <div className="vx-page vx-detail">
-      <button className="vx-back" onClick={() => navigate('/company-visits')}>{tr('← Torna agli incontri con i fornitori')}</button>
-      <div className="vx-head">
-        <div>
-          <h1>{visit.company?.name || tr('Incontro con il fornitore')}</h1>
-          <div className="vx-sub">{tr('Incontro con il fornitore')} · {formatDate(visit.date)}</div>
+    <div className="pd-page vd-page">
+      <button className="pd-back" onClick={() => navigate('/company-visits')}>{tr('← Torna agli incontri con i fornitori')}</button>
+
+      {/* Header */}
+      <header className="pd-hero">
+        <div className="pd-hero-main vd-hero-id">
+          <div className="pd-hero-avatar" aria-hidden>{(visit.company?.name || '?').charAt(0)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{formatDate(visit.date)}</span>
+              <span className={`pd-status ${st.cls}`}><i />{tr(st.label)}</span>
+              <span className="pd-chip">{meetingLabel}</span>
+              {v.zone && <span className="pd-chip pd-chip-soft">{v.zone}</span>}
+            </div>
+            <h1 className="pd-title">{visit.company?.name || tr('Incontro con il fornitore')}</h1>
+            <p className="pd-subtitle">{[tr('Incontro con il fornitore'), visit.subject].filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
-        <div className="vx-head-actions">
-          <button className="vx-btn" onClick={handleDownloadPdf} disabled={pdfLoading} title={tr('Scarica il report PDF di questa visita')}>
+        <div className="vd-actions">
+          <button className="pd-btn pd-btn-sm" onClick={handleDownloadPdf} disabled={pdfLoading} title={tr('Scarica il report PDF di questa visita')}>
             {pdfLoading ? '⏳…' : '📄 PDF'}
           </button>
-          <button className="vx-btn" onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}>{tr('+ Attività')}</button>
-          <button className="vx-btn vx-primary" onClick={() => navigate(`/company-visits/${visit.id}/edit`)}>{tr('Modifica')}</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}>{tr('+ Attività')}</button>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/company-visits/${visit.id}/edit`)}>{tr('Modifica')}</button>
+        </div>
+      </header>
+
+      {error && <div className="vd-alert err">{error}</div>}
+      {success && <div className="vd-alert ok">{success}</div>}
+
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(P)}>
+          <span>{tr('Data')}</span>
+          <strong>{formatDate(visit.date)}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(TIGER)}>
+          <span>{tr('Allegati')}</span>
+          <strong>{attachments.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(PALM)}>
+          <span>{tr('Attività')}</span>
+          <strong>{tasks.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(AQUA)}>
+          <span>{tr('Offerte')}</span>
+          <strong>{offers.length}</strong>
         </div>
       </div>
 
-      {error && <div style={{ padding: '0.75rem 1rem', background: '#fdecea', color: '#c00', borderRadius: '10px', marginBottom: '1rem', fontSize: '15px' }}>{error}</div>}
-      {success && <div style={{ padding: '0.75rem 1rem', background: '#eaf6ec', color: '#2e7d32', borderRadius: '10px', marginBottom: '1rem', fontSize: '15px' }}>{success}</div>}
-
-      <div className="vx-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <div className="vx-avatar">{(visit.company?.name || '?').charAt(0)}</div>
-            <div className="vx-value" style={{ fontWeight: 600 }}>{visit.company?.name || '-'}</div>
+      <div className="pd-grid">
+        <Card title={tr('Dettagli incontro')} accent={P} icon="◆">
+          <div className="pd-fields">
+            <Field label={tr('Fornitore')} value={visit.company?.name || ''} />
+            <Field label={tr('Data')} value={formatDate(visit.date)} />
+            <Field label={tr('Tipo di incontro')} value={meetingLabel} />
+            <Field label={tr('Zona / Area commerciale')} value={v.zone || ''} />
+            {visit.created_by_user?.name && <Field label={tr('Creato da')} value={visit.created_by_user.name} />}
           </div>
-          <span className="vx-pill" style={{ color: st.color, background: st.bg }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor' }} />
-            {tr(st.label)}
-          </span>
-        </div>
-        <div className="vx-facts">
-          <div><div className="vx-label">{tr('Data')}</div><p className="vx-value">{formatDate(visit.date)}</p></div>
-          <div><div className="vx-label">{tr('Tipo di incontro')}</div><p className="vx-value">{visit.meeting_type === 'call' ? '📞 ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '📹 ' + tr('Videochiamata') : '🏢 ' + tr('Di persona')}</p></div>
-          {v.zone && <div><div className="vx-label">{tr('Zona / Area commerciale')}</div><p className="vx-value">{v.zone}</p></div>}
-          {visit.created_by_user?.name && <div><div className="vx-label">{tr('Creato da')}</div><p className="vx-value">{visit.created_by_user.name}</p></div>}
-          {internalNames && <div><div className="vx-label">{tr('Partecipanti - Interni')}</div><p className="vx-value">{internalNames}</p></div>}
-          {visit.participants_external && <div><div className="vx-label">{tr('Partecipanti - Esterni')}</div><p className="vx-value" style={{ whiteSpace: 'pre-wrap' }}>{visit.participants_external}</p></div>}
-        </div>
+        </Card>
+
+        <Card title={tr('Partecipanti')} accent={SPICE} icon="●">
+          <div className="pd-fields">
+            <Field label={tr('Partecipanti - Interni')} value={internalNames} />
+            <Field label={tr('Partecipanti - Esterni')} value={visit.participants_external || ''} />
+          </div>
+        </Card>
+
+        {visit.preparation && (
+          <Card title={tr('Preparazione / Note pre-incontro')} accent={SUDAN} icon="✎" wide>
+            <p className="pd-note">{visit.preparation}</p>
+          </Card>
+        )}
       </div>
 
-      {visit.preparation && (
-        <div className="vx-card">
-          <div className="vx-label">{tr('Preparazione / Note pre-incontro')}</div>
-          <p className="vx-prose" style={{ color: 'var(--color-text-secondary)' }}>{visit.preparation}</p>
+      {/* Report */}
+      <section className="pd-panel" style={accent(P)}>
+        <div className="vd-report-head">
+          <div className="vd-report-id">
+            <div className="vd-avatar">{(visit.company?.name || '?').charAt(0)}</div>
+            <div style={{ minWidth: 0 }}>
+              <div className="vd-report-company">{tr('Report')} · {visit.company?.name}</div>
+              <h2 className="vd-report-title">{visit.subject || '-'}</h2>
+            </div>
+          </div>
         </div>
-      )}
+        <div className="vd-text-box">
+          {visit.report
+            ? <p className="vd-prose">{visit.report}</p>
+            : <p className="pd-empty">{tr('Nessun report ancora scritto. Clicca Modifica per aggiungerlo.')}</p>}
+        </div>
+      </section>
 
-      <div className="vx-section"><h2>{tr('Report')}</h2></div>
-      <div className="vx-card vx-report">
-        <h3 className="vx-report-title">{visit.subject || '-'}</h3>
-        <div className="vx-report-company" style={{ marginBottom: '1rem' }}>{visit.company?.name}</div>
-        {visit.report
-          ? <p className="vx-prose">{visit.report}</p>
-          : <p style={{ color: 'var(--color-text-tertiary)', fontSize: '16px', margin: 0 }}>{tr('Nessun report ancora scritto. Clicca Modifica per aggiungerlo.')}</p>}
+      {/* Attachments */}
+      <section className="pd-panel" style={accent(TIGER)}>
+        <div className="pd-panel-head"><h2>{tr('Allegati')} ({attachments.length})</h2></div>
         {renderAttachmentSection(tr('Allegati pre-incontro'), 'pre_visit')}
         {renderAttachmentSection(tr('Allegati post-incontro'), 'post_visit')}
-      </div>
+      </section>
 
       {/* Offers section */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>{tr('Offerte ({n})', { n: offers.length })}</h2>
+      <section className="pd-panel" style={accent(AQUA)}>
+        <div className="pd-panel-head">
+          <h2>{tr('Offerte ({n})', { n: offers.length })}</h2>
           <button
             onClick={() => navigate(`/offers/new?companyVisitId=${id}&companyId=${visit.company_id}`)}
-            style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
+            className="pd-btn pd-btn-primary pd-btn-sm"
           >
             {tr('+ Nuova offerta')}
           </button>
         </div>
         {offers.length > 0 ? (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="pd-list">
             {offers.map((offer: any) => (
-              <div
-                key={offer.id}
-                style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
-                onClick={() => navigate(`/offers/${offer.id}`)}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>
-                      {offer.company?.name || tr('Fornitore')} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
-                    </p>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                      {tr('Stato')}: {offer.status || 'draft'} | {tr('Articoli')}: {offer.items?.length || 0}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontWeight: 'bold', color: '#007aff' }}>
-                      {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
-                    </span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
-                  </div>
+              <button key={offer.id} className="pd-row" onClick={() => navigate(`/offers/${offer.id}`)}>
+                <div>
+                  <strong>{offer.company?.name || tr('Fornitore')} · {new Date(offer.offer_date).toLocaleDateString('it-IT')}</strong>
+                  <small>{tr('Stato')}: {offer.status || 'draft'} · {tr('Articoli')}: {offer.items?.length || 0}</small>
                 </div>
-              </div>
+                <span className="pd-row-amount">
+                  {offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
+                  <span className="pd-row-go">{tr('Apri')} →</span>
+                </span>
+              </button>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo incontro.')}</p>
+          <p className="pd-empty">{tr('Nessuna offerta collegata a questo incontro.')}</p>
         )}
-      </div>
+      </section>
 
       {/* Tasks section */}
-      <div className="vx-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Attività ({n})', { n: tasks.length })}</h2>
+      <section className="pd-panel" style={accent(PALM)}>
+        <div className="pd-panel-head">
+          <h2>{tr('Attività ({n})', { n: tasks.length })}</h2>
           <button
             onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}
-            style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info, #3C6B94)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem' }}
+            className="pd-btn pd-btn-primary pd-btn-sm"
           >
             {tr('+ Nuova attività')}
           </button>
         </div>
         {tasks.length > 0 ? (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Attività')}</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Assegnata a')}</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Scadenza')}</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Priorità')}</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Stato')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tasks.map((t: any) => {
-                const isOverdue = t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done';
-                const statusColors: Record<string, string> = { todo: '#A46F37', in_progress: '#3C6B94', done: '#7A7E3A' };
-                return (
-                  <tr key={t.id}
-                    style={{ borderBottom: '1px solid #eee', cursor: 'pointer' }}
-                    onDoubleClick={() => navigate(`/tasks?highlight=${t.id}`)}
-                    title={tr('Doppio clic per vedere nella lista attività')}
-                  >
-                    <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : 'var(--color-info, #3C6B94)', fontWeight: 500 }}>{t.title}</td>
-                    <td style={{ padding: '0.5rem 0.75rem' }}>{t.assigned_to_user?.name || '-'}</td>
-                    <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : undefined }}>{t.due_date ? formatDate(t.due_date) : '-'}</td>
-                    <td style={{ padding: '0.5rem 0.75rem', color: '#D4A017' }}>{'★'.repeat(t.priority || 1)}{'☆'.repeat(3 - (t.priority || 1))}</td>
-                    <td style={{ padding: '0.5rem 0.75rem' }}>
-                      <span style={{ padding: '0.15rem 0.5rem', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: 600, background: `${statusColors[t.status] || '#888'}20`, color: statusColors[t.status] || '#888' }}>
-                        {t.status === 'in_progress' ? tr('In corso') : t.status === 'done' ? tr('Fatta') : tr('Da fare')}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="vd-table-wrap">
+            <table className="vd-table">
+              <thead>
+                <tr>
+                  <th>{tr('Attività')}</th>
+                  <th>{tr('Assegnata a')}</th>
+                  <th>{tr('Scadenza')}</th>
+                  <th>{tr('Priorità')}</th>
+                  <th>{tr('Stato')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tasks.map((t: any) => {
+                  const isOverdue = t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done';
+                  const statusCls: Record<string, string> = { todo: 'pause', in_progress: 'stop', done: 'ok' };
+                  return (
+                    <tr key={t.id}
+                      onDoubleClick={() => navigate(`/tasks?highlight=${t.id}`)}
+                      title={tr('Doppio clic per vedere nella lista attività')}
+                    >
+                      <td className={`vd-task-title${isOverdue ? ' overdue' : ''}`}>{t.title}</td>
+                      <td>{t.assigned_to_user?.name || '-'}</td>
+                      <td className={isOverdue ? 'vd-overdue' : undefined} style={{ whiteSpace: 'nowrap' }}>{t.due_date ? formatDate(t.due_date) : '-'}</td>
+                      <td style={{ color: SUDAN, whiteSpace: 'nowrap' }}>{'★'.repeat(t.priority || 1)}{'☆'.repeat(3 - (t.priority || 1))}</td>
+                      <td>
+                        <span className={`pd-status ${statusCls[t.status] || ''}`} style={{ whiteSpace: 'nowrap' }}><i />
+                          {t.status === 'in_progress' ? tr('In corso') : t.status === 'done' ? tr('Fatta') : tr('Da fare')}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna attività collegata a questo incontro.')}</p>
+          <p className="pd-empty">{tr('Nessuna attività collegata a questo incontro.')}</p>
         )}
-      </div>
+      </section>
+
     </div>
   );
 };

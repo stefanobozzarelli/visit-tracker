@@ -1,0 +1,75 @@
+/* ============================================================================
+   Incontri clienti (/visits) — list page in the Progetti look.
+   Builds on restyle/ListRows.css (.lr-*) and ProjectDetail.css (.pd-*);
+   Visits.css is shared with the detail pages and is not touched: the overrides
+   below are scoped under .vl-page.
+   ============================================================================ */
+
+/* Alerts */
+.vl-page .visits-alert { border-radius: 12px; padding: 0.7rem 1rem; font-size: 0.875rem; }
+.vl-page .visits-alert-error { color: #8E4A36; }
+.vl-page .visits-alert-success { color: #5F6230; border-color: rgba(176, 175, 106, 0.4); }
+
+/* Filters box */
+.vl-page .visits-toolbar.lr-filters { display: block; border-radius: 14px; padding: 0.9rem 1rem; }
+.vl-page .visits-filters-row { gap: 0.6rem; }
+.vl-page .visits-search-input,
+.vl-page .visits-filter-select {
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  background: #fff;
+}
+.vl-page .visits-search-input { flex: 1 1 240px; max-width: none; }
+.vl-page .visits-filter-select { max-width: 200px; }
+.vl-page .visits-filter-select:focus,
+.vl-page .visits-search-input:focus,
+.vl-page .visits-nlp-input:focus { border-color: var(--pantone-tibetan-red); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); }
+.vl-page .visits-filter-divider { display: none; }
+.vl-page .visits-chips { width: 100%; padding-top: 0.15rem; }
+.vl-page .visits-chip { padding: 0.35rem 0.75rem; font-size: 0.78rem; border-radius: 999px; }
+.vl-page .visits-chip.active { background: var(--pantone-tibetan-red); border-color: var(--pantone-tibetan-red); color: #fff; }
+.vl-page .visits-chip.active.chip-green { background: rgba(176, 175, 106, 0.28); border-color: rgba(176, 175, 106, 0.6); color: #5F6230; }
+.vl-page .visits-chip.active.chip-orange { background: rgba(164, 111, 55, 0.18); border-color: rgba(164, 111, 55, 0.5); color: #8A5A2B; }
+.vl-page .visits-chip.active.chip-yellow { background: rgba(147, 125, 100, 0.2); border-color: rgba(147, 125, 100, 0.55); color: #6E6358; }
+.vl-page .visits-chip.active.chip-blue { background: rgba(148, 204, 207, 0.4); border-color: rgba(47, 110, 114, 0.4); color: #2F6E72; }
+.vl-page .visits-chip.active.chip-red { background: rgba(175, 96, 71, 0.14); border-color: rgba(175, 96, 71, 0.5); color: #8E4A36; }
+
+/* AI search row */
+.vl-page .visits-nlp-row { margin-top: 0.8rem; padding-top: 0.8rem; }
+.vl-page .visits-nlp-input { padding: 0.55rem 0.8rem; border-radius: 10px; font-size: 0.85rem; background: var(--color-bg-tertiary); }
+.vl-page .visits-nlp-btn {
+  padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+  background: var(--pantone-tibetan-red); border-color: var(--pantone-tibetan-red); color: #fff;
+}
+.vl-page .visits-nlp-btn:hover:not(:disabled) { background: #5A2630; border-color: #5A2630; color: #fff; }
+.vl-page .visits-nlp-clear { padding: 0.55rem 0.8rem; border-radius: 10px; background: #fff; }
+
+/* Row boxes */
+.vl-page .vl-facts { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.vl-page .lr-card.vl-menu-open { z-index: 5; }
+.vl-page .visit-visitor { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.vl-page .visit-avatar { width: 26px; height: 26px; font-size: 0.62rem; background: rgba(148, 204, 207, 0.35); border-color: transparent; color: #2F6E72; }
+.vl-page .visit-visitor-name { font-size: 0.88rem; color: var(--color-text-primary); }
+.vl-page .visit-status-pill,
+.vl-page .visit-report-pill,
+.vl-page .visit-followup-pill { font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 10px; white-space: normal; line-height: 1.35; }
+.vl-page .visit-followup-pill.followup-none { padding-left: 0; }
+.vl-page .visit-status-pill.visit-status-cancelled { background: rgba(147, 125, 100, 0.14); color: #6E6358; border-color: transparent; }
+.vl-page .visit-more-btn { width: 30px; height: 30px; border-radius: 8px; border-color: var(--color-border); background: #fff; }
+.vl-page .visit-more-menu { border-radius: 10px; }
+
+@media (max-width: 768px) {
+  .vl-page .visits-search-input { flex: 0 0 auto; }
+  .vl-page .visits-filter-select { max-width: none; }
+  .vl-page .visits-company-multiselect { width: 100%; }
+  .vl-page .visits-company-multiselect > button { width: 100%; }
+  .vl-page .visits-nlp-row { flex-direction: column; align-items: stretch; }
+  .vl-page .visits-nlp-input,
+  .vl-page .visits-nlp-btn,
+  .vl-page .visits-nlp-clear { flex: 0 0 auto; width: 100%; }
+}
+@media (max-width: 640px) {
+  .vl-page .vl-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .vl-page .vl-facts > div:first-child { grid-column: 1 / -1; }
+}
