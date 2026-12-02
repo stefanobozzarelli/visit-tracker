@@ -6,6 +6,8 @@ import { ExcelService } from '../services/ExcelService';
 import { PermissionService } from '../services/PermissionService';
 import { ProjectService } from '../services/ProjectService';
 import { authMiddleware } from '../middleware/auth';
+import { AppDataSource } from '../config/database';
+import { canAccessClient, deny } from '../utils/access';
 import multer from 'multer';
 import { v4 as uuidv4 } from 'uuid';
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
@@ -200,6 +202,14 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
 
     const oldProjectId = offer.project_id;
     const updated = await offerService.updateOffer(req.params.id, updateData);
+    // Marked as sent by hand: keep a copy of what was sent, unless one was just recorded
+    if (updateData.status === 'sent' && offer.status !== 'sent') {
+      const [last] = await AppDataSource.query(
+        `SELECT sent_at FROM offer_versions WHERE offer_id::text = $1 ORDER BY version_number DESC LIMIT 1`, [offer.id]);
+      if (!last || Date.now() - new Date(last.sent_at).getTime() > 60 * 1000) {
+        await saveVersion(offer.id, req.user, 'altro', 'Stato impostato su Inviata');
+      }
+    }
     // Recalc both the previously-linked and newly-linked project values
     if (oldProjectId) await projectService.recalcValue(oldProjectId);
     if (updated?.project_id && updated.project_id !== oldProjectId) await projectService.recalcValue(updated.project_id);
@@ -518,6 +528,85 @@ router.delete('/:id/items/:itemId/attachments/:attachmentId', authMiddleware, as
     }
     await offerService.deleteItemAttachment(req.params.attachmentId);
     res.json({ success: true, message: 'Item attachment deleted' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// ---- Sent versions -------------------------------------------------------
+const VERSION_CHANNELS = ['email', 'pdf', 'altro'];
+const dayOf = (d: any) => (d ? (d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10)) : null);
+
+/** Frozen copy of the offer as it is now: header, rows and article state. */
+function offerSnapshot(o: any) {
+  return {
+    client: o.client?.name || null, company: o.company?.name || null,
+    project: o.project ? [o.project.project_code, o.project.project_name].filter(Boolean).join(' · ') : null,
+    offer_date: dayOf(o.offer_date), valid_until: dayOf(o.valid_until), status: o.status,
+    currency: o.currency || 'EUR', notes: o.notes || null, total_amount: Number(o.total_amount) || 0,
+    items: [...(o.items || [])]
+      .sort((a: any, b: any) => String(a.created_at).localeCompare(String(b.created_at)))
+      .map((i: any) => ({
+        id: i.id, serie: i.serie, articolo: i.articolo, finitura: i.finitura, formato: i.formato,
+        spessore_mm: i.spessore_mm != null ? Number(i.spessore_mm) : null,
+        prezzo_unitario: i.prezzo_unitario != null ? Number(i.prezzo_unitario) : null,
+        unita_misura: i.unita_misura, quantita: i.quantita != null ? Number(i.quantita) : null,
+        total_amount: i.total_amount != null ? Number(i.total_amount) : null,
+        tipo_offerta: i.tipo_offerta, promozionale: !!i.promozionale, promo_name: i.promo_name || null,
+        promo_from: dayOf(i.promo_from), promo_to: dayOf(i.promo_to),
+        article_code: i.article?.code || null, lifecycle_status: i.article?.lifecycle_status || null,
+        elimination_year: i.article?.elimination_year || null,
+        consegna_prevista: dayOf(i.consegna_prevista), note: i.note || null,
+      })),
+  };
+}
+
+async function saveVersion(offerId: string, user: any, channel: string, note: string | null) {
+  const offer = await offerService.getOfferById(offerId);
+  if (!offer) throw new Error('Offer not found');
+  const [{ next }] = await AppDataSource.query(
+    `SELECT COALESCE(MAX(version_number), 0) + 1 AS next FROM offer_versions WHERE offer_id::text = $1`, [offerId]);
+  const [row] = await AppDataSource.query(
+    `INSERT INTO offer_versions (offer_id, version_number, channel, note, snapshot, sent_by_user_id, sent_by_name)
+     VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
+     RETURNING id::text, version_number, channel, note, sent_by_name, sent_at`,
+    [offerId, Number(next), channel, note, JSON.stringify(offerSnapshot(offer)), user?.id || null, user?.name || user?.email || null]);
+  return row;
+}
+
+/**
+ * GET /api/offers/:id/versions
+ * The versions sent, newest first, each with its frozen copy
+ */
+router.get('/:id/versions', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const offer = await offerService.getOfferById(req.params.id);
+    if (!offer) return res.status(404).json({ success: false, error: 'Offer not found' });
+    if (!(await canAccessClient(req, offer.client_id))) return deny(res);
+    const rows = await AppDataSource.query(
+      `SELECT id::text, version_number, channel, note, snapshot, sent_by_name, sent_at
+         FROM offer_versions WHERE offer_id::text = $1 ORDER BY version_number DESC`, [req.params.id]);
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+/**
+ * POST /api/offers/:id/versions { channel, note }
+ * Records that the offer was sent as it is now; a draft becomes "sent"
+ */
+router.post('/:id/versions', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const offer = await offerService.getOfferById(req.params.id);
+    if (!offer) return res.status(404).json({ success: false, error: 'Offer not found' });
+    if (!(await canAccessClient(req, offer.client_id))) return deny(res);
+    const channel = String(req.body?.channel || 'email');
+    if (!VERSION_CHANNELS.includes(channel)) return res.status(400).json({ success: false, error: 'Canale non valido' });
+    const note = req.body?.note ? String(req.body.note).slice(0, 2000) : null;
+    if (offer.status === 'draft') await offerService.updateOffer(offer.id, { status: 'sent' });
+    const version = await saveVersion(offer.id, req.user, channel, note);
+    res.status(201).json({ success: true, data: version });
   } catch (error) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

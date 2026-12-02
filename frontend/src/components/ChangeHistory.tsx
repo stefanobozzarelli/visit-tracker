@@ -21,7 +21,7 @@ const SUB: Record<string, string> = {
   reports: 'un report', attachments: 'un allegato', upload: 'un allegato', contacts: 'un contatto', items: 'una riga',
   movements: 'un movimento', advances: 'un avanzamento', delivery: 'la consegna del report', referrals: 'una segnalazione',
   albums: 'un album', photos: 'una foto', notes: 'una nota', 'business-card': 'un biglietto da visita',
-  companies: "l'esclusiva con un'azienda", series: 'una serie in esclusiva', conditions: 'le condizioni generali',
+  companies: "l'esclusiva con un'azienda", series: 'una serie in esclusiva', conditions: 'le condizioni generali', versions: 'una versione inviata',
 };
 const FIELD: Record<string, string> = {
   status: 'stato', notes: 'note', note: 'note', name: 'nome', visit_date: 'data', meeting_type: 'tipo incontro',
