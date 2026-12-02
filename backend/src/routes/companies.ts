@@ -3,6 +3,8 @@ import { CompanyService } from '../services/CompanyService';
 import { PermissionService } from '../services/PermissionService';
 import { authMiddleware } from '../middleware/auth';
 import { ApiResponse, CreateCompanyRequest } from '../types';
+import { AppDataSource } from '../config/database';
+import { isPrivileged, deny } from '../utils/access';
 
 const router = Router();
 const companyService = new CompanyService();
@@ -134,6 +136,86 @@ router.delete('/:id', async (req: Request, res: Response) => {
   } catch (error) {
     const e = error as any;
     res.status(e.status || 400).json({ success: false, error: e.message, usage: e.usage });
+  }
+});
+
+// Supplier card, "Documenti": files of the meetings with the supplier, of the client
+// visit reports for it, and of its projects and offers (a group includes its members).
+// Non-admins: only a supplier assigned to them, and only records they may see.
+router.get('/:id/documents', async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const [company] = await AppDataSource.query(
+      `SELECT id::text, group_members FROM companies WHERE id::text = $1`, [req.params.id]);
+    if (!company) return res.status(404).json({ success: false, error: 'Company not found' });
+    const ids: string[] = [...new Set([company.id, ...((company.group_members as string[]) || [])])];
+
+    let clientIds: string[] | null = null; // null = every client
+    let countries: string[] = [];
+    if (!isPrivileged(req)) {
+      const areas = await permissionService.getUserAreas(user.id);
+      const mine = new Set(areas.companies.map((c: any) => c.id));
+      if (!ids.some(cid => mine.has(cid))) return deny(res, 'Access denied to this supplier');
+      ids.splice(0, ids.length, ...ids.filter(cid => mine.has(cid)));
+      countries = areas.countries;
+      const visible = await permissionService.getVisibleClients(user.id);
+      clientIds = visible.includes('*') ? null : visible;
+    }
+
+    const rows: any[] = await AppDataSource.query(`
+      SELECT * FROM (
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'company_visit' AS source,
+               cv.id::text AS parent_id, c.id::text AS company_id, c.name AS company_name,
+               NULL::text AS client_id, NULL::text AS client_name,
+               to_char(cv.date, 'YYYY-MM-DD') AS parent_label, u.name AS uploaded_by,
+               cv.zone, cv.created_by_user_id::text AS owner_id
+          FROM company_visit_attachments a
+          JOIN company_visits cv ON cv.id = a.company_visit_id
+          LEFT JOIN companies c ON c.id = cv.company_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE cv.company_id::text = ANY($1::text[])
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'report',
+               v.id::text, c.id::text, c.name, cl.id::text, cl.name,
+               to_char(v.visit_date, 'YYYY-MM-DD'), u.name, NULL, NULL
+          FROM visit_attachments a
+          JOIN visit_reports r ON r.id = a.visit_report_id
+          JOIN visits v ON v.id = r.visit_id
+          LEFT JOIN clients cl ON cl.id = v.client_id
+          LEFT JOIN companies c ON c.id = r.company_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE r.company_id::text = ANY($1::text[])
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'project',
+               p.id::text, c.id::text, c.name, cl.id::text, cl.name,
+               COALESCE(p.project_code, p.project_name), u.name, NULL, NULL
+          FROM project_attachments a
+          JOIN projects p ON p.id = a.project_id
+          LEFT JOIN clients cl ON cl.id = p.client_id
+          LEFT JOIN companies c ON c.id = p.supplier_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE p.supplier_id::text = ANY($1::text[])
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'offer',
+               o.id::text, c.id::text, c.name, cl.id::text, cl.name,
+               to_char(o.offer_date, 'YYYY-MM-DD'), u.name, NULL, NULL
+          FROM offer_attachments a
+          JOIN offers o ON o.id = a.offer_id
+          LEFT JOIN clients cl ON cl.id = o.client_id
+          LEFT JOIN companies c ON c.id = o.company_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE o.company_id::text = ANY($1::text[])
+      ) d
+      ORDER BY created_at DESC`, [ids]);
+
+    const allowed = rows.filter(r => {
+      if (clientIds === null && isPrivileged(req)) return true;
+      if (r.source === 'company_visit') return r.owner_id === user.id || !r.zone || countries.includes(r.zone);
+      return !r.client_id || clientIds === null || clientIds.includes(r.client_id);
+    });
+    res.json({ success: true, data: allowed.map(({ zone, owner_id, ...r }) => r) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
   }
 });
 

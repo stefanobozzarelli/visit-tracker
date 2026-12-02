@@ -144,6 +144,7 @@
 
 /* Client section page */
 .cs-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.cs-search { flex: 1; min-width: 200px; max-width: 360px; padding: 0.4rem 0.7rem; border: 1px solid var(--color-border); border-radius: 8px; font-size: 0.85rem; font-family: inherit; background: var(--color-white); color: var(--color-text-primary); }
 .cs-chip { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-white); color: var(--color-text-secondary); font-size: 0.78rem; font-family: inherit; cursor: pointer; }
 .cs-chip.active { background: var(--color-info); border-color: var(--color-info); color: #fff; }
 .cs-subhead { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }

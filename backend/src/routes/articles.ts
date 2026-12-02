@@ -25,6 +25,39 @@ router.get('/lookup', async (req: Request, res: Response) => {
   } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
 });
 
+// Supplier card, "Eliminazioni": articles leaving or out of the collection, by year.
+// Same access as the article search (no sales figures).
+router.get('/eliminations', async (req: Request, res: Response) => {
+  try {
+    const companyId = String(req.query.company_id || '');
+    if (!companyId) return res.status(400).json({ success: false, error: 'company_id is required' });
+    const user = req.user as any;
+    const [company] = await AppDataSource.query(`SELECT group_members FROM companies WHERE id::text = $1`, [companyId]);
+    let ids: string[] = [...new Set([companyId, ...((company?.group_members as string[]) || [])])];
+    if (!['master_admin', 'admin', 'manager'].includes(user?.role)) {
+      const rows: { id: string }[] = await AppDataSource.query(
+        `SELECT company_id::text AS id FROM user_companies WHERE user_id::text = $1`, [user?.id]);
+      const mine = new Set(rows.map(r => r.id));
+      ids = ids.filter(cid => mine.has(cid));
+      if (!ids.length) return res.status(403).json({ success: false, error: 'Access denied to this supplier' });
+    }
+    // Companies that use another company's price list see its articles
+    const sources = await articleCompanies(ids);
+    ids = [...new Set(ids.flatMap(cid => sources.get(cid) || [cid]))];
+    const data = await AppDataSource.query(
+      `SELECT a.id::text AS id, a.company_id::text AS company_id, c.name AS company_name, a.code, a.description,
+              a.lifecycle_status, a.elimination_year, a.on_request_note, r.code AS replaced_by_code
+         FROM articles a
+         JOIN companies c ON c.id = a.company_id
+         LEFT JOIN articles r ON r.id = a.replaced_by_id
+        WHERE a.company_id::text = ANY($1::text[])
+          AND (a.lifecycle_status IN ('eliminazione_programmata', 'eliminato') OR a.discontinued = true)
+        ORDER BY a.elimination_year DESC NULLS LAST, a.code
+        LIMIT 2000`, [ids]);
+    res.json({ success: true, data });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
 // Everything else: same access as invoices (master_admin, or admin with revenue access)
 router.use(expandCompanyGroups(['/', '/summary', '/unmatched']));
 router.use((req: Request, res: Response, next) => {

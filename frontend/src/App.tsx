@@ -12,6 +12,7 @@ import { Dashboard } from './pages/Dashboard';
 import { Clients } from './pages/Clients';
 import { ClientDetail } from './pages/ClientDetail';
 import { ClientSection } from './pages/ClientSection';
+import { CompanySection } from './pages/CompanySection';
 import { ClientForm } from './pages/ClientForm';
 import { Companies } from './pages/Companies';
 import { Visits } from './pages/Visits';
@@ -86,6 +87,7 @@ const AppContent: React.FC = () => {
           <Route path="/visits/:visitId/reports/:reportId" element={<ReportDetail />} />
           <Route path="/companies" element={<Companies />} />
           <Route path="/companies/:id" element={<CompanyDetail />} />
+          <Route path="/companies/:id/:section" element={<CompanySection />} />
           <Route path="/contacts" element={<Clients />} />
           <Route path="/contacts/:id/edit" element={<ClientForm />} />
           <Route path="/clients/:id" element={<ClientDetail />} />
