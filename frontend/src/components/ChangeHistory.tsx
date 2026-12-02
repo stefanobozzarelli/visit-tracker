@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiService } from '../services/api';
+import { apiService, FIELD_LABELS as FIELD } from '../services/api';
 import '../styles/ChangeHistory.css';
 
 /**
@@ -22,17 +22,6 @@ const SUB: Record<string, string> = {
   movements: 'un movimento', advances: 'un avanzamento', delivery: 'la consegna del report', referrals: 'una segnalazione',
   albums: 'un album', photos: 'una foto', notes: 'una nota', 'business-card': 'un biglietto da visita',
   companies: "l'esclusiva con un'azienda", series: 'una serie in esclusiva', conditions: 'le condizioni generali', versions: 'una versione inviata',
-};
-const FIELD: Record<string, string> = {
-  status: 'stato', notes: 'note', note: 'note', name: 'nome', visit_date: 'data', meeting_type: 'tipo incontro',
-  preparation: 'preparazione', participants: 'partecipanti', trip_id: 'viaggio', project_id: 'progetto',
-  client_id: 'cliente', company_id: 'azienda', supplier_id: 'azienda', content: 'testo', section: 'sezione',
-  description: 'descrizione', quantity: 'quantità', sent_date: 'data invio', requested_date: 'data richiesta',
-  startDate: 'data inizio', endDate: 'data fine', destination: 'destinazione', days: 'programma', hotels: 'hotel',
-  project_name: 'nome progetto', offer_date: 'data offerta', valid_until: 'validità', items: 'righe', file: 'file',
-  email: 'email', phone: 'telefono', address: 'indirizzo', country: 'nazione', city: 'città',
-  exclusivity: 'esclusiva', territory: 'territorio', valid_from: 'valida dal', valid_to: 'valida fino al',
-  series: 'serie', decision: 'decisione', title: 'titolo',
 };
 const ENTITY_LINK: Record<string, string> = { visits: '/visits/', projects: '/projects/', offers: '/offers/', trips: '/trips/' };
 

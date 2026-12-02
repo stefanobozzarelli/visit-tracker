@@ -32,6 +32,7 @@ import sampleRoutes from './routes/samples';
 import changeRoutes from './routes/changes';
 import commercialTermsRoutes from './routes/commercialTerms';
 import { changeLogMiddleware } from './middleware/changeLog';
+import { editConflictMiddleware } from './middleware/editConflict';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
 
 require('dotenv').config();
@@ -47,10 +48,11 @@ app.disable('x-powered-by');
 // Middleware
 // rawBody serve per verificare la firma HMAC dei webhook Todoist
 app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
-app.use(cors());
+app.use(cors({ exposedHeaders: ['X-Server-Time'] }));
 
 // Routes
 // Change history (author and date of every change), recorded after each successful save
+app.use('/api', editConflictMiddleware);
 app.use('/api', changeLogMiddleware);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
