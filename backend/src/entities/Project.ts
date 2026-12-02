@@ -137,17 +137,29 @@ export class Project {
   @Column({ type: 'date', nullable: true })
   estimated_order_date: Date;
 
+  /** True when only the year is known (the date is then 1 January) */
+  @Column({ type: 'boolean', default: false })
+  estimated_order_year_only: boolean;
+
   @Column({ type: 'varchar', length: 500, nullable: true })
   estimated_order_note: string;
 
   @Column({ type: 'date', nullable: true })
   estimated_delivery_date: Date;
 
+  /** True when only the year is known (the date is then 1 January) */
+  @Column({ type: 'boolean', default: false })
+  estimated_delivery_year_only: boolean;
+
   @Column({ type: 'varchar', length: 500, nullable: true })
   estimated_delivery_note: string;
 
   @Column({ type: 'date', nullable: true })
   estimated_arrival_date: Date;
+
+  /** True when only the year is known (the date is then 1 January) */
+  @Column({ type: 'boolean', default: false })
+  estimated_arrival_year_only: boolean;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   estimated_arrival_note: string;
