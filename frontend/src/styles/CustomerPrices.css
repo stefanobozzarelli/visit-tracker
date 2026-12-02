@@ -310,3 +310,7 @@ tr:hover .cp-row-actions, .cp-note:hover .cp-row-actions { opacity: 1; }
 .cp-status-rejected, .cp-pstatus-CANCELLATO { background: rgba(111,48,58,0.08); color: #6F303A; border-color: rgba(111,48,58,0.2); }
 .cp-pstatus-COMPLETATO { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
 .cp-pstatus-SOSPESO { background: rgba(164,111,55,0.1); color: #87592A; border-color: rgba(164,111,55,0.3); }
+
+/* Offer already invoiced (an invoice line is linked to it) */
+.cp-row-invoiced td { color: var(--color-text-secondary); }
+.cp-invoiced { font-size: 0.75rem; color: #5F6230; margin-top: 2px; }

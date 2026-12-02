@@ -175,6 +175,10 @@ export class Project {
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   total_value_shipped: number;
 
+  // true when total_value_shipped is the sum of the invoice lines linked to the project
+  @Column({ type: 'boolean', default: false })
+  total_value_shipped_auto: boolean;
+
   @CreateDateColumn()
   created_at: Date;
 

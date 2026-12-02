@@ -270,6 +270,7 @@ export const ProjectDetail: React.FC = () => {
         <div className="pd-kpi" style={{ '--pd-accent': PALM } as React.CSSProperties}>
           <span>{tr('Valore totale spedito')}</span>
           <strong>{formatCurrency(project.total_value_shipped)}</strong>
+          <small>{(project as any).total_value_shipped_auto ? tr('Calcolato dalle fatture collegate') : tr('Inserito a mano')}</small>
         </div>
         <div className="pd-kpi" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
           <span>{tr('Ordine stimato')}</span>
