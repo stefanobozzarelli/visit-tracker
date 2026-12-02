@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import '../styles/Revenue.css';
 import '../styles/Articles.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 /* ============================================================
    ARTICOLI — sales and prices of every single article,
@@ -15,7 +16,7 @@ const eur = (n: any, digits = 2) =>
 const qty = (n: any) => (n === null || n === undefined ? '–' : itNumberFormat({ maximumFractionDigits: 2 }).format(Number(n)));
 const pct = (n: any) => (n === null || n === undefined ? '–' : `${fmtNum(Number(n) * 100, { maximumFractionDigits: 1 })}%`);
 const date = (d: any) => (d ? new Date(d).toLocaleDateString('it-IT') : '–');
-const errorText = (err: any) => err?.response?.data?.error || err?.message || 'Errore';
+const errorText = (err: any) => err?.response?.data?.error || err?.message || tr('Errore');
 
 type View = 'articles' | 'unmatched' | 'eliminations';
 
@@ -54,53 +55,52 @@ export const ArticlesTab: React.FC = () => {
     <div className="revenue-tab-content">
       <div className="revenue-filters">
         <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
-          <option value="">Tutte le Aziende</option>
+          <option value="">{tr('Tutte le Aziende')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={clientId} onChange={e => setClientId(e.target.value)}>
-          <option value="">Tutti i Clienti</option>
+          <option value="">{tr('Tutti i Clienti')}</option>
           {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} title="Dal" />
-        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} title="Al" />
+        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} title={tr('Dal')} />
+        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} title={tr('Al')} />
       </div>
 
       {summary && (
         <div className="stats-kpi-row">
           <div className="stats-kpi-card">
             <div className="stats-kpi-value">{fmtNum(summary.catalogue_articles)}</div>
-            <div className="stats-kpi-label">ARTICOLI A LISTINO</div>
+            <div className="stats-kpi-label">{tr('ARTICOLI A LISTINO')}</div>
           </div>
           <div className="stats-kpi-card">
             <div className="stats-kpi-value">{fmtNum(summary.articles_sold)}</div>
-            <div className="stats-kpi-label">ARTICOLI VENDUTI</div>
+            <div className="stats-kpi-label">{tr('ARTICOLI VENDUTI')}</div>
           </div>
-          <div className="stats-kpi-card" title={`${summary.matched_lines} righe su ${summary.lines} · ${eur(summary.matched_revenue)} su ${eur(summary.revenue)}`}>
+          <div className="stats-kpi-card" title={tr('{n} righe su {total} · {rev} su {totalRev}', { n: summary.matched_lines, total: summary.lines, rev: eur(summary.matched_revenue), totalRev: eur(summary.revenue) })}>
             <div className="stats-kpi-value">{pct(revenueShare)}</div>
-            <div className="stats-kpi-label">FATTURATO RICONOSCIUTO A LISTINO</div>
-            <div className="art-kpi-sub">{pct(matchedShare)} delle righe</div>
+            <div className="stats-kpi-label">{tr('FATTURATO RICONOSCIUTO A LISTINO')}</div>
+            <div className="art-kpi-sub">{tr('{pct} delle righe', { pct: pct(matchedShare) })}</div>
           </div>
           <div className="stats-kpi-card">
             <div className="stats-kpi-value">{pct(summary.avg_discount)}</div>
-            <div className="stats-kpi-label">SCONTO MEDIO SU LISTINO</div>
+            <div className="stats-kpi-label">{tr('SCONTO MEDIO SU LISTINO')}</div>
           </div>
         </div>
       )}
 
       {summary && summary.catalogue_articles === 0 && (
         <div className="pl-message pl-message-ok">
-          Non ci sono ancora listini caricati. Caricali nella scheda <strong>Listini</strong>: le righe delle fatture verranno
-          collegate agli articoli tramite il codice, anche per le fatture già caricate.
+          {tr('Non ci sono ancora listini caricati. Caricali nella scheda')} <strong>{tr('Listini')}</strong>{tr(': le righe delle fatture verranno collegate agli articoli tramite il codice, anche per le fatture già caricate.')}
         </div>
       )}
 
       <div className="art-view-switch">
-        <button className={`admin-btn ${view === 'articles' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('articles')}>Articoli</button>
+        <button className={`admin-btn ${view === 'articles' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('articles')}>{tr('Articoli')}</button>
         <button className={`admin-btn ${view === 'unmatched' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('unmatched')}>
-          Codici non trovati nei listini{summary?.unmatched_codes ? ` (${summary.unmatched_codes})` : ''}
+          {tr('Codici non trovati nei listini')}{summary?.unmatched_codes ? ` (${summary.unmatched_codes})` : ''}
         </button>
         <button className={`admin-btn ${view === 'eliminations' ? 'admin-btn-primary' : 'admin-btn-secondary'}`} onClick={() => setView('eliminations')}>
-          Eliminazioni annuali
+          {tr('Eliminazioni annuali')}
         </button>
       </div>
 
@@ -155,31 +155,30 @@ const EliminationsForm: React.FC<{ companies: any[]; defaultCompanyId: string }>
 
   return (
     <div className="revenue-card">
-      <h3 className="card-section-title">Registra le eliminazioni dell'anno</h3>
+      <h3 className="card-section-title">{tr("Registra le eliminazioni dell'anno")}</h3>
       <p className="pl-muted" style={{ marginTop: 0 }}>
-        Incolla i codici articolo (uno per riga, o separati da virgola) della lista eliminazioni dell'azienda.
-        Lo stato compare accanto all'articolo nelle offerte e nelle fatture.
+        {tr("Incolla i codici articolo (uno per riga, o separati da virgola) della lista eliminazioni dell'azienda. Lo stato compare accanto all'articolo nelle offerte e nelle fatture.")}
       </p>
       <div className="upload-selectors" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
-          <option value="">Seleziona Azienda *</option>
+          <option value="">{tr('Seleziona Azienda')} *</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={status} onChange={e => setStatus(e.target.value)}>
-          {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{tr(o.label)}</option>)}
         </select>
         {status !== 'in_collezione' && (
-          <input type="number" min={1990} max={2100} value={year} onChange={e => setYear(e.target.value)} placeholder="Anno" style={{ width: 90 }} />
+          <input type="number" min={1990} max={2100} value={year} onChange={e => setYear(e.target.value)} placeholder={tr('Anno')} style={{ width: 90 }} />
         )}
       </div>
       <div className="elim-read">
-        <strong>Leggi la lista dell'azienda</strong>
-        <span className="pl-muted">Carica il PDF o la mail (.eml) che manda l'azienda: l'app trova i codici, e se c'è scritto "serie intera" prende dal listino tutti gli articoli di quella serie. Puoi anche incollare il testo della mail qui sotto e premere "Leggi il testo incollato".</span>
+        <strong>{tr("Leggi la lista dell'azienda")}</strong>
+        <span className="pl-muted">{tr('Carica il PDF o la mail (.eml) che manda l\'azienda: l\'app trova i codici, e se c\'è scritto "serie intera" prende dal listino tutti gli articoli di quella serie. Puoi anche incollare il testo della mail qui sotto e premere "Leggi il testo incollato".')}</span>
         <div className="elim-read-row">
           <input type="file" accept=".pdf,.eml,.txt,application/pdf,message/rfc822,text/plain" onChange={e => setFile(e.target.files?.[0] || null)} />
-          <button className="admin-btn admin-btn-primary" disabled={!companyId || !file || reading} onClick={() => readList(false)}>{reading ? 'Lettura in corso…' : 'Leggi il file'}</button>
-          <button className="admin-btn admin-btn-secondary" disabled={!companyId || !codes.trim() || reading} onClick={() => readList(true)}>Leggi il testo incollato</button>
-          {!companyId && <span className="pl-muted">Scegli prima l'azienda</span>}
+          <button className="admin-btn admin-btn-primary" disabled={!companyId || !file || reading} onClick={() => readList(false)}>{reading ? tr('Lettura in corso…') : tr('Leggi il file')}</button>
+          <button className="admin-btn admin-btn-secondary" disabled={!companyId || !codes.trim() || reading} onClick={() => readList(true)}>{tr('Leggi il testo incollato')}</button>
+          {!companyId && <span className="pl-muted">{tr("Scegli prima l'azienda")}</span>}
         </div>
       </div>
       {extracted && (() => {
@@ -187,39 +186,39 @@ const EliminationsForm: React.FC<{ companies: any[]; defaultCompanyId: string }>
         const missing = (extracted.codes || []).filter((c: any) => !c.article_code);
         return (
           <div className="pl-message elim-summary">
-            <div>Dalla lista: <strong>{matched.length}</strong> codici trovati nel listino{missing.length ? `, ${missing.length} non trovati` : ''}{(extracted.series || []).length ? `, ${(extracted.series || []).length} serie intere` : ''}. Controlla qui sotto e premi Aggiorna.</div>
+            <div>{tr('Dalla lista:')} <strong>{matched.length}</strong> {tr('codici trovati nel listino')}{missing.length ? `, ${tr('{n} non trovati', { n: missing.length })}` : ''}{(extracted.series || []).length ? `, ${tr('{n} serie intere', { n: (extracted.series || []).length })}` : ''}. {tr('Controlla qui sotto e premi Aggiorna.')}</div>
             {(extracted.series || []).map((sr: any) => (
               <div key={sr.series} className="elim-series">
                 <button className="elim-series-btn" onClick={() => setOpenSeries(o => (o === sr.series ? null : sr.series))}>
-                  {openSeries === sr.series ? '▾' : '▸'} Serie {sr.series}: {sr.articles.length} articoli dal listino{sr.detail ? ` (nota: ${sr.detail})` : ''}
+                  {openSeries === sr.series ? '▾' : '▸'} {tr('Serie {name}: {n} articoli dal listino', { name: sr.series, n: sr.articles.length })}{sr.detail ? ` (${tr('nota: {text}', { text: sr.detail })})` : ''}
                 </button>
-                {sr.articles.length === 0 && <span className="client-suggestion-error"> nessun articolo con questo nome nel listino</span>}
+                {sr.articles.length === 0 && <span className="client-suggestion-error"> {tr('nessun articolo con questo nome nel listino')}</span>}
                 {openSeries === sr.series && <div className="elim-series-list">{sr.articles.map((a: any) => <div key={a.code}><span className="article-code">{a.code}</span> {a.description || ''}</div>)}</div>}
               </div>
             ))}
-            {missing.length > 0 && <div>Non trovati nel listino: <span className="article-code">{missing.map((c: any) => c.code).join(', ')}</span></div>}
+            {missing.length > 0 && <div>{tr('Non trovati nel listino:')} <span className="article-code">{missing.map((c: any) => c.code).join(', ')}</span></div>}
             {(extracted.codes || []).some((c: any) => c.replaced_by) && (
-              <div className="pl-muted">Sostituzioni indicate: {(extracted.codes || []).filter((c: any) => c.replaced_by).map((c: any) => `${c.code} → ${c.replaced_by}`).join(', ')}</div>
+              <div className="pl-muted">{tr('Sostituzioni indicate:')} {(extracted.codes || []).filter((c: any) => c.replaced_by).map((c: any) => `${c.code} → ${c.replaced_by}`).join(', ')}</div>
             )}
           </div>
         );
       })()}
       <textarea
         value={codes} onChange={e => setCodes(e.target.value)} rows={8}
-        placeholder={'Es.\n0013288\n0013290\nPIE612GR'}
+        placeholder={tr('Es.') + '\n0013288\n0013290\nPIE612GR'}
         style={{ width: '100%', boxSizing: 'border-box', padding: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 4, fontFamily: 'monospace', fontSize: '0.8rem' }}
       />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
         <button className="admin-btn admin-btn-primary" disabled={busy || !companyId || !count} onClick={save}>
-          {busy ? 'Salvataggio…' : `Aggiorna ${count || ''} articol${count === 1 ? 'o' : 'i'}`}
+          {busy ? tr('Salvataggio…') : count === 1 ? tr('Aggiorna 1 articolo') : tr('Aggiorna {n} articoli', { n: count || '' })}
         </button>
         {error && <span className="client-suggestion-error">{error}</span>}
       </div>
       {result && (
         <div className={`pl-message ${result.not_found.length ? '' : 'pl-message-ok'}`} style={{ marginTop: 12 }}>
-          Aggiornati {result.updated} articoli.
+          {tr('Aggiornati {n} articoli.', { n: result.updated })}
           {result.not_found.length > 0 && (
-            <> Non trovati nel listino ({result.not_found.length}): <span className="article-code">{result.not_found.join(', ')}</span></>
+            <> {tr('Non trovati nel listino ({n}):', { n: result.not_found.length })} <span className="article-code">{result.not_found.join(', ')}</span></>
           )}
         </div>
       )}
@@ -267,32 +266,32 @@ const ArticleList: React.FC<{ filters: any }> = ({ filters }) => {
   return (
     <div className="revenue-card">
       <div className="art-toolbar">
-        <input className="art-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca codice o descrizione…" />
-        <label className="pl-checkbox"><input type="checkbox" checked={onlySold} onChange={e => setOnlySold(e.target.checked)} /> Solo articoli venduti</label>
+        <input className="art-search" value={search} onChange={e => setSearch(e.target.value)} placeholder={tr('Cerca codice o descrizione…')} />
+        <label className="pl-checkbox"><input type="checkbox" checked={onlySold} onChange={e => setOnlySold(e.target.checked)} /> {tr('Solo articoli venduti')}</label>
         <select value={sort} onChange={e => setSort(e.target.value)}>
-          <option value="revenue">Ordina per fatturato</option>
-          <option value="quantity">Ordina per quantità</option>
-          <option value="discount">Ordina per sconto medio</option>
-          <option value="last">Ordina per ultima vendita</option>
-          <option value="price">Ordina per prezzo di listino</option>
-          <option value="code">Ordina per codice</option>
+          <option value="revenue">{tr('Ordina per fatturato')}</option>
+          <option value="quantity">{tr('Ordina per quantità')}</option>
+          <option value="discount">{tr('Ordina per sconto medio')}</option>
+          <option value="last">{tr('Ordina per ultima vendita')}</option>
+          <option value="price">{tr('Ordina per prezzo di listino')}</option>
+          <option value="code">{tr('Ordina per codice')}</option>
         </select>
-        <span className="invoice-count art-count">{data ? `${fmtNum(data.total)} articoli` : ''}{loading ? ' · caricamento…' : ''}</span>
+        <span className="invoice-count art-count">{data ? tr('{n} articoli', { n: fmtNum(data.total) }) : ''}{loading ? ' · ' + tr('caricamento…') : ''}</span>
       </div>
 
       {data && data.articles.length === 0 ? (
         <div className="revenue-empty">
-          <p>{onlySold ? 'Nessun articolo venduto con questi filtri' : 'Nessun articolo trovato'}</p>
-          {onlySold && <p className="empty-hint">Togli "Solo articoli venduti" per vedere tutto il listino</p>}
+          <p>{onlySold ? tr('Nessun articolo venduto con questi filtri') : tr('Nessun articolo trovato')}</p>
+          {onlySold && <p className="empty-hint">{tr('Togli "Solo articoli venduti" per vedere tutto il listino')}</p>}
         </div>
       ) : data && (
         <div className="pl-table-wrap" ref={wrapRef}>
           <table className="revenue-table art-table">
             <thead>
               <tr>
-                <th>Codice</th><th>Descrizione</th><th>Azienda</th><th>UM</th>
-                <th className="num">Listino</th><th className="num">Qtà venduta</th><th className="num">Fatturato</th>
-                <th className="num">Prezzo medio netto</th><th className="num">Sconto medio</th><th className="num">Clienti</th><th>Ultima vendita</th>
+                <th>{tr('Codice')}</th><th>{tr('Descrizione')}</th><th>{tr('Azienda')}</th><th>{tr('UM')}</th>
+                <th className="num">{tr('Listino')}</th><th className="num">{tr('Qtà venduta')}</th><th className="num">{tr('Fatturato')}</th>
+                <th className="num">{tr('Prezzo medio netto')}</th><th className="num">{tr('Sconto medio')}</th><th className="num">{tr('Clienti')}</th><th>{tr('Ultima vendita')}</th>
               </tr>
             </thead>
             <tbody>
@@ -302,7 +301,7 @@ const ArticleList: React.FC<{ filters: any }> = ({ filters }) => {
                     <td className="article-code">{a.code}</td>
                     <td>
                       {a.description || '–'}
-                      {a.manual && <span className="art-badge">fuori listino</span>}
+                      {a.manual && <span className="art-badge">{tr('fuori listino')}</span>}
                       <LifecycleBadge article={a} />
                     </td>
                     <td>{a.company_name}</td>
@@ -333,9 +332,9 @@ const ArticleList: React.FC<{ filters: any }> = ({ filters }) => {
 
       {pages > 1 && (
         <div className="art-pager">
-          <button className="admin-btn admin-btn-secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>‹ Precedenti</button>
-          <span>Pagina {page} di {pages}</span>
-          <button className="admin-btn admin-btn-secondary" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>Successivi ›</button>
+          <button className="admin-btn admin-btn-secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>‹ {tr('Precedenti')}</button>
+          <span>{tr('Pagina {page} di {pages}', { page, pages })}</span>
+          <button className="admin-btn admin-btn-secondary" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>{tr('Successivi')} ›</button>
         </div>
       )}
     </div>
@@ -353,7 +352,7 @@ const PricePoint: React.FC<{ p: any; withClient?: boolean }> = ({ p, withClient 
       </small>
       <small>
         {withClient && p.client_name ? <>{p.client_name} · </> : null}
-        {p.invoice_number ? <>fatt. {p.invoice_number}</> : null}
+        {p.invoice_number ? <>{tr('fatt. {n}', { n: p.invoice_number })}</> : null}
       </small>
     </span>
   );
@@ -371,7 +370,7 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
   useEffect(() => { load(); }, [load]);
 
   const unlink = async (code: string) => {
-    if (!window.confirm(`Scollegare il codice ${code} da questo articolo?`)) return;
+    if (!window.confirm(tr('Scollegare il codice {code} da questo articolo?', { code }))) return;
     try { await apiService.unlinkArticleCode(id, code); load(); } catch (e) { alert(errorText(e)); }
   };
 
@@ -379,12 +378,12 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
     try { await apiService.updateArticleStatus(id, data); setPickSuccessor(false); load(); } catch (e) { alert(errorText(e)); }
   };
   const remove = async () => {
-    if (!window.confirm('Eliminare questo articolo creato a mano? Le sue righe fattura torneranno tra i codici non trovati.')) return;
+    if (!window.confirm(tr('Eliminare questo articolo creato a mano? Le sue righe fattura torneranno tra i codici non trovati.'))) return;
     try { await apiService.deleteManualArticle(id); onDeleted?.(); } catch (e) { alert(errorText(e)); }
   };
 
   if (error) return <div className="invoice-error-msg">{error}</div>;
-  if (!d) return <div className="pl-muted">Caricamento…</div>;
+  if (!d) return <div className="pl-muted">{tr('Caricamento…')}</div>;
   const a = d.article;
   const t = d.totals;
 
@@ -394,41 +393,41 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
         <div>
           <div className="art-detail-title"><span className="article-code">{a.code}</span> {a.description}</div>
           <div className="pl-muted">
-            {a.company_name} · {a.manual && !a.price_list_id ? <>articolo fuori listino, creato a mano</> : (
-              <>listino attuale: <strong>{eur(a.list_price, 4)}</strong>{a.unit ? ` / ${a.unit}` : ''}{a.price_list_name ? ` (${a.price_list_name})` : ''}</>
+            {a.company_name} · {a.manual && !a.price_list_id ? <>{tr('articolo fuori listino, creato a mano')}</> : (
+              <>{tr('listino attuale:')} <strong>{eur(a.list_price, 4)}</strong>{a.unit ? ` / ${a.unit}` : ''}{a.price_list_name ? ` (${a.price_list_name})` : ''}</>
             )}
           </div>
           <div className="art-status">
-            <select value={a.lifecycle_status || (a.discontinued ? 'eliminato' : 'in_collezione')} onChange={e => setStatus({ lifecycle_status: e.target.value })} title="Stato nella collezione">
-              {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            <select value={a.lifecycle_status || (a.discontinued ? 'eliminato' : 'in_collezione')} onChange={e => setStatus({ lifecycle_status: e.target.value })} title={tr('Stato nella collezione')}>
+              {LIFECYCLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{tr(o.label)}</option>)}
             </select>
             {(a.lifecycle_status && a.lifecycle_status !== 'in_collezione') && (
               <input
-                type="number" min={1990} max={2100} placeholder="Anno" style={{ width: 80 }}
+                type="number" min={1990} max={2100} placeholder={tr('Anno')} style={{ width: 80 }}
                 defaultValue={a.elimination_year || ''} key={`y-${a.elimination_year}`}
                 onBlur={e => { const v = e.target.value; if (String(v) !== String(a.elimination_year || '')) setStatus({ elimination_year: v ? Number(v) : null }); }}
-                title="Anno di eliminazione"
+                title={tr('Anno di eliminazione')}
               />
             )}
             {d.replaced_by ? (
-              <span>Sostituito da <span className="article-code">{d.replaced_by.code}</span> {d.replaced_by.description}
-                <button className="btn-icon" title="Togli" onClick={() => setStatus({ replaced_by_id: null })}>×</button></span>
+              <span>{tr('Sostituito da')} <span className="article-code">{d.replaced_by.code}</span> {d.replaced_by.description}
+                <button className="btn-icon" title={tr('Togli')} onClick={() => setStatus({ replaced_by_id: null })}>×</button></span>
             ) : (
-              <button className="suggestion-btn" onClick={() => setPickSuccessor(!pickSuccessor)}>Indica l'articolo che lo sostituisce</button>
+              <button className="suggestion-btn" onClick={() => setPickSuccessor(!pickSuccessor)}>{tr("Indica l'articolo che lo sostituisce")}</button>
             )}
-            {a.manual && <button className="suggestion-btn" onClick={remove}>Elimina articolo</button>}
+            {a.manual && <button className="suggestion-btn" onClick={remove}>{tr('Elimina articolo')}</button>}
           </div>
           {pickSuccessor && !d.replaced_by && (
             <div className="art-link">
-              <ArticleSearch companyId={a.company_id} excludeId={a.id} actionLabel="Scegli" onPick={x => setStatus({ replaced_by_id: x.id })} />
+              <ArticleSearch companyId={a.company_id} excludeId={a.id} actionLabel={tr('Scegli')} onPick={x => setStatus({ replaced_by_id: x.id })} />
             </div>
           )}
           {a.lifecycle_status && a.lifecycle_status !== 'in_collezione' && (
             <div className="art-extra" style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 640 }}>
-              <span>Produzione su richiesta (esito della verifica, quantità minima, tempi):</span>
+              <span>{tr('Produzione su richiesta (esito della verifica, quantità minima, tempi):')}</span>
               <textarea
                 rows={2} key={`n-${a.updated_at}`} defaultValue={a.on_request_note || ''}
-                placeholder="Es. verificato con l'azienda il 10/01: minimo 300 m², 8 settimane"
+                placeholder={tr("Es. verificato con l'azienda il 10/01: minimo 300 m², 8 settimane")}
                 onBlur={e => { if ((e.target.value || '') !== (a.on_request_note || '')) setStatus({ on_request_note: e.target.value }); }}
                 style={{ padding: '0.4rem', border: '1px solid var(--color-border)', borderRadius: 4, fontFamily: 'inherit', fontSize: '0.8rem' }}
               />
@@ -436,7 +435,7 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
           )}
           {d.replaces.length > 0 && (
             <div className="art-extra">
-              Sostituisce:{' '}
+              {tr('Sostituisce:')}{' '}
               {d.replaces.map((r: any) => <span key={r.id}><span className="article-code">{r.code}</span> {r.description}</span>)}
             </div>
           )}
@@ -445,45 +444,45 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
           )}
           {d.aliases.length > 0 && (
             <div className="art-extra">
-              Codici in fattura collegati a mano:{' '}
+              {tr('Codici in fattura collegati a mano:')}{' '}
               {d.aliases.map((c: string) => (
-                <span key={c} className="art-alias">{c} <button className="btn-icon" title="Scollega" onClick={() => unlink(c)}>×</button></span>
+                <span key={c} className="art-alias">{c} <button className="btn-icon" title={tr('Scollega il codice')} onClick={() => unlink(c)}>×</button></span>
               ))}
             </div>
           )}
         </div>
         <div className="art-detail-kpis">
-          <div><strong>{qty(t.quantity)}</strong><span>quantità</span></div>
-          <div><strong>{eur(t.revenue)}</strong><span>fatturato</span></div>
-          <div><strong>{eur(t.avg_net_price, 4)}</strong><span>prezzo medio netto</span></div>
-          <div><strong>{eur(t.min_net_price, 4)} – {eur(t.max_net_price, 4)}</strong><span>prezzo min – max</span></div>
-          <div><strong>{pct(t.avg_discount)}</strong><span>sconto medio</span></div>
-          <div><strong>{t.invoices || 0}</strong><span>fatture</span></div>
+          <div><strong>{qty(t.quantity)}</strong><span>{tr('quantità')}</span></div>
+          <div><strong>{eur(t.revenue)}</strong><span>{tr('fatturato')}</span></div>
+          <div><strong>{eur(t.avg_net_price, 4)}</strong><span>{tr('prezzo medio netto')}</span></div>
+          <div><strong>{eur(t.min_net_price, 4)} – {eur(t.max_net_price, 4)}</strong><span>{tr('prezzo min – max')}</span></div>
+          <div><strong>{pct(t.avg_discount)}</strong><span>{tr('sconto medio')}</span></div>
+          <div><strong>{t.invoices || 0}</strong><span>{tr('fatture')}</span></div>
         </div>
       </div>
 
       {t.lines > 0 && (
         <div>
-          <h4>Prezzi di vendita</h4>
+          <h4>{tr('Prezzi di vendita')}</h4>
           <div className="art-price-cards">
-            <div><span>Ultimo</span><PricePoint p={t.prices?.last} withClient /></div>
-            <div><span>Minimo</span><PricePoint p={t.prices?.min} withClient /></div>
-            <div><span>Massimo</span><PricePoint p={t.prices?.max} withClient /></div>
-            <div><span>Medio</span><span className="art-point"><strong>{eur(t.avg_net_price, 2)}</strong><small>su {qty(t.quantity)} venduti · {t.clients || 0} clienti</small></span></div>
+            <div><span>{tr('Ultimo')}</span><PricePoint p={t.prices?.last} withClient /></div>
+            <div><span>{tr('Minimo')}</span><PricePoint p={t.prices?.min} withClient /></div>
+            <div><span>{tr('Massimo')}</span><PricePoint p={t.prices?.max} withClient /></div>
+            <div><span>{tr('Medio')}</span><span className="art-point"><strong>{eur(t.avg_net_price, 2)}</strong><small>{tr('su {qty} venduti · {n} clienti', { qty: qty(t.quantity), n: t.clients || 0 })}</small></span></div>
           </div>
         </div>
       )}
 
       {d.by_client.length > 0 && (
         <div>
-          <h4>Clienti che l'hanno comprato ({d.by_client.length})</h4>
+          <h4>{tr("Clienti che l'hanno comprato ({n})", { n: d.by_client.length })}</h4>
           <div className="pl-table-wrap">
             <table className="line-items-table art-clients-table">
               <thead>
                 <tr>
-                  <th>Cliente</th><th className="num">Fatture</th><th className="num">Qtà</th><th className="num">Fatturato</th>
-                  <th className="num">Ultimo prezzo</th><th className="num">Minimo</th><th className="num">Massimo</th>
-                  <th className="num">Medio</th><th className="num">Sconto medio</th>
+                  <th>{tr('Cliente')}</th><th className="num">{tr('Fatture')}</th><th className="num">{tr('Qtà')}</th><th className="num">{tr('Fatturato')}</th>
+                  <th className="num">{tr('Ultimo prezzo')}</th><th className="num">{tr('Minimo')}</th><th className="num">{tr('Massimo')}</th>
+                  <th className="num">{tr('Medio')}</th><th className="num">{tr('Sconto medio')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -508,9 +507,9 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
 
       <div className="art-detail-grid">
         <div>
-          <h4>Storico prezzi di listino</h4>
+          <h4>{tr('Storico prezzi di listino')}</h4>
           <table className="line-items-table">
-            <thead><tr><th>Listino</th><th>Valido dal</th><th className="num">Prezzo</th></tr></thead>
+            <thead><tr><th>{tr('Listino')}</th><th>{tr('Valido dal')}</th><th className="num">{tr('Prezzo')}</th></tr></thead>
             <tbody>
               {d.prices.map((p: any) => (
                 <tr key={p.price_list_id}><td>{p.name}</td><td>{date(p.valid_from || p.created_at)}</td><td className="num">{eur(p.price, 4)}</td></tr>
@@ -519,10 +518,10 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
           </table>
         </div>
         <div>
-          <h4>Per mese</h4>
-          {d.by_month.length === 0 ? <p className="no-items">Nessuna vendita</p> : (
+          <h4>{tr('Per mese')}</h4>
+          {d.by_month.length === 0 ? <p className="no-items">{tr('Nessuna vendita')}</p> : (
             <table className="line-items-table">
-              <thead><tr><th>Mese</th><th className="num">Qtà</th><th className="num">Fatturato</th><th className="num">Prezzo medio</th></tr></thead>
+              <thead><tr><th>{tr('Mese')}</th><th className="num">{tr('Qtà')}</th><th className="num">{tr('Fatturato')}</th><th className="num">{tr('Prezzo medio')}</th></tr></thead>
               <tbody>
                 {d.by_month.map((m: any) => (
                   <tr key={m.month}><td>{m.month}</td><td className="num">{qty(m.quantity)}</td><td className="num">{eur(m.revenue)}</td><td className="num">{eur(m.avg_net_price, 4)}</td></tr>
@@ -535,11 +534,11 @@ const ArticleDetail: React.FC<{ id: string; filters: any; onDeleted?: () => void
 
       {d.lines.length > 0 && (
         <>
-          <h4>Righe fattura</h4>
+          <h4>{tr('Righe fattura')}</h4>
           <div className="pl-table-wrap">
             <table className="line-items-table">
               <thead>
-                <tr><th>Data</th><th>Fattura</th><th>Cliente</th><th>Codice in fattura</th><th className="num">Qtà</th><th>UM</th><th className="num">Prezzo netto</th><th className="num">Listino</th><th className="num">Sconto</th><th className="num">Totale</th></tr>
+                <tr><th>{tr('Data')}</th><th>{tr('Fattura')}</th><th>{tr('Cliente')}</th><th>{tr('Codice in fattura')}</th><th className="num">{tr('Qtà')}</th><th>{tr('UM')}</th><th className="num">{tr('Prezzo netto')}</th><th className="num">{tr('Listino')}</th><th className="num">{tr('Sconto')}</th><th className="num">{tr('Totale')}</th></tr>
               </thead>
               <tbody>
                 {d.lines.map((l: any) => (
@@ -590,23 +589,20 @@ const UnmatchedList: React.FC<{ filters: any; onLinked: () => void }> = ({ filte
   return (
     <div className="revenue-card">
       <p className="pl-hint">
-        Codici scritti sulle fatture che non corrispondono a nessun articolo dei listini caricati. Se è lo stesso articolo
-        scritto in modo diverso, collegalo all'articolo giusto. Se è un articolo che nel listino non c'è (per esempio una
-        versione vecchia fuori produzione), crealo come articolo fuori listino: avrà le sue statistiche. In entrambi i casi
-        anche le prossime fatture con quel codice verranno abbinate da sole.
+        {tr("Codici scritti sulle fatture che non corrispondono a nessun articolo dei listini caricati. Se è lo stesso articolo scritto in modo diverso, collegalo all'articolo giusto. Se è un articolo che nel listino non c'è (per esempio una versione vecchia fuori produzione), crealo come articolo fuori listino: avrà le sue statistiche. In entrambi i casi anche le prossime fatture con quel codice verranno abbinate da sole.")}
       </p>
       {filters.company_id && (
         <button className="admin-btn admin-btn-secondary art-rematch" onClick={rematch} disabled={rematching}>
-          {rematching ? 'Controllo in corso…' : 'Ricontrolla tutte le righe di questa azienda'}
+          {rematching ? tr('Controllo in corso…') : tr('Ricontrolla tutte le righe di questa azienda')}
         </button>
       )}
-      {!rows ? <div className="revenue-empty">Caricamento…</div> : rows.length === 0 ? (
-        <div className="revenue-empty"><p>Nessun codice da sistemare</p></div>
+      {!rows ? <div className="revenue-empty">{tr('Caricamento…')}</div> : rows.length === 0 ? (
+        <div className="revenue-empty"><p>{tr('Nessun codice da sistemare')}</p></div>
       ) : (
         <div className="pl-table-wrap">
           <table className="revenue-table">
             <thead>
-              <tr><th>Azienda</th><th>Codice in fattura</th><th>Descrizione in fattura</th><th className="num">Righe</th><th className="num">Qtà</th><th className="num">Fatturato</th><th>Ultima</th><th></th></tr>
+              <tr><th>{tr('Azienda')}</th><th>{tr('Codice in fattura')}</th><th>{tr('Descrizione in fattura')}</th><th className="num">{tr('Righe')}</th><th className="num">{tr('Qtà')}</th><th className="num">{tr('Fatturato')}</th><th>{tr('Ultima')}</th><th></th></tr>
             </thead>
             <tbody>
               {rows.map(r => {
@@ -622,8 +618,8 @@ const UnmatchedList: React.FC<{ filters: any; onLinked: () => void }> = ({ filte
                       <td className="num">{eur(r.revenue)}</td>
                       <td>{date(r.last_date)}</td>
                       <td className="art-actions">
-                        <button className="suggestion-btn" onClick={e => { toLeft(e); setMode('link'); setLinking(linking === key && mode === 'link' ? null : key); }}>Collega a un articolo</button>
-                        <button className="suggestion-btn" onClick={e => { toLeft(e); setMode('create'); setLinking(linking === key && mode === 'create' ? null : key); }}>Crea articolo fuori listino</button>
+                        <button className="suggestion-btn" onClick={e => { toLeft(e); setMode('link'); setLinking(linking === key && mode === 'link' ? null : key); }}>{tr('Collega a un articolo')}</button>
+                        <button className="suggestion-btn" onClick={e => { toLeft(e); setMode('create'); setLinking(linking === key && mode === 'create' ? null : key); }}>{tr('Crea articolo fuori listino')}</button>
                       </td>
                     </tr>
                     {linking === key && (
@@ -675,19 +671,19 @@ const ArticleSearch: React.FC<{
   return (
     <>
       <div className="art-search-fields">
-        <label className="art-field">Codice
-          <input className="art-search" value={code} onChange={e => setCode(e.target.value)} placeholder="es. nd603" />
+        <label className="art-field">{tr('Codice')}
+          <input className="art-search" value={code} onChange={e => setCode(e.target.value)} placeholder={tr('es. nd603')} />
         </label>
-        <label className="art-field">Descrizione
-          <input className="art-search" value={desc} onChange={e => setDesc(e.target.value)} placeholder="es. deviatore satinato" />
+        <label className="art-field">{tr('Descrizione')}
+          <input className="art-search" value={desc} onChange={e => setDesc(e.target.value)} placeholder={tr('es. deviatore satinato')} />
         </label>
       </div>
-      {filled && (results.length === 0 ? <p className="no-items">Nessun articolo trovato.</p> : (
+      {filled && (results.length === 0 ? <p className="no-items">{tr('Nessun articolo trovato.')}</p> : (
         <ul className="art-link-results">
           {results.map(a => (
             <li key={a.id}>
               <span className="article-code">{a.code}</span> {a.description} <span className="pl-muted">{eur(a.list_price, 4)}</span>
-              {a.discontinued && <span className="art-badge">fuori produzione</span>}
+              {a.discontinued && <span className="art-badge">{tr('fuori produzione')}</span>}
               <button className="suggestion-btn suggestion-btn-primary" disabled={disabled} onClick={() => onPick(a)}>{actionLabel}</button>
             </li>
           ))}
@@ -709,8 +705,8 @@ const LinkPicker: React.FC<{ row: any; onDone: () => void }> = ({ row, onDone })
   };
   return (
     <div className="art-link">
-      <div>Cerca nel listino di <strong>{row.company_name}</strong> l'articolo a cui corrisponde il codice <span className="article-code">{row.code}</span>:</div>
-      <ArticleSearch companyId={row.company_id} initial={String(row.code || '').replace(/^[._\s]+/, '')} actionLabel="Collega" disabled={saving} onPick={a => link(a.id)} />
+      <div>{tr('Cerca nel listino di')} <strong>{row.company_name}</strong> {tr("l'articolo a cui corrisponde il codice")} <span className="article-code">{row.code}</span>:</div>
+      <ArticleSearch companyId={row.company_id} initial={String(row.code || '').replace(/^[._\s]+/, '')} actionLabel={tr('Collega')} disabled={saving} onPick={a => link(a.id)} />
     </div>
   );
 };
@@ -737,27 +733,26 @@ const ManualArticleForm: React.FC<{ row: any; onDone: () => void }> = ({ row, on
   return (
     <div className="art-link">
       <div>
-        Crea l'articolo <span className="article-code">{row.code}</span> per <strong>{row.company_name}</strong> anche se non è nei listini.
-        Le righe con questo codice, anche delle prossime fatture, verranno contate su questo articolo, con le sue statistiche.
+        {tr("Crea l'articolo")} <span className="article-code">{row.code}</span> {tr('per')} <strong>{row.company_name}</strong> {tr('anche se non è nei listini. Le righe con questo codice, anche delle prossime fatture, verranno contate su questo articolo, con le sue statistiche.')}
       </div>
-      <label className="art-field">Descrizione
+      <label className="art-field">{tr('Descrizione')}
         <input className="art-search" value={description} onChange={e => setDescription(e.target.value)} />
       </label>
-      <label className="pl-checkbox"><input type="checkbox" checked={discontinued} onChange={e => setDiscontinued(e.target.checked)} /> Fuori produzione</label>
+      <label className="pl-checkbox"><input type="checkbox" checked={discontinued} onChange={e => setDiscontinued(e.target.checked)} /> {tr('Fuori produzione')}</label>
       <div className="art-field">
-        Sostituito da (facoltativo)
+        {tr('Sostituito da (facoltativo)')}
         {successor ? (
           <div className="art-successor">
             <span className="article-code">{successor.code}</span> {successor.description}
-            <button className="btn-icon" title="Togli" onClick={() => setSuccessor(null)}>×</button>
+            <button className="btn-icon" title={tr('Togli')} onClick={() => setSuccessor(null)}>×</button>
           </div>
         ) : (
-          <ArticleSearch companyId={row.company_id} actionLabel="Scegli" onPick={setSuccessor} />
+          <ArticleSearch companyId={row.company_id} actionLabel={tr('Scegli')} onPick={setSuccessor} />
         )}
       </div>
       <div>
         <button className="admin-btn admin-btn-primary" disabled={saving || !description.trim()} onClick={save}>
-          {saving ? 'Creazione…' : 'Crea articolo'}
+          {saving ? tr('Creazione…') : tr('Crea articolo')}
         </button>
       </div>
     </div>

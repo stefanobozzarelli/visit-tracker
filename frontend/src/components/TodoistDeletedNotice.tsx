@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 
 interface Props {
   todoId: string;
@@ -25,14 +26,14 @@ export const TodoistDeletedNotice: React.FC<Props> = ({ todoId, deletedAt, onRes
       const res = await apiService.restoreTodoistTodo(todoId);
       if (res.success) {
         if (!res.data?.onTodoist) {
-          window.alert(`Task ripristinato in Tradeflow, ma non è stato ricreato su Todoist.\n\nMotivo: ${res.data?.reason || 'sconosciuto'}`);
+          window.alert(tr('Task ripristinato in Tradeflow, ma non è stato ricreato su Todoist.\n\nMotivo: {reason}', { reason: res.data?.reason || tr('sconosciuto') }));
         }
         onResolved(false);
       } else {
-        window.alert(res.error || 'Errore durante il ripristino');
+        window.alert(res.error || tr('Errore durante il ripristino'));
       }
     } catch (err: any) {
-      window.alert(err?.response?.data?.error || 'Errore durante il ripristino');
+      window.alert(err?.response?.data?.error || tr('Errore durante il ripristino'));
     } finally {
       setBusy(false);
     }
@@ -40,14 +41,14 @@ export const TodoistDeletedNotice: React.FC<Props> = ({ todoId, deletedAt, onRes
 
   const remove = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!window.confirm('Eliminare definitivamente questo task da Tradeflow? Verranno persi anche gli allegati.')) return;
+    if (!window.confirm(tr('Eliminare definitivamente questo task da Tradeflow? Verranno persi anche gli allegati.'))) return;
     setBusy(true);
     try {
       const res = await apiService.deleteTodo(todoId);
       if (res.success) onResolved(true);
-      else window.alert(res.error || 'Errore durante l\'eliminazione');
+      else window.alert(res.error || tr('Errore durante l\'eliminazione'));
     } catch (err: any) {
-      window.alert(err?.response?.data?.error || 'Errore durante l\'eliminazione');
+      window.alert(err?.response?.data?.error || tr('Errore durante l\'eliminazione'));
     } finally {
       setBusy(false);
     }
@@ -74,7 +75,7 @@ export const TodoistDeletedNotice: React.FC<Props> = ({ todoId, deletedAt, onRes
         gap: 8,
       }}
     >
-      <span style={{ fontWeight: 600 }}>Cancellato da Todoist</span>
+      <span style={{ fontWeight: 600 }}>{tr('Cancellato da Todoist')}</span>
       <span style={{ opacity: 0.8 }}>({when})</span>
       <span style={{ flex: 1 }} />
       <button
@@ -83,7 +84,7 @@ export const TodoistDeletedNotice: React.FC<Props> = ({ todoId, deletedAt, onRes
         disabled={busy}
         style={{ padding: '3px 10px', borderRadius: 4, border: '1px solid #2E7D32', background: '#2E7D32', color: '#fff', cursor: 'pointer', fontSize: 'inherit' }}
       >
-        Ripristina
+        {tr('Ripristina')}
       </button>
       <button
         type="button"
@@ -91,7 +92,7 @@ export const TodoistDeletedNotice: React.FC<Props> = ({ todoId, deletedAt, onRes
         disabled={busy}
         style={{ padding: '3px 10px', borderRadius: 4, border: '1px solid #c62828', background: '#fff', color: '#c62828', cursor: 'pointer', fontSize: 'inherit' }}
       >
-        Elimina definitivamente
+        {tr('Elimina definitivamente')}
       </button>
     </div>
   );

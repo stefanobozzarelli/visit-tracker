@@ -6,15 +6,15 @@ import { Company, CompanyVisit, User } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/CompanyVisits.css';
 import { fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
 
 const STATUS_CONFIG: Record<VisitStatus, { label: string; color: string }> = {
-  scheduled:  { label: 'Scheduled',  color: '#A46F37' },
-  completed:  { label: 'Completed',  color: '#7A7E3A' },
-  cancelled:  { label: 'Cancelled',  color: '#8B7D6E' },
+  scheduled:  { label: 'Programmato',  color: '#A46F37' },
+  completed:  { label: 'Completato',  color: '#7A7E3A' },
+  cancelled:  { label: 'Annullato',  color: '#8B7D6E' },
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -73,7 +73,7 @@ export const CompanyVisits: React.FC = () => {
       } catch {}
       await loadVisits();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -91,19 +91,19 @@ export const CompanyVisits: React.FC = () => {
         setVisits(data);
       }
     } catch {
-      setError('Error loading company meetings');
+      setError(tr('Errore nel caricamento degli incontri con i fornitori'));
     }
   };
 
   // ---- Actions ----
   const handleDelete = async (visitId: string) => {
-    if (!window.confirm('Delete this company meeting?')) return;
+    if (!window.confirm(tr('Eliminare questo incontro con il fornitore?'))) return;
     try {
       await apiService.deleteCompanyVisit(visitId);
-      setSuccess('Company meeting deleted');
+      setSuccess(tr('Incontro con il fornitore eliminato'));
       loadVisits();
     } catch {
-      setError('Error deleting company meeting');
+      setError(tr('Errore nell\'eliminazione dell\'incontro con il fornitore'));
     }
   };
 
@@ -169,7 +169,7 @@ export const CompanyVisits: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="cv-page"><div className="cv-loading">Loading company meetings...</div></div>;
+    return <div className="cv-page"><div className="cv-loading">{tr('Caricamento incontri con i fornitori...')}</div></div>;
   }
 
   return (
@@ -178,7 +178,7 @@ export const CompanyVisits: React.FC = () => {
       <div className="cv-header">
         <div className="cv-header-left">
           <h1>{t('page.company-visits')}</h1>
-          <p className="cv-header-subtitle">Manage supplier meetings</p>
+          <p className="cv-header-subtitle">{tr('Gestisci gli incontri con i fornitori')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -196,7 +196,7 @@ export const CompanyVisits: React.FC = () => {
             Excel
           </button>
           <button className="cv-btn-new" onClick={() => navigate('/company-visits/new')}>
-            + New Meeting
+            {tr('+ Nuovo incontro')}
           </button>
         </div>
       </div>
@@ -213,7 +213,7 @@ export const CompanyVisits: React.FC = () => {
           </div>
           <div className="cv-kpi-body">
             <div className="cv-kpi-value">{kpis.scheduled}</div>
-            <div className="cv-kpi-label">Scheduled</div>
+            <div className="cv-kpi-label">{tr('Programmati')}</div>
           </div>
         </div>
         <div className="cv-kpi kpi-completed">
@@ -222,7 +222,7 @@ export const CompanyVisits: React.FC = () => {
           </div>
           <div className="cv-kpi-body">
             <div className="cv-kpi-value">{kpis.completed}</div>
-            <div className="cv-kpi-label">Completed</div>
+            <div className="cv-kpi-label">{tr('Completati')}</div>
           </div>
         </div>
         <div className="cv-kpi kpi-cancelled">
@@ -231,7 +231,7 @@ export const CompanyVisits: React.FC = () => {
           </div>
           <div className="cv-kpi-body">
             <div className="cv-kpi-value">{kpis.cancelled}</div>
-            <div className="cv-kpi-label">Cancelled</div>
+            <div className="cv-kpi-label">{tr('Annullati')}</div>
           </div>
         </div>
         <div className="cv-kpi kpi-total">
@@ -240,7 +240,7 @@ export const CompanyVisits: React.FC = () => {
           </div>
           <div className="cv-kpi-body">
             <div className="cv-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="cv-kpi-label">Total</div>
+            <div className="cv-kpi-label">{tr('Totale')}</div>
           </div>
         </div>
       </div>
@@ -253,7 +253,7 @@ export const CompanyVisits: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Companies</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -262,10 +262,10 @@ export const CompanyVisits: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="scheduled">{tr('Programmato')}</option>
+            <option value="completed">{tr('Completato')}</option>
+            <option value="cancelled">{tr('Annullato')}</option>
           </select>
 
           {(companyId || statusFilter) && (
@@ -277,7 +277,7 @@ export const CompanyVisits: React.FC = () => {
                 setStatusFilter('');
               }}
             >
-              Reset Filters
+              {tr('Azzera filtri')}
             </button>
           )}
         </div>
@@ -287,7 +287,7 @@ export const CompanyVisits: React.FC = () => {
       <div className="cv-table-wrap">
         {visits.length > 0 && (
           <div className="cv-result-count">
-            {visits.length} visit{visits.length !== 1 ? 's' : ''}
+            {visits.length !== 1 ? tr('{n} incontri', { n: visits.length }) : tr('{n} incontro', { n: visits.length })}
           </div>
         )}
 
@@ -296,20 +296,20 @@ export const CompanyVisits: React.FC = () => {
             <div className="cv-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </div>
-            <div className="cv-empty-text">No company meetings found</div>
-            <div className="cv-empty-hint">Try adjusting your filters or create a new meeting</div>
+            <div className="cv-empty-text">{tr('Nessun incontro con i fornitori trovato')}</div>
+            <div className="cv-empty-hint">{tr('Prova a modificare i filtri o crea un nuovo incontro')}</div>
           </div>
         ) : (
           <div className="cv-table-scroll">
             <table className="cv-table">
               <thead>
                 <tr>
-                  <th style={{ width: '15%' }}>Company</th>
-                  <th style={{ width: '10%' }}>Date</th>
-                  <th style={{ width: '20%' }}>Subject</th>
-                  <th style={{ width: '25%' }}>Participants</th>
-                  <th style={{ width: '10%' }}>Status</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th style={{ width: '15%' }}>{tr('Fornitore')}</th>
+                  <th style={{ width: '10%' }}>{tr('Data')}</th>
+                  <th style={{ width: '20%' }}>{tr('Oggetto')}</th>
+                  <th style={{ width: '25%' }}>{tr('Partecipanti')}</th>
+                  <th style={{ width: '10%' }}>{tr('Stato')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,7 +333,7 @@ export const CompanyVisits: React.FC = () => {
                     <td>
                       <span className={`cv-status-pill status-${visit.status}`}>
                         <span className="cv-status-dot" />
-                        {STATUS_CONFIG[visit.status as VisitStatus]?.label || visit.status}
+                        {STATUS_CONFIG[visit.status as VisitStatus] ? tr(STATUS_CONFIG[visit.status as VisitStatus].label) : visit.status}
                       </span>
                     </td>
                     <td onClick={e => e.stopPropagation()}>
@@ -342,20 +342,20 @@ export const CompanyVisits: React.FC = () => {
                           className="cv-action-btn primary"
                           onClick={() => navigate(`/company-visits/${visit.id}`)}
                         >
-                          View
+                          {tr('Apri')}
                         </button>
                         <button
                           className="cv-action-btn"
                           onClick={() => navigate(`/company-visits/${visit.id}/edit`)}
                         >
-                          Edit
+                          {tr('Modifica')}
                         </button>
                         {isAdmin && (
                           <button
                             className="cv-action-btn danger"
                             onClick={() => handleDelete(visit.id)}
                           >
-                            Delete
+                            {tr('Elimina')}
                           </button>
                         )}
                       </div>

@@ -7,15 +7,16 @@ import '../styles/CrudPages.css';
 import '../styles/CompanyVisits.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
+import { tr } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  todo: { label: 'To Do', color: '#87592A' },
-  in_progress: { label: 'In Progress', color: '#3C6B94' },
-  waiting: { label: 'Waiting', color: '#6e6e73' },
-  done: { label: 'Completed', color: '#5F6330' },
+  todo: { label: 'Da fare', color: '#87592A' },
+  in_progress: { label: 'In corso', color: '#3C6B94' },
+  waiting: { label: 'In attesa', color: '#6e6e73' },
+  done: { label: 'Completata', color: '#5F6330' },
 };
 
 const CVTaskStatusPill: React.FC<{
@@ -44,7 +45,7 @@ const CVTaskStatusPill: React.FC<{
         onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
       >
         <span className="status-dot" style={{ backgroundColor: cfg.color }} />
-        {cfg.label}
+        {tr(cfg.label)}
       </button>
       {open && (
         <div className="task-status-dropdown">
@@ -60,7 +61,7 @@ const CVTaskStatusPill: React.FC<{
               }}
             >
               <span className="status-dot" style={{ backgroundColor: val.color }} />
-              {val.label}
+              {tr(val.label)}
             </button>
           ))}
         </div>
@@ -191,7 +192,7 @@ export const CompanyVisitForm: React.FC = () => {
             }
           }
         } catch {
-          setError('Error loading company meeting');
+          setError(tr('Errore nel caricamento dell\'incontro con il fornitore'));
         }
 
         // Load attachments
@@ -252,9 +253,9 @@ export const CompanyVisitForm: React.FC = () => {
         if (attRes.success && attRes.data) {
           setAttachments(attRes.data);
         }
-        setSuccess('File uploaded successfully');
+        setSuccess(tr('File caricato correttamente'));
       } catch {
-        setError('Error uploading file');
+        setError(tr('Errore nel caricamento del file'));
       } finally {
         setUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -273,13 +274,13 @@ export const CompanyVisitForm: React.FC = () => {
 
   const handleDeleteAttachment = async (attachmentId: string, filename: string) => {
     if (!id) return;
-    if (!window.confirm(`Delete "${filename}"?`)) return;
+    if (!window.confirm(tr('Eliminare "{name}"?', { name: filename }))) return;
     try {
       await apiService.deleteCompanyVisitAttachment(id, attachmentId);
       setAttachments(prev => prev.filter(a => a.id !== attachmentId));
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
     } catch {
-      setError('Error deleting attachment');
+      setError(tr('Errore nell\'eliminazione dell\'allegato'));
     }
   };
 
@@ -291,7 +292,7 @@ export const CompanyVisitForm: React.FC = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Error downloading attachment');
+      setError(tr('Errore nel download dell\'allegato'));
     }
   };
 
@@ -318,10 +319,10 @@ export const CompanyVisitForm: React.FC = () => {
       if (isEdit && id) {
         const res = await apiService.updateCompanyVisit(id, payload);
         if (res.success) {
-          setSuccess('Company meeting updated');
+          setSuccess(tr('Incontro con il fornitore aggiornato'));
           navigate(returnTo || '/company-visits');
         } else {
-          setError(res.error || 'Error updating company meeting');
+          setError(res.error || tr('Errore nell\'aggiornamento dell\'incontro con il fornitore'));
         }
       } else {
         const res = await apiService.createCompanyVisit(payload);
@@ -337,16 +338,16 @@ export const CompanyVisitForm: React.FC = () => {
               }
             }
           }
-          setSuccess('Company meeting created');
+          setSuccess(tr('Incontro con il fornitore creato'));
           navigate(returnTo || '/company-visits');
         } else {
-          setError(res.error || 'Error creating company meeting');
+          setError(res.error || tr('Errore nella creazione dell\'incontro con il fornitore'));
         }
       }
     } catch (err: any) {
       // Extract actual server error message from axios error
       const serverError = err?.response?.data?.error;
-      const message = serverError || err?.message || 'Error saving company meeting';
+      const message = serverError || err?.message || tr('Errore nel salvataggio dell\'incontro con il fornitore');
       setError(message);
       console.error('CompanyVisitForm submit error:', err?.response?.data || err);
     } finally {
@@ -356,16 +357,16 @@ export const CompanyVisitForm: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="cv-form-page"><div className="claims-loading">Loading...</div></div>;
+    return <div className="cv-form-page"><div className="claims-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
     <div className="cv-form-page vx-page">
       <button type="button" className="vx-back" onClick={() => navigate(-1)}>
-        &larr; Back
+        &larr; {tr('Indietro')}
       </button>
       <div className="vx-head">
-        <h1>{isEdit ? 'Edit Supplier Meeting' : 'New Supplier Meeting'}</h1>
+        <h1>{isEdit ? tr('Modifica incontro con il fornitore') : tr('Nuovo incontro con il fornitore')}</h1>
       </div>
 
       {/* Alerts */}
@@ -376,11 +377,11 @@ export const CompanyVisitForm: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div className="vx-card">
             <div className="form-group">
-              <label>Company *</label>
+              <label>{tr('Fornitore')} *</label>
               <div className="vx-rephead">
                 <div className="vx-avatar">{(companies.find(c => c.id === companyId)?.name || '?').charAt(0)}</div>
                 <select value={companyId} onChange={e => setCompanyId(e.target.value)} required>
-                  <option value="">Select a company</option>
+                  <option value="">{tr('Seleziona un fornitore')}</option>
                   {companies.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -389,20 +390,20 @@ export const CompanyVisitForm: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label>Subject *</label>
+              <label>{tr('Oggetto')} *</label>
               <input
                 type="text"
                 className="vx-title"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
-                placeholder="What was this meeting about?"
+                placeholder={tr('Di cosa si è parlato in questo incontro?')}
                 required
               />
             </div>
 
             <div className="vx-grid">
               <div className="form-group">
-                <label>Date *</label>
+                <label>{tr('Data')} *</label>
                 <input
                   type="date"
                   value={date}
@@ -411,9 +412,9 @@ export const CompanyVisitForm: React.FC = () => {
                 />
               </div>
               <div className="form-group">
-                <label>Zone / Sales Area</label>
+                <label>{tr('Zona / Area commerciale')}</label>
                 <select value={zone} onChange={e => setZone(e.target.value)}>
-                  <option value="">No zone (all areas)</option>
+                  <option value="">{tr('Nessuna zona (tutte le aree)')}</option>
                   {zoneCountries.map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
@@ -422,18 +423,18 @@ export const CompanyVisitForm: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label>Meeting Type</label>
+              <label>{tr('Tipo di incontro')}</label>
               <MeetingTypeChoice value={meetingType} onChange={setMeetingType} />
             </div>
 
             <div className="form-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <VisitStatusChoice value={status} onChange={setStatus} />
             </div>
 
             {/* Internal Participants */}
             <div className="form-group">
-              <label>Participants - Internal</label>
+              <label>{tr('Partecipanti - Interni')}</label>
               <div className="cv-participants-checkboxes">
                 {allUsers.map(u => (
                   <label key={u.id} className="cv-participant-checkbox">
@@ -447,7 +448,7 @@ export const CompanyVisitForm: React.FC = () => {
                 ))}
                 {allUsers.length === 0 && (
                   <span style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
-                    No users available
+                    {tr('Nessun utente disponibile')}
                   </span>
                 )}
               </div>
@@ -455,24 +456,24 @@ export const CompanyVisitForm: React.FC = () => {
 
             {/* External Participants */}
             <div className="form-group">
-              <label>Participants - External</label>
+              <label>{tr('Partecipanti - Esterni')}</label>
               <input
                 type="text"
                 value={participantsExternal}
                 onChange={e => setParticipantsExternal(e.target.value)}
-                placeholder="Names of the supplier's people..."
+                placeholder={tr('Nomi delle persone del fornitore...')}
               />
             </div>
 
             <details className="vx-details" open={!!preparation || undefined}>
-              <summary>Preparation / pre-meeting notes <small>optional</small></summary>
+              <summary>{tr('Preparazione / note pre-incontro')} <small>{tr('facoltativo')}</small></summary>
               <div className="vx-details-body">
                 <div className="form-group">
                   <textarea
                     value={preparation}
                     onChange={e => setPreparation(e.target.value)}
                     rows={4}
-                    placeholder="Topics to discuss, questions to ask, materials to bring..."
+                    placeholder={tr('Argomenti da discutere, domande da fare, materiali da portare...')}
                   />
                 </div>
               </div>
@@ -480,23 +481,23 @@ export const CompanyVisitForm: React.FC = () => {
           </div>
 
           <div className="vx-section">
-            <h2>Report</h2>
+            <h2>{tr('Report')}</h2>
           </div>
           <div className="vx-card vx-report">
           <div className="form-group">
-            <label>Report</label>
+            <label>{tr('Report')}</label>
             <textarea
               className="vx-report-text"
               value={report}
               onChange={e => setReport(e.target.value)}
               rows={10}
-              placeholder="Write freely. Use - for bullet points."
+              placeholder={tr('Scrivi liberamente. Usa - per gli elenchi puntati.')}
             />
           </div>
 
           {/* ---- Attachments Section ---- */}
           <div className="cv-attachments-section">
-            <label>Attachments</label>
+            <label>{tr('Allegati')}</label>
 
             {/* Drop zone */}
             <div
@@ -514,13 +515,13 @@ export const CompanyVisitForm: React.FC = () => {
                 onChange={(e) => handleFileSelect(e.target.files)}
               />
               {uploading ? (
-                <span>Uploading...</span>
+                <span>{tr('Caricamento in corso...')}</span>
               ) : (
                 <span>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '8px' }}>
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  Drag files here or click to upload
+                  {tr('Trascina qui i file o clicca per caricarli')}
                 </span>
               )}
             </div>
@@ -536,13 +537,13 @@ export const CompanyVisitForm: React.FC = () => {
                       </svg>
                       <span className="attachment-name">{file.name}</span>
                       <span className="attachment-size">{formatFileSize(file.size)}</span>
-                      <span className="attachment-pending-badge">Pending upload</span>
+                      <span className="attachment-pending-badge">{tr('In attesa di caricamento')}</span>
                     </div>
                     <button
                       type="button"
                       className="attachment-delete"
                       onClick={() => handleRemovePendingFile(idx)}
-                      title="Remove"
+                      title={tr('Rimuovi')}
                     >
                       &times;
                     </button>
@@ -560,7 +561,7 @@ export const CompanyVisitForm: React.FC = () => {
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                       </svg>
-                      <span className="attachment-name" onClick={() => handleDownloadAttachment(att.id)} title="Click to download">
+                      <span className="attachment-name" onClick={() => handleDownloadAttachment(att.id)} title={tr('Clicca per scaricare')}>
                         {att.filename}
                       </span>
                       <span className="attachment-size">{formatFileSize(att.file_size)}</span>
@@ -569,7 +570,7 @@ export const CompanyVisitForm: React.FC = () => {
                       type="button"
                       className="attachment-delete"
                       onClick={() => handleDeleteAttachment(att.id, att.filename)}
-                      title="Delete"
+                      title={tr('Elimina')}
                     >
                       &times;
                     </button>
@@ -583,7 +584,7 @@ export const CompanyVisitForm: React.FC = () => {
 
           {/* ---- Tasks Section ---- */}
           <div className="vx-section">
-            <h2>Tasks</h2>
+            <h2>{tr('Attività')}</h2>
           </div>
           <div className="cv-tasks-section vx-card">
 
@@ -593,10 +594,10 @@ export const CompanyVisitForm: React.FC = () => {
                 <table className="claim-existing-tasks-table">
                   <thead>
                     <tr>
-                      <th>Task</th>
-                      <th>Assigned To</th>
-                      <th>Due Date</th>
-                      <th>Status</th>
+                      <th>{tr('Attività')}</th>
+                      <th>{tr('Assegnata a')}</th>
+                      <th>{tr('Scadenza')}</th>
+                      <th>{tr('Stato')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -640,12 +641,12 @@ export const CompanyVisitForm: React.FC = () => {
                 className="vx-ghost"
                 onClick={() => navigate(`/todos/new?companyId=${companyId}&companyVisitId=${id}`)}
               >
-                + Add Task
+                {tr('+ Aggiungi attività')}
               </button>
             )}
             {!isEdit && (
               <p style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
-                Save the company meeting first, then you can create tasks.
+                {tr('Salva prima l\'incontro con il fornitore, poi potrai creare le attività.')}
               </p>
             )}
           </div>
@@ -654,10 +655,10 @@ export const CompanyVisitForm: React.FC = () => {
           <div className="vx-actionbar">
             <div className="vx-actionbar-inner">
               <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
-                Cancel
+                {tr('Annulla')}
               </button>
               <button type="submit" className="btn-primary" disabled={submitting}>
-                {submitting ? 'Saving...' : isEdit ? 'Update Visit' : 'Create Visit'}
+                {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna incontro') : tr('Crea incontro')}
               </button>
             </div>
           </div>

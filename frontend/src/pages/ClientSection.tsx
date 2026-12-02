@@ -7,6 +7,7 @@ import { SamplesPanel } from '../components/SamplesPanel';
 import { ExclusivesPanel } from '../components/ExclusivesPanel';
 import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
 import { fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 import '../styles/ClientDetail.css';
 
 /**
@@ -108,7 +109,7 @@ export const ClientSection: React.FC = () => {
         }
         if (alive) setRows(data);
       } catch (e: any) {
-        if (alive) setError(e?.response?.data?.error || e.message || 'Errore nel caricamento');
+        if (alive) setError(e?.response?.data?.error || e.message || tr('Errore nel caricamento'));
       } finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
@@ -144,15 +145,15 @@ export const ClientSection: React.FC = () => {
     } catch (e: any) { setError(e?.response?.data?.error || e.message); }
   };
 
-  if (!meta) return <div className="cd-page"><div className="cd-loading">Sezione non trovata</div></div>;
+  if (!meta) return <div className="cd-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
 
   const companyName = (cid?: string) => companies.find(c => c.id === cid)?.name || '';
 
   const renderOffers = () => (
     <div className="cd-list">{shown.map(o => (
       <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
-        title={<>{o.company?.name || companyName(o.company_id) || 'Azienda'} · {fmtDate(o.offer_date)}</>}
-        sub={<>{OFFER_STATUS[o.status] || o.status || 'Bozza'} · {o.items?.length || 0} righe{o.project?.project_name ? ` · Progetto ${o.project.project_name}` : ''}{o.valid_until ? ` · valida fino al ${fmtDate(o.valid_until)}` : ''}</>}
+        title={<>{o.company?.name || companyName(o.company_id) || tr('Azienda')} · {fmtDate(o.offer_date)}</>}
+        sub={<>{OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status || tr('Bozza')} · {tr('{n} righe', { n: o.items?.length || 0 })}{o.project?.project_name ? ` · ${tr('Progetto {name}', { name: o.project.project_name })}` : ''}{o.valid_until ? ` · ${tr('valida fino al {date}', { date: fmtDate(o.valid_until) })}` : ''}</>}
         right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
     ))}</div>
   );
@@ -175,13 +176,13 @@ export const ClientSection: React.FC = () => {
       const condIds = companyFilter ? [companyFilter] : companies.map(c => c.id);
       return <>
         <GeneralConditionsPanel companyIds={condIds} clientId={id!} />
-        <div className="ex-sub"><h4>Offerte individuali ({shown.length})</h4></div>
-        {loading ? <div className="cd-empty">Caricamento…</div> : !shown.length ? <div className="cd-empty">Nessuna offerta{companyFilter ? ' per questa azienda' : ''}.</div> : renderOffers()}
+        <div className="ex-sub"><h4>{tr('Offerte individuali')} ({shown.length})</h4></div>
+        {loading ? <div className="cd-empty">{tr('Caricamento…')}</div> : !shown.length ? <div className="cd-empty">{companyFilter ? tr('Nessuna offerta per questa azienda.') : tr('Nessuna offerta.')}</div> : renderOffers()}
       </>;
     }
-    if (loading) return <div className="cd-empty">Caricamento…</div>;
-    if (section === 'fatture' && !canViewRevenue(user)) return <div className="cd-empty">Le fatture sono visibili solo a chi ha accesso al fatturato.</div>;
-    if (!shown.length) return <div className="cd-empty">Nessun elemento{companyFilter ? ' per questa azienda' : ''}.</div>;
+    if (loading) return <div className="cd-empty">{tr('Caricamento…')}</div>;
+    if (section === 'fatture' && !canViewRevenue(user)) return <div className="cd-empty">{tr('Le fatture sono visibili solo a chi ha accesso al fatturato.')}</div>;
+    if (!shown.length) return <div className="cd-empty">{companyFilter ? tr('Nessun elemento per questa azienda.') : tr('Nessun elemento.')}</div>;
 
     switch (section) {
       case 'quotazioni':
@@ -191,14 +192,14 @@ export const ClientSection: React.FC = () => {
         const closed = shown.filter(p => !OPEN_PROJECT.includes(p.status));
         const list = (ps: any[]) => ps.map(p => (
           <Row key={p.id} onClick={() => navigate(`/projects/${p.id}`)}
-            title={<>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || `Progetto #${p.project_number}`}</>}
-            sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}{p._role ? ` · ${p._role}, fatturato a ${p.client?.name || 'altro cliente'}` : ''}</>} />
+            title={<>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</>}
+            sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}{p._role ? ` · ${tr('{role}, fatturato a {client}', { role: tr(p._role), client: p.client?.name || tr('altro cliente') })}` : ''}</>} />
         ));
         return <>
-          <h4 className="cs-subhead">Aperti ({open.length})</h4>
-          {open.length ? <div className="cd-list">{list(open)}</div> : <div className="cd-empty">Nessun progetto aperto.</div>}
-          <h4 className="cs-subhead">Conclusi ({closed.length})</h4>
-          {closed.length ? <div className="cd-list">{list(closed)}</div> : <div className="cd-empty">Nessun progetto concluso.</div>}
+          <h4 className="cs-subhead">{tr('Progetti aperti')} ({open.length})</h4>
+          {open.length ? <div className="cd-list">{list(open)}</div> : <div className="cd-empty">{tr('Nessun progetto aperto.')}</div>}
+          <h4 className="cs-subhead">{tr('Progetti conclusi')} ({closed.length})</h4>
+          {closed.length ? <div className="cd-list">{list(closed)}</div> : <div className="cd-empty">{tr('Nessun progetto concluso.')}</div>}
         </>;
       }
       case 'viaggi':
@@ -210,10 +211,10 @@ export const ClientSection: React.FC = () => {
           const place = meta?.location || v.trip?.destination || '';
           return (
             <Row key={v.id} onClick={() => navigate(`/visits/${v.id}`)}
-              title={<>{fmtDate(v.visit_date)} · {MEETING[v.meeting_type] || 'Incontro'}{place ? ` · ${place}` : ''}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
+              title={<>{fmtDate(v.visit_date)} · {tr(MEETING[v.meeting_type] || 'Incontro')}{place ? ` · ${place}` : ''}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
               sub={<>
-                {v.trip ? <><button className="cs-inline-link" onClick={e => { e.stopPropagation(); navigate(`/trips/${v.trip.id}`); }}>Viaggio: {v.trip.name}</button> · </> : 'Fuori viaggio · '}
-                {names.length ? `${names.join(', ')} · ` : ''}{summary ? (summary.length > 160 ? summary.slice(0, 160) + '…' : summary) : `${reports.length} report`}
+                {v.trip ? <><button className="cs-inline-link" onClick={e => { e.stopPropagation(); navigate(`/trips/${v.trip.id}`); }}>{tr('Viaggio:')} {v.trip.name}</button> · </> : `${tr('Fuori viaggio')} · `}
+                {names.length ? `${names.join(', ')} · ` : ''}{summary ? (summary.length > 160 ? summary.slice(0, 160) + '…' : summary) : tr('{n} report', { n: reports.length })}
               </>} />
           );
         })}</div>;
@@ -222,24 +223,24 @@ export const ClientSection: React.FC = () => {
           <Row key={`${d.source}-${d.id}`}
             onClick={() => navigate(d.source === 'project' ? `/projects/${d.parent_id}` : d.source === 'offer' ? `/offers/${d.parent_id}` : `/visits/${d.parent_id}`)}
             title={d.filename}
-            sub={<>{DOC_SOURCE[d.source] || d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.company_name ? ` · ${d.company_name}` : ''} · caricato il {fmtDate(d.created_at)}{d.uploaded_by ? ` da ${d.uploaded_by}` : ''}</>}
-            right={<span className="cd-link">Apri ›</span>} />
+            sub={<>{DOC_SOURCE[d.source] ? tr(DOC_SOURCE[d.source]) : d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.company_name ? ` · ${d.company_name}` : ''} · {tr('caricato il {date}', { date: fmtDate(d.created_at) })}{d.uploaded_by ? ` ${tr('da {name}', { name: d.uploaded_by })}` : ''}</>}
+            right={<span className="cd-link">{tr('Apri ›')}</span>} />
         ))}</div>;
       case 'fatture':
         return <div className="cd-list">{shown.map(inv => (
           <React.Fragment key={inv.id}>
             <Row onClick={() => toggleInvoice(inv)}
-              title={<>N. {inv.invoice_number || '-'} · {fmtDate(inv.invoice_date)}</>}
+              title={<>{tr('N.')} {inv.invoice_number || '-'} · {fmtDate(inv.invoice_date)}</>}
               sub={<>{inv.company?.name || companyName(inv.company_id)}{inv.original_filename ? ` · ${inv.original_filename}` : ''}</>}
               right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(inv.total_amount, inv.currency)}</strong>} />
             {openInvoice?.id === inv.id && (
               <div className="cs-lines">
-                {openInvoice.items.length === 0 ? <div className="cd-empty">Nessuna riga.</div> : (
+                {openInvoice.items.length === 0 ? <div className="cd-empty">{tr('Nessuna riga.')}</div> : (
                   <table>
-                    <thead><tr><th>Codice</th><th>Descrizione</th><th className="num">Q.tà</th><th>U.M.</th><th className="num">Prezzo netto</th><th className="num">Totale</th></tr></thead>
+                    <thead><tr><th>{tr('Codice')}</th><th>{tr('Descrizione')}</th><th className="num">{tr('Q.tà')}</th><th>{tr('U.M.')}</th><th className="num">{tr('Prezzo netto')}</th><th className="num">{tr('Totale')}</th></tr></thead>
                     <tbody>{openInvoice.items.map((it: any) => (
                       <tr key={it.id}>
-                        <td>{it.article_code || '-'}</td><td>{it.description || '-'}{it.is_down_payment ? <span className="smp-muted"> · acconto, escluso dal totale</span> : null}</td>
+                        <td>{it.article_code || '-'}</td><td>{it.description || '-'}{it.is_down_payment ? <span className="smp-muted"> · {tr('acconto, escluso dal totale')}</span> : null}</td>
                         <td className="num">{it.quantity != null ? fmtNum(Number(it.quantity)) : '-'}</td><td>{it.unit || ''}</td>
                         <td className="num">{it.unit_price != null ? fmtNum(Number(it.unit_price), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
                         <td className="num">{it.line_total != null ? fmtNum(Number(it.line_total), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
@@ -260,13 +261,13 @@ export const ClientSection: React.FC = () => {
       <div className="cd-header">
         <button className="cd-back" onClick={() => navigate(`/clients/${id}`)}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {client?.name || 'Scheda cliente'}
+          {client?.name || tr('Scheda cliente')}
         </button>
-        <h1>{meta.title}</h1>
+        <h1>{tr(meta.title)}</h1>
         <div className="cd-header-meta">
-          <span className="cd-header-country">{client?.name}{meta.sub ? ` · ${meta.sub}` : ''}</span>
-          {section === 'progetti' && <button className="cd-link" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}/progetti`)}>+ Nuovo progetto</button>}
-          {section === 'viaggi' && client && <button className="cd-link" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}/viaggi`)}>+ Nuovo incontro</button>}
+          <span className="cd-header-country">{client?.name}{meta.sub ? ` · ${tr(meta.sub)}` : ''}</span>
+          {section === 'progetti' && <button className="cd-link" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}/progetti`)}>{tr('+ Nuovo progetto')}</button>}
+          {section === 'viaggi' && client && <button className="cd-link" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}/viaggi`)}>{tr('+ Nuovo incontro')}</button>}
         </div>
       </div>
 
@@ -274,7 +275,7 @@ export const ClientSection: React.FC = () => {
 
       {companies.length > 1 && (
         <div className="cs-filter">
-          <button className={`cs-chip${!companyFilter ? ' active' : ''}`} onClick={() => setCompanyFilter('')}>Tutte le aziende</button>
+          <button className={`cs-chip${!companyFilter ? ' active' : ''}`} onClick={() => setCompanyFilter('')}>{tr('Tutte le aziende')}</button>
           {companies.map(c => (
             <button key={c.id} className={`cs-chip${companyFilter === c.id ? ' active' : ''}`} onClick={() => setCompanyFilter(c.id)}>{c.name}</button>
           ))}

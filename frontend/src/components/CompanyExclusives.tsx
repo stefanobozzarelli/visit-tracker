@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 import '../styles/Exclusives.css';
 
 /**
@@ -38,10 +39,10 @@ export const CompanyExclusives: React.FC<{ companyId: string }> = ({ companyId }
   return (
     <div className="cd-card">
       <div className="cd-card-header">
-        <h3>Esclusive ({exclusiveCount}){series.length > 0 && <span className="sd-h-sub"> · {series.length} serie concesse</span>}</h3>
+        <h3>{tr('Esclusive ({n})', { n: exclusiveCount })}{series.length > 0 && <span className="sd-h-sub"> · {tr('{n} serie concesse', { n: series.length })}</span>}</h3>
       </div>
-      {!loaded ? <div className="cd-empty">Caricamento…</div> : rows.length === 0 ? (
-        <div className="cd-empty">Nessuna esclusiva registrata. Si imposta dalla scheda del cliente, sezione Esclusive.</div>
+      {!loaded ? <div className="cd-empty">{tr('Caricamento…')}</div> : rows.length === 0 ? (
+        <div className="cd-empty">{tr('Nessuna esclusiva registrata. Si imposta dalla scheda del cliente, sezione Esclusive.')}</div>
       ) : (
         <div className="cd-list">
           {rows.map(c => (
@@ -49,11 +50,11 @@ export const CompanyExclusives: React.FC<{ companyId: string }> = ({ companyId }
               <div className="cd-list-main">
                 <div className="cd-list-title">{c.name}</div>
                 <div className="cd-list-sub">
-                  {[c.t?.territory, c.t?.valid_to ? `fino al ${fmtDate(c.t.valid_to)}` : '',
-                    c.s.length ? `Serie: ${c.s.map(s => s.series + (s.decision ? ` (${s.decision})` : '')).join(', ')}` : ''].filter(Boolean).join(' · ') || '-'}
+                  {[c.t?.territory, c.t?.valid_to ? tr('fino al {date}', { date: fmtDate(c.t.valid_to) }) : '',
+                    c.s.length ? tr('Serie: {list}', { list: c.s.map(s => s.series + (s.decision ? ` (${s.decision})` : '')).join(', ') }) : ''].filter(Boolean).join(' · ') || '-'}
                 </div>
               </div>
-              {c.t?.exclusivity && <span className={`ex-badge ${c.t.exclusivity}`}>{c.t.exclusivity === 'esclusiva' ? 'Esclusiva' : 'Non esclusiva'}</span>}
+              {c.t?.exclusivity && <span className={`ex-badge ${c.t.exclusivity}`}>{c.t.exclusivity === 'esclusiva' ? tr('Esclusiva') : tr('Non esclusiva')}</span>}
             </div>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 
 interface Rel {
   id: string;
@@ -15,7 +16,7 @@ interface Rel {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  cliente: 'Client', developer: 'Developer', 'architetto-designer': 'Arch/Design',
+  cliente: 'Cliente', developer: 'Developer', 'architetto-designer': 'Arch/Design',
 };
 
 interface Props {
@@ -53,13 +54,13 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
     try {
       const r = await apiService.addClientReferral(clientId, linkId, linkNotes || undefined);
       if (r.success) { setShowAdd(false); setLinkId(''); setLinkNotes(''); load(); }
-      else setError(r.error || 'Errore');
+      else setError(r.error || tr('Errore'));
     } catch (err: any) { setError(err.message); }
     finally { setSaving(false); }
   };
 
   const removeRel = async (relId: string) => {
-    if (!window.confirm('Rimuovere questo collegamento?')) return;
+    if (!window.confirm(tr('Rimuovere questo collegamento?'))) return;
     try {
       await apiService.deleteClientReferral(clientId, relId);
       load();
@@ -84,9 +85,9 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
   return (
     <div>
       {loading ? (
-        <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>Caricamento…</div>
+        <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>{tr('Caricamento…')}</div>
       ) : linkedClients.length === 0 ? (
-        <div className="cd-empty">Nessun collegamento referral</div>
+        <div className="cd-empty">{tr('Nessun collegamento referral')}</div>
       ) : (
         <div className="cd-list">
           {linkedClients.map(lc => (
@@ -94,7 +95,7 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
               <div style={{ flex: 1 }}>
                 {/* Direction label */}
                 <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: lc.direction === 'referral_to' ? '#3C6B94' : '#6a7e3d', marginBottom: 4 }}>
-                  {lc.direction === 'referral_to' ? '↗ Il suo cliente di riferimento è' : '↙ Cliente di riferimento per:'}
+                  {lc.direction === 'referral_to' ? tr('↗ Il suo cliente di riferimento è') : tr('↙ Cliente di riferimento per:')}
                 </div>
                 {/* Client name + role — clickable */}
                 <div
@@ -103,7 +104,7 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
                 >
                   <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text)' }}>{lc.otherName}</span>
                   <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 20, background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
-                    {ROLE_LABELS[lc.otherRole] || lc.otherRole || 'Client'}
+                    {ROLE_LABELS[lc.otherRole] ? tr(ROLE_LABELS[lc.otherRole]) : lc.otherRole || tr('Cliente')}
                   </span>
                 </div>
                 {lc.notes && (
@@ -114,7 +115,7 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
                 <button
                   onClick={() => removeRel(lc.relId)}
                   style={{ background: 'none', border: 'none', color: '#c0392b', cursor: 'pointer', fontSize: '1.1rem', padding: '2px 4px', opacity: 0.5, marginTop: 2 }}
-                  title="Rimuovi collegamento"
+                  title={tr('Rimuovi collegamento')}
                 >×</button>
               )}
             </div>
@@ -125,7 +126,7 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
       {isAdmin && (
         <>
           {!showAdd ? (
-            <button className="cd-link" onClick={() => setShowAdd(true)} style={{ marginTop: '0.5rem' }}>+ Aggiungi referral</button>
+            <button className="cd-link" onClick={() => setShowAdd(true)} style={{ marginTop: '0.5rem' }}>{tr('+ Aggiungi referral')}</button>
           ) : (
             <form onSubmit={addRel} style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <select
@@ -134,14 +135,14 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
                 required
                 style={{ padding: '0.4rem 0.6rem', border: '1px solid var(--color-border)', borderRadius: 7, fontSize: '0.85rem' }}
               >
-                <option value="">— Seleziona cliente —</option>
+                <option value="">{tr('— Seleziona cliente —')}</option>
                 {availableClients.sort((a, b) => a.name.localeCompare(b.name)).map(c => (
-                  <option key={c.id} value={c.id}>{c.name} ({ROLE_LABELS[c.role || ''] || c.role || 'Client'})</option>
+                  <option key={c.id} value={c.id}>{c.name} ({ROLE_LABELS[c.role || ''] ? tr(ROLE_LABELS[c.role || '']) : c.role || tr('Cliente')})</option>
                 ))}
               </select>
               <input
                 type="text"
-                placeholder="Note (opzionale)"
+                placeholder={tr('Note (opzionale)')}
                 value={linkNotes}
                 onChange={e => setLinkNotes(e.target.value)}
                 style={{ padding: '0.4rem 0.6rem', border: '1px solid var(--color-border)', borderRadius: 7, fontSize: '0.85rem' }}
@@ -149,10 +150,10 @@ export const ClientReferrals: React.FC<Props> = ({ clientId, clientName, allClie
               {error && <div style={{ color: '#c0392b', fontSize: '0.78rem' }}>{error}</div>}
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button type="submit" disabled={saving} className="btn btn-primary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }}>
-                  {saving ? 'Salvo…' : 'Collega'}
+                  {saving ? tr('Salvo…') : tr('Collega')}
                 </button>
                 <button type="button" onClick={() => { setShowAdd(false); setError(''); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>
-                  Annulla
+                  {tr('Annulla')}
                 </button>
               </div>
             </form>

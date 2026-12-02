@@ -5,15 +5,16 @@ import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
 import { TodoItem, Client, Company, User } from '../types';
 import { MobileTaskForm } from './MobileTaskForm';
 import '../styles/MobileTasks.css';
+import { tr } from '../i18n';
 
 // ---- Status helpers ----
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string }> = {
-  todo:        { label: 'To Do' },
-  in_progress: { label: 'In Progress' },
-  waiting:     { label: 'Waiting' },
-  completed:   { label: 'Done' },
+  todo:        { label: 'Da fare' },
+  in_progress: { label: 'In corso' },
+  waiting:     { label: 'In attesa' },
+  completed:   { label: 'Fatta' },
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -50,8 +51,8 @@ const formatDate = (d: string) => {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const dateOnly = new Date(date.toDateString());
 
-  if (dateOnly.getTime() === today.getTime()) return 'Today';
-  if (dateOnly.getTime() === tomorrow.getTime()) return 'Tomorrow';
+  if (dateOnly.getTime() === today.getTime()) return tr('Oggi');
+  if (dateOnly.getTime() === tomorrow.getTime()) return tr('Domani');
 
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
@@ -85,7 +86,7 @@ export const MobileTasks: React.FC = () => {
     try {
       await login(loginEmail, loginPassword);
     } catch {
-      setLoginError('Invalid email or password');
+      setLoginError(tr('Email o password non validi'));
     } finally {
       setLoginLoading(false);
     }
@@ -155,7 +156,7 @@ export const MobileTasks: React.FC = () => {
       }
       await loadTodos();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -186,7 +187,7 @@ export const MobileTasks: React.FC = () => {
         setTodos(normalized);
       }
     } catch {
-      setError('Error loading tasks');
+      setError(tr('Errore nel caricamento delle attività'));
     } finally {
       setSyncing(false);
     }
@@ -224,9 +225,9 @@ export const MobileTasks: React.FC = () => {
         prev.map((t) => (t.id === todoId ? { ...t, status: newStatus as any } : t))
       );
       await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
-      setSuccess('Status updated');
+      setSuccess(tr('Stato aggiornato'));
     } catch {
-      setError('Error updating status');
+      setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
     }
   };
@@ -255,11 +256,11 @@ export const MobileTasks: React.FC = () => {
         undefined,
         data.category
       );
-      setSuccess('Task created');
+      setSuccess(tr('Attività creata'));
       setShowForm(false);
       loadTodos();
     } catch {
-      setError('Error creating task');
+      setError(tr("Errore nella creazione dell'attività"));
     }
   };
 
@@ -321,7 +322,7 @@ export const MobileTasks: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="mt-loading">Loading tasks...</div>;
+    return <div className="mt-loading">{tr('Caricamento attività...')}</div>;
   }
 
   // If not logged in, show inline login
@@ -329,7 +330,7 @@ export const MobileTasks: React.FC = () => {
     return (
       <div className="mt-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <form onSubmit={handleLogin} style={{ width: '100%', maxWidth: '320px', padding: '2rem' }}>
-          <h1 style={{ fontSize: '1.5rem', textAlign: 'center', marginBottom: '1.5rem', color: '#333' }}>TradeFlow Tasks</h1>
+          <h1 style={{ fontSize: '1.5rem', textAlign: 'center', marginBottom: '1.5rem', color: '#333' }}>{tr('TradeFlow Attività')}</h1>
           {loginError && <p style={{ color: '#c00', fontSize: '0.85rem', textAlign: 'center', marginBottom: '1rem' }}>{loginError}</p>}
           <input type="email" placeholder="Email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} required
             style={{ width: '100%', padding: '0.75rem', marginBottom: '0.75rem', border: '1px solid #ddd', borderRadius: '8px', fontSize: '1rem', boxSizing: 'border-box' }} />
@@ -337,7 +338,7 @@ export const MobileTasks: React.FC = () => {
             style={{ width: '100%', padding: '0.75rem', marginBottom: '1rem', border: '1px solid #ddd', borderRadius: '8px', fontSize: '1rem', boxSizing: 'border-box' }} />
           <button type="submit" disabled={loginLoading}
             style={{ width: '100%', padding: '0.75rem', background: '#3C6B94', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' }}>
-            {loginLoading ? 'Signing in...' : 'Sign In'}
+            {loginLoading ? tr('Accesso in corso...') : tr('Accedi')}
           </button>
         </form>
       </div>
@@ -349,12 +350,12 @@ export const MobileTasks: React.FC = () => {
       {/* Top bar */}
       <div className="mt-topbar">
         <div className="mt-topbar-left">
-          <span className="mt-topbar-title">{isAdmin ? 'Tasks' : 'My Tasks'}</span>
+          <span className="mt-topbar-title">{isAdmin ? tr('Attività') : tr('Le mie attività')}</span>
         </div>
         <div className="mt-topbar-right">
           <span
             className={`mt-sync-dot${syncing ? ' syncing' : ''}`}
-            title={syncing ? 'Syncing...' : 'Synced'}
+            title={syncing ? tr('Sincronizzazione...') : tr('Sincronizzato')}
           />
           <div className="mt-avatar" title={user?.name || ''}>
             {user?.name ? getInitials(user.name) : '?'}
@@ -370,7 +371,7 @@ export const MobileTasks: React.FC = () => {
       <div style={{ padding: '0 1rem', display: 'flex', gap: '0.5rem' }}>
         <input
           type="text"
-          placeholder="Search tasks..."
+          placeholder={tr('Cerca attività...')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           style={{ flex: 1, padding: '0.5rem 0.75rem', border: '1px solid var(--mt-border)', borderRadius: '8px', fontSize: '0.9rem', background: 'var(--mt-card)', outline: 'none' }}
@@ -380,7 +381,7 @@ export const MobileTasks: React.FC = () => {
           onChange={e => setAssigneeFilter(e.target.value)}
           style={{ padding: '0.5rem', border: '1px solid var(--mt-border)', borderRadius: '8px', fontSize: '0.85rem', background: 'var(--mt-card)', color: assigneeFilter ? 'var(--mt-text)' : 'var(--mt-text-secondary)', maxWidth: '140px' }}
         >
-          <option value="">All Assignees</option>
+          <option value="">{tr('Tutti gli assegnatari')}</option>
           {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
       </div>
@@ -390,11 +391,11 @@ export const MobileTasks: React.FC = () => {
         {/* Status chips */}
         <div className="mt-filter-row">
           {([
-            { value: '' as StatusFilterType, label: 'All' },
-            { value: 'todo' as StatusFilterType, label: 'To Do' },
-            { value: 'in_progress' as StatusFilterType, label: 'In Progress' },
-            { value: 'completed' as StatusFilterType, label: 'Done' },
-            { value: 'overdue' as StatusFilterType, label: 'Overdue' },
+            { value: '' as StatusFilterType, label: 'Tutti' },
+            { value: 'todo' as StatusFilterType, label: 'Da fare' },
+            { value: 'in_progress' as StatusFilterType, label: 'In corso' },
+            { value: 'completed' as StatusFilterType, label: 'Fatta' },
+            { value: 'overdue' as StatusFilterType, label: 'Scadute' },
           ] as const).map((f) => (
             <button
               key={f.value}
@@ -407,7 +408,7 @@ export const MobileTasks: React.FC = () => {
               }`}
               onClick={() => setStatusFilter(f.value)}
             >
-              {f.label}
+              {tr(f.label)}
               {f.value === 'overdue' && overdueCount > 0 && statusFilter !== 'overdue' && (
                 <span className="mt-chip-badge">{overdueCount}</span>
               )}
@@ -418,11 +419,11 @@ export const MobileTasks: React.FC = () => {
         {/* Category chips */}
         <div className="mt-filter-row">
           {([
-            { value: '' as CategoryFilterType, label: 'All' },
-            { value: 'work' as CategoryFilterType, label: 'Work' },
-            { value: 'personal' as CategoryFilterType, label: 'Personal' },
+            { value: '' as CategoryFilterType, label: 'Tutte' },
+            { value: 'work' as CategoryFilterType, label: 'Lavoro' },
+            { value: 'personal' as CategoryFilterType, label: 'Personale' },
             ...(isStefano
-              ? [{ value: 'architectural_lines' as CategoryFilterType, label: 'Arch Lines' }]
+              ? [{ value: 'architectural_lines' as CategoryFilterType, label: 'Linee arch.' }]
               : []),
           ] as const).map((f) => (
             <button
@@ -430,7 +431,7 @@ export const MobileTasks: React.FC = () => {
               className={`mt-chip${categoryFilter === f.value ? ' active' : ''}`}
               onClick={() => setCategoryFilter(f.value)}
             >
-              {f.label}
+              {tr(f.label)}
             </button>
           ))}
         </div>
@@ -447,12 +448,12 @@ export const MobileTasks: React.FC = () => {
         {/* Pull indicator */}
         {pullY > 10 && (
           <div className="mt-pull-indicator" style={{ opacity: Math.min(pullY / 60, 1) }}>
-            {pullY > 60 ? 'Release to refresh' : 'Pull to refresh'}
+            {pullY > 60 ? tr('Rilascia per aggiornare') : tr('Trascina per aggiornare')}
           </div>
         )}
 
         <div className="mt-task-count">
-          {visibleTodos.length} task{visibleTodos.length !== 1 ? 's' : ''}
+          {visibleTodos.length !== 1 ? tr('{n} attività', { n: visibleTodos.length }) : tr('1 attività')}
         </div>
 
         {visibleTodos.length === 0 ? (
@@ -464,8 +465,8 @@ export const MobileTasks: React.FC = () => {
                 <line x1="9" y1="21" x2="9" y2="9" />
               </svg>
             </div>
-            <div className="mt-empty-text">No tasks found</div>
-            <div className="mt-empty-hint">Try adjusting your filters or tap + to create one</div>
+            <div className="mt-empty-text">{tr('Nessuna attività trovata')}</div>
+            <div className="mt-empty-hint">{tr('Prova a modificare i filtri o tocca + per crearne una')}</div>
           </div>
         ) : (
           visibleTodos.map((todo) => {
@@ -505,7 +506,7 @@ export const MobileTasks: React.FC = () => {
                       )}
                       <span className={`mt-status-pill ${status}`}>
                         <span className="mt-status-dot" />
-                        {STATUS_CONFIG[status].label}
+                        {tr(STATUS_CONFIG[status].label)}
                       </span>
                       {todo.category && todo.category !== 'work' && (
                         <span
@@ -513,7 +514,7 @@ export const MobileTasks: React.FC = () => {
                             todo.category === 'personal' ? 'personal' : 'arch'
                           }`}
                         >
-                          {todo.category === 'personal' ? 'Personal' : 'Arch Lines'}
+                          {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}
                         </span>
                       )}
                     </div>
@@ -537,25 +538,25 @@ export const MobileTasks: React.FC = () => {
                   )}
                   {assigneeName && (
                     <div className="mt-detail-row">
-                      <span className="mt-detail-label">Assigned to</span>
+                      <span className="mt-detail-label">{tr('Assegnata a')}</span>
                       <span className="mt-detail-value">{assigneeName}</span>
                     </div>
                   )}
                   {companyName && (
                     <div className="mt-detail-row">
-                      <span className="mt-detail-label">Company</span>
+                      <span className="mt-detail-label">{tr('Fornitore')}</span>
                       <span className="mt-detail-value">{companyName}</span>
                     </div>
                   )}
                   {clientName && (
                     <div className="mt-detail-row">
-                      <span className="mt-detail-label">Client</span>
+                      <span className="mt-detail-label">{tr('Cliente')}</span>
                       <span className="mt-detail-value">{clientName}</span>
                     </div>
                   )}
                   {todo.due_date && (
                     <div className="mt-detail-row">
-                      <span className="mt-detail-label">Due date</span>
+                      <span className="mt-detail-label">{tr('Scadenza')}</span>
                       <span className="mt-detail-value">
                         {new Date(todo.due_date).toLocaleDateString('en-GB', {
                           weekday: 'short',
@@ -567,7 +568,7 @@ export const MobileTasks: React.FC = () => {
                     </div>
                   )}
                   <div className="mt-detail-row">
-                    <span className="mt-detail-label">Priority</span>
+                    <span className="mt-detail-label">{tr('Priorità')}</span>
                     <span className="mt-detail-value">
                       {[1, 2, 3].map((n) => (
                         <span
@@ -591,7 +592,7 @@ export const MobileTasks: React.FC = () => {
                           if (s !== status) handleStatusChange(todo.id, s);
                         }}
                       >
-                        {STATUS_CONFIG[s].label}
+                        {tr(STATUS_CONFIG[s].label)}
                       </button>
                     ))}
                   </div>
@@ -603,7 +604,7 @@ export const MobileTasks: React.FC = () => {
       </div>
 
       {/* FAB */}
-      <button className="mt-fab" onClick={() => setShowForm(true)} aria-label="New task">
+      <button className="mt-fab" onClick={() => setShowForm(true)} aria-label={tr('Nuova attività')}>
         +
       </button>
 
@@ -625,7 +626,7 @@ export const MobileTasks: React.FC = () => {
             <line x1="3" y1="9" x2="21" y2="9" />
             <line x1="9" y1="21" x2="9" y2="9" />
           </svg>
-          <span className="mt-nav-label">Tasks</span>
+          <span className="mt-nav-label">{tr('Attività')}</span>
         </button>
         <button
           className={`mt-nav-item${statusFilter === 'overdue' ? ' active' : ''}`}
@@ -646,7 +647,7 @@ export const MobileTasks: React.FC = () => {
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
-          <span className="mt-nav-label">Overdue</span>
+          <span className="mt-nav-label">{tr('Scadute')}</span>
           {overdueCount > 0 && <span className="mt-nav-badge">{overdueCount}</span>}
         </button>
       </div>

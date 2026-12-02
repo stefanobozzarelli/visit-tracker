@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../services/api';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const formatPercent = (n: number) =>
   itNumberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(Number(n) || 0) + '%';
@@ -86,7 +87,7 @@ export const CommissionRates: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Eliminare questo tasso provvigionale?')) return;
+    if (!window.confirm(tr('Eliminare questo tasso provvigionale?'))) return;
     try {
       await apiService.deleteCommissionRate(id);
       await loadData();
@@ -98,9 +99,9 @@ export const CommissionRates: React.FC = () => {
   return (
     <div className="admin-tab-content">
       <div className="admin-action-row">
-        <span className="admin-count">{rates.length} tass{rates.length === 1 ? 'o' : 'i'} configurati</span>
+        <span className="admin-count">{tr(rates.length === 1 ? '{n} tasso configurato' : '{n} tassi configurati', { n: rates.length })}</span>
         <button className="admin-btn admin-btn-primary" onClick={() => { resetForm(); setShowForm(true); }}>
-          + Nuovo Tasso
+          {tr('+ Nuovo Tasso')}
         </button>
       </div>
 
@@ -108,54 +109,54 @@ export const CommissionRates: React.FC = () => {
       {showForm && (
         <div className="admin-form-row">
           <div className="admin-form-group">
-            <label>Azienda *</label>
+            <label>{tr('Azienda *')}</label>
             <select value={formCompanyId} onChange={e => setFormCompanyId(e.target.value)}>
-              <option value="">Seleziona...</option>
+              <option value="">{tr('Seleziona...')}</option>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="admin-form-group">
-            <label>Paese (opzionale)</label>
+            <label>{tr('Paese (opzionale)')}</label>
             <select value={formCountry} onChange={e => setFormCountry(e.target.value)}>
-              <option value="">Nessuno (default)</option>
+              <option value="">{tr('Nessuno (default)')}</option>
               {[...new Set(clients.map((c: any) => c.country).filter(Boolean))].sort().map(country => (
                 <option key={country} value={country}>{country}</option>
               ))}
             </select>
           </div>
           <div className="admin-form-group">
-            <label>Cliente (opzionale)</label>
+            <label>{tr('Cliente (opzionale)')}</label>
             <select value={formClientId} onChange={e => setFormClientId(e.target.value)}>
-              <option value="">Nessuno (default)</option>
+              <option value="">{tr('Nessuno (default)')}</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="admin-form-group">
-            <label>Tasso % *</label>
-            <input type="number" step="0.1" min="0" max="100" value={formRate} onChange={e => setFormRate(e.target.value)} placeholder="es. 5.0" />
+            <label>{tr('Tasso % *')}</label>
+            <input type="number" step="0.1" min="0" max="100" value={formRate} onChange={e => setFormRate(e.target.value)} placeholder={tr('es. 5.0')} />
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-end' }}>
             <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={handleSave} disabled={saving}>
-              {saving ? 'Salvataggio...' : (editingRateId ? 'Aggiorna' : 'Salva')}
+              {saving ? tr('Salvataggio...') : (editingRateId ? tr('Aggiorna') : tr('Salva'))}
             </button>
-            <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetForm}>Annulla</button>
+            <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetForm}>{tr('Annulla')}</button>
           </div>
         </div>
       )}
 
       {/* Company list */}
       {loading ? (
-        <div className="admin-empty">Caricamento...</div>
+        <div className="admin-empty">{tr('Caricamento...')}</div>
       ) : (
         <div className="admin-card">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>AZIENDA</th>
-                <th>PAESE</th>
-                <th className="num">TASSO DEFAULT %</th>
-                <th className="num">ECCEZIONI</th>
-                <th>AZIONI</th>
+                <th>{tr('AZIENDA')}</th>
+                <th>{tr('PAESE')}</th>
+                <th className="num">{tr('TASSO DEFAULT %')}</th>
+                <th className="num">{tr('ECCEZIONI')}</th>
+                <th>{tr('AZIONI')}</th>
               </tr>
             </thead>
             <tbody>
@@ -175,10 +176,10 @@ export const CommissionRates: React.FC = () => {
                         <div style={{ display: 'flex', gap: '0.375rem' }}>
                           {defaultRate ? (
                             <>
-                              <button className="admin-btn-icon" title="Modifica" onClick={() => handleEdit(defaultRate)}>
+                              <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEdit(defaultRate)}>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                               </button>
-                              <button className="admin-btn-icon danger" title="Elimina" onClick={() => handleDelete(defaultRate.id)}>
+                              <button className="admin-btn-icon danger" title={tr('Elimina')} onClick={() => handleDelete(defaultRate.id)}>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                               </button>
                             </>
@@ -191,7 +192,7 @@ export const CommissionRates: React.FC = () => {
                                 setShowForm(true);
                               }}
                             >
-                              + Tasso
+                              {tr('+ Tasso')}
                             </button>
                           )}
                         </div>
@@ -204,24 +205,24 @@ export const CommissionRates: React.FC = () => {
                             <table className="admin-sub-table">
                               <thead>
                                 <tr>
-                                  <th>TIPO</th>
-                                  <th>VALORE</th>
-                                  <th className="num">TASSO %</th>
-                                  <th>AZIONI</th>
+                                  <th>{tr('TIPO')}</th>
+                                  <th>{tr('VALORE')}</th>
+                                  <th className="num">{tr('TASSO %')}</th>
+                                  <th>{tr('AZIONI')}</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {overrides.map(rate => (
                                   <tr key={rate.id}>
-                                    <td>{rate.client_id ? 'Cliente' : 'Paese'}</td>
+                                    <td>{rate.client_id ? tr('Cliente') : tr('Paese')}</td>
                                     <td>{rate.client_id ? (rate.client?.name || rate.client_id) : rate.country}</td>
                                     <td className="num">{formatPercent(rate.rate_percent)}</td>
                                     <td>
                                       <div style={{ display: 'flex', gap: '0.375rem' }}>
-                                        <button className="admin-btn-icon" title="Modifica" onClick={() => handleEdit(rate)}>
+                                        <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEdit(rate)}>
                                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                         </button>
-                                        <button className="admin-btn-icon danger" title="Elimina" onClick={() => handleDelete(rate.id)}>
+                                        <button className="admin-btn-icon danger" title={tr('Elimina')} onClick={() => handleDelete(rate.id)}>
                                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                         </button>
                                       </div>
@@ -239,7 +240,7 @@ export const CommissionRates: React.FC = () => {
                         <td colSpan={5} style={{ padding: 0 }}>
                           <div className="admin-sub-table-wrap">
                             <p style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--text-sm)', margin: 0 }}>
-                              Nessuna eccezione configurata per questa azienda.
+                              {tr('Nessuna eccezione configurata per questa azienda.')}
                             </p>
                           </div>
                         </td>

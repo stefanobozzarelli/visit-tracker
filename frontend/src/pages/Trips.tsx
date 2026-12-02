@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Trips.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 interface TripData {
   id: string;
@@ -114,7 +114,7 @@ export const Trips: React.FC = () => {
 
   const handleDelete = async (e: React.MouseEvent, tripId: string) => {
     e.stopPropagation();
-    if (!confirm('Eliminare questo viaggio?')) return;
+    if (!confirm(tr('Eliminare questo viaggio?'))) return;
     try {
       await (apiService as any).deleteTrip(tripId);
       setTrips(prev => prev.filter(t => t.id !== tripId));
@@ -186,24 +186,24 @@ export const Trips: React.FC = () => {
           <div className="trip-card-stats">
             <div className="trip-stat">
               <div className="trip-stat-value">{trip.days.length}</div>
-              <div className="trip-stat-label">giorni</div>
+              <div className="trip-stat-label">{tr('giorni')}</div>
             </div>
             <div className="trip-stat">
               <div className="trip-stat-value">{stats.flights}</div>
-              <div className="trip-stat-label">voli</div>
+              <div className="trip-stat-label">{tr('voli')}</div>
             </div>
             <div className="trip-stat">
               <div className="trip-stat-value">{stats.hotels}</div>
-              <div className="trip-stat-label">hotel</div>
+              <div className="trip-stat-label">{tr('hotel')}</div>
             </div>
             <div className="trip-stat">
               <div className="trip-stat-value">{stats.apts}</div>
-              <div className="trip-stat-label">appunt.</div>
+              <div className="trip-stat-label">{tr('appunt.')}</div>
             </div>
           </div>
           <div className="trip-card-actions">
-            <button className="trip-action-btn" onClick={e => openEdit(e, trip)} title="Modifica">✏</button>
-            <button className="trip-action-btn delete" onClick={e => handleDelete(e, trip.id)} title="Elimina">🗑</button>
+            <button className="trip-action-btn" onClick={e => openEdit(e, trip)} title={tr('Modifica')}>✏</button>
+            <button className="trip-action-btn delete" onClick={e => handleDelete(e, trip.id)} title={tr('Elimina')}>🗑</button>
           </div>
         </div>
       </div>
@@ -216,23 +216,23 @@ export const Trips: React.FC = () => {
         <div>
           <h1 className="trips-title">✈ {t('menu.trips')}</h1>
           <p className="trips-subtitle">
-            {upcomingTrips.length} {upcomingTrips.length === 1 ? 'viaggio in programma' : 'viaggi in programma'}
-            {pastTrips.length > 0 && ` · ${pastTrips.length} passat${pastTrips.length === 1 ? 'o' : 'i'}`}
+            {tr(upcomingTrips.length === 1 ? '{n} viaggio in programma' : '{n} viaggi in programma', { n: upcomingTrips.length })}
+            {pastTrips.length > 0 && ` · ${tr(pastTrips.length === 1 ? '{n} passato' : '{n} passati', { n: pastTrips.length })}`}
           </p>
         </div>
         <button className="trip-btn-primary" onClick={openNew}>
-          + Nuovo Viaggio
+          {tr('+ Nuovo Viaggio')}
         </button>
       </div>
 
       {loading ? (
-        <div className="trips-loading">Caricamento...</div>
+        <div className="trips-loading">{tr('Caricamento...')}</div>
       ) : trips.length === 0 ? (
         <div className="trips-empty">
           <div className="trips-empty-icon">🌏</div>
-          <h3>Nessun viaggio</h3>
-          <p>Crea il tuo primo viaggio per iniziare</p>
-          <button className="trip-btn-primary" onClick={openNew}>+ Nuovo Viaggio</button>
+          <h3>{tr('Nessun viaggio')}</h3>
+          <p>{tr('Crea il tuo primo viaggio per iniziare')}</p>
+          <button className="trip-btn-primary" onClick={openNew}>{tr('+ Nuovo Viaggio')}</button>
         </div>
       ) : (
         <>
@@ -241,7 +241,7 @@ export const Trips: React.FC = () => {
               {upcomingTrips.map(renderTripCard)}
             </div>
           ) : (
-            <div className="trips-empty-inline">Nessun viaggio in programma</div>
+            <div className="trips-empty-inline">{tr('Nessun viaggio in programma')}</div>
           )}
 
           {pastTrips.length > 0 && (
@@ -252,7 +252,7 @@ export const Trips: React.FC = () => {
                 aria-expanded={showPast}
               >
                 <span className={`trips-past-chevron ${showPast ? 'open' : ''}`}>▶</span>
-                Viaggi passati ({pastTrips.length})
+                {tr('Viaggi passati ({n})', { n: pastTrips.length })}
               </button>
               {showPast && (
                 <div className="trips-grid trips-grid-past">
@@ -268,50 +268,50 @@ export const Trips: React.FC = () => {
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{editingTrip ? 'Modifica Viaggio' : 'Nuovo Viaggio'}</h2>
+            <h2 className="modal-title">{editingTrip ? tr('Modifica Viaggio') : tr('Nuovo Viaggio')}</h2>
             <div className="form-group">
-              <label>Nome viaggio *</label>
+              <label>{tr('Nome viaggio *')}</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                placeholder="es. Viaggio Oriente 2026"
+                placeholder={tr('es. Viaggio Oriente 2026')}
                 autoFocus
               />
             </div>
             <div className="form-group">
-              <label>Destinazione</label>
+              <label>{tr('Destinazione')}</label>
               <input
                 type="text"
                 value={form.destination}
                 onChange={e => setForm(f => ({ ...f, destination: e.target.value }))}
-                placeholder="es. Corea, Taiwan, HK, Singapore"
+                placeholder={tr('es. Corea, Taiwan, HK, Singapore')}
               />
             </div>
             <div className="form-row">
               <div className="form-group">
-                <label>Data inizio *</label>
+                <label>{tr('Data inizio *')}</label>
                 <input type="date" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
               </div>
               <div className="form-group">
-                <label>Data fine *</label>
+                <label>{tr('Data fine *')}</label>
                 <input type="date" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
               </div>
             </div>
             {!editingTrip && (
               <label className="form-checkbox">
                 <input type="checkbox" checked={form.autoGenDays} onChange={e => setForm(f => ({ ...f, autoGenDays: e.target.checked }))} />
-                Genera automaticamente tutti i giorni
+                {tr('Genera automaticamente tutti i giorni')}
               </label>
             )}
             <div className="form-group">
-              <label>Note</label>
-              <textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Note..." />
+              <label>{tr('Note')}</label>
+              <textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={tr('Note...')} />
             </div>
             <div className="modal-actions">
-              <button className="trip-btn-secondary" onClick={() => setShowModal(false)}>Annulla</button>
+              <button className="trip-btn-secondary" onClick={() => setShowModal(false)}>{tr('Annulla')}</button>
               <button className="trip-btn-primary" onClick={handleSave}>
-                {editingTrip ? 'Salva' : 'Crea Viaggio'}
+                {editingTrip ? tr('Salva') : tr('Crea Viaggio')}
               </button>
             </div>
           </div>

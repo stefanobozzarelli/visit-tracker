@@ -1,5 +1,6 @@
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { offlineDB } from '../services/offlineDB';
+import { tr } from '../i18n';
 import { useEffect, useState } from 'react';
 import '../styles/OfflineIndicator.css';
 
@@ -100,8 +101,8 @@ export function OfflineIndicator() {
         <div className="offline-indicator online syncing">
           <div className="indicator-content">
             <span className="spinner"></span>
-            <span>Syncing {syncState.pendingCount} pending operation{syncState.pendingCount !== 1 ? 's' : ''}...</span>
-            <button onClick={handleClearQueue} title="Svuota coda" style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
+            <span>{syncState.pendingCount !== 1 ? tr('Sincronizzazione di {n} operazioni in sospeso...', { n: syncState.pendingCount }) : tr('Sincronizzazione di {n} operazione in sospeso...', { n: syncState.pendingCount })}</span>
+            <button onClick={handleClearQueue} title={tr('Svuota coda')} style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
           </div>
         </div>
       );
@@ -112,7 +113,7 @@ export function OfflineIndicator() {
         <div className="offline-indicator online synced">
           <div className="indicator-content">
             <span className="check-icon">✓</span>
-            <span>All changes synced</span>
+            <span>{tr('Tutte le modifiche sincronizzate')}</span>
           </div>
         </div>
       );
@@ -123,8 +124,8 @@ export function OfflineIndicator() {
         <div className="offline-indicator online error">
           <div className="indicator-content">
             <span className="error-icon">❌</span>
-            <span>{syncState.pendingCount} items failed to sync - will retry</span>
-            <button onClick={handleClearQueue} title="Svuota coda" style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
+            <span>{tr('{n} elementi non sincronizzati - nuovo tentativo in seguito', { n: syncState.pendingCount })}</span>
+            <button onClick={handleClearQueue} title={tr('Svuota coda')} style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
           </div>
         </div>
       );
@@ -135,9 +136,9 @@ export function OfflineIndicator() {
         <div className="offline-indicator online pending">
           <div className="indicator-content">
             <span className="pending-icon">⏳</span>
-            <span>{syncState.pendingCount} pending operation{syncState.pendingCount !== 1 ? 's' : ''}</span>
-            {syncState.conflictCount > 0 && <span className="conflict-info">({syncState.conflictCount} conflict{syncState.conflictCount !== 1 ? 's' : ''})</span>}
-            <button onClick={handleClearQueue} title="Svuota coda" style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
+            <span>{syncState.pendingCount !== 1 ? tr('{n} operazioni in sospeso', { n: syncState.pendingCount }) : tr('{n} operazione in sospeso', { n: syncState.pendingCount })}</span>
+            {syncState.conflictCount > 0 && <span className="conflict-info">({syncState.conflictCount !== 1 ? tr('{n} conflitti', { n: syncState.conflictCount }) : tr('{n} conflitto', { n: syncState.conflictCount })})</span>}
+            <button onClick={handleClearQueue} title={tr('Svuota coda')} style={{ marginLeft: '0.75rem', background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', opacity: 0.7, lineHeight: 1 }}>×</button>
           </div>
         </div>
       );
@@ -150,8 +151,8 @@ export function OfflineIndicator() {
     <div className="offline-indicator offline">
       <div className="indicator-content">
         <span className="wifi-icon">📡</span>
-        <span>Offline mode - Data will sync when you go online</span>
-        {syncState.pendingCount > 0 && <span className="pending-info">({syncState.pendingCount} pending operation{syncState.pendingCount !== 1 ? 's' : ''})</span>}
+        <span>{tr('Modalità offline - I dati verranno sincronizzati quando torni online')}</span>
+        {syncState.pendingCount > 0 && <span className="pending-info">({syncState.pendingCount !== 1 ? tr('{n} operazioni in sospeso', { n: syncState.pendingCount }) : tr('{n} operazione in sospeso', { n: syncState.pendingCount })})</span>}
       </div>
     </div>
   );

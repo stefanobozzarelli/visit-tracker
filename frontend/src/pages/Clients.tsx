@@ -9,16 +9,16 @@ import { downloadBlob } from '../utils/downloadBlob';
 import { ClientDuplicates } from '../components/ClientDuplicates';
 import '../styles/Clients.css';
 import { fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ---- Helpers ----
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 const ROLE_CONFIG: Record<string, { label: string; className: string }> = {
-  cliente:              { label: 'Client',            className: 'role-client' },
+  cliente:              { label: 'Cliente',           className: 'role-client' },
   developer:            { label: 'Developer',         className: 'role-developer' },
-  'architetto-designer': { label: 'Architect/Designer', className: 'role-architect' },
-  other:                { label: 'Other',             className: 'role-other' },
+  'architetto-designer': { label: 'Architetto/Designer', className: 'role-architect' },
+  other:                { label: 'Altro',             className: 'role-other' },
 };
 
 const daysSince = (d: string) => Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
@@ -117,7 +117,7 @@ export const Clients: React.FC = () => {
         } catch {}
       }
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -236,7 +236,7 @@ export const Clients: React.FC = () => {
         // Add new client immediately to local state — no reload needed
         setClients(prev => [...prev, res.data].sort((a: Client, b: Client) => a.name.localeCompare(b.name)));
       }
-      setSuccess('Client created');
+      setSuccess(tr('Cliente creato'));
       resetForm();
     } catch (err) {
       setError((err as Error).message);
@@ -258,7 +258,7 @@ export const Clients: React.FC = () => {
     if (!deleteConfirm || !deleteChecked) return;
     try {
       await apiService.deleteClient(deleteConfirm.id);
-      setSuccess('Client deleted');
+      setSuccess(tr('Cliente eliminato'));
       setDeleteConfirm(null);
       loadData();
     } catch (err) {
@@ -284,10 +284,10 @@ export const Clients: React.FC = () => {
     try {
       if (editingContactId) {
         await apiService.updateClientContact(editingContactId, contactForm);
-        setSuccess('Contact updated');
+        setSuccess(tr('Contatto aggiornato'));
       } else {
         await apiService.addClientContact(editingId, contactForm);
-        setSuccess('Contact added');
+        setSuccess(tr('Contatto aggiunto'));
       }
       // If new contact and has pending business card, upload it
       if (!editingContactId && pendingBusinessCard) {
@@ -312,11 +312,11 @@ export const Clients: React.FC = () => {
   };
 
   const handleDeleteContact = async (contactId: string) => {
-    if (!window.confirm('Delete this contact?')) return;
+    if (!window.confirm(tr('Eliminare questo contatto?'))) return;
     try {
       await apiService.deleteClientContact(contactId);
       setEditContacts(prev => prev.filter(c => c.id !== contactId));
-      setSuccess('Contact deleted');
+      setSuccess(tr('Contatto eliminato'));
       loadData();
     } catch (err) { setError((err as Error).message); }
   };
@@ -327,8 +327,8 @@ export const Clients: React.FC = () => {
       await apiService.uploadBusinessCard(editingId, contactId, file);
       const r = await apiService.getClient(editingId);
       if (r.success && r.data) setEditContacts(r.data.contacts || []);
-      setSuccess('Business card uploaded');
-    } catch { setError('Error uploading business card'); }
+      setSuccess(tr('Biglietto da visita caricato'));
+    } catch { setError(tr('Errore nel caricamento del biglietto da visita')); }
   };
 
   // ---- Export ----
@@ -349,7 +349,7 @@ export const Clients: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="clients-page"><div className="clients-loading">Loading clients...</div></div>;
+    return <div className="clients-page"><div className="clients-loading">{tr('Caricamento clienti...')}</div></div>;
   }
 
   return (
@@ -358,7 +358,7 @@ export const Clients: React.FC = () => {
       <div className="clients-header">
         <div className="clients-header-left">
           <h1>{t('page.clients')}</h1>
-          <p className="clients-header-subtitle">Manage your client portfolio and contacts</p>
+          <p className="clients-header-subtitle">{tr('Gestisci il portafoglio clienti e i contatti')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -376,7 +376,7 @@ export const Clients: React.FC = () => {
             Excel
           </button>
           <button className="clients-btn-new" onClick={() => { resetForm(); setShowForm(true); }}>
-            + Add Client
+            {tr('+ Aggiungi cliente')}
           </button>
         </div>
       </div>
@@ -399,7 +399,7 @@ export const Clients: React.FC = () => {
                 boxShadow: activeTab === tab ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
               }}
             >
-              {tab === 'list' ? '📋 Lista' : '🔍 Duplicati'}
+              {tab === 'list' ? tr('📋 Lista') : tr('🔍 Duplicati')}
             </button>
           ))}
         </div>
@@ -408,9 +408,9 @@ export const Clients: React.FC = () => {
       {/* Duplicates panel */}
       {activeTab === 'duplicates' && isAdmin && (
         <div className="clients-form-card" style={{ padding: '1.5rem' }}>
-          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', color: 'var(--color-primary)' }}>Ricerca duplicati</h3>
+          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', color: 'var(--color-primary)' }}>{tr('Ricerca duplicati')}</h3>
           <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-            Confronta tutti i clienti per nome e unisci i doppioni in un click.
+            {tr('Confronta tutti i clienti per nome e unisci i doppioni in un click.')}
           </p>
           <ClientDuplicates allClients={clients} />
         </div>
@@ -419,22 +419,22 @@ export const Clients: React.FC = () => {
       {/* Form */}
       {showForm && (
         <div className="clients-form-card">
-          <h3>Add New Client</h3>
+          <h3>{tr('Aggiungi nuovo cliente')}</h3>
           <form onSubmit={handleSubmit}>
             <div className="clients-form-row">
               <div className="clients-form-group">
-                <label>Client Name *</label>
+                <label>{tr('Nome cliente *')}</label>
                 <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} required />
               </div>
               <div className="clients-form-group">
-                <label>Country *</label>
+                <label>{tr('Paese *')}</label>
                 {isAddingCountry ? (
                   <div className="clients-country-add">
                     <input
                       type="text"
                       value={newCountryInput}
                       onChange={e => setNewCountryInput(e.target.value)}
-                      placeholder="New country name..."
+                      placeholder={tr('Nome del nuovo paese...')}
                       autoFocus
                     />
                     <button type="button" className="clients-country-btn" onClick={() => {
@@ -458,28 +458,28 @@ export const Clients: React.FC = () => {
                     }}
                     required
                   >
-                    <option value="">Select country...</option>
+                    <option value="">{tr('Seleziona paese...')}</option>
                     {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                    <option value="__add_new__">+ Add new country...</option>
+                    <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
                   </select>
                 )}
               </div>
               <div className="clients-form-group">
-                <label>City</label>
-                <input type="text" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} placeholder="City..." />
+                <label>{tr('Città')}</label>
+                <input type="text" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} placeholder={tr('Città...')} />
               </div>
               <div className="clients-form-group">
-                <label>Type</label>
+                <label>{tr('Tipo')}</label>
                 <select value={formData.role} onChange={e => setFormData({ ...formData, role: e.target.value })}>
-                  <option value="cliente">Client</option>
-                  <option value="developer">Developer</option>
-                  <option value="architetto-designer">Architect/Designer</option>
-                  <option value="other">Other</option>
+                  <option value="cliente">{tr('Cliente')}</option>
+                  <option value="developer">{tr('Developer')}</option>
+                  <option value="architetto-designer">{tr('Architetto/Designer')}</option>
+                  <option value="other">{tr('Altro')}</option>
                 </select>
               </div>
             </div>
             <div className="clients-form-group">
-              <label>Notes</label>
+              <label>{tr('Note')}</label>
               <textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} rows={2} />
             </div>
             {/* Showroom toggle */}
@@ -491,12 +491,12 @@ export const Clients: React.FC = () => {
                   onChange={e => setFormData({ ...formData, has_showroom: e.target.checked })}
                   style={{ width: '18px', height: '18px', accentColor: '#3C6B94' }}
                 />
-                <span>Has Showroom</span>
+                <span>{tr('Ha uno showroom')}</span>
               </label>
             </div>
             {/* Suppliers checkboxes */}
             <div className="clients-form-group">
-              <label>Suppliers</label>
+              <label>{tr('Fornitori')}</label>
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
@@ -539,13 +539,13 @@ export const Clients: React.FC = () => {
               </div>
               {selectedCompanyIds.length > 0 && (
                 <div style={{ marginTop: '0.375rem', fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
-                  {formCompanies.filter(c => selectedCompanyIds.includes(c.id)).length} supplier{formCompanies.filter(c => selectedCompanyIds.includes(c.id)).length !== 1 ? 's' : ''} selected
+                  {formCompanies.filter(c => selectedCompanyIds.includes(c.id)).length !== 1 ? tr('{n} fornitori selezionati', { n: formCompanies.filter(c => selectedCompanyIds.includes(c.id)).length }) : tr('{n} fornitore selezionato', { n: 1 })}
                 </div>
               )}
             </div>
             <div className="clients-form-actions">
-              <button type="submit" className="clients-btn-save">Create Client</button>
-              <button type="button" className="clients-btn-cancel" onClick={resetForm}>Cancel</button>
+              <button type="submit" className="clients-btn-save">{tr('Crea cliente')}</button>
+              <button type="button" className="clients-btn-cancel" onClick={resetForm}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>
@@ -559,7 +559,7 @@ export const Clients: React.FC = () => {
           </div>
           <div className="clients-kpi-body">
             <div className="clients-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="clients-kpi-label">Total Clients</div>
+            <div className="clients-kpi-label">{tr('Clienti totali')}</div>
           </div>
         </div>
         <div className="clients-kpi">
@@ -568,7 +568,7 @@ export const Clients: React.FC = () => {
           </div>
           <div className="clients-kpi-body">
             <div className="clients-kpi-value">{kpis.withContacts}</div>
-            <div className="clients-kpi-label">With Contacts</div>
+            <div className="clients-kpi-label">{tr('Con contatti')}</div>
           </div>
         </div>
         <div className="clients-kpi">
@@ -577,7 +577,7 @@ export const Clients: React.FC = () => {
           </div>
           <div className="clients-kpi-body">
             <div className={`clients-kpi-value${kpis.notVisited > 0 ? ' alert' : ''}`}>{kpis.notVisited}</div>
-            <div className="clients-kpi-label">Not Visited (60d)</div>
+            <div className="clients-kpi-label">{tr('Non visitati (60 gg)')}</div>
           </div>
         </div>
         <div className="clients-kpi">
@@ -586,7 +586,7 @@ export const Clients: React.FC = () => {
           </div>
           <div className="clients-kpi-body">
             <div className={`clients-kpi-value${kpis.withOpenFollowups > 0 ? ' alert' : ''}`}>{kpis.withOpenFollowups}</div>
-            <div className="clients-kpi-label">Open Follow-ups</div>
+            <div className="clients-kpi-label">{tr('Follow-up aperti')}</div>
           </div>
         </div>
       </div>
@@ -597,7 +597,7 @@ export const Clients: React.FC = () => {
           <input
             type="text"
             className="clients-search-input"
-            placeholder="Search clients..."
+            placeholder={tr('Cerca clienti...')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
@@ -606,7 +606,7 @@ export const Clients: React.FC = () => {
             value={countryFilter}
             onChange={e => setCountryFilter(e.target.value)}
           >
-            <option value="">All Countries</option>
+            <option value="">{tr('Tutti i paesi')}</option>
             {countries.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <select
@@ -614,11 +614,11 @@ export const Clients: React.FC = () => {
             value={roleFilter}
             onChange={e => setRoleFilter(e.target.value)}
           >
-            <option value="">All Types</option>
-            <option value="cliente">Client</option>
-            <option value="developer">Developer</option>
-            <option value="architetto-designer">Architect/Designer</option>
-            <option value="other">Other</option>
+            <option value="">{tr('Tutti i tipi')}</option>
+            <option value="cliente">{tr('Cliente')}</option>
+            <option value="developer">{tr('Developer')}</option>
+            <option value="architetto-designer">{tr('Architetto/Designer')}</option>
+            <option value="other">{tr('Altro')}</option>
           </select>
         </div>
       </div>
@@ -627,7 +627,7 @@ export const Clients: React.FC = () => {
       <div className="clients-table-wrap">
         {visibleClients.length > 0 && (
           <div className="clients-result-count">
-            {visibleClients.length} client{visibleClients.length !== 1 ? 's' : ''}
+            {visibleClients.length !== 1 ? tr('{n} clienti', { n: visibleClients.length }) : tr('{n} cliente', { n: 1 })}
           </div>
         )}
 
@@ -636,23 +636,23 @@ export const Clients: React.FC = () => {
             <div className="clients-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
             </div>
-            <div className="clients-empty-text">No clients found</div>
-            <div className="clients-empty-hint">Try changing filters or add a new client</div>
+            <div className="clients-empty-text">{tr('Nessun cliente trovato')}</div>
+            <div className="clients-empty-hint">{tr('Prova a modificare i filtri o aggiungi un nuovo cliente')}</div>
           </div>
         ) : (
           <div className="clients-table-scroll">
             <table className="clients-table">
               <thead>
                 <tr>
-                  <th>Client</th>
-                  <th>Country</th>
-                  <th>City</th>
-                  <th>Type</th>
-                  <th>Suppliers</th>
-                  <th>Last Visit</th>
-                  <th>Follow-ups</th>
-                  <th>Contacts</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th>{tr('Cliente')}</th>
+                  <th>{tr('Paese')}</th>
+                  <th>{tr('Città')}</th>
+                  <th>{tr('Tipo')}</th>
+                  <th>{tr('Fornitori')}</th>
+                  <th>{tr('Ultimo incontro')}</th>
+                  <th>{tr('Follow-up')}</th>
+                  <th>{tr('Contatti')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -679,7 +679,7 @@ export const Clients: React.FC = () => {
                       {/* Role badge */}
                       <td>
                         <span className={`client-role-badge ${roleConf.className}`}>
-                          {roleConf.label}
+                          {tr(roleConf.label)}
                         </span>
                       </td>
 
@@ -705,14 +705,14 @@ export const Clients: React.FC = () => {
                             {formatDate(enrichment.lastVisit)}
                           </span>
                         ) : (
-                          <span className="client-muted">Never</span>
+                          <span className="client-muted">{tr('Mai')}</span>
                         )}
                       </td>
 
                       {/* Follow-ups */}
                       <td>
                         {enrichment && enrichment.openFollowups > 0 ? (
-                          <span className="client-followup-badge clickable" onClick={() => navigate('/tasks')}>{enrichment.openFollowups} open</span>
+                          <span className="client-followup-badge clickable" onClick={() => navigate('/tasks')}>{tr('{n} aperti', { n: enrichment.openFollowups })}</span>
                         ) : (
                           <span className="client-muted">-</span>
                         )}
@@ -721,7 +721,7 @@ export const Clients: React.FC = () => {
                       {/* Contacts */}
                       <td>
                         <span className={`client-contacts-badge${contactCount > 0 ? ' has' : ''}`}>
-                          {contactCount} contact{contactCount !== 1 ? 's' : ''}
+                          {contactCount !== 1 ? tr('{n} contatti', { n: contactCount }) : tr('{n} contatto', { n: 1 })}
                         </span>
                       </td>
 
@@ -732,20 +732,20 @@ export const Clients: React.FC = () => {
                             className="client-action-btn primary"
                             onClick={() => navigate(`/clients/${client.id}`)}
                           >
-                            View
+                            {tr('Visualizza')}
                           </button>
                           <button
                             className="client-action-btn"
                             onClick={() => handleEdit(client)}
                           >
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           {isAdmin && (
                             <button
                               className="client-action-btn danger"
                               onClick={() => handleDelete(client)}
                             >
-                              Delete
+                              {tr('Elimina')}
                             </button>
                           )}
                         </div>
@@ -765,15 +765,15 @@ export const Clients: React.FC = () => {
       {deleteConfirm && (
         <div className="clients-modal-overlay" onClick={() => setDeleteConfirm(null)}>
           <div className="clients-modal" onClick={e => e.stopPropagation()}>
-            <h2>Delete Client</h2>
-            <p>This will delete <strong>{deleteConfirm.name}</strong> and all associated visits. This cannot be undone.</p>
+            <h2>{tr('Elimina cliente')}</h2>
+            <p>{tr('Verranno eliminati')} <strong>{deleteConfirm.name}</strong> {tr('e tutti gli incontri associati. L\'operazione è irreversibile.')}</p>
             <label className="clients-modal-check">
               <input type="checkbox" checked={deleteChecked} onChange={e => setDeleteChecked(e.target.checked)} />
-              I confirm I want to delete this client
+              {tr('Confermo di voler eliminare questo cliente')}
             </label>
             <div className="clients-modal-actions">
-              <button className="clients-btn-cancel" onClick={() => setDeleteConfirm(null)}>Cancel</button>
-              <button className="clients-btn-danger" onClick={confirmDelete} disabled={!deleteChecked}>Delete Client</button>
+              <button className="clients-btn-cancel" onClick={() => setDeleteConfirm(null)}>{tr('Annulla')}</button>
+              <button className="clients-btn-danger" onClick={confirmDelete} disabled={!deleteChecked}>{tr('Elimina cliente')}</button>
             </div>
           </div>
         </div>

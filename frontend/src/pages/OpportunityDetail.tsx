@@ -6,6 +6,7 @@ import { config } from '../config';
 import { Opportunity, OpportunityAdvance } from '../types';
 import '../styles/Opportunities.css';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
@@ -15,12 +16,12 @@ const formatCurrency = (val?: number, currency?: string) => {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  open: 'Open',
-  in_progress: 'In Progress',
-  qualified: 'Qualified',
-  negotiation: 'Negotiation',
-  closed_won: 'Closed Won',
-  closed_lost: 'Closed Lost',
+  open: 'Aperta',
+  in_progress: 'In corso',
+  qualified: 'Qualificata',
+  negotiation: 'In trattativa',
+  closed_won: 'Chiusa vinta',
+  closed_lost: 'Chiusa persa',
 };
 
 export const OpportunityDetail: React.FC = () => {
@@ -90,10 +91,10 @@ export const OpportunityDetail: React.FC = () => {
           }
         } catch {}
       } else {
-        setError('Opportunity not found');
+        setError(tr('Opportunità non trovata'));
       }
     } catch (err) {
-      setError('Error loading opportunity');
+      setError(tr('Errore nel caricamento dell\'opportunità'));
     } finally {
       setLoading(false);
     }
@@ -103,10 +104,10 @@ export const OpportunityDetail: React.FC = () => {
   const handleUploadAttachment = async (file: File) => {
     try {
       await apiService.uploadOpportunityAttachment(id!, file);
-      setSuccess('Attachment uploaded');
+      setSuccess(tr('Allegato caricato'));
       loadOpportunity();
     } catch {
-      setError('Error uploading attachment');
+      setError(tr('Errore durante il caricamento dell\'allegato'));
     }
   };
 
@@ -117,18 +118,18 @@ export const OpportunityDetail: React.FC = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Error downloading attachment');
+      setError(tr('Errore durante il download dell\'allegato'));
     }
   };
 
   const handleDeleteAttachment = async (attachmentId: string) => {
-    if (!window.confirm('Delete this attachment?')) return;
+    if (!window.confirm(tr('Eliminare questo allegato?'))) return;
     try {
       await apiService.deleteOpportunityAttachment(id!, attachmentId);
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
       loadOpportunity();
     } catch {
-      setError('Error deleting attachment');
+      setError(tr('Errore durante l\'eliminazione dell\'allegato'));
     }
   };
 
@@ -151,24 +152,24 @@ export const OpportunityDetail: React.FC = () => {
         setAdvDate(new Date().toISOString().split('T')[0]);
         setAdvDescription('');
         setAdvFiles([]);
-        setSuccess('Advance added');
+        setSuccess(tr('Avanzamento aggiunto'));
         loadOpportunity();
       }
     } catch {
-      setError('Error adding advance');
+      setError(tr('Errore durante l\'aggiunta dell\'avanzamento'));
     } finally {
       setAddingAdvance(false);
     }
   };
 
   const handleDeleteAdvance = async (advanceId: string) => {
-    if (!window.confirm('Delete this advance?')) return;
+    if (!window.confirm(tr('Eliminare questo avanzamento?'))) return;
     try {
       await apiService.deleteOpportunityAdvance(id!, advanceId);
-      setSuccess('Advance deleted');
+      setSuccess(tr('Avanzamento eliminato'));
       loadOpportunity();
     } catch {
-      setError('Error deleting advance');
+      setError(tr('Errore durante l\'eliminazione dell\'avanzamento'));
     }
   };
 
@@ -180,28 +181,28 @@ export const OpportunityDetail: React.FC = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Error downloading attachment');
+      setError(tr('Errore durante il download dell\'allegato'));
     }
   };
 
   const handleDeleteAdvanceAttachment = async (advanceId: string, attachmentId: string) => {
-    if (!window.confirm('Delete this attachment?')) return;
+    if (!window.confirm(tr('Eliminare questo allegato?'))) return;
     try {
       await apiService.deleteOpportunityAdvanceAttachment(id!, advanceId, attachmentId);
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
       loadOpportunity();
     } catch {
-      setError('Error deleting attachment');
+      setError(tr('Errore durante l\'eliminazione dell\'allegato'));
     }
   };
 
   const handleUploadAdvanceAttachment = async (advanceId: string, file: File) => {
     try {
       await apiService.uploadOpportunityAdvanceAttachment(id!, advanceId, file);
-      setSuccess('Attachment uploaded');
+      setSuccess(tr('Allegato caricato'));
       loadOpportunity();
     } catch {
-      setError('Error uploading attachment');
+      setError(tr('Errore durante il caricamento dell\'allegato'));
     }
   };
 
@@ -210,17 +211,17 @@ export const OpportunityDetail: React.FC = () => {
     navigate(`/todos/new?clientId=${opportunity?.client_id || ''}&companyId=${opportunity?.company_id || ''}&opportunityId=${id}&returnTo=/opportunities/${id}`);
   };
 
-  if (loading) return <div className="opp-detail-page"><div className="opp-loading">Loading...</div></div>;
-  if (!opportunity) return <div className="opp-detail-page"><div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>Not found</div></div>;
+  if (loading) return <div className="opp-detail-page"><div className="opp-loading">{tr('Caricamento...')}</div></div>;
+  if (!opportunity) return <div className="opp-detail-page"><div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div></div>;
 
   return (
     <div className="opp-detail-page">
       {/* Header */}
       <div className="opp-detail-header">
-        <h1>Opportunity Details</h1>
+        <h1>{tr('Dettagli opportunità')}</h1>
         <button className="opp-detail-back" onClick={() => navigate('/opportunities')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Back
+          {tr('Indietro')}
         </button>
       </div>
 
@@ -232,48 +233,48 @@ export const OpportunityDetail: React.FC = () => {
       <div className="opp-detail-card">
         <div className="opp-detail-grid">
           <div className="opp-detail-field opp-detail-full">
-            <label>Title</label>
+            <label>{tr('Titolo')}</label>
             <p style={{ fontSize: '1.125rem', fontWeight: 600 }}>{opportunity.title}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Client</label>
+            <label>{tr('Cliente')}</label>
             <p>{opportunity.client?.name || '-'}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Company (Supplier)</label>
+            <label>{tr('Fornitore')}</label>
             <p>{opportunity.company?.name || '-'}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Status</label>
-            <p>{STATUS_LABELS[opportunity.status] || opportunity.status}</p>
+            <label>{tr('Stato')}</label>
+            <p>{STATUS_LABELS[opportunity.status] ? tr(STATUS_LABELS[opportunity.status]) : opportunity.status}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Expected Close Date</label>
+            <label>{tr('Data di chiusura prevista')}</label>
             <p>{formatDate(opportunity.expected_close_date)}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Estimated Value</label>
+            <label>{tr('Valore stimato')}</label>
             <p>{formatCurrency(opportunity.estimated_value, opportunity.currency)}</p>
           </div>
           <div className="opp-detail-field">
-            <label>Currency</label>
+            <label>{tr('Valuta')}</label>
             <p>{opportunity.currency || 'EUR'}</p>
           </div>
           {opportunity.visit_id && (
             <div className="opp-detail-field">
-              <label>Visit</label>
-              <p><Link to={`/visits/${opportunity.visit_id}`} style={{ color: 'var(--color-info)', textDecoration: 'none' }}>View Visit</Link></p>
+              <label>{tr('Incontro')}</label>
+              <p><Link to={`/visits/${opportunity.visit_id}`} style={{ color: 'var(--color-info)', textDecoration: 'none' }}>{tr('Vedi incontro')}</Link></p>
             </div>
           )}
           {opportunity.report_id && opportunity.report && (
             <div className="opp-detail-field">
-              <label>Supplier Report</label>
+              <label>{tr('Report fornitore')}</label>
               <p>{opportunity.report.company?.name || '-'} - {opportunity.report.section || '-'}</p>
             </div>
           )}
           <div className="opp-detail-field">
-            <label>Created</label>
-            <p>{formatDate(opportunity.created_at)}{opportunity.created_by_user ? ` by ${opportunity.created_by_user.name}` : ''}</p>
+            <label>{tr('Creata')}</label>
+            <p>{formatDate(opportunity.created_at)}{opportunity.created_by_user ? ' ' + tr('da {name}', { name: opportunity.created_by_user.name }) : ''}</p>
           </div>
         </div>
 
@@ -281,14 +282,14 @@ export const OpportunityDetail: React.FC = () => {
         {reportTasks.length > 0 && (
           <>
             <hr className="opp-detail-divider" />
-            <h3 style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>Report Tasks ({reportTasks.length})</h3>
+            <h3 style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>{tr('Attività del report ({n})', { n: reportTasks.length })}</h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
                 <tr>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Task</th>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Assigned To</th>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Due Date</th>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Status</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Attività')}</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Assegnata a')}</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Scadenza')}</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Stato')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -299,7 +300,7 @@ export const OpportunityDetail: React.FC = () => {
                     <td style={{ padding: '0.4rem 0.75rem', color: 'var(--color-info)' }}>{t.title}</td>
                     <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.assigned_to_user?.name || '-'}</td>
                     <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.due_date ? formatDate(t.due_date) : '-'}</td>
-                    <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.status === 'done' ? 'Completed' : t.status}</td>
+                    <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.status === 'done' ? tr('Completata') : t.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -311,7 +312,7 @@ export const OpportunityDetail: React.FC = () => {
         {reportAttachments.length > 0 && (
           <>
             <hr className="opp-detail-divider" />
-            <h3 style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>Report Attachments ({reportAttachments.length})</h3>
+            <h3 style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>{tr('Allegati del report ({n})', { n: reportAttachments.length })}</h3>
             {reportAttachments.map((att: any) => (
               <div key={att.id} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.4rem 0', fontSize: '0.85rem', borderBottom: '1px solid #eee' }}>
                 <span style={{ fontSize: '1rem' }}>📎</span>
@@ -319,7 +320,7 @@ export const OpportunityDetail: React.FC = () => {
                 <span style={{ color: '#888', fontSize: '0.75rem' }}>({(att.file_size / 1024 / 1024).toFixed(1)} MB)</span>
                 <button onClick={() => {
                   openSignedLink(() => apiService.getReportAttachmentLink(opportunity.visit_id, opportunity.report_id, att.id, 'preview'));
-                }} style={{ padding: '0.25rem 0.5rem', border: '1px solid #ccc', borderRadius: '4px', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}>View</button>
+                }} style={{ padding: '0.25rem 0.5rem', border: '1px solid #ccc', borderRadius: '4px', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}>{tr('Vedi')}</button>
               </div>
             ))}
           </>
@@ -329,7 +330,7 @@ export const OpportunityDetail: React.FC = () => {
           <>
             <hr className="opp-detail-divider" />
             <div className="opp-detail-field">
-              <label>Description</label>
+              <label>{tr('Descrizione')}</label>
               <p style={{ whiteSpace: 'pre-wrap' }}>{opportunity.description}</p>
             </div>
           </>
@@ -340,10 +341,10 @@ export const OpportunityDetail: React.FC = () => {
             onClick={() => navigate(`/opportunities/${opportunity.id}/edit`)}
             style={{ padding: '0.6rem 1.2rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 }}
           >
-            Edit
+            {tr('Modifica')}
           </button>
           <button className="opp-task-btn" onClick={handleCreateTask}>
-            + Create Task
+            {tr('+ Crea attività')}
           </button>
         </div>
       </div>
@@ -351,14 +352,14 @@ export const OpportunityDetail: React.FC = () => {
       {/* Opportunity Tasks */}
       {opportunityTasks.length > 0 && (
         <div className="opp-detail-card">
-          <h3 style={{ fontSize: '1rem', margin: '0 0 0.75rem' }}>Tasks ({opportunityTasks.length})</h3>
+          <h3 style={{ fontSize: '1rem', margin: '0 0 0.75rem' }}>{tr('Attività ({n})', { n: opportunityTasks.length })}</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Task</th>
-                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Assigned To</th>
-                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Due Date</th>
-                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>Status</th>
+                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Attività')}</th>
+                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Assegnata a')}</th>
+                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Scadenza')}</th>
+                <th style={{ textAlign: 'left', padding: '0.4rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '1px solid #e0e0e0' }}>{tr('Stato')}</th>
               </tr>
             </thead>
             <tbody>
@@ -369,7 +370,7 @@ export const OpportunityDetail: React.FC = () => {
                   <td style={{ padding: '0.4rem 0.75rem', color: 'var(--color-info)' }}>{t.title}</td>
                   <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.assigned_to_user?.name || '-'}</td>
                   <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.due_date ? formatDate(t.due_date) : '-'}</td>
-                  <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.status === 'done' ? 'Completed' : t.status}</td>
+                  <td style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}>{t.status === 'done' ? tr('Completata') : t.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -380,7 +381,7 @@ export const OpportunityDetail: React.FC = () => {
       {/* Attachments section */}
       <div className="opp-detail-card">
         <div className="opp-attachments-section">
-          <h3>Attachments</h3>
+          <h3>{tr('Allegati')}</h3>
           {opportunity.attachments && opportunity.attachments.length > 0 ? (
             <div className="opp-attachment-list">
               {opportunity.attachments.map(att => (
@@ -391,17 +392,17 @@ export const OpportunityDetail: React.FC = () => {
                   <button
                     onClick={async () => { const res = await apiService.downloadOpportunityAttachment(opportunity!.id, att.id); if (res.success && res.data?.url) window.open(res.data.url, '_blank'); }}
                     style={{ padding: '2px 8px', border: '1px solid #ccc', borderRadius: '3px', background: '#fff', cursor: 'pointer', fontSize: '0.8rem' }}
-                  >View</button>
+                  >{tr('Vedi')}</button>
                   <button
                     onClick={async () => { const res = await apiService.downloadOpportunityAttachment(opportunity!.id, att.id); if (res.success && res.data?.url) { const a = document.createElement('a'); a.href = res.data.url; a.download = att.filename; a.target = '_blank'; a.click(); } }}
                     style={{ padding: '2px 8px', border: 'none', borderRadius: '3px', background: 'var(--color-info)', color: '#fff', cursor: 'pointer', fontSize: '0.8rem' }}
-                  >Download</button>
-                  <button onClick={() => handleDeleteAttachment(att.id)} style={{ padding: '2px 6px', border: 'none', background: 'transparent', color: '#c00', cursor: 'pointer', fontSize: '0.9rem' }} title="Delete">✕</button>
+                  >{tr('Scarica')}</button>
+                  <button onClick={() => handleDeleteAttachment(att.id)} style={{ padding: '2px 6px', border: 'none', background: 'transparent', color: '#c00', cursor: 'pointer', fontSize: '0.9rem' }} title={tr('Elimina')}>✕</button>
                 </div>
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)', margin: '0 0 0.5rem' }}>No attachments yet.</p>
+            <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)', margin: '0 0 0.5rem' }}>{tr('Nessun allegato.')}</p>
           )}
           <input
             ref={mainFileRef}
@@ -420,7 +421,7 @@ export const OpportunityDetail: React.FC = () => {
             onClick={() => mainFileRef.current?.click()}
             style={{ border: '2px dashed #ccc', borderRadius: '8px', padding: '1rem', textAlign: 'center', cursor: 'pointer', fontSize: '0.85rem', color: '#888', marginTop: '0.5rem' }}
           >
-            📎 Drag files here or click to upload
+            📎 {tr('Trascina qui i file o clicca per caricarli')}
           </div>
         </div>
       </div>
@@ -428,23 +429,23 @@ export const OpportunityDetail: React.FC = () => {
       {/* Advances section */}
       <div className="opp-detail-card">
         <div className="opp-advances-section">
-          <h3>Advances</h3>
+          <h3>{tr('Avanzamenti')}</h3>
           {opportunity.advances && opportunity.advances.length > 0 ? (
             opportunity.advances.map((adv: OpportunityAdvance) => (
               <div key={adv.id} className="opp-advance-item">
                 <div className="opp-advance-header">
                   <div>
                     <span className="opp-advance-date">{formatDate(adv.date)}</span>
-                    {adv.created_by_user && <span className="opp-advance-by">by {adv.created_by_user.name}</span>}
+                    {adv.created_by_user && <span className="opp-advance-by">{tr('da {name}', { name: adv.created_by_user.name })}</span>}
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <button
                       onClick={() => navigate(`/todos/new?clientId=${opportunity?.client_id || ''}&companyId=${opportunity?.company_id || ''}&opportunityId=${id}&returnTo=/opportunities/${id}`)}
                       style={{ padding: '0.3rem 0.6rem', background: 'var(--color-info)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
                     >
-                      + Task
+                      {tr('+ Attività')}
                     </button>
-                    <button className="opp-advance-delete" onClick={() => handleDeleteAdvance(adv.id)}>Delete</button>
+                    <button className="opp-advance-delete" onClick={() => handleDeleteAdvance(adv.id)}>{tr('Elimina')}</button>
                   </div>
                 </div>
                 <div className="opp-advance-description">{adv.description}</div>
@@ -461,11 +462,11 @@ export const OpportunityDetail: React.FC = () => {
                           <button
                             onClick={async () => { const res = await apiService.downloadOpportunityAdvanceAttachment(opportunity!.id, adv.id, att.id); if (res.success && res.data?.url) window.open(res.data.url, '_blank'); }}
                             style={{ padding: '3px 8px', border: '1px solid #ccc', borderRadius: '3px', background: '#fff', cursor: 'pointer', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-                          >View</button>
+                          >{tr('Vedi')}</button>
                           <button
                             onClick={async () => { const res = await apiService.downloadOpportunityAdvanceAttachment(opportunity!.id, adv.id, att.id); if (res.success && res.data?.url) { const a = document.createElement('a'); a.href = res.data.url; a.download = att.filename; a.target = '_blank'; a.click(); } }}
                             style={{ padding: '3px 8px', border: 'none', borderRadius: '3px', background: 'var(--color-info)', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-                          >Download</button>
+                          >{tr('Scarica')}</button>
                           <button onClick={() => handleDeleteAdvanceAttachment(adv.id, att.id)} style={{ padding: '3px 6px', border: 'none', background: 'transparent', color: '#c00', cursor: 'pointer', fontSize: '0.85rem' }}>✕</button>
                         </div>
                       </div>
@@ -480,21 +481,21 @@ export const OpportunityDetail: React.FC = () => {
                   onClick={() => { const input = document.createElement('input'); input.type = 'file'; input.multiple = true; input.onchange = (ev: any) => { Array.from(ev.target?.files || []).forEach((f: any) => handleUploadAdvanceAttachment(adv.id, f)); }; input.click(); }}
                   style={{ border: '1px dashed #ccc', borderRadius: '6px', padding: '0.5rem', textAlign: 'center', cursor: 'pointer', fontSize: '0.8rem', color: '#888', marginTop: '0.4rem' }}
                 >
-                  📎 Drop files or click to attach
+                  📎 {tr('Trascina i file o clicca per allegarli')}
                 </div>
               </div>
             ))
           ) : (
-            <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)', margin: '0 0 0.5rem' }}>No advances yet.</p>
+            <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)', margin: '0 0 0.5rem' }}>{tr('Nessun avanzamento.')}</p>
           )}
 
           {/* Inline add advance form */}
           <div className="opp-add-advance">
-            <h4>Add Advance</h4>
+            <h4>{tr('Aggiungi avanzamento')}</h4>
             <div className="opp-add-advance-row">
               <input type="date" value={advDate} onChange={e => setAdvDate(e.target.value)} />
               <textarea
-                placeholder="Describe the advance..."
+                placeholder={tr('Descrivi l\'avanzamento...')}
                 value={advDescription}
                 onChange={e => setAdvDescription(e.target.value)}
                 rows={1}
@@ -504,7 +505,7 @@ export const OpportunityDetail: React.FC = () => {
                 onClick={handleAddAdvance}
                 disabled={addingAdvance || !advDescription.trim()}
               >
-                {addingAdvance ? 'Adding...' : 'Add'}
+                {addingAdvance ? tr('Aggiunta...') : tr('Aggiungi')}
               </button>
             </div>
             <div className="opp-add-advance-files">
@@ -520,7 +521,7 @@ export const OpportunityDetail: React.FC = () => {
               />
               <label className="opp-upload-label" onClick={() => advFileRef.current?.click()}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Attach File
+                {tr('Allega file')}
               </label>
               {advFiles.map((f, i) => (
                 <span key={i} className="opp-add-advance-file-chip">

@@ -9,6 +9,7 @@ import { compressImages } from '../utils/compressImage';
 import '../styles/CrudPages.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
+import { tr } from '../i18n';
 
 export const NewVisit: React.FC = () => {
   const navigate = useNavigate();
@@ -292,7 +293,7 @@ export const NewVisit: React.FC = () => {
         }
       }
     } catch (err) {
-      setError('Error loading visit');
+      setError(tr('Errore nel caricamento dell\'incontro'));
       console.warn('[NewVisit] Failed to load visit:', err);
     }
   };
@@ -399,7 +400,7 @@ export const NewVisit: React.FC = () => {
 
   const handleCreateClient = async () => {
     if (!newClientData.name || !newClientData.country) {
-      setError('Fill in client name and country');
+      setError(tr('Inserisci nome e paese del cliente'));
       return;
     }
 
@@ -411,16 +412,16 @@ export const NewVisit: React.FC = () => {
         setFormData({ ...formData, clientId: response.data.id });
         setShowNewClientForm(false);
         setNewClientData({ name: '', country: '' });
-        setSuccess('Client created successfully');
+        setSuccess(tr('Cliente creato correttamente'));
       }
     } catch (err) {
-      setError('Error creating client');
+      setError(tr('Errore nella creazione del cliente'));
     }
   };
 
   const handleCreateCompany = async () => {
     if (!newCompanyData.name || !newCompanyData.country) {
-      setError('Fill in company name and country');
+      setError(tr('Inserisci nome e paese del fornitore'));
       return;
     }
 
@@ -437,10 +438,10 @@ export const NewVisit: React.FC = () => {
         }
         setShowNewCompanyForm(false);
         setNewCompanyData({ name: '', country: '', industry: '' });
-        setSuccess('Company created successfully');
+        setSuccess(tr('Fornitore creato correttamente'));
       }
     } catch (err) {
-      setError('Error creating company');
+      setError(tr('Errore nella creazione del fornitore'));
     }
   };
 
@@ -465,22 +466,22 @@ export const NewVisit: React.FC = () => {
       if (url) {
         window.open(url, '_blank', 'noopener,noreferrer');
       } else {
-        alert('URL non disponibile per questo allegato');
+        alert(tr('URL non disponibile per questo allegato'));
       }
     } catch (e: any) {
-      alert(`Errore apertura allegato: ${e?.message || 'unknown'}`);
+      alert(tr('Errore apertura allegato: {msg}', { msg: e?.message || tr('sconosciuto') }));
     }
   };
 
   const handleDeleteExistingDirectAttachment = async (att: any) => {
     if (!editId) return;
-    if (!window.confirm(`Eliminare l'allegato "${att.filename}"?`)) return;
+    if (!window.confirm(tr('Eliminare l\'allegato "{name}"?', { name: att.filename }))) return;
     setDeletingDirectAttId(att.id);
     try {
       await apiService.deleteVisitDirectAttachment(editId, att.id);
       setExistingDirectAttachments(prev => prev.filter(a => a.id !== att.id));
     } catch (e: any) {
-      alert(`Errore eliminazione: ${e?.message || 'unknown'}`);
+      alert(tr('Errore eliminazione: {msg}', { msg: e?.message || tr('sconosciuto') }));
     } finally {
       setDeletingDirectAttId(null);
     }
@@ -513,11 +514,11 @@ export const NewVisit: React.FC = () => {
             project_id: formData.projectId || null,
           });
           if (!updateRes.success) {
-            errors.push('Failed to update visit information');
+            errors.push(tr('Impossibile aggiornare le informazioni dell\'incontro'));
           }
         } catch (err) {
           console.error('Failed to update visit:', err);
-          errors.push('Error updating visit information');
+          errors.push(tr('Errore nell\'aggiornamento delle informazioni dell\'incontro'));
         }
 
         // 2. Update metadata if changed
@@ -537,7 +538,7 @@ export const NewVisit: React.FC = () => {
             await apiService.deleteVisitReport(editId, reportId);
           } catch (err) {
             console.error('Failed to delete report:', err);
-            errors.push(`Failed to delete report ${reportId}`);
+            errors.push(tr('Impossibile eliminare il report {id}', { id: reportId }));
           }
         }
 
@@ -552,7 +553,7 @@ export const NewVisit: React.FC = () => {
             });
           } catch (err) {
             console.error('Failed to update report:', err);
-            errors.push(`Failed to update report for ${report.companyId}`);
+            errors.push(tr('Impossibile aggiornare il report per {id}', { id: report.companyId }));
           }
         }
 
@@ -569,7 +570,7 @@ export const NewVisit: React.FC = () => {
               }
             } catch (err) {
               console.error('Failed to create report:', err);
-              errors.push('Failed to create new report');
+              errors.push(tr('Impossibile creare il nuovo report'));
             }
           }
         }
@@ -580,7 +581,7 @@ export const NewVisit: React.FC = () => {
             await apiService.deleteOrder(orderId);
           } catch (err) {
             console.error('Failed to delete order:', err);
-            errors.push('Failed to delete one or more orders');
+            errors.push(tr('Impossibile eliminare uno o più ordini'));
           }
         }
         setDeletedOrderIds(new Set());
@@ -602,7 +603,7 @@ export const NewVisit: React.FC = () => {
               });
             } catch (err) {
               console.error('Failed to create order:', err);
-              errors.push('Failed to create one or more orders');
+              errors.push(tr('Impossibile creare uno o più ordini'));
             }
           }
         }
@@ -630,11 +631,11 @@ export const NewVisit: React.FC = () => {
 
                 if (!uploadResponse.ok) {
                   const errorData = await uploadResponse.json();
-                  errors.push(`Failed to upload file: ${file.name}`);
+                  errors.push(tr('Impossibile caricare il file: {name}', { name: file.name }));
                 }
               } catch (err) {
                 console.error('Failed to upload report attachment:', err);
-                errors.push(`Failed to upload file: ${file.name}`);
+                errors.push(tr('Impossibile caricare il file: {name}', { name: file.name }));
               }
             }
           }
@@ -668,7 +669,7 @@ export const NewVisit: React.FC = () => {
           project_id: formData.projectId || undefined,
         });
         if (!response.success) {
-          throw new Error('Error creating visit');
+          throw new Error(tr('Errore nella creazione dell\'incontro'));
         }
         visitId = response.data?.id;
       }
@@ -680,7 +681,7 @@ export const NewVisit: React.FC = () => {
             await apiService.uploadVisitDirectAttachment(visitId, file);
           } catch {
             console.error('Failed to upload direct attachment:', file.name);
-            errors.push(`Failed to upload file: ${file.name}`);
+            errors.push(tr('Impossibile caricare il file: {name}', { name: file.name }));
           }
         }
       }
@@ -725,15 +726,15 @@ export const NewVisit: React.FC = () => {
     }
   };
 
-  if (isLoading) return <p>Loading...</p>;
+  if (isLoading) return <p>{tr('Caricamento...')}</p>;
 
   return (
     <div className="crud-page vx-page">
       <button type="button" onClick={() => navigate(prefillParams.returnTo || '/visits')} className="vx-back">
-        ← {prefillParams.trip ? 'Torna al viaggio' : prefillParams.returnTo ? 'Back to Client' : 'Back to Client Meetings'}
+        ← {prefillParams.trip ? tr('Torna al viaggio') : prefillParams.returnTo ? tr('Torna al cliente') : tr('Torna agli incontri con i clienti')}
       </button>
       <div className="vx-head">
-        <h1>{isEditMode ? 'Edit Meeting' : 'Register Visit'}</h1>
+        <h1>{isEditMode ? tr('Modifica incontro') : tr('Registra incontro')}</h1>
       </div>
 
       {error && <div className="error-message">{error}</div>}
@@ -743,11 +744,11 @@ export const NewVisit: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div className="vx-card">
           <div className="form-group">
-            <label>Client *</label>
+            <label>{tr('Cliente')} *</label>
             {!isEditMode && (
               <input
                 type="text"
-                placeholder="🔍 Search client..."
+                placeholder={tr('🔍 Cerca cliente...')}
                 value={clientSearch}
                 onChange={(e) => setClientSearch(e.target.value)}
                 style={{ marginBottom: '8px', width: '100%' }}
@@ -761,7 +762,7 @@ export const NewVisit: React.FC = () => {
                 required
                 style={{ flex: '1 1 auto', minWidth: 0, width: 'auto' }}
               >
-                <option value="">Select a client</option>
+                <option value="">{tr('Seleziona un cliente')}</option>
                 {clients
                   .filter((client) => {
                     const q = clientSearch.trim().toLowerCase();
@@ -783,28 +784,28 @@ export const NewVisit: React.FC = () => {
                 disabled={isEditMode}
                 className="vx-ghost"
               >
-                + New Client
+                {tr('+ Nuovo cliente')}
               </button>
             </div>
 
             {showNewClientForm && (
               <div style={{ padding: '18px', backgroundColor: 'var(--color-bg-tertiary)', borderRadius: '12px', marginBottom: '10px' }}>
                 <div className="form-group">
-                  <label>Client Name</label>
+                  <label>{tr('Nome cliente')}</label>
                   <input
                     type="text"
-                    placeholder="Name"
+                    placeholder={tr('Nome')}
                     value={newClientData.name}
                     onChange={(e) => setNewClientData({ ...newClientData, name: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label>Country</label>
+                  <label>{tr('Paese')}</label>
                   {isAddingNewCountry ? (
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <input
                         type="text"
-                        placeholder="New country name..."
+                        placeholder={tr('Nome del nuovo paese...')}
                         value={newCountryInput}
                         onChange={(e) => setNewCountryInput(e.target.value)}
                         autoFocus
@@ -842,15 +843,15 @@ export const NewVisit: React.FC = () => {
                         }
                       }}
                     >
-                      <option value="">Select country...</option>
+                      <option value="">{tr('Seleziona paese...')}</option>
                       {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                      <option value="__add_new__">+ Add new country...</option>
+                      <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
                     </select>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button type="button" onClick={handleCreateClient} className="btn-primary" style={{ flex: 1 }}>
-                    Create Client
+                    {tr('Crea cliente')}
                   </button>
                   <button
                     type="button"
@@ -861,7 +862,7 @@ export const NewVisit: React.FC = () => {
                     className="btn-secondary"
                     style={{ flex: 1 }}
                   >
-                    Cancel
+                    {tr('Annulla')}
                   </button>
                 </div>
               </div>
@@ -870,7 +871,7 @@ export const NewVisit: React.FC = () => {
 
           <div className="vx-grid">
             <div className="form-group">
-              <label>Visit Date *</label>
+              <label>{tr('Data incontro')} *</label>
               <input
                 type="date"
                 value={formData.visitDate}
@@ -880,21 +881,21 @@ export const NewVisit: React.FC = () => {
               />
             </div>
             <div className="form-group">
-              <label>Meeting Participants</label>
+              <label>{tr('Partecipanti all\'incontro')}</label>
               <input
                 type="text"
                 value={formData.participants}
                 onChange={(e) => setFormData(prev => ({ ...prev, participants: e.target.value }))}
-                placeholder="Names of people attending..."
+                placeholder={tr('Nomi delle persone presenti...')}
               />
             </div>
           </div>
 
           <div className="vx-grid">
             <div className="form-group">
-              <label>Viaggio</label>
+              <label>{tr('Viaggio')}</label>
               <select value={formData.tripId} onChange={(e) => setFormData(prev => ({ ...prev, tripId: e.target.value }))}>
-                <option value="">{formData.meeting_type === 'in_person' ? 'Automatico (viaggio in corso in quella data)' : 'Nessun viaggio'}</option>
+                <option value="">{formData.meeting_type === 'in_person' ? tr('Automatico (viaggio in corso in quella data)') : tr('Nessun viaggio')}</option>
                 {trips.map(t => (
                   <option key={t.id} value={t.id}>
                     {t.name}{t.destination ? ` · ${t.destination}` : ''} ({String(t.startDate || '').split('-').reverse().join('/')}){t.user?.name ? ` · ${t.user.name}` : ''}
@@ -903,18 +904,18 @@ export const NewVisit: React.FC = () => {
               </select>
             </div>
             <div className="form-group">
-              <label>Progetto (facoltativo)</label>
+              <label>{tr('Progetto (facoltativo)')}</label>
               <select value={formData.projectId} onChange={(e) => setFormData(prev => ({ ...prev, projectId: e.target.value }))} disabled={!formData.clientId}>
-                <option value="">{formData.clientId ? 'Nessun progetto' : 'Scegli prima il cliente'}</option>
+                <option value="">{formData.clientId ? tr('Nessun progetto') : tr('Scegli prima il cliente')}</option>
                 {clientProjects.map(p => (
-                  <option key={p.id} value={p.id}>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || `Progetto #${p.project_number}`}</option>
+                  <option key={p.id} value={p.id}>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div className="form-group">
-            <label>Meeting Type</label>
+            <label>{tr('Tipo di incontro')}</label>
             <MeetingTypeChoice
               value={formData.meeting_type}
               onChange={(v) => setFormData(prev => ({ ...prev, meeting_type: v }))}
@@ -922,7 +923,7 @@ export const NewVisit: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label>Status</label>
+            <label>{tr('Stato')}</label>
             <VisitStatusChoice
               value={formData.status}
               onChange={(v) => setFormData(prev => ({ ...prev, status: v }))}
@@ -933,41 +934,41 @@ export const NewVisit: React.FC = () => {
             className="vx-details"
             open={!!(formData.preparation || metadata.location || metadata.purpose || metadata.outcome) || undefined}
           >
-            <summary>Preparation and visit details <small>optional</small></summary>
+            <summary>{tr('Preparazione e dettagli dell\'incontro')} <small>{tr('facoltativo')}</small></summary>
             <div className="vx-details-body">
               <div className="form-group">
-                <label>Preparation / Pre-meeting Notes</label>
+                <label>{tr('Preparazione / Note pre-incontro')}</label>
                 <textarea
                   value={formData.preparation}
                   onChange={(e) => setFormData(prev => ({ ...prev, preparation: e.target.value }))}
                   rows={4}
-                  placeholder="Notes, agenda items, topics to discuss..."
+                  placeholder={tr('Note, punti in agenda, argomenti da discutere...')}
                 />
               </div>
               <div className="vx-grid">
                 <div className="form-group">
-                  <label>Location</label>
+                  <label>{tr('Luogo')}</label>
                   <input
                     type="text"
-                    placeholder="e.g. Milan office, phone call..."
+                    placeholder={tr('es. ufficio di Milano, telefonata...')}
                     value={metadata.location}
                     onChange={e => setMetadata({ ...metadata, location: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label>Purpose</label>
+                  <label>{tr('Scopo')}</label>
                   <input
                     type="text"
-                    placeholder="e.g. Product presentation..."
+                    placeholder={tr('es. Presentazione prodotto...')}
                     value={metadata.purpose}
                     onChange={e => setMetadata({ ...metadata, purpose: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label>Outcome</label>
+                  <label>{tr('Esito')}</label>
                   <input
                     type="text"
-                    placeholder="e.g. Positive, need follow-up..."
+                    placeholder={tr('es. Positivo, serve follow-up...')}
                     value={metadata.outcome}
                     onChange={e => setMetadata({ ...metadata, outcome: e.target.value })}
                   />
@@ -978,14 +979,14 @@ export const NewVisit: React.FC = () => {
           </div>
 
           <div className="vx-section">
-            <h2>Report per Company</h2>
-            <span>One card for each brand you discussed</span>
+            <h2>{tr('Report per fornitore')}</h2>
+            <span>{tr('Una scheda per ogni marchio di cui avete parlato')}</span>
           </div>
 
           {formData.reports.map((report, index) => (
             <div key={index} className="vx-card vx-report">
               <div className="form-group">
-                <label>Represented Company *</label>
+                <label>{tr('Fornitore rappresentato')} *</label>
                 <div className="vx-rephead">
                   <div className="vx-avatar">{(companies.find(c => c.id === report.companyId)?.name || '?').charAt(0)}</div>
                   <select
@@ -994,7 +995,7 @@ export const NewVisit: React.FC = () => {
                     required
                     style={{ flex: '1 1 auto', minWidth: 0, width: 'auto' }}
                   >
-                    <option value="">Select company</option>
+                    <option value="">{tr('Seleziona fornitore')}</option>
                     {companies.map((company) => (
                       <option key={company.id} value={company.id}>
                         {company.name}
@@ -1006,11 +1007,11 @@ export const NewVisit: React.FC = () => {
                     onClick={() => setShowNewCompanyForm(!showNewCompanyForm)}
                     className="vx-ghost"
                   >
-                    + New Company
+                    {tr('+ Nuovo fornitore')}
                   </button>
                   {formData.reports.length > 1 && (
                     <button type="button" onClick={() => handleRemoveReport(index)} className="vx-link-danger">
-                      Remove
+                      {tr('Rimuovi')}
                     </button>
                   )}
                 </div>
@@ -1018,35 +1019,35 @@ export const NewVisit: React.FC = () => {
                 {showNewCompanyForm && (
                   <div style={{ padding: '18px', backgroundColor: 'var(--color-bg-tertiary)', borderRadius: '12px', marginTop: '12px' }}>
                     <div className="form-group">
-                      <label>Company Name</label>
+                      <label>{tr('Nome fornitore')}</label>
                       <input
                         type="text"
-                        placeholder="Name"
+                        placeholder={tr('Nome')}
                         value={newCompanyData.name}
                         onChange={(e) => setNewCompanyData({ ...newCompanyData, name: e.target.value })}
                       />
                     </div>
                     <div className="form-group">
-                      <label>Country</label>
+                      <label>{tr('Paese')}</label>
                       <input
                         type="text"
-                        placeholder="Country"
+                        placeholder={tr('Paese')}
                         value={newCompanyData.country}
                         onChange={(e) => setNewCompanyData({ ...newCompanyData, country: e.target.value })}
                       />
                     </div>
                     <div className="form-group">
-                      <label>Industry (optional)</label>
+                      <label>{tr('Settore (facoltativo)')}</label>
                       <input
                         type="text"
-                        placeholder="E.g: Technology, Finance, etc."
+                        placeholder={tr('Es.: Tecnologia, Finanza, ecc.')}
                         value={newCompanyData.industry}
                         onChange={(e) => setNewCompanyData({ ...newCompanyData, industry: e.target.value })}
                       />
                     </div>
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <button type="button" onClick={handleCreateCompany} className="btn-primary" style={{ flex: 1 }}>
-                        Create Company
+                        {tr('Crea fornitore')}
                       </button>
                       <button
                         type="button"
@@ -1057,7 +1058,7 @@ export const NewVisit: React.FC = () => {
                         className="btn-secondary"
                         style={{ flex: 1 }}
                       >
-                        Cancel
+                        {tr('Annulla')}
                       </button>
                     </div>
                   </div>
@@ -1065,11 +1066,11 @@ export const NewVisit: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>Section Title *</label>
+                <label>{tr('Titolo sezione')} *</label>
                 <input
                   type="text"
                   className="vx-title"
-                  placeholder="What was this about?"
+                  placeholder={tr('Di cosa si è parlato?')}
                   value={report.section}
                   onChange={(e) => handleReportChange(index, 'section', e.target.value)}
                   required
@@ -1077,10 +1078,10 @@ export const NewVisit: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>Report *</label>
+                <label>{tr('Report')} *</label>
                 <textarea
                   className="vx-report-text"
-                  placeholder="Write freely. Use - for bullet points."
+                  placeholder={tr('Scrivi liberamente. Usa - per gli elenchi puntati.')}
                   value={report.content}
                   onChange={(e) => handleReportChange(index, 'content', e.target.value)}
                   rows={10}
@@ -1090,7 +1091,7 @@ export const NewVisit: React.FC = () => {
 
               {/* Report-level attachments */}
               <div className="cv-attachments-section" style={{ marginTop: '0.25rem', marginBottom: '0.5rem' }}>
-                <label>Attachments for this section</label>
+                <label>{tr('Allegati di questa sezione')}</label>
                 <div
                   className="cv-attachment-dropzone"
                   style={{ marginBottom: '0.5rem' }}
@@ -1113,7 +1114,7 @@ export const NewVisit: React.FC = () => {
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  <span>Drag files here or click to upload</span>
+                  <span>{tr('Trascina qui i file o clicca per caricarli')}</span>
                 </div>
                 {(reportAttachments[index] || []).length > 0 && (
                   <div className="cv-attachment-list">
@@ -1141,7 +1142,7 @@ export const NewVisit: React.FC = () => {
               {/* Existing attachments (edit mode) */}
               {isEditMode && existingReports[index]?.attachments?.length > 0 && (
                 <div style={{ marginTop: '0.5rem' }}>
-                  <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.8rem', color: '#666' }}>Existing attachments:</label>
+                  <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.8rem', color: '#666' }}>{tr('Allegati esistenti:')}</label>
                   {existingReports[index].attachments.map((att: any) => (
                     <div key={att.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.4rem 0.5rem', backgroundColor: 'var(--color-bg-secondary)', borderRadius: '4px', marginBottom: '0.25rem', fontSize: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -1161,11 +1162,11 @@ export const NewVisit: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
-                          if (!window.confirm('Delete this attachment?')) return;
+                          if (!window.confirm(tr('Eliminare questo allegato?'))) return;
                           try {
                             await apiService.deleteAttachment(editId!, existingReports[index].id, att.id);
                             setExistingReports(prev => prev.map((r, i) => i === index ? { ...r, attachments: r.attachments.filter((a: any) => a.id !== att.id) } : r));
-                          } catch { alert('Error deleting attachment'); }
+                          } catch { alert(tr('Errore nell\'eliminazione dell\'allegato')); }
                         }}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '1rem' }}
                       >
@@ -1179,14 +1180,14 @@ export const NewVisit: React.FC = () => {
               {/* Tasks for this report (edit mode - read-only display) */}
               {isEditMode && existingReports[index]?.id && getTasksForReport(existingReports[index].id).length > 0 && (
                   <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                    <strong style={{ fontSize: '0.875rem' }}>Tasks ({getTasksForReport(existingReports[index].id).length})</strong>
+                    <strong style={{ fontSize: '0.875rem' }}>{tr('Attività ({n})', { n: getTasksForReport(existingReports[index].id).length })}</strong>
                     <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '0.5rem', fontSize: '0.875rem' }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid #e0e0e0', textAlign: 'left' }}>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Task</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Assigned To</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Due Date</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Status</th>
+                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Attività')}</th>
+                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Assegnata a')}</th>
+                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Scadenza')}</th>
+                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Stato')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1206,7 +1207,7 @@ export const NewVisit: React.FC = () => {
               {/* Orders for this report's supplier */}
               {report.companyId && (getOrdersForReport(report.companyId).length > 0 || getNewOrdersForReport(report.companyId).length > 0) && (
                   <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                    <strong style={{ fontSize: '0.875rem' }}>Orders ({getOrdersForReport(report.companyId).length + getNewOrdersForReport(report.companyId).length})</strong>
+                    <strong style={{ fontSize: '0.875rem' }}>{tr('Ordini ({n})', { n: getOrdersForReport(report.companyId).length + getNewOrdersForReport(report.companyId).length })}</strong>
                     <div style={{ display: 'grid', gap: '0.75rem', marginTop: '0.5rem' }}>
                       {getOrdersForReport(report.companyId).map((order: any) => (
                         <div
@@ -1218,9 +1219,9 @@ export const NewVisit: React.FC = () => {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                              <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '600' }}>Order #{order.id.substring(0, 8)}</p>
+                              <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '600' }}>{tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
                               <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                                Date: {new Date(order.order_date).toLocaleDateString('it-IT')} | Payment: {order.payment_method} | Status: {order.status || 'draft'}
+                                {tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method} | {tr('Stato')}: {order.status || 'draft'}
                               </p>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -1229,7 +1230,7 @@ export const NewVisit: React.FC = () => {
                                 onClick={(e) => { e.stopPropagation(); handleRemoveExistingOrder(order.id); }}
                                 style={{ background: 'var(--color-error)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.3rem 0.6rem', cursor: 'pointer', fontSize: '0.8rem' }}
                               >
-                                Delete
+                                {tr('Elimina')}
                               </button>
                             </div>
                           </div>
@@ -1240,34 +1241,34 @@ export const NewVisit: React.FC = () => {
                         return (
                           <div key={`new-${globalIdx}`} style={{ background: '#f9f9f9', border: '1px dashed #ddd', borderRadius: '6px', padding: '1rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                              <span style={{ fontSize: '0.8rem', fontWeight: '600', color: '#999' }}>New Order (unsaved)</span>
+                              <span style={{ fontSize: '0.8rem', fontWeight: '600', color: '#999' }}>{tr('Nuovo ordine (non salvato)')}</span>
                               <button type="button" onClick={() => handleRemoveNewOrder(globalIdx)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '1rem' }}>×</button>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                               <div className="form-group" style={{ marginBottom: 0 }}>
-                                <label>Date *</label>
+                                <label>{tr('Data')} *</label>
                                 <input type="date" value={order.order_date} onChange={(e) => handleOrderChange(true, globalIdx, 'order_date', e.target.value)} required />
                               </div>
                               <div className="form-group" style={{ marginBottom: 0 }}>
-                                <label>Payment</label>
+                                <label>{tr('Pagamento')}</label>
                                 <select value={order.payment_method} onChange={(e) => handleOrderChange(true, globalIdx, 'payment_method', e.target.value)}>
-                                  <option value="transfer">Bank Transfer</option>
-                                  <option value="cash">Cash</option>
-                                  <option value="check">Check</option>
-                                  <option value="card">Card</option>
+                                  <option value="transfer">{tr('Bonifico bancario')}</option>
+                                  <option value="cash">{tr('Contanti')}</option>
+                                  <option value="check">{tr('Assegno')}</option>
+                                  <option value="card">{tr('Carta')}</option>
                                 </select>
                               </div>
                               <div className="form-group" style={{ marginBottom: 0 }}>
-                                <label>Status</label>
+                                <label>{tr('Stato')}</label>
                                 <select value={order.status} onChange={(e) => handleOrderChange(true, globalIdx, 'status', e.target.value)}>
-                                  <option value="draft">Draft</option>
-                                  <option value="confirmed">Confirmed</option>
-                                  <option value="shipped">Shipped</option>
+                                  <option value="draft">{tr('Bozza')}</option>
+                                  <option value="confirmed">{tr('Confermato')}</option>
+                                  <option value="shipped">{tr('Spedito')}</option>
                                 </select>
                               </div>
                               <div className="form-group" style={{ marginBottom: 0 }}>
-                                <label>Notes</label>
-                                <input type="text" value={order.notes} onChange={(e) => handleOrderChange(true, globalIdx, 'notes', e.target.value)} placeholder="Notes..." />
+                                <label>{tr('Note')}</label>
+                                <input type="text" value={order.notes} onChange={(e) => handleOrderChange(true, globalIdx, 'notes', e.target.value)} placeholder={tr('Note...')} />
                               </div>
                             </div>
                           </div>
@@ -1292,7 +1293,7 @@ export const NewVisit: React.FC = () => {
                       }]);
                     }}
                   >
-                    + Task
+                    {tr('+ Attività')}
                   </button>
                 </div>
               )}
@@ -1304,20 +1305,20 @@ export const NewVisit: React.FC = () => {
             onClick={handleAddReport}
             className="vx-add"
           >
-            + Add another company
+            {tr('+ Aggiungi un altro fornitore')}
           </button>
 
           <div className="vx-section">
-            <h2>Tasks and attachments</h2>
+            <h2>{tr('Attività e allegati')}</h2>
           </div>
           <div className="vx-card">
 
           {/* Inline tasks section */}
           {tasks.length > 0 && (
             <>
-              <h3 style={{ marginTop: 0, fontSize: '18px' }}>New Tasks</h3>
+              <h3 style={{ marginTop: 0, fontSize: '18px' }}>{tr('Nuove attività')}</h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--color-text-tertiary)', marginBottom: '0.75rem' }}>
-                {isEditMode ? 'Tasks will be created when you save.' : 'Tasks will be created when you register the visit.'}
+                {isEditMode ? tr('Le attività verranno create al salvataggio.') : tr('Le attività verranno create alla registrazione dell\'incontro.')}
               </p>
             </>
           )}
@@ -1325,21 +1326,21 @@ export const NewVisit: React.FC = () => {
             <div key={idx} style={{ padding: '0.75rem', marginBottom: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-bg-tertiary)' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: '0.5rem', alignItems: 'end' }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label>Task *</label>
+                  <label>{tr('Attività')} *</label>
                   <input
                     type="text"
-                    placeholder="e.g. Send quotation..."
+                    placeholder={tr('es. Inviare preventivo...')}
                     value={task.title}
                     onChange={e => { const t = [...tasks]; t[idx].title = e.target.value; setTasks(t); }}
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label>Company</label>
+                  <label>{tr('Fornitore')}</label>
                   <select
                     value={task.companyId}
                     onChange={e => { const t = [...tasks]; t[idx].companyId = e.target.value; setTasks(t); }}
                   >
-                    <option value="">Select company...</option>
+                    <option value="">{tr('Seleziona fornitore...')}</option>
                     {formData.reports.filter(r => r.companyId).map((r, i) => {
                       const co = companies.find(c => c.id === r.companyId);
                       return co ? <option key={i} value={co.id}>{co.name}</option> : null;
@@ -1347,19 +1348,19 @@ export const NewVisit: React.FC = () => {
                   </select>
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label>Assigned To</label>
+                  <label>{tr('Assegnata a')}</label>
                   <select
                     value={task.assignedToUserId}
                     onChange={e => { const t = [...tasks]; t[idx].assignedToUserId = e.target.value; setTasks(t); }}
                   >
-                    <option value="">Select user...</option>
+                    <option value="">{tr('Seleziona utente...')}</option>
                     {users.map((u) => (
                       <option key={u.id} value={u.id}>{u.name}</option>
                     ))}
                   </select>
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label>Due Date</label>
+                  <label>{tr('Scadenza')}</label>
                   <input
                     type="date"
                     value={task.dueDate}
@@ -1382,7 +1383,7 @@ export const NewVisit: React.FC = () => {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                   </svg>
-                  Allega file
+                  {tr('Allega file')}
                   <input
                     type="file"
                     multiple
@@ -1417,13 +1418,13 @@ export const NewVisit: React.FC = () => {
               className="vx-ghost"
               style={{ marginBottom: '0.5rem' }}
             >
-              + Add Task
+              {tr('+ Aggiungi attività')}
             </button>
           )}
 
           {/* Direct File Attachments */}
           <div className="cv-attachments-section" style={{ marginTop: '1.25rem', marginBottom: 0 }}>
-            <label>Visit attachments {isEditMode && existingDirectAttachments.length > 0 ? `(${existingDirectAttachments.length})` : ''}</label>
+            <label>{tr('Allegati dell\'incontro')} {isEditMode && existingDirectAttachments.length > 0 ? `(${existingDirectAttachments.length})` : ''}</label>
 
             {isEditMode && existingDirectAttachments.length > 0 && (
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 0.75rem 0' }}>
@@ -1439,14 +1440,14 @@ export const NewVisit: React.FC = () => {
                       onClick={() => openDirectAttachment(att)}
                       style={{ fontSize: '0.8rem', color: '#fff', background: 'var(--color-info)', border: 'none', padding: '2px 8px', borderRadius: '4px', cursor: 'pointer' }}
                     >
-                      Apri
+                      {tr('Apri')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteExistingDirectAttachment(att)}
                       disabled={deletingDirectAttId === att.id}
                       style={{ fontSize: '0.8rem', color: '#fff', background: '#c0392b', border: 'none', padding: '2px 8px', borderRadius: '4px', cursor: deletingDirectAttId === att.id ? 'wait' : 'pointer' }}
-                      title="Elimina allegato"
+                      title={tr('Elimina allegato')}
                     >
                       {deletingDirectAttId === att.id ? '…' : '×'}
                     </button>
@@ -1473,7 +1474,7 @@ export const NewVisit: React.FC = () => {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '8px' }}>
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
-                Drag files here or click to upload
+                {tr('Trascina qui i file o clicca per caricarli')}
               </span>
             </div>
 
@@ -1487,13 +1488,13 @@ export const NewVisit: React.FC = () => {
                       </svg>
                       <span className="attachment-name">{file.name}</span>
                       <span className="attachment-size">{formatFileSize(file.size)}</span>
-                      <span className="attachment-pending-badge">Pending upload</span>
+                      <span className="attachment-pending-badge">{tr('In attesa di caricamento')}</span>
                     </div>
                     <button
                       type="button"
                       className="attachment-delete"
                       onClick={() => handleRemovePendingDirectFile(idx)}
-                      title="Remove"
+                      title={tr('Rimuovi')}
                     >
                       &times;
                     </button>
@@ -1508,15 +1509,15 @@ export const NewVisit: React.FC = () => {
           {/* Visit-level Tasks (edit mode - tasks not linked to any report) */}
           {isEditMode && visitLevelTasks.length > 0 && (
             <div style={{ marginTop: '1.5rem', marginBottom: '1rem' }}>
-              <h3>Visit Tasks</h3>
+              <h3>{tr('Attività dell\'incontro')}</h3>
               <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1.5rem' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid #e0e0e0', textAlign: 'left' }}>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Task</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Assigned To</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Due Date</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>Status</th>
+                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Attività')}</th>
+                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Assegnata a')}</th>
+                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Scadenza')}</th>
+                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Stato')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1541,10 +1542,10 @@ export const NewVisit: React.FC = () => {
                 onClick={() => navigate('/visits')}
                 className="btn-secondary"
               >
-                Cancel
+                {tr('Annulla')}
               </button>
               <button type="submit" disabled={isSubmitting} className="btn-primary">
-                {isEditMode ? (isSubmitting ? 'Saving...' : 'Save Changes') : (isSubmitting ? 'Registering...' : 'Register Visit')}
+                {isEditMode ? (isSubmitting ? tr('Salvataggio...') : tr('Salva modifiche')) : (isSubmitting ? tr('Registrazione...') : tr('Registra incontro'))}
               </button>
             </div>
           </div>

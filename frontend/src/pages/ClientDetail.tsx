@@ -7,6 +7,7 @@ import { METADATA_SECTION } from '../utils/visitMetadata';
 import { ClientReferrals } from '../components/ClientReferrals';
 import { CLIENT_SECTIONS, canViewRevenue } from './ClientSection';
 import { ChangeHistory } from '../components/ChangeHistory';
+import { tr } from '../i18n';
 import '../styles/ClientDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -161,14 +162,14 @@ export const ClientDetail: React.FC = () => {
     try {
       if (editingContactId) {
         await apiService.updateClientContact(editingContactId, contactForm);
-        setSuccess('Contact updated');
+        setSuccess(tr('Contatto aggiornato'));
       } else {
         await apiService.addClientContact(id, contactForm);
-        setSuccess('Contact added');
+        setSuccess(tr('Contatto aggiunto'));
       }
       resetContactForm();
       loadData();
-    } catch (err) { setError((err as Error).message || 'Error saving contact'); }
+    } catch (err) { setError((err as Error).message || tr('Errore nel salvataggio del contatto')); }
   };
 
   const handleEditContact = (contact: ClientContact) => {
@@ -184,10 +185,10 @@ export const ClientDetail: React.FC = () => {
     if (!deleteContactConfirm) return;
     try {
       await apiService.deleteClientContact(deleteContactConfirm.id);
-      setSuccess('Contact deleted');
+      setSuccess(tr('Contatto eliminato'));
       setDeleteContactConfirm(null);
       loadData();
-    } catch (err) { setError((err as Error).message || 'Error deleting contact'); }
+    } catch (err) { setError((err as Error).message || tr('Errore nell\'eliminazione del contatto')); }
   };
 
   const resetContactForm = () => {
@@ -196,11 +197,11 @@ export const ClientDetail: React.FC = () => {
     setShowContactForm(false);
   };
 
-  if (loading) return <div className="cd-page"><div className="cd-loading">Loading...</div></div>;
-  if (!client) return <div className="cd-page"><div className="cd-loading">Client not found</div></div>;
+  if (loading) return <div className="cd-page"><div className="cd-loading">{tr('Caricamento...')}</div></div>;
+  if (!client) return <div className="cd-page"><div className="cd-loading">{tr('Cliente non trovato')}</div></div>;
 
   const role = (client as any).role || 'cliente';
-  const roleLabels: Record<string, string> = { cliente: 'Client', developer: 'Developer', 'architetto-designer': 'Architect/Designer' };
+  const roleLabels: Record<string, string> = { cliente: tr('Cliente'), developer: tr('Developer'), 'architetto-designer': tr('Architetto/Designer') };
   const contacts = client.contacts || [];
 
   return (
@@ -210,13 +211,13 @@ export const ClientDetail: React.FC = () => {
         <div className="cd-header-left">
           <button className="cd-back" onClick={() => navigate('/contacts')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            Clienti
+            {tr('Clienti')}
           </button>
           <h1>{client.name}</h1>
           <div className="cd-header-meta">
             <span className="cd-header-country">{client.country}{client.city ? `, ${client.city}` : ''}</span>
             <span className={`cd-role-badge role-${role === 'architetto-designer' ? 'architect' : role === 'developer' ? 'developer' : 'client'}`}>
-              {roleLabels[role] || 'Client'}
+              {roleLabels[role] || tr('Cliente')}
             </span>
           </div>
         </div>
@@ -228,33 +229,33 @@ export const ClientDetail: React.FC = () => {
       {/* Info cards row */}
       <div className="cd-info-row">
         <div className="cd-info-card">
-          <div className="cd-info-label">Companies</div>
-          <div className="cd-info-value">{relatedCompanies.length > 0 ? relatedCompanies.join(', ') : 'None yet'}</div>
+          <div className="cd-info-label">{tr('Fornitori')}</div>
+          <div className="cd-info-value">{relatedCompanies.length > 0 ? relatedCompanies.join(', ') : tr('Nessuno per ora')}</div>
         </div>
         <div className="cd-info-card">
-          <div className="cd-info-label">Last Visit</div>
-          <div className="cd-info-value">{clientVisits[0] ? formatDate(clientVisits[0].visit_date) : 'Never'}</div>
+          <div className="cd-info-label">{tr('Ultimo incontro')}</div>
+          <div className="cd-info-value">{clientVisits[0] ? formatDate(clientVisits[0].visit_date) : tr('Mai')}</div>
         </div>
         <div className="cd-info-card">
-          <div className="cd-info-label">Open Follow-ups</div>
+          <div className="cd-info-label">{tr('Follow-up aperti')}</div>
           <div className={`cd-info-value${openTodos.length > 0 ? ' alert' : ''}`}>{openTodos.length}</div>
         </div>
         <button className="cd-info-card cd-info-card-clickable" onClick={() => setShowContactsModal(true)} style={{ cursor: 'pointer', border: '1px solid var(--color-border)', background: 'var(--color-white)', padding: '1rem' }}>
-          <div className="cd-info-label">Contacts</div>
+          <div className="cd-info-label">{tr('Contatti')}</div>
           <div className="cd-info-value">{contacts.length}</div>
         </button>
       </div>
 
       {client.notes && (
         <div className="cd-notes-card">
-          <div className="cd-notes-label">Notes</div>
+          <div className="cd-notes-label">{tr('Note')}</div>
           <div className="cd-notes-text">{client.notes}</div>
         </div>
       )}
 
       {/* Client card: companies + one row per section */}
       <div className="cd-card cd-hub">
-        <div className="cd-hub-label">Aziende con cui collabora</div>
+        <div className="cd-hub-label">{tr('Aziende con cui collabora')}</div>
         {companyChips.length > 0 ? (
           <div className="cd-hub-companies">
             {companyChips.map(c => (
@@ -262,17 +263,17 @@ export const ClientDetail: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="cd-hub-none">Nessuna azienda collegata. <button className="cd-link" onClick={() => navigate(`/contacts/${id}/edit`)}>Collega aziende</button></div>
+          <div className="cd-hub-none">{tr('Nessuna azienda collegata.')} <button className="cd-link" onClick={() => navigate(`/contacts/${id}/edit`)}>{tr('Collega aziende')}</button></div>
         )}
         <div className="cd-hub-rows">
           {CLIENT_SECTIONS.filter(s => s.key !== 'fatture' || canViewRevenue(user)).map(s => (
             <button key={s.key} className="cd-hub-row" onClick={() => navigate(`/clients/${id}/${s.key}`)}>
-              <span><strong>{s.title}</strong><small>{s.sub}</small></span>
+              <span><strong>{tr(s.title)}</strong><small>{tr(s.sub)}</small></span>
               <span className="cd-hub-arrow">›</span>
             </button>
           ))}
           <button className="cd-hub-row" onClick={() => navigate(`/prezzi-clienti/${id}`)}>
-            <span><strong>Prezzi clienti</strong><small>Prezzi, acquistato, listini e volumi per anno</small></span>
+            <span><strong>{tr('Prezzi clienti')}</strong><small>{tr('Prezzi, acquistato, listini e volumi per anno')}</small></span>
             <span className="cd-hub-arrow">›</span>
           </button>
         </div>
@@ -284,21 +285,21 @@ export const ClientDetail: React.FC = () => {
       <div className="cd-right-col">
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Tasks ({openTodos.length})</h3>
+              <h3>{tr('Attività')} ({openTodos.length})</h3>
               <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/todos/new?clientId=${id}&returnTo=/clients/${id}`)}>+ Create</button>
-                <button className="cd-link" onClick={() => navigate('/tasks')}>View all</button>
+                <button className="cd-link" onClick={() => navigate(`/todos/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+                <button className="cd-link" onClick={() => navigate('/tasks')}>{tr('Vedi tutti')}</button>
               </div>
             </div>
             {openTodos.length === 0 ? (
-              <div className="cd-empty">No tasks</div>
+              <div className="cd-empty">{tr('Nessuna attività')}</div>
             ) : (
               <div className="cd-list">
                 {openTodos.slice(0, 5).map(t => (
                   <div key={t.id} className="cd-list-item" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
                     <div className="cd-list-main">
                       <div className="cd-list-title">{t.title}</div>
-                      {t.due_date && <div className="cd-list-sub">Due: {formatDate(t.due_date)}</div>}
+                      {t.due_date && <div className="cd-list-sub">{tr('Scadenza:')} {formatDate(t.due_date)}</div>}
                     </div>
                   </div>
                 ))}
@@ -308,14 +309,14 @@ export const ClientDetail: React.FC = () => {
 
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Claims ({clientClaims.length})</h3>
+              <h3>{tr('Reclami')} ({clientClaims.length})</h3>
               <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/claims/new?clientId=${id}&returnTo=/clients/${id}`)}>+ Create</button>
-                <button className="cd-link" onClick={() => navigate('/claims')}>View all</button>
+                <button className="cd-link" onClick={() => navigate(`/claims/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+                <button className="cd-link" onClick={() => navigate('/claims')}>{tr('Vedi tutti')}</button>
               </div>
             </div>
             {clientClaims.length === 0 ? (
-              <div className="cd-empty">No claims yet</div>
+              <div className="cd-empty">{tr('Ancora nessun reclamo')}</div>
             ) : (
               <div className="cd-list">
                 {clientClaims.map(c => (
@@ -332,18 +333,18 @@ export const ClientDetail: React.FC = () => {
 
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Showrooms ({clientShowrooms.length})</h3>
+              <h3>{tr('Showroom')} ({clientShowrooms.length})</h3>
               <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/showrooms/new?clientId=${id}&returnTo=/clients/${id}`)}>+ Create</button>
-                <button className="cd-link" onClick={() => navigate(`/showrooms?clientId=${id}`)}>View all</button>
+                <button className="cd-link" onClick={() => navigate(`/showrooms/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+                <button className="cd-link" onClick={() => navigate(`/showrooms?clientId=${id}`)}>{tr('Vedi tutti')}</button>
               </div>
             </div>
             {clientShowrooms.length === 0 ? (
-              <div className="cd-empty">No showrooms yet</div>
+              <div className="cd-empty">{tr('Ancora nessuno showroom')}</div>
             ) : (
               <div className="cd-list">
                 {clientShowrooms.map(s => {
-                  const statusLabels: Record<string, string> = { open: 'Open', closed: 'Closed', opening: 'Opening', none: 'None' };
+                  const statusLabels: Record<string, string> = { open: tr('In attività'), closed: tr('Chiuso'), opening: tr('In apertura'), none: tr('Nessuno') };
                   return (
                     <div key={s.id} className="cd-list-item" onClick={() => navigate(`/showrooms/${s.id}`)}>
                       <div className="cd-list-main">
@@ -351,7 +352,7 @@ export const ClientDetail: React.FC = () => {
                         <div className="cd-list-sub">
                           {statusLabels[s.status] || s.status}
                           {s.city && ` · ${s.city}`}
-                          {s.sqm && ` · ${s.sqm} sqm`}
+                          {s.sqm && ` · ${s.sqm} ${tr('mq')}`}
                         </div>
                       </div>
                       <span className={`cd-report-badge ${s.status === 'open' ? 'ready' : s.status === 'opening' ? 'ready' : 'missing'}`}>
@@ -366,7 +367,7 @@ export const ClientDetail: React.FC = () => {
 
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Referral</h3>
+              <h3>{tr('Referral')}</h3>
             </div>
             <ClientReferrals
               clientId={id!}
@@ -379,11 +380,11 @@ export const ClientDetail: React.FC = () => {
           {referralData.length > 0 && (
             <div className="cd-card">
               <div className="cd-card-header">
-                <h3>Clienti collegati</h3>
+                <h3>{tr('Clienti collegati')}</h3>
               </div>
               {referralData.map(rd => {
-                const roleLabelsIt: Record<string, string> = { cliente: 'Client', developer: 'Developer', 'architetto-designer': 'Arch/Design' };
-                const dirLabel = rd.direction === 'referral_to' ? '↗ Il suo cliente di riferimento è' : '↙ Cliente di riferimento per:';
+                const roleLabelsIt: Record<string, string> = { cliente: tr('Cliente'), developer: tr('Developer'), 'architetto-designer': tr('Arch/Design') };
+                const dirLabel = rd.direction === 'referral_to' ? tr('↗ Il suo cliente di riferimento è') : tr('↙ Cliente di riferimento per:');
                 const dirColor = rd.direction === 'referral_to' ? '#3C6B94' : '#6a7e3d';
                 const hasData = rd.visits.length > 0 || rd.todos.length > 0 || rd.projects.length > 0 || rd.claims.length > 0 || rd.showrooms.length > 0;
                 return (
@@ -397,17 +398,17 @@ export const ClientDetail: React.FC = () => {
                       >
                         <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text)' }}>{rd.clientName}</span>
                         <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 20, background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
-                          {roleLabelsIt[rd.clientRole] || rd.clientRole || 'Client'}
+                          {roleLabelsIt[rd.clientRole] || rd.clientRole || tr('Cliente')}
                         </span>
                       </button>
                     </div>
                     {!hasData ? (
-                      <div className="cd-empty" style={{ fontSize: '0.82rem' }}>Nessuna attività registrata</div>
+                      <div className="cd-empty" style={{ fontSize: '0.82rem' }}>{tr('Nessuna attività registrata')}</div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                         {rd.visits.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>Visite recenti</div>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Incontri recenti')}</div>
                             <div className="cd-list" style={{ marginTop: 0 }}>
                               {rd.visits.map(v => {
                                 const reportCount = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION).length;
@@ -415,9 +416,9 @@ export const ClientDetail: React.FC = () => {
                                   <div key={v.id} className="cd-list-item" onClick={() => navigate(`/visits/${v.id}`)}>
                                     <div className="cd-list-main">
                                       <div className="cd-list-title">{formatDate(v.visit_date)}</div>
-                                      <div className="cd-list-sub">by {v.visited_by_user?.name || '-'}</div>
+                                      <div className="cd-list-sub">{tr('da {name}', { name: v.visited_by_user?.name || '-' })}</div>
                                     </div>
-                                    <span className={`cd-report-badge ${reportCount > 0 ? 'ready' : 'missing'}`}>{reportCount > 0 ? `${reportCount} report` : 'No report'}</span>
+                                    <span className={`cd-report-badge ${reportCount > 0 ? 'ready' : 'missing'}`}>{reportCount > 0 ? tr('{n} report', { n: reportCount }) : tr('Nessun report')}</span>
                                   </div>
                                 );
                               })}
@@ -426,13 +427,13 @@ export const ClientDetail: React.FC = () => {
                         )}
                         {rd.todos.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>Task aperti ({rd.todos.length})</div>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Attività aperte')} ({rd.todos.length})</div>
                             <div className="cd-list" style={{ marginTop: 0 }}>
                               {rd.todos.slice(0, 5).map(t => (
                                 <div key={t.id} className="cd-list-item" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
                                   <div className="cd-list-main">
                                     <div className="cd-list-title">{t.title}</div>
-                                    {t.due_date && <div className="cd-list-sub">Scadenza: {formatDate(t.due_date)}</div>}
+                                    {t.due_date && <div className="cd-list-sub">{tr('Scadenza:')} {formatDate(t.due_date)}</div>}
                                   </div>
                                 </div>
                               ))}
@@ -441,12 +442,12 @@ export const ClientDetail: React.FC = () => {
                         )}
                         {rd.projects.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>Progetti ({rd.projects.length})</div>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Progetti')} ({rd.projects.length})</div>
                             <div className="cd-list" style={{ marginTop: 0 }}>
                               {rd.projects.map(p => (
                                 <div key={p.id} className="cd-list-item" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
                                   <div className="cd-list-main">
-                                    <div className="cd-list-title">{p.project_name || `Project #${p.project_number}`}</div>
+                                    <div className="cd-list-title">{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</div>
                                     <div className="cd-list-sub">{p.status}</div>
                                   </div>
                                 </div>
@@ -456,7 +457,7 @@ export const ClientDetail: React.FC = () => {
                         )}
                         {rd.claims.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>Claims ({rd.claims.length})</div>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Reclami')} ({rd.claims.length})</div>
                             <div className="cd-list" style={{ marginTop: 0 }}>
                               {rd.claims.map(c => (
                                 <div key={c.id} className="cd-list-item" onClick={() => navigate(`/claims?highlight=${c.id}`)}>
@@ -471,10 +472,10 @@ export const ClientDetail: React.FC = () => {
                         )}
                         {rd.showrooms.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>Showrooms ({rd.showrooms.length})</div>
+                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Showroom')} ({rd.showrooms.length})</div>
                             <div className="cd-list" style={{ marginTop: 0 }}>
                               {rd.showrooms.map(s => {
-                                const statusLabels: Record<string, string> = { open: 'Open', closed: 'Closed', opening: 'Opening', none: 'None' };
+                                const statusLabels: Record<string, string> = { open: tr('In attività'), closed: tr('Chiuso'), opening: tr('In apertura'), none: tr('Nessuno') };
                                 return (
                                   <div key={s.id} className="cd-list-item" onClick={() => navigate(`/showrooms/${s.id}`)}>
                                     <div className="cd-list-main">
@@ -504,11 +505,11 @@ export const ClientDetail: React.FC = () => {
         <div className="cd-modal-overlay" onClick={() => setShowContactsModal(false)}>
           <div className="cd-modal-content" onClick={e => e.stopPropagation()}>
             <div className="cd-modal-header">
-              <h3>Contacts ({contacts.length})</h3>
+              <h3>{tr('Contatti')} ({contacts.length})</h3>
               <button className="cd-modal-close" onClick={() => setShowContactsModal(false)}>×</button>
             </div>
             {contacts.length === 0 ? (
-              <div className="cd-empty">No contacts yet</div>
+              <div className="cd-empty">{tr('Ancora nessun contatto')}</div>
             ) : (
               <div className="cd-contacts-list">
                 {contacts.map(contact => (
@@ -519,12 +520,12 @@ export const ClientDetail: React.FC = () => {
                     </div>
                     <div className="cd-contact-details">
                       {contact.email && <div className="cd-contact-field"><span className="cd-field-label">Email</span> <a href={`mailto:${contact.email}`}>{contact.email}</a></div>}
-                      {contact.phone && <div className="cd-contact-field"><span className="cd-field-label">Phone</span> <a href={`tel:${contact.phone}`}>{contact.phone}</a></div>}
+                      {contact.phone && <div className="cd-contact-field"><span className="cd-field-label">{tr('Telefono')}</span> <a href={`tel:${contact.phone}`}>{contact.phone}</a></div>}
                       {contact.wechat && <div className="cd-contact-field"><span className="cd-field-label">WeChat</span> {contact.wechat}</div>}
-                      {contact.notes && <div className="cd-contact-field"><span className="cd-field-label">Notes</span> {contact.notes}</div>}
+                      {contact.notes && <div className="cd-contact-field"><span className="cd-field-label">{tr('Note')}</span> {contact.notes}</div>}
                       {((contact as any).business_card_filename || (contact as any).business_card_back_filename) && (
                         <div className="cd-contact-field">
-                          <span className="cd-field-label">Business Card</span>
+                          <span className="cd-field-label">{tr('Biglietto da visita')}</span>
                           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             {(contact as any).business_card_filename && (
                               <button
@@ -537,7 +538,7 @@ export const ClientDetail: React.FC = () => {
                                 }}
                                 style={{ background: 'none', border: 'none', color: 'var(--color-info)', cursor: 'pointer', padding: 0, fontSize: 'inherit', textDecoration: 'underline', textAlign: 'left' }}
                               >
-                                Fronte: {(contact as any).business_card_filename}
+                                {tr('Fronte:')} {(contact as any).business_card_filename}
                               </button>
                             )}
                             {(contact as any).business_card_back_filename && (
@@ -551,7 +552,7 @@ export const ClientDetail: React.FC = () => {
                                 }}
                                 style={{ background: 'none', border: 'none', color: 'var(--color-info)', cursor: 'pointer', padding: 0, fontSize: 'inherit', textDecoration: 'underline', textAlign: 'left' }}
                               >
-                                Retro: {(contact as any).business_card_back_filename}
+                                {tr('Retro:')} {(contact as any).business_card_back_filename}
                               </button>
                             )}
                           </span>

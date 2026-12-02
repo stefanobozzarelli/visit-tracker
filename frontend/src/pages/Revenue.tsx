@@ -6,6 +6,7 @@ import '../styles/Revenue.css';
 import '../styles/Articles.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
+import { tr } from '../i18n';
 
 const PRICE_TYPES: Record<string, string> = { retail: 'Standard retail', progetto: 'Prezzo progetto', promozionale: 'Promozionale', da_verificare: 'Da verificare' };
 
@@ -70,8 +71,8 @@ export const Revenue: React.FC = () => {
     <div className="revenue-page">
       <div className="revenue-header">
         <div>
-          <h1 className="revenue-title">Fatturato</h1>
-          <p className="revenue-subtitle">Gestisci fatture, analizza il fatturato e ottieni analisi AI</p>
+          <h1 className="revenue-title">{tr('Fatturato')}</h1>
+          <p className="revenue-subtitle">{tr('Gestisci fatture, analizza il fatturato e ottieni analisi AI')}</p>
         </div>
       </div>
 
@@ -82,7 +83,7 @@ export const Revenue: React.FC = () => {
             className={`revenue-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === 'invoices' ? 'Fatture' : tab === 'statistics' ? 'Statistiche' : 'Assistente AI'}
+            {tab === 'invoices' ? tr('Fatture') : tab === 'statistics' ? tr('Statistiche') : tr('Assistente AI')}
           </button>
         ))}
       </div>
@@ -165,7 +166,7 @@ export const InvoicesTab: React.FC = () => {
   };
 
   const handleUpload = async (files: FileList) => {
-    if (!uploadCompanyId) { alert('Seleziona prima un\'azienda'); return; }
+    if (!uploadCompanyId) { alert(tr('Seleziona prima un\'azienda')); return; }
     setUploading(true);
     const messages: string[] = [];
     for (const file of Array.from(files)) {
@@ -173,7 +174,7 @@ export const InvoicesTab: React.FC = () => {
         await apiService.uploadInvoice(file, uploadCompanyId, uploadClientId || undefined);
       } catch (err: any) {
         console.error('Errore upload:', err);
-        messages.push(`${file.name}: ${err?.response?.data?.error || err?.message || 'caricamento non riuscito'}`);
+        messages.push(`${file.name}: ${err?.response?.data?.error || err?.message || tr('caricamento non riuscito')}`);
       }
     }
     setUploadMessages(messages);
@@ -182,8 +183,8 @@ export const InvoicesTab: React.FC = () => {
   };
 
   const createManual = async () => {
-    if (!uploadCompanyId) { setManualError('Seleziona prima l\'azienda'); return; }
-    if (!manual.invoice_number.trim()) { setManualError('Indica il numero della fattura'); return; }
+    if (!uploadCompanyId) { setManualError(tr('Seleziona prima l\'azienda')); return; }
+    if (!manual.invoice_number.trim()) { setManualError(tr('Indica il numero della fattura')); return; }
     setManualSaving(true); setManualError('');
     try {
       const r = await apiService.createManualInvoice({
@@ -199,13 +200,13 @@ export const InvoicesTab: React.FC = () => {
         setExpandedInvoice(res.data);
       }
     } catch (err: any) {
-      setManualError(err?.response?.data?.error || err?.message || 'Errore');
+      setManualError(err?.response?.data?.error || err?.message || tr('Errore'));
     }
     setManualSaving(false);
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Eliminare questa fattura e tutti i dati estratti?')) return;
+    if (!window.confirm(tr('Eliminare questa fattura e tutti i dati estratti?'))) return;
     try {
       await apiService.deleteInvoice(id);
       await loadData();
@@ -236,10 +237,10 @@ export const InvoicesTab: React.FC = () => {
 
   const statusConf = (s: string) => {
     switch (s) {
-      case 'processed': return { label: 'Elaborata', cls: 'status-processed' };
-      case 'processing': return { label: 'In elaborazione...', cls: 'status-processing' };
-      case 'error': return { label: 'Errore', cls: 'status-error' };
-      default: return { label: 'In attesa', cls: 'status-pending' };
+      case 'processed': return { label: tr('Elaborata'), cls: 'status-processed' };
+      case 'processing': return { label: tr('In elaborazione...'), cls: 'status-processing' };
+      case 'error': return { label: tr('Errore'), cls: 'status-error' };
+      default: return { label: tr('In attesa'), cls: 'status-pending' };
     }
   };
 
@@ -247,15 +248,15 @@ export const InvoicesTab: React.FC = () => {
     <div className="revenue-tab-content">
       {/* Upload Section */}
       <div className="revenue-card">
-        <h3 className="card-section-title">Carica Fattura</h3>
+        <h3 className="card-section-title">{tr('Carica Fattura')}</h3>
         <div className="upload-controls">
           <div className="upload-selectors">
             <select value={uploadCompanyId} onChange={e => setUploadCompanyId(e.target.value)}>
-              <option value="">Seleziona Azienda *</option>
+              <option value="">{tr('Seleziona Azienda *')}</option>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             <select value={uploadClientId} onChange={e => setUploadClientId(e.target.value)}>
-              <option value="">Seleziona Cliente (opzionale)</option>
+              <option value="">{tr('Seleziona Cliente (opzionale)')}</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
@@ -274,12 +275,12 @@ export const InvoicesTab: React.FC = () => {
               onChange={e => { if (e.target.files?.length) handleUpload(e.target.files); e.target.value = ''; }}
             />
             {uploading ? (
-              <p className="upload-text">Caricamento ed elaborazione in corso...</p>
+              <p className="upload-text">{tr('Caricamento ed elaborazione in corso...')}</p>
             ) : (
               <>
                 <svg className="upload-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <p className="upload-text">Trascina le fatture PDF qui o <label htmlFor="invoice-upload" className="upload-link">sfoglia</label></p>
-                <p className="upload-hint">Solo file PDF. L'AI estrarrà automaticamente le righe della fattura. Lo stesso file o lo stesso numero di fattura non viene caricato due volte.</p>
+                <p className="upload-text">{tr('Trascina le fatture PDF qui o')} <label htmlFor="invoice-upload" className="upload-link">{tr('sfoglia')}</label></p>
+                <p className="upload-hint">{tr('Solo file PDF. L\'AI estrarrà automaticamente le righe della fattura. Lo stesso file o lo stesso numero di fattura non viene caricato due volte.')}</p>
               </>
             )}
           </div>
@@ -290,17 +291,17 @@ export const InvoicesTab: React.FC = () => {
           )}
           <div style={{ marginTop: 10 }}>
             {!manualOpen ? (
-              <button className="suggestion-btn" onClick={() => { setManualOpen(true); setManualError(''); }}>+ Inserisci una fattura a mano</button>
+              <button className="suggestion-btn" onClick={() => { setManualOpen(true); setManualError(''); }}>{tr('+ Inserisci una fattura a mano')}</button>
             ) : (
               <div className="client-suggestion" style={{ flexWrap: 'wrap', gap: 8 }}>
-                <span>Fattura a mano per l'azienda e il cliente scelti sopra:</span>
-                <input placeholder="Numero *" value={manual.invoice_number} onChange={e => setManual({ ...manual, invoice_number: e.target.value })} style={{ width: 120 }} />
+                <span>{tr('Fattura a mano per l\'azienda e il cliente scelti sopra:')}</span>
+                <input placeholder={tr('Numero *')} value={manual.invoice_number} onChange={e => setManual({ ...manual, invoice_number: e.target.value })} style={{ width: 120 }} />
                 <input type="date" value={manual.invoice_date} onChange={e => setManual({ ...manual, invoice_date: e.target.value })} />
                 <select value={manual.currency} onChange={e => setManual({ ...manual, currency: e.target.value })}>
                   {['EUR', 'USD', 'GBP', 'CHF', 'CNY', 'KRW', 'JPY', 'AUD'].map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <button className="suggestion-btn suggestion-btn-primary" disabled={manualSaving} onClick={createManual}>{manualSaving ? 'Salvataggio…' : 'Crea e aggiungi le righe'}</button>
-                <button className="suggestion-btn" onClick={() => setManualOpen(false)}>Annulla</button>
+                <button className="suggestion-btn suggestion-btn-primary" disabled={manualSaving} onClick={createManual}>{manualSaving ? tr('Salvataggio…') : tr('Crea e aggiungi le righe')}</button>
+                <button className="suggestion-btn" onClick={() => setManualOpen(false)}>{tr('Annulla')}</button>
                 {manualError && <span className="client-suggestion-error">{manualError}</span>}
               </div>
             )}
@@ -311,44 +312,44 @@ export const InvoicesTab: React.FC = () => {
       {/* Filters */}
       <div className="revenue-filters">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
-          <option value="">Tutte le Aziende</option>
+          <option value="">{tr('Tutte le Aziende')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterClient} onChange={e => setFilterClient(e.target.value)}>
-          <option value="">Tutti i Clienti</option>
+          <option value="">{tr('Tutti i Clienti')}</option>
           {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-          <option value="">Tutti gli Stati</option>
-          <option value="processed">Elaborata</option>
-          <option value="processing">In elaborazione</option>
-          <option value="error">Errore</option>
-          <option value="pending">In attesa</option>
+          <option value="">{tr('Tutti gli Stati')}</option>
+          <option value="processed">{tr('Elaborata')}</option>
+          <option value="processing">{tr('In elaborazione')}</option>
+          <option value="error">{tr('Errore')}</option>
+          <option value="pending">{tr('In attesa')}</option>
         </select>
       </div>
 
       {/* Invoice List */}
       <div className="revenue-card">
-        <div className="invoice-count">{invoices.length} fattur{invoices.length === 1 ? 'a' : 'e'}</div>
+        <div className="invoice-count">{tr(invoices.length === 1 ? '{n} fattura' : '{n} fatture', { n: invoices.length })}</div>
 
         {loading && invoices.length === 0 ? (
-          <div className="revenue-empty">Caricamento fatture...</div>
+          <div className="revenue-empty">{tr('Caricamento fatture...')}</div>
         ) : invoices.length === 0 ? (
           <div className="revenue-empty">
-            <p>Nessuna fattura trovata</p>
-            <p className="empty-hint">Carica una fattura PDF per iniziare</p>
+            <p>{tr('Nessuna fattura trovata')}</p>
+            <p className="empty-hint">{tr('Carica una fattura PDF per iniziare')}</p>
           </div>
         ) : (
           <table className="revenue-table">
             <thead>
               <tr>
-                <th>FATTURA</th>
-                <th>AZIENDA</th>
-                <th>CLIENTE</th>
-                <th>DATA</th>
-                <th>TOTALE</th>
-                <th>STATO</th>
-                <th>AZIONI</th>
+                <th>{tr('FATTURA')}</th>
+                <th>{tr('AZIENDA')}</th>
+                <th>{tr('CLIENTE')}</th>
+                <th>{tr('DATA')}</th>
+                <th>{tr('TOTALE')}</th>
+                <th>{tr('STATO')}</th>
+                <th>{tr('AZIONI')}</th>
               </tr>
             </thead>
             <tbody>
@@ -359,13 +360,13 @@ export const InvoicesTab: React.FC = () => {
                   <React.Fragment key={inv.id}>
                     <tr className={`invoice-row ${isExpanded ? 'expanded' : ''}`} onClick={() => handleExpand(inv.id)}>
                       <td>
-                        <div className="invoice-cell-primary">{inv.invoice_number || 'N/D'}</div>
-                        <div className="invoice-cell-secondary">{inv.original_filename || 'Inserita a mano'}</div>
+                        <div className="invoice-cell-primary">{inv.invoice_number || tr('N/D')}</div>
+                        <div className="invoice-cell-secondary">{inv.original_filename || tr('Inserita a mano')}</div>
                       </td>
                       <td>{inv.company?.name || '–'}</td>
                       <td>
                         {inv.client?.name || (inv.suggested_client_id
-                          ? <span className="client-to-confirm">Da confermare</span>
+                          ? <span className="client-to-confirm">{tr('Da confermare')}</span>
                           : '–')}
                       </td>
                       <td>{formatDate(inv.invoice_date)}</td>
@@ -373,16 +374,16 @@ export const InvoicesTab: React.FC = () => {
                       <td><span className={`invoice-status ${sc.cls}`}>{sc.label}</span></td>
                       <td className="invoice-actions" onClick={e => e.stopPropagation()}>
                         {inv.original_filename && (
-                        <button className="btn-icon" title="Scarica PDF" onClick={() => handleDownload(inv.id)}>
+                        <button className="btn-icon" title={tr('Scarica PDF')} onClick={() => handleDownload(inv.id)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         </button>
                         )}
                         {inv.original_filename && (inv.status === 'error' || inv.status === 'pending') && (
-                          <button className="btn-icon" title="Rielabora" onClick={() => handleReprocess(inv.id)}>
+                          <button className="btn-icon" title={tr('Rielabora')} onClick={() => handleReprocess(inv.id)}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                           </button>
                         )}
-                        <button className="btn-icon btn-icon-danger" title="Elimina" onClick={() => handleDelete(inv.id)}>
+                        <button className="btn-icon btn-icon-danger" title={tr('Elimina')} onClick={() => handleDelete(inv.id)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         </button>
                       </td>
@@ -437,11 +438,11 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
   }, [invoice.client_id, invoice.company_id]);
   const projectLabel = (id?: string | null) => {
     const x = refs.projects.find(p => p.id === id);
-    return x ? ([x.project_code, x.project_name].filter(Boolean).join(' · ') || 'Progetto') : '';
+    return x ? ([x.project_code, x.project_name].filter(Boolean).join(' · ') || tr('Progetto')) : '';
   };
   const offerLabel = (id?: string | null) => {
     const x = refs.offers.find(o => o.id === id);
-    return x ? `Offerta del ${new Date(x.offer_date).toLocaleDateString('it-IT')}` : '';
+    return x ? tr('Offerta del {date}', { date: new Date(x.offer_date).toLocaleDateString('it-IT') }) : '';
   };
 
   const startEdit = (item: any) => {
@@ -481,12 +482,12 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
       setEditingItemId(null);
       setLineError('');
       onUpdate?.();
-    } catch (err: any) { console.error(err); setLineError(err?.response?.data?.error || err?.message || 'Errore'); }
+    } catch (err: any) { console.error(err); setLineError(err?.response?.data?.error || err?.message || tr('Errore')); }
     setSaving(false);
   };
 
   const deleteItem = async (itemId: string) => {
-    if (!window.confirm('Eliminare questa riga?')) return;
+    if (!window.confirm(tr('Eliminare questa riga?'))) return;
     try {
       await apiService.deleteInvoiceLineItem(invoice.id, itemId);
       onUpdate?.();
@@ -526,7 +527,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
       onUpdate?.();
     } catch (err) {
       console.error(err);
-      setMatchError('Ricerca non riuscita, riprova.');
+      setMatchError(tr('Ricerca non riuscita, riprova.'));
     }
     setMatching(false);
   };
@@ -555,52 +556,52 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
     <div className="invoice-detail">
       {invoice.error_message && (
         <div className="invoice-error-msg">
-          <strong>Errore:</strong> {invoice.error_message}
+          <strong>{tr('Errore:')}</strong> {invoice.error_message}
         </div>
       )}
 
       <div className="invoice-detail-header">
         <div className="detail-meta">
-          <span>Fattura #{invoice.invoice_number || 'N/D'}</span>
-          <span>Azienda: <strong>{invoice.company?.name || '–'}</strong></span>
+          <span>{tr('Fattura #')}{invoice.invoice_number || tr('N/D')}</span>
+          <span>{tr('Azienda:')} <strong>{invoice.company?.name || '–'}</strong></span>
           <span>
-            Cliente:{' '}
+            {tr('Cliente:')}{' '}
             <select
               className="detail-client-select"
               value={invoice.client_id || ''}
               disabled={saving}
               onChange={e => saveClient(e.target.value)}
             >
-              <option value="">– Nessun cliente –</option>
+              <option value="">– {tr('Nessun cliente')} –</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </span>
-          {invoice.client?.country && <span>Nazione: <strong>{invoice.client.country}</strong></span>}
-          <span>Caricata da: {invoice.uploaded_by_user?.name || '–'}</span>
+          {invoice.client?.country && <span>{tr('Nazione:')} <strong>{invoice.client.country}</strong></span>}
+          <span>{tr('Caricata da:')} {invoice.uploaded_by_user?.name || '–'}</span>
         </div>
         {!invoice.client_id && invoice.status === 'processed' && (
           <div className="client-suggestion">
             {suggestedClient ? (
               <>
                 <span>
-                  Sulla fattura: <strong>{invoice.customer_name || '?'}</strong> — forse è{' '}
+                  {tr('Sulla fattura:')} <strong>{invoice.customer_name || '?'}</strong> — {tr('forse è')}{' '}
                   <strong>{suggestedClient.name}</strong>
                   {suggestedClient.city ? ` (${suggestedClient.city})` : ''}?
                 </span>
-                <button className="suggestion-btn suggestion-btn-primary" disabled={saving} onClick={() => saveClient(suggestedClient.id)}>Conferma</button>
-                <button className="suggestion-btn" disabled={saving} onClick={() => saveClient('')}>No</button>
+                <button className="suggestion-btn suggestion-btn-primary" disabled={saving} onClick={() => saveClient(suggestedClient.id)}>{tr('Conferma')}</button>
+                <button className="suggestion-btn" disabled={saving} onClick={() => saveClient('')}>{tr('No')}</button>
               </>
             ) : invoice.customer_name ? (
               <>
                 <span>
-                  Sulla fattura: <strong>{invoice.customer_name}</strong> — nessun cliente simile trovato. Sceglilo dal menu o crealo tra i clienti.
+                  {tr('Sulla fattura:')} <strong>{invoice.customer_name}</strong> — {tr('nessun cliente simile trovato. Sceglilo dal menu o crealo tra i clienti.')}
                 </span>
-                <button className="suggestion-btn" disabled={matching} onClick={findClient}>{matching ? 'Ricerca…' : 'Cerca di nuovo'}</button>
+                <button className="suggestion-btn" disabled={matching} onClick={findClient}>{matching ? tr('Ricerca…') : tr('Cerca di nuovo')}</button>
               </>
             ) : (
               <>
-                <span>Cliente non impostato.</span>
-                <button className="suggestion-btn suggestion-btn-primary" disabled={matching} onClick={findClient}>{matching ? 'Ricerca…' : 'Trova cliente con AI'}</button>
+                <span>{tr('Cliente non impostato.')}</span>
+                <button className="suggestion-btn suggestion-btn-primary" disabled={matching} onClick={findClient}>{matching ? tr('Ricerca…') : tr('Trova cliente con AI')}</button>
               </>
             )}
             {matchError && <span className="client-suggestion-error">{matchError}</span>}
@@ -614,15 +615,15 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
           <thead>
             <tr>
               <th>#</th>
-              <th>ARTICOLO</th>
-              <th>DESCRIZIONE</th>
-              <th>QTÀ</th>
-              <th>UNITÀ</th>
-              <th>PREZZO</th>
-              <th>SCONTO</th>
-              <th>TOTALE</th>
-              <th>TIPO PREZZO</th>
-              <th>AZIONI</th>
+              <th>{tr('ARTICOLO')}</th>
+              <th>{tr('DESCRIZIONE')}</th>
+              <th>{tr('QTÀ')}</th>
+              <th>{tr('UNITÀ')}</th>
+              <th>{tr('PREZZO')}</th>
+              <th>{tr('SCONTO')}</th>
+              <th>{tr('TOTALE')}</th>
+              <th>{tr('TIPO PREZZO')}</th>
+              <th>{tr('AZIONI')}</th>
             </tr>
           </thead>
           <tbody>
@@ -633,9 +634,9 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   <td><input value={editData.article_code} onChange={e => setEditData({...editData, article_code: e.target.value})} style={{width:'80px'}} /></td>
                   <td>
                     <input value={editData.description} onChange={e => setEditData({...editData, description: e.target.value})} style={{width:'100%'}} />
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', marginTop: 4 }} title="Pagamento anticipato già fatto dal cliente: la riga resta sulla fattura ma non conta nel totale">
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', marginTop: 4 }} title={tr('Pagamento anticipato già fatto dal cliente: la riga resta sulla fattura ma non conta nel totale')}>
                       <input type="checkbox" checked={!!editData.is_down_payment} onChange={e => setEditData({ ...editData, is_down_payment: e.target.checked })} />
-                      Acconto (escluso dal totale)
+                      {tr('Acconto (escluso dal totale)')}
                     </label>
                   </td>
                   <td><input type="number" value={editData.quantity} onChange={e => setEditData({...editData, quantity: e.target.value})} style={{width:'70px'}} step="0.01" /></td>
@@ -646,29 +647,29 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   <td style={{ minWidth: 170 }}>
                     <select value={editData.price_type} onChange={e => setEditData({ ...editData, price_type: e.target.value })} style={{ width: '100%' }}>
                       <option value="">–</option>
-                      {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
                     </select>
                     {editData.price_type === 'promozionale' && (
-                      <input value={editData.promo_name} onChange={e => setEditData({ ...editData, promo_name: e.target.value })} placeholder="Nome promozione" style={{ width: '100%', marginTop: 4 }} />
+                      <input value={editData.promo_name} onChange={e => setEditData({ ...editData, promo_name: e.target.value })} placeholder={tr('Nome promozione')} style={{ width: '100%', marginTop: 4 }} />
                     )}
                     {refs.projects.length > 0 && (
-                      <select value={editData.project_id} onChange={e => setEditData({ ...editData, project_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title="Progetto collegato">
-                        <option value="">Nessun progetto</option>
+                      <select value={editData.project_id} onChange={e => setEditData({ ...editData, project_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title={tr('Progetto collegato')}>
+                        <option value="">{tr('Nessun progetto')}</option>
                         {refs.projects.map(p => <option key={p.id} value={p.id}>{projectLabel(p.id)}</option>)}
                       </select>
                     )}
                     {refs.offers.length > 0 && (
-                      <select value={editData.offer_id} onChange={e => setEditData({ ...editData, offer_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title="Offerta collegata">
-                        <option value="">Nessuna offerta</option>
+                      <select value={editData.offer_id} onChange={e => setEditData({ ...editData, offer_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title={tr('Offerta collegata')}>
+                        <option value="">{tr('Nessuna offerta')}</option>
                         {refs.offers.map(o => <option key={o.id} value={o.id}>{offerLabel(o.id)}</option>)}
                       </select>
                     )}
                   </td>
                   <td>
-                    <button className="btn-icon" onClick={saveEdit} disabled={saving} title="Salva">
+                    <button className="btn-icon" onClick={saveEdit} disabled={saving} title={tr('Salva')}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
-                    <button className="btn-icon" onClick={() => setEditingItemId(null)} title="Annulla">
+                    <button className="btn-icon" onClick={() => setEditingItemId(null)} title={tr('Annulla')}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                   </td>
@@ -680,19 +681,19 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                     {item.article_code || '–'}
                     <LifecycleBadge article={item.article} />
                     {(item.match_status === 'matched' || item.match_status === 'alias') && (
-                      <span className="li-match li-match-ok" title="Articolo trovato nel listino">
-                        a listino {item.list_price ? formatCurrency(item.list_price) : ''}
-                        {item.list_price && Number(item.quantity) ? ` · sconto ${Math.round((1 - Number(item.line_total) / Number(item.quantity) / Number(item.list_price)) * 1000) / 10}%` : ''}
+                      <span className="li-match li-match-ok" title={tr('Articolo trovato nel listino')}>
+                        {tr('a listino')} {item.list_price ? formatCurrency(item.list_price) : ''}
+                        {item.list_price && Number(item.quantity) ? ` · ${tr('sconto')} ${Math.round((1 - Number(item.line_total) / Number(item.quantity) / Number(item.list_price)) * 1000) / 10}%` : ''}
                       </span>
                     )}
                     {item.match_status === 'unmatched' && (
-                      <span className="li-match li-match-missing" title="Il codice non è in nessun listino caricato di questa azienda: collegalo in Articoli › Codici non trovati">non a listino</span>
+                      <span className="li-match li-match-missing" title={tr('Il codice non è in nessun listino caricato di questa azienda: collegalo in Articoli › Codici non trovati')}>{tr('non a listino')}</span>
                     )}
                   </td>
                   <td>
                     {item.description}
                     {item.is_down_payment && (
-                      <span className="li-match" style={{ marginLeft: 6 }} title="Pagamento anticipato già fatto dal cliente: non conta nel totale della fattura, nel fatturato e nelle provvigioni">acconto · escluso dal totale</span>
+                      <span className="li-match" style={{ marginLeft: 6 }} title={tr('Pagamento anticipato già fatto dal cliente: non conta nel totale della fattura, nel fatturato e nelle provvigioni')}>{tr('acconto · escluso dal totale')}</span>
                     )}
                   </td>
                   <td className="num">{fmtNum(item.quantity, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -702,17 +703,17 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   <td className="num">{formatCurrency(item.line_total)}</td>
                   <td style={{ fontSize: '0.75rem' }}>
                     {item.price_type ? (
-                      <span className={`invoice-status ${item.price_type === 'da_verificare' ? 'status-pending' : 'status-processed'}`}>{PRICE_TYPES[item.price_type] || item.price_type}</span>
+                      <span className={`invoice-status ${item.price_type === 'da_verificare' ? 'status-pending' : 'status-processed'}`}>{PRICE_TYPES[item.price_type] ? tr(PRICE_TYPES[item.price_type]) : item.price_type}</span>
                     ) : <span style={{ color: 'var(--color-text-tertiary)' }}>–</span>}
                     {item.promo_name && <div>{item.promo_name}</div>}
-                    {item.project_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{projectLabel(item.project_id) || 'Progetto collegato'}</div>}
-                    {item.offer_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{offerLabel(item.offer_id) || 'Offerta collegata'}</div>}
+                    {item.project_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{projectLabel(item.project_id) || tr('Progetto collegato')}</div>}
+                    {item.offer_id && <div style={{ color: 'var(--color-text-tertiary)' }}>{offerLabel(item.offer_id) || tr('Offerta collegata')}</div>}
                   </td>
                   <td>
-                    <button className="btn-icon" onClick={() => startEdit(item)} title="Modifica">
+                    <button className="btn-icon" onClick={() => startEdit(item)} title={tr('Modifica')}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </button>
-                    <button className="btn-icon btn-icon-danger" onClick={() => deleteItem(item.id)} title="Elimina">
+                    <button className="btn-icon btn-icon-danger" onClick={() => deleteItem(item.id)} title={tr('Elimina')}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                   </td>
@@ -722,8 +723,8 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
             {addingRow && (
               <tr className="editing-row">
                 <td>+</td>
-                <td><input value={newRow.article_code} onChange={e => setNewRow({...newRow, article_code: e.target.value})} placeholder="Cod." style={{width:'80px'}} /></td>
-                <td><input value={newRow.description} onChange={e => setNewRow({...newRow, description: e.target.value})} placeholder="Descrizione" style={{width:'100%'}} /></td>
+                <td><input value={newRow.article_code} onChange={e => setNewRow({...newRow, article_code: e.target.value})} placeholder={tr('Cod.')} style={{width:'80px'}} /></td>
+                <td><input value={newRow.description} onChange={e => setNewRow({...newRow, description: e.target.value})} placeholder={tr('Descrizione')} style={{width:'100%'}} /></td>
                 <td><input type="number" value={newRow.quantity} onChange={e => setNewRow({...newRow, quantity: e.target.value})} placeholder="0" style={{width:'70px'}} step="0.01" /></td>
                 <td><input value={newRow.unit} onChange={e => setNewRow({...newRow, unit: e.target.value})} style={{width:'50px'}} /></td>
                 <td><input type="number" value={newRow.unit_price} onChange={e => setNewRow({...newRow, unit_price: e.target.value})} placeholder="0" style={{width:'80px'}} step="0.01" /></td>
@@ -732,14 +733,14 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                 <td>
                   <select value={newRow.price_type} onChange={e => setNewRow({ ...newRow, price_type: e.target.value })}>
                     <option value="">–</option>
-                    {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    {Object.entries(PRICE_TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
                   </select>
                 </td>
                 <td>
-                  <button className="btn-icon" onClick={addRow} disabled={saving} title="Aggiungi">
+                  <button className="btn-icon" onClick={addRow} disabled={saving} title={tr('Aggiungi')}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
                   </button>
-                  <button className="btn-icon" onClick={() => setAddingRow(false)} title="Annulla">
+                  <button className="btn-icon" onClick={() => setAddingRow(false)} title={tr('Annulla')}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </button>
                 </td>
@@ -749,9 +750,9 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
           <tfoot>
             <tr>
               <td colSpan={7} className="total-label">
-                Totale
+                {tr('Totale')}
                 {!addingRow && (
-                  <button className="btn-icon" onClick={() => setAddingRow(true)} title="Aggiungi riga" style={{marginLeft:'1rem'}}>
+                  <button className="btn-icon" onClick={() => setAddingRow(true)} title={tr('Aggiungi riga')} style={{marginLeft:'1rem'}}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   </button>
                 )}
@@ -768,7 +769,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                     </button>
                   </div>
                 ) : (
-                  <span onClick={() => { setEditingTotal(true); setNewTotal(String(invoice.total_amount)); }} style={{cursor:'pointer'}} title="Clicca per modificare il totale">
+                  <span onClick={() => { setEditingTotal(true); setNewTotal(String(invoice.total_amount)); }} style={{cursor:'pointer'}} title={tr('Clicca per modificare il totale')}>
                     {formatCurrency(invoice.total_amount)}
                   </span>
                 )}
@@ -779,8 +780,8 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
         </table>
       ) : (
         <div>
-          <p className="no-items">Nessuna riga estratta.</p>
-          <button className="admin-btn admin-btn-primary" onClick={() => setAddingRow(true)} style={{marginTop:'0.5rem'}}>+ Aggiungi Riga</button>
+          <p className="no-items">{tr('Nessuna riga estratta.')}</p>
+          <button className="admin-btn admin-btn-primary" onClick={() => setAddingRow(true)} style={{marginTop:'0.5rem'}}>{tr('+ Aggiungi Riga')}</button>
         </div>
       )}
     </div>
@@ -857,57 +858,57 @@ export const StatisticsTab: React.FC = () => {
   const formatNum = (n: number) =>
     itNumberFormat({ maximumFractionDigits: 2 }).format(Number(n) || 0);
 
-  if (loading) return <div className="revenue-tab-content"><div className="revenue-empty">Caricamento statistiche...</div></div>;
-  if (!stats) return <div className="revenue-tab-content"><div className="revenue-empty">Nessun dato disponibile</div></div>;
+  if (loading) return <div className="revenue-tab-content"><div className="revenue-empty">{tr('Caricamento statistiche...')}</div></div>;
+  if (!stats) return <div className="revenue-tab-content"><div className="revenue-empty">{tr('Nessun dato disponibile')}</div></div>;
 
   return (
     <div className="revenue-tab-content">
       {/* Filters */}
       <div className="revenue-filters" style={{ flexWrap: 'wrap' }}>
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
-          <option value="">Tutte le Aziende</option>
-          <option value="gruppo_abk" style={{ fontWeight: 700 }}>── Gruppo ABK ──</option>
+          <option value="">{tr('Tutte le Aziende')}</option>
+          <option value="gruppo_abk" style={{ fontWeight: 700 }}>── {tr('Gruppo ABK')} ──</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterCountry} onChange={e => setFilterCountry(e.target.value)}>
-          <option value="">Tutti i Paesi</option>
+          <option value="">{tr('Tutti i Paesi')}</option>
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)} placeholder="Data inizio" />
-        <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)} placeholder="Data fine" />
+        <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)} placeholder={tr('Data inizio')} />
+        <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)} placeholder={tr('Data fine')} />
       </div>
 
       {/* Summary KPI */}
       <div className="stats-kpi-row">
         <div className="stats-kpi-card">
           <div className="stats-kpi-value">{formatCurrency(stats.grand_total)}</div>
-          <div className="stats-kpi-label">FATTURATO TOTALE</div>
+          <div className="stats-kpi-label">{tr('FATTURATO TOTALE')}</div>
         </div>
         <div className="stats-kpi-card">
           <div className="stats-kpi-value">{fmtNum(stats.invoice_count)}</div>
-          <div className="stats-kpi-label">FATTURE</div>
+          <div className="stats-kpi-label">{tr('FATTURE')}</div>
         </div>
         <div className="stats-kpi-card">
           <div className="stats-kpi-value">
             {formatNum(stats.unit_totals?.find((u: any) => u.unit === 'm2')?.total_quantity || 0)} m²
           </div>
-          <div className="stats-kpi-label">TOTALE M²</div>
+          <div className="stats-kpi-label">{tr('TOTALE M²')}</div>
         </div>
         <div className="stats-kpi-card">
           <div className="stats-kpi-value">
             {stats.invoice_count > 0 ? formatCurrency(stats.grand_total / stats.invoice_count) : '–'}
           </div>
-          <div className="stats-kpi-label">MEDIA FATTURA</div>
+          <div className="stats-kpi-label">{tr('MEDIA FATTURA')}</div>
         </div>
       </div>
 
       {/* Revenue by Company */}
       {stats.revenue_by_company?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Fatturato per Azienda</h3>
+          <h3 className="card-section-title">{tr('Fatturato per Azienda')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>AZIENDA</th><th>FATTURE</th><th className="num">FATTURATO</th></tr>
+              <tr><th>{tr('AZIENDA')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
             </thead>
             <tbody>
               {stats.revenue_by_company.map((r: any) => (
@@ -925,10 +926,10 @@ export const StatisticsTab: React.FC = () => {
       {/* Revenue by Country */}
       {stats.revenue_by_country?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Fatturato per Nazione</h3>
+          <h3 className="card-section-title">{tr('Fatturato per Nazione')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>NAZIONE</th><th>FATTURE</th><th className="num">FATTURATO</th></tr>
+              <tr><th>{tr('NAZIONE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
             </thead>
             <tbody>
               {stats.revenue_by_country.map((r: any) => (
@@ -946,10 +947,10 @@ export const StatisticsTab: React.FC = () => {
       {/* Revenue by Client */}
       {stats.revenue_by_client?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Fatturato per Cliente</h3>
+          <h3 className="card-section-title">{tr('Fatturato per Cliente')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>CLIENTE</th><th>FATTURE</th><th className="num">FATTURATO</th></tr>
+              <tr><th>{tr('CLIENTE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
             </thead>
             <tbody>
               {stats.revenue_by_client.map((r: any) => (
@@ -967,10 +968,10 @@ export const StatisticsTab: React.FC = () => {
       {/* Revenue by Month */}
       {stats.revenue_by_month?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Fatturato per Mese</h3>
+          <h3 className="card-section-title">{tr('Fatturato per Mese')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>MESE</th><th>FATTURE</th><th className="num">FATTURATO</th></tr>
+              <tr><th>{tr('MESE')}</th><th>{tr('FATTURE')}</th><th className="num">{tr('FATTURATO')}</th></tr>
             </thead>
             <tbody>
               {stats.revenue_by_month.map((r: any) => (
@@ -988,10 +989,10 @@ export const StatisticsTab: React.FC = () => {
       {/* Top Articles */}
       {stats.top_articles?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Articoli Principali</h3>
+          <h3 className="card-section-title">{tr('Articoli Principali')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>ARTICOLO</th><th>DESCRIZIONE</th><th>UNITÀ</th><th className="num">QTÀ</th><th className="num">PREZZO MEDIO</th><th className="num">FATTURATO</th></tr>
+              <tr><th>{tr('ARTICOLO')}</th><th>{tr('DESCRIZIONE')}</th><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ')}</th><th className="num">{tr('PREZZO MEDIO')}</th><th className="num">{tr('FATTURATO')}</th></tr>
             </thead>
             <tbody>
               {stats.top_articles.map((a: any, idx: number) => (
@@ -1012,10 +1013,10 @@ export const StatisticsTab: React.FC = () => {
       {/* Unit Totals */}
       {stats.unit_totals?.length > 0 && (
         <div className="revenue-card">
-          <h3 className="card-section-title">Totali per Unità</h3>
+          <h3 className="card-section-title">{tr('Totali per Unità')}</h3>
           <table className="revenue-table stats-table">
             <thead>
-              <tr><th>UNITÀ</th><th className="num">QTÀ TOTALE</th><th className="num">FATTURATO TOTALE</th></tr>
+              <tr><th>{tr('UNITÀ')}</th><th className="num">{tr('QTÀ TOTALE')}</th><th className="num">{tr('FATTURATO TOTALE')}</th></tr>
             </thead>
             <tbody>
               {stats.unit_totals.map((u: any) => (
@@ -1042,12 +1043,12 @@ export const AssistantTab: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   const examplePrompts = [
-    "Qual è il fatturato totale per ogni azienda?",
-    "Quali sono i 10 articoli più venduti in m²?",
-    "Confronta il fatturato di questo mese con il mese scorso",
-    "Quale cliente ha generato il fatturato più alto?",
-    "Qual è il prezzo medio delle piastrelle 60x120?",
-    "Quanti m² sono stati venduti in totale?",
+    tr("Qual è il fatturato totale per ogni azienda?"),
+    tr("Quali sono i 10 articoli più venduti in m²?"),
+    tr("Confronta il fatturato di questo mese con il mese scorso"),
+    tr("Quale cliente ha generato il fatturato più alto?"),
+    tr("Qual è il prezzo medio delle piastrelle 60x120?"),
+    tr("Quanti m² sono stati venduti in totale?"),
   ];
 
   const handleSend = async (question?: string) => {
@@ -1060,9 +1061,9 @@ export const AssistantTab: React.FC = () => {
 
     try {
       const res = await apiService.askInvoiceQuestion(q);
-      setMessages(prev => [...prev, { role: 'assistant', content: res.data?.answer || 'Nessuna risposta.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: res.data?.answer || tr('Nessuna risposta.') }]);
     } catch (err) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Errore nell\'elaborazione. Riprova.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: tr('Errore nell\'elaborazione. Riprova.') }]);
     }
     setLoading(false);
   };
@@ -1075,8 +1076,8 @@ export const AssistantTab: React.FC = () => {
             <div className="welcome-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-info)" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </div>
-            <h3>Assistente AI Fatturato</h3>
-            <p>Fai domande sui dati delle fatture in linguaggio naturale</p>
+            <h3>{tr('Assistente AI Fatturato')}</h3>
+            <p>{tr('Fai domande sui dati delle fatture in linguaggio naturale')}</p>
             <div className="example-prompts">
               {examplePrompts.map((p, i) => (
                 <button key={i} className="example-chip" onClick={() => handleSend(p)}>{p}</button>
@@ -1088,7 +1089,7 @@ export const AssistantTab: React.FC = () => {
         {messages.map((msg, idx) => (
           <div key={idx} className={`chat-message ${msg.role}`}>
             <div className="message-avatar">
-              {msg.role === 'user' ? 'Tu' : 'AI'}
+              {msg.role === 'user' ? tr('Tu') : 'AI'}
             </div>
             <div className="message-content">
               <pre>{msg.content}</pre>
@@ -1099,7 +1100,7 @@ export const AssistantTab: React.FC = () => {
         {loading && (
           <div className="chat-message assistant">
             <div className="message-avatar">AI</div>
-            <div className="message-content loading-dots">Analisi in corso...</div>
+            <div className="message-content loading-dots">{tr('Analisi in corso...')}</div>
           </div>
         )}
       </div>
@@ -1110,7 +1111,7 @@ export const AssistantTab: React.FC = () => {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
-          placeholder="Fai una domanda sui dati di fatturato..."
+          placeholder={tr('Fai una domanda sui dati di fatturato...')}
           disabled={loading}
         />
         <button onClick={() => handleSend()} disabled={loading || !input.trim()} className="send-btn">

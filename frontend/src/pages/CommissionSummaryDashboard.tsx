@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiService } from '../services/api';
 import '../styles/CommissionSummaryDashboard.css';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 interface CommissionStats {
   total_gross: number;
@@ -95,7 +96,7 @@ export const CommissionSummaryDashboard: React.FC = () => {
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Error loading dashboard data:', err);
-      setError('Errore nel caricamento dei dati. Riprova più tardi.');
+      setError(tr('Errore nel caricamento dei dati. Riprova più tardi.'));
     } finally {
       setLoading(false);
     }
@@ -122,14 +123,14 @@ export const CommissionSummaryDashboard: React.FC = () => {
       {/* Header with timestamp */}
       <div className="summary-header">
         <div className="summary-timestamp">
-          Generato il: <strong>{lastUpdated.toLocaleString('it-IT')}</strong>
+          {tr('Generato il:')} <strong>{lastUpdated.toLocaleString('it-IT')}</strong>
         </div>
       </div>
 
       {/* Filters */}
       <div className="summary-filters">
         <div className="filter-group">
-          <label>Data Inizio:</label>
+          <label>{tr('Data Inizio:')}</label>
           <input
             type="date"
             value={startDate}
@@ -137,7 +138,7 @@ export const CommissionSummaryDashboard: React.FC = () => {
           />
         </div>
         <div className="filter-group">
-          <label>Data Fine:</label>
+          <label>{tr('Data Fine:')}</label>
           <input
             type="date"
             value={endDate}
@@ -145,35 +146,35 @@ export const CommissionSummaryDashboard: React.FC = () => {
           />
         </div>
         <div className="filter-group">
-          <label>Stato:</label>
+          <label>{tr('Stato:')}</label>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Tutti gli stati</option>
-            <option value="aggiunta">Aggiunta</option>
-            <option value="controllata">Controllata</option>
-            <option value="fatturata">Fatturata</option>
-            <option value="pagata">Pagata</option>
-            <option value="pagati_subagenti">Pagati Subagenti</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="aggiunta">{tr('Aggiunta')}</option>
+            <option value="controllata">{tr('Controllata')}</option>
+            <option value="fatturata">{tr('Fatturata')}</option>
+            <option value="pagata">{tr('Pagata')}</option>
+            <option value="pagati_subagenti">{tr('Pagati Subagenti')}</option>
           </select>
         </div>
       </div>
 
       {error && <div className="error-message">{error}</div>}
-      {loading && <div className="loading-message">Caricamento dati...</div>}
+      {loading && <div className="loading-message">{tr('Caricamento dati...')}</div>}
 
       {!loading && commissionStats && invoiceStats && (
         <>
           {/* Totals Row */}
-          <h2 className="summary-section-title">Riepilogo Totale</h2>
+          <h2 className="summary-section-title">{tr('Riepilogo Totale')}</h2>
           <div className="summary-kpi-row">
-            <KPICard value={totalFatturato} label="Fatturato Totale" />
-            <KPICard value={totalProvvigioniLorde} label="Provvigioni Lorde" />
-            <KPICard value={totalProvvigioniNette} label="Provvigioni Nette" />
+            <KPICard value={totalFatturato} label={tr('Fatturato Totale')} />
+            <KPICard value={totalProvvigioniLorde} label={tr('Provvigioni Lorde')} />
+            <KPICard value={totalProvvigioniNette} label={tr('Provvigioni Nette')} />
           </div>
 
           {/* By Company */}
           {commissionStats.by_company && commissionStats.by_company.length > 0 && (
             <>
-              <h2 className="summary-section-title">Per Azienda</h2>
+              <h2 className="summary-section-title">{tr('Per Azienda')}</h2>
               {commissionStats.by_company.map((company) => {
                 const companyFatturato =
                   invoiceStats.revenue_by_company?.find(
@@ -189,9 +190,9 @@ export const CommissionSummaryDashboard: React.FC = () => {
                   <div key={company.company_id}>
                     <h3 className="summary-section-subtitle">{company.company_name}</h3>
                     <div className="summary-kpi-row">
-                      <KPICard value={companyFatturato} label="Fatturato" />
-                      <KPICard value={company.total_gross} label="Provvigioni Lorde" />
-                      <KPICard value={companyNetCommission} label="Provvigioni Nette" />
+                      <KPICard value={companyFatturato} label={tr('Fatturato')} />
+                      <KPICard value={company.total_gross} label={tr('Provvigioni Lorde')} />
+                      <KPICard value={companyNetCommission} label={tr('Provvigioni Nette')} />
                     </div>
                   </div>
                 );
@@ -202,7 +203,7 @@ export const CommissionSummaryDashboard: React.FC = () => {
           {/* By Country */}
           {commissionStats.by_country && commissionStats.by_country.length > 0 && (
             <>
-              <h2 className="summary-section-title">Per Nazione</h2>
+              <h2 className="summary-section-title">{tr('Per Nazione')}</h2>
               {commissionStats.by_country.map((country) => {
                 const countryFatturato =
                   invoiceStats.revenue_by_country?.find(
@@ -218,9 +219,9 @@ export const CommissionSummaryDashboard: React.FC = () => {
                   <div key={country.country}>
                     <h3 className="summary-section-subtitle">{country.country}</h3>
                     <div className="summary-kpi-row">
-                      <KPICard value={countryFatturato} label="Fatturato" />
-                      <KPICard value={country.total_gross} label="Provvigioni Lorde" />
-                      <KPICard value={countryNetCommission} label="Provvigioni Nette" />
+                      <KPICard value={countryFatturato} label={tr('Fatturato')} />
+                      <KPICard value={country.total_gross} label={tr('Provvigioni Lorde')} />
+                      <KPICard value={countryNetCommission} label={tr('Provvigioni Nette')} />
                     </div>
                   </div>
                 );

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { lifecycleLabel } from '../utils/articleLifecycle';
+import { tr } from '../i18n';
 import '../styles/Samples.css';
 import '../styles/Exclusives.css';
 import '../styles/ClientDetail.css';
@@ -38,12 +39,12 @@ function differences(current: any, snap: any): string[] {
   let changed = 0, added = 0, removed = 0;
   for (const [rid, i] of now) { const t = then.get(rid); if (!t) added++; else if (rowKey(i) !== rowKey(t)) changed++; }
   for (const rid of then.keys()) if (!now.has(rid)) removed++;
-  if (changed) out.push(`${changed} ${changed === 1 ? 'riga modificata' : 'righe modificate'}`);
-  if (added) out.push(`${added} ${added === 1 ? 'riga aggiunta' : 'righe aggiunte'}`);
-  if (removed) out.push(`${removed} ${removed === 1 ? 'riga tolta' : 'righe tolte'}`);
-  if (day(current.valid_until) !== snap.valid_until) out.push('validità');
-  if ((current.notes || null) !== (snap.notes || null)) out.push('note');
-  if ((current.currency || 'EUR') !== snap.currency) out.push('valuta');
+  if (changed) out.push(changed === 1 ? tr('{n} riga modificata', { n: changed }) : tr('{n} righe modificate', { n: changed }));
+  if (added) out.push(added === 1 ? tr('{n} riga aggiunta', { n: added }) : tr('{n} righe aggiunte', { n: added }));
+  if (removed) out.push(removed === 1 ? tr('{n} riga tolta', { n: removed }) : tr('{n} righe tolte', { n: removed }));
+  if (day(current.valid_until) !== snap.valid_until) out.push(tr('validità'));
+  if ((current.notes || null) !== (snap.notes || null)) out.push(tr('note'));
+  if ((current.currency || 'EUR') !== snap.currency) out.push(tr('valuta'));
   return out;
 }
 
@@ -58,7 +59,7 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
     try {
       const r = await apiService.getOfferVersions(offer.id);
       setVersions(Array.isArray(r.data) ? r.data : []);
-    } catch (e: any) { setError(e?.response?.data?.error || e.message || 'Errore'); setVersions([]); }
+    } catch (e: any) { setError(e?.response?.data?.error || e.message || tr('Errore')); setVersions([]); }
   };
   useEffect(() => { load(); }, [offer.id, offer.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -68,7 +69,7 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
     try {
       await apiService.recordOfferSent(offer.id, { channel: form.channel, note: form.note.trim() || undefined });
       setForm(null); await load(); onRecorded?.();
-    } catch (e: any) { setError(e?.response?.data?.error || e.message || 'Salvataggio non riuscito'); }
+    } catch (e: any) { setError(e?.response?.data?.error || e.message || tr('Salvataggio non riuscito')); }
     finally { setSaving(false); }
   };
 
@@ -78,42 +79,42 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
   return (
     <div className="off-detail-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0, fontSize: '1.125rem' }}>Versioni inviate ({versions?.length ?? 0})</h3>
+        <h3 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Versioni inviate ({n})', { n: versions?.length ?? 0 })}</h3>
         {!form && <button type="button" className="off-btn-new" style={{ fontSize: '0.8125rem', padding: '0.4rem 0.875rem' }}
-          onClick={() => setForm({ channel: 'email', note: '' })}>Registra invio</button>}
+          onClick={() => setForm({ channel: 'email', note: '' })}>{tr('Registra invio')}</button>}
       </div>
       {error && <div className="smp-error">{error}</div>}
 
       {form && (
         <div className="smp-form">
           <div className="smp-grid">
-            <label>Inviata tramite
+            <label>{tr('Inviata tramite')}
               <select value={form.channel} onChange={e => setForm(f => f && ({ ...f, channel: e.target.value }))}>
                 <option value="email">Email</option>
                 <option value="pdf">PDF</option>
-                <option value="altro">Altro</option>
+                <option value="altro">{tr('Altro')}</option>
               </select>
             </label>
-            <label className="smp-wide">Nota<input value={form.note} placeholder="Es. inviata a Mr Kim, in copia l'ufficio acquisti" onChange={e => setForm(f => f && ({ ...f, note: e.target.value }))} /></label>
+            <label className="smp-wide">{tr('Nota')}<input value={form.note} placeholder={tr("Es. inviata a Mr Kim, in copia l'ufficio acquisti")} onChange={e => setForm(f => f && ({ ...f, note: e.target.value }))} /></label>
           </div>
           <div className="smp-muted" style={{ fontSize: '0.78rem', margin: '0.5rem 0' }}>
-            Si salva una copia dell'offerta com'è adesso (righe, prezzi, validità e note).{offer.status === 'draft' ? ' Lo stato passa da Bozza a Inviata.' : ''}
+            {tr("Si salva una copia dell'offerta com'è adesso (righe, prezzi, validità e note).")}{offer.status === 'draft' ? ' ' + tr('Lo stato passa da Bozza a Inviata.') : ''}
           </div>
           <div className="smp-actions">
-            <button className="smp-btn smp-primary" disabled={saving} onClick={record}>{saving ? 'Salvataggio…' : 'Salva versione'}</button>
-            <button className="smp-btn" onClick={() => setForm(null)}>Annulla</button>
+            <button className="smp-btn smp-primary" disabled={saving} onClick={record}>{saving ? tr('Salvataggio…') : tr('Salva versione')}</button>
+            <button className="smp-btn" onClick={() => setForm(null)}>{tr('Annulla')}</button>
           </div>
         </div>
       )}
 
       {last && diff.length > 0 && (
         <div style={{ background: 'rgba(196,140,40,0.10)', color: '#8a6214', borderRadius: 8, padding: '0.55rem 0.8rem', fontSize: '0.82rem', marginBottom: '0.6rem' }}>
-          Modificata dopo l'invio della versione {last.version_number} ({fmtWhen(last.sent_at)}): {diff.join(', ')}.
+          {tr("Modificata dopo l'invio della versione {v} ({when}): {diff}.", { v: last.version_number, when: fmtWhen(last.sent_at), diff: diff.join(', ') })}
         </div>
       )}
 
-      {versions === null ? <div className="smp-empty">Caricamento…</div> : versions.length === 0 ? (
-        <div className="smp-empty">Nessun invio registrato. Quando mandi l'offerta al cliente, usa "Registra invio" per conservarne una copia.</div>
+      {versions === null ? <div className="smp-empty">{tr('Caricamento…')}</div> : versions.length === 0 ? (
+        <div className="smp-empty">{tr('Nessun invio registrato. Quando mandi l\'offerta al cliente, usa "Registra invio" per conservarne una copia.')}</div>
       ) : (
         <div className="ex-series">
           {versions.map(v => {
@@ -123,9 +124,9 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
                 <div className="gc-top" onClick={() => setOpen(o => (o === v.id ? null : v.id))}>
                   <span className="gc-caret">{open === v.id ? '▾' : '▸'}</span>
                   <div className="ex-series-main">
-                    <strong>Versione {v.version_number}</strong>
+                    <strong>{tr('Versione {n}', { n: v.version_number })}</strong>
                     <span className="smp-muted">
-                      {fmtWhen(v.sent_at)} · {CHANNEL[v.channel] || v.channel}{v.sent_by_name ? ` · ${v.sent_by_name}` : ''}{v.note ? ` · ${v.note}` : ''}
+                      {fmtWhen(v.sent_at)} · {(CHANNEL[v.channel] && tr(CHANNEL[v.channel])) || v.channel}{v.sent_by_name ? ` · ${v.sent_by_name}` : ''}{v.note ? ` · ${v.note}` : ''}
                     </span>
                   </div>
                   <strong style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{s.currency || 'EUR'} {money(s.total_amount)}</strong>
@@ -133,16 +134,16 @@ export const OfferVersionsPanel: React.FC<{ offer: any; onRecorded?: () => void 
                 {open === v.id && (
                   <div className="gc-body">
                     <div className="smp-muted" style={{ fontSize: '0.8rem', marginBottom: '0.4rem' }}>
-                      {[s.client, s.company, s.offer_date ? `del ${fmtDate(s.offer_date)}` : '', s.valid_until ? `valida fino al ${fmtDate(s.valid_until)}` : '', s.project ? `progetto ${s.project}` : ''].filter(Boolean).join(' · ')}
+                      {[s.client, s.company, s.offer_date ? tr('del {d}', { d: fmtDate(s.offer_date) }) : '', s.valid_until ? tr('valida fino al {d}', { d: fmtDate(s.valid_until) }) : '', s.project ? tr('progetto {p}', { p: s.project }) : ''].filter(Boolean).join(' · ')}
                     </div>
                     <div className="cs-lines">
                       <table>
-                        <thead><tr><th>Articolo</th><th>Formato</th><th>Prezzo</th><th className="num">Q.tà</th><th className="num">Prezzo unit.</th><th className="num">Totale</th></tr></thead>
+                        <thead><tr><th>{tr('Articolo')}</th><th>{tr('Formato')}</th><th>{tr('Prezzo')}</th><th className="num">{tr('Q.tà')}</th><th className="num">{tr('Prezzo unit.')}</th><th className="num">{tr('Totale')}</th></tr></thead>
                         <tbody>{(s.items || []).map((i: any) => (
                           <tr key={i.id}>
                             <td>{[i.serie, i.articolo, i.finitura].filter(Boolean).join(' ') || i.article_code || '-'}{lifecycleLabel(i) ? <span className="smp-muted"> · {lifecycleLabel(i)}</span> : null}</td>
                             <td>{[i.formato, i.spessore_mm ? `${i.spessore_mm} mm` : ''].filter(Boolean).join(' · ') || '-'}</td>
-                            <td>{i.promozionale ? (i.promo_name || 'Promo') : i.tipo_offerta === 'progetto' ? 'Progetto' : 'Standard'}</td>
+                            <td>{i.promozionale ? (i.promo_name || tr('Promo')) : i.tipo_offerta === 'progetto' ? tr('Progetto') : tr('Standard')}</td>
                             <td className="num">{i.quantita != null ? fmtNum(i.quantita) : '-'} {i.unita_misura || ''}</td>
                             <td className="num">{money(i.prezzo_unitario)}</td>
                             <td className="num">{money(i.total_amount)}</td>

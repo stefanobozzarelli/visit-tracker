@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 import '../styles/Samples.css';
 
 /**
@@ -37,7 +38,7 @@ export const SamplesPanel: React.FC<Props> = (props) => {
       const r = await apiService.getSamples(fromProject ? { project_id: props.projectId } : { client_id: props.clientId });
       setSamples(r.success && Array.isArray(r.data) ? r.data : []);
     } catch (e) {
-      setError((e as Error).message || 'Errore nel caricamento dei campioni');
+      setError((e as Error).message || tr('Errore nel caricamento dei campioni'));
     } finally { setLoading(false); }
   };
   useEffect(() => { load(); }, [props.projectId, props.clientId]);
@@ -77,7 +78,7 @@ export const SamplesPanel: React.FC<Props> = (props) => {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.description.trim()) { setError('Indica articolo o descrizione'); return; }
+    if (!form.description.trim()) { setError(tr('Indica articolo o descrizione')); return; }
     const body: Record<string, any> = {
       description: form.description, format: form.format, quantity: form.quantity,
       requested_date: form.requested_date || null, sent_date: form.sent_date || null,
@@ -96,7 +97,7 @@ export const SamplesPanel: React.FC<Props> = (props) => {
       setEditing(null);
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.error || err.message || 'Errore nel salvataggio');
+      setError(err?.response?.data?.error || err.message || tr('Errore nel salvataggio'));
     } finally { setSaving(false); }
   };
 
@@ -105,7 +106,7 @@ export const SamplesPanel: React.FC<Props> = (props) => {
     catch (err: any) { setError(err?.response?.data?.error || err.message); }
   };
   const remove = async (s: any) => {
-    if (!window.confirm(`Eliminare il campione "${s.description}"?`)) return;
+    if (!window.confirm(tr('Eliminare il campione "{name}"?', { name: s.description }))) return;
     try { await apiService.deleteSample(s.id); setEditing(null); await load(); }
     catch (err: any) { setError(err?.response?.data?.error || err.message); }
   };
@@ -115,18 +116,18 @@ export const SamplesPanel: React.FC<Props> = (props) => {
   const formView = (
     <form className="smp-form" onSubmit={save}>
       <div className="smp-grid">
-        <label className="smp-wide">Articolo o descrizione *
-          <input value={form.description} onChange={set('description')} placeholder="Es. Serie Pietra 60×120 grigio" autoFocus />
+        <label className="smp-wide">{tr('Articolo o descrizione')} *
+          <input value={form.description} onChange={set('description')} placeholder={tr('Es. Serie Pietra 60×120 grigio')} autoFocus />
         </label>
         {!fromProject && (
           <>
-            <label>Progetto
+            <label>{tr('Progetto')}
               <select value={form.project_id} onChange={set('project_id')}>
-                <option value="">Nessun progetto</option>
+                <option value="">{tr('Nessun progetto')}</option>
                 {props.projects!.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             </label>
-            <label>Azienda
+            <label>{tr('Azienda')}
               <select value={form.company_id} onChange={set('company_id')} disabled={!!form.project_id}>
                 <option value="">—</option>
                 {props.companies!.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -134,25 +135,25 @@ export const SamplesPanel: React.FC<Props> = (props) => {
             </label>
           </>
         )}
-        <label>Formato<input value={form.format} onChange={set('format')} placeholder="Es. 30×60" /></label>
-        <label>Quantità<input value={form.quantity} onChange={set('quantity')} placeholder="Es. 2 pz" /></label>
-        <label>Data richiesta<input type="date" value={form.requested_date} onChange={set('requested_date')} /></label>
-        <label>Stato
+        <label>{tr('Formato')}<input value={form.format} onChange={set('format')} placeholder={tr('Es. 30×60')} /></label>
+        <label>{tr('Quantità')}<input value={form.quantity} onChange={set('quantity')} placeholder={tr('Es. 2 pz')} /></label>
+        <label>{tr('Data richiesta')}<input type="date" value={form.requested_date} onChange={set('requested_date')} /></label>
+        <label>{tr('Stato')}
           <select value={form.status} onChange={set('status')}>
-            <option value="richiesto">Richiesto</option>
-            <option value="inviato">Inviato</option>
+            <option value="richiesto">{tr('Richiesto')}</option>
+            <option value="inviato">{tr('Inviato')}</option>
           </select>
         </label>
-        <label>Data invio<input type="date" value={form.sent_date} onChange={set('sent_date')} /></label>
-        <label className="smp-wide">Note<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
+        <label>{tr('Data invio')}<input type="date" value={form.sent_date} onChange={set('sent_date')} /></label>
+        <label className="smp-wide">{tr('Note')}<textarea rows={2} value={form.notes} onChange={set('notes')} /></label>
       </div>
       <div className="smp-actions">
         {editing && editing !== 'new' && (
-          <button type="button" className="smp-btn smp-danger" onClick={() => remove(samples.find(s => s.id === editing))}>Elimina</button>
+          <button type="button" className="smp-btn smp-danger" onClick={() => remove(samples.find(s => s.id === editing))}>{tr('Elimina')}</button>
         )}
         <span className="smp-spacer" />
-        <button type="button" className="smp-btn" onClick={() => setEditing(null)}>Annulla</button>
-        <button type="submit" className="smp-btn smp-primary" disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
+        <button type="button" className="smp-btn" onClick={() => setEditing(null)}>{tr('Annulla')}</button>
+        <button type="submit" className="smp-btn smp-primary" disabled={saving}>{saving ? tr('Salvataggio…') : tr('Salva')}</button>
       </div>
     </form>
   );
@@ -160,18 +161,18 @@ export const SamplesPanel: React.FC<Props> = (props) => {
   return (
     <div className="smp-panel">
       <div className="smp-head">
-        <h2>Campioni ({visible.length})</h2>
-        {editing !== 'new' && <button className="smp-btn smp-primary" onClick={startNew}>+ Aggiungi campione</button>}
+        <h2>{tr('Campioni ({n})', { n: visible.length })}</h2>
+        {editing !== 'new' && <button className="smp-btn smp-primary" onClick={startNew}>+ {tr('Aggiungi campione')}</button>}
       </div>
       {error && <div className="smp-error">{error}</div>}
       {editing === 'new' && formView}
-      {loading ? <p className="smp-empty">Caricamento…</p> : visible.length === 0 && editing !== 'new' ? (
-        <p className="smp-empty">Nessun campione registrato.</p>
+      {loading ? <p className="smp-empty">{tr('Caricamento…')}</p> : visible.length === 0 && editing !== 'new' ? (
+        <p className="smp-empty">{tr('Nessun campione registrato.')}</p>
       ) : (
         <div className="smp-list">
           {visible.map(s => editing === s.id ? <div key={s.id}>{formView}</div> : (
             <div key={s.id} className="smp-row">
-              <div className="smp-main" onClick={() => startEdit(s)} title="Modifica">
+              <div className="smp-main" onClick={() => startEdit(s)} title={tr('Modifica')}>
                 <div className="smp-title">
                   {s.description}
                   {s.format && <span className="smp-muted"> · {s.format}</span>}
@@ -179,18 +180,18 @@ export const SamplesPanel: React.FC<Props> = (props) => {
                 </div>
                 <div className="smp-sub">
                   {!fromProject && s.company?.name && <span>{s.company.name}</span>}
-                  {s.requested_date && <span>Richiesto il {fmtDate(s.requested_date)}</span>}
-                  {s.sent_date && <span>Inviato il {fmtDate(s.sent_date)}</span>}
-                  {s.updated_by_name && <span className="smp-muted">Ultima modifica: {s.updated_by_name}, {fmtDate(s.updated_at)}</span>}
+                  {s.requested_date && <span>{tr('Richiesto il {date}', { date: fmtDate(s.requested_date) })}</span>}
+                  {s.sent_date && <span>{tr('Inviato il {date}', { date: fmtDate(s.sent_date) })}</span>}
+                  {s.updated_by_name && <span className="smp-muted">{tr('Ultima modifica: {name}, {date}', { name: s.updated_by_name, date: fmtDate(s.updated_at) })}</span>}
                 </div>
                 {s.notes && <div className="smp-notes">{s.notes}</div>}
               </div>
               <div className="smp-side">
                 {!fromProject && s.project && (
-                  <button className="smp-link" onClick={() => navigate(`/projects/${s.project.id}`)}>Progetto {projectLabel(s)} ›</button>
+                  <button className="smp-link" onClick={() => navigate(`/projects/${s.project.id}`)}>{tr('Progetto {name}', { name: projectLabel(s) })} ›</button>
                 )}
-                <span className={`smp-badge ${s.status === 'inviato' ? 'sent' : 'req'}`}>{s.status === 'inviato' ? 'Inviato' : 'Richiesto'}</span>
-                {s.status !== 'inviato' && <button className="smp-link" onClick={() => markSent(s)}>Segna inviato</button>}
+                <span className={`smp-badge ${s.status === 'inviato' ? 'sent' : 'req'}`}>{s.status === 'inviato' ? tr('Inviato') : tr('Richiesto')}</span>
+                {s.status !== 'inviato' && <button className="smp-link" onClick={() => markSent(s)}>{tr('Segna inviato')}</button>}
               </div>
             </div>
           ))}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 import '../styles/Samples.css';
 import '../styles/Exclusives.css';
 
@@ -34,7 +35,7 @@ export const ExclusivesPanel: React.FC<{ clientId: string; companies: { id: stri
       setTerms(r.data?.terms || []);
       setSeries(r.data?.series || []);
     } catch (e: any) {
-      setError(e?.response?.data?.error || e.message || 'Errore nel caricamento');
+      setError(e?.response?.data?.error || e.message || tr('Errore nel caricamento'));
     } finally { setLoading(false); }
   };
   useEffect(() => { load(); }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -42,7 +43,7 @@ export const ExclusivesPanel: React.FC<{ clientId: string; companies: { id: stri
   const run = async (fn: () => Promise<any>) => {
     setSaving(true); setError('');
     try { await fn(); await load(); return true; }
-    catch (e: any) { setError(e?.response?.data?.error || e.message || 'Salvataggio non riuscito'); return false; }
+    catch (e: any) { setError(e?.response?.data?.error || e.message || tr('Salvataggio non riuscito')); return false; }
     finally { setSaving(false); }
   };
 
@@ -66,13 +67,13 @@ export const ExclusivesPanel: React.FC<{ clientId: string; companies: { id: stri
     if (ok) setEditSeries(null);
   };
   const removeSeries = async (s: any) => {
-    if (!window.confirm(`Eliminare la serie ${s.series}?`)) return;
+    if (!window.confirm(tr('Eliminare la serie {name}?', { name: s.series }))) return;
     await run(() => apiService.deleteExclusiveSeries(s.id));
   };
 
   const shown = companyFilter ? companies.filter(c => c.id === companyFilter) : companies;
-  if (loading) return <div className="cd-card"><div className="cd-empty">Caricamento…</div></div>;
-  if (!shown.length) return <div className="cd-card"><div className="cd-empty">Il cliente non è collegato a nessuna azienda.</div></div>;
+  if (loading) return <div className="cd-card"><div className="cd-empty">{tr('Caricamento…')}</div></div>;
+  if (!shown.length) return <div className="cd-card"><div className="cd-empty">{tr('Il cliente non è collegato a nessuna azienda.')}</div></div>;
 
   return (
     <div className="ex-wrap">
@@ -84,69 +85,69 @@ export const ExclusivesPanel: React.FC<{ clientId: string; companies: { id: stri
           <div key={c.id} className="ex-card">
             <div className="ex-head">
               <h3>{c.name}</h3>
-              <span className={`ex-badge ${t?.exclusivity || 'none'}`}>{t?.exclusivity ? EXCL_LABEL[t.exclusivity] : 'Esclusiva non indicata'}</span>
+              <span className={`ex-badge ${t?.exclusivity || 'none'}`}>{t?.exclusivity ? (EXCL_LABEL[t.exclusivity] ? tr(EXCL_LABEL[t.exclusivity]) : t.exclusivity) : tr('Esclusiva non indicata')}</span>
               <span className="smp-spacer" />
-              {editTerms !== c.id && <button className="smp-btn" onClick={() => openTerms(c.id)}>Modifica rapporto</button>}
+              {editTerms !== c.id && <button className="smp-btn" onClick={() => openTerms(c.id)}>{tr('Modifica rapporto')}</button>}
             </div>
 
             {editTerms === c.id ? (
               <div className="smp-form">
                 <div className="smp-grid">
-                  <label>Rapporto
+                  <label>{tr('Rapporto')}
                     <select value={termsForm.exclusivity} onChange={e => setTermsForm(f => ({ ...f, exclusivity: e.target.value }))}>
-                      <option value="">Non indicato</option>
-                      <option value="esclusiva">Esclusiva</option>
-                      <option value="non_esclusiva">Non esclusiva</option>
+                      <option value="">{tr('Non indicato')}</option>
+                      <option value="esclusiva">{tr('Esclusiva')}</option>
+                      <option value="non_esclusiva">{tr('Non esclusiva')}</option>
                     </select>
                   </label>
-                  <label>Valida dal<input type="date" value={termsForm.valid_from} onChange={e => setTermsForm(f => ({ ...f, valid_from: e.target.value }))} /></label>
-                  <label>Valida fino al<input type="date" value={termsForm.valid_to} onChange={e => setTermsForm(f => ({ ...f, valid_to: e.target.value }))} /></label>
-                  <label className="smp-wide">Territorio<input value={termsForm.territory} placeholder="Es. Corea del Sud, area Seoul" onChange={e => setTermsForm(f => ({ ...f, territory: e.target.value }))} /></label>
-                  <label className="smp-wide">Note<textarea rows={2} value={termsForm.notes} onChange={e => setTermsForm(f => ({ ...f, notes: e.target.value }))} /></label>
+                  <label>{tr('Valida dal')}<input type="date" value={termsForm.valid_from} onChange={e => setTermsForm(f => ({ ...f, valid_from: e.target.value }))} /></label>
+                  <label>{tr('Valida fino al')}<input type="date" value={termsForm.valid_to} onChange={e => setTermsForm(f => ({ ...f, valid_to: e.target.value }))} /></label>
+                  <label className="smp-wide">{tr('Territorio')}<input value={termsForm.territory} placeholder={tr('Es. Corea del Sud, area Seoul')} onChange={e => setTermsForm(f => ({ ...f, territory: e.target.value }))} /></label>
+                  <label className="smp-wide">{tr('Note')}<textarea rows={2} value={termsForm.notes} onChange={e => setTermsForm(f => ({ ...f, notes: e.target.value }))} /></label>
                 </div>
                 <div className="smp-actions">
-                  <button className="smp-btn smp-primary" disabled={saving} onClick={saveTerms}>{saving ? 'Salvataggio…' : 'Salva'}</button>
-                  <button className="smp-btn" onClick={() => setEditTerms(null)}>Annulla</button>
+                  <button className="smp-btn smp-primary" disabled={saving} onClick={saveTerms}>{saving ? tr('Salvataggio…') : tr('Salva')}</button>
+                  <button className="smp-btn" onClick={() => setEditTerms(null)}>{tr('Annulla')}</button>
                 </div>
               </div>
             ) : (t && (t.territory || t.valid_from || t.valid_to || t.notes)) ? (
               <div className="ex-facts">
-                {t.territory && <span><b>Territorio:</b> {t.territory}</span>}
-                {(t.valid_from || t.valid_to) && <span><b>Validità:</b> {t.valid_from ? `dal ${fmtDate(t.valid_from)} ` : ''}{t.valid_to ? `al ${fmtDate(t.valid_to)}` : ''}</span>}
+                {t.territory && <span><b>{tr('Territorio:')}</b> {t.territory}</span>}
+                {(t.valid_from || t.valid_to) && <span><b>{tr('Validità:')}</b> {t.valid_from ? tr('dal {date}', { date: fmtDate(t.valid_from) }) + ' ' : ''}{t.valid_to ? tr('al {date}', { date: fmtDate(t.valid_to) }) : ''}</span>}
                 {t.notes && <span className="ex-notes">{t.notes}</span>}
-                {t.updated_by && <span className="smp-muted">Aggiornato da {t.updated_by}</span>}
+                {t.updated_by && <span className="smp-muted">{tr('Aggiornato da {name}', { name: t.updated_by })}</span>}
               </div>
             ) : null}
 
             <div className="ex-sub">
-              <h4>Serie in esclusiva ({list.length})</h4>
-              {!(editSeries?.companyId === c.id) && <button className="smp-link" onClick={() => openSeries(c.id)}>+ Aggiungi serie</button>}
+              <h4>{tr('Serie in esclusiva ({n})', { n: list.length })}</h4>
+              {!(editSeries?.companyId === c.id) && <button className="smp-link" onClick={() => openSeries(c.id)}>+ {tr('Aggiungi serie')}</button>}
             </div>
             {editSeries?.companyId === c.id && (
               <div className="smp-form">
                 <div className="smp-grid">
-                  <label>Serie *<input value={seriesForm.series} autoFocus onChange={e => setSeriesForm(f => ({ ...f, series: e.target.value }))} /></label>
-                  <label>Decisione<input value={seriesForm.decision} placeholder="Es. Cersaie 2027" onChange={e => setSeriesForm(f => ({ ...f, decision: e.target.value }))} /></label>
-                  <label>Valida fino al<input type="date" value={seriesForm.valid_to} onChange={e => setSeriesForm(f => ({ ...f, valid_to: e.target.value }))} /></label>
-                  <label className="smp-wide">Note<textarea rows={2} value={seriesForm.notes} onChange={e => setSeriesForm(f => ({ ...f, notes: e.target.value }))} /></label>
+                  <label>{tr('Serie')} *<input value={seriesForm.series} autoFocus onChange={e => setSeriesForm(f => ({ ...f, series: e.target.value }))} /></label>
+                  <label>{tr('Decisione')}<input value={seriesForm.decision} placeholder={tr('Es. Cersaie 2027')} onChange={e => setSeriesForm(f => ({ ...f, decision: e.target.value }))} /></label>
+                  <label>{tr('Valida fino al')}<input type="date" value={seriesForm.valid_to} onChange={e => setSeriesForm(f => ({ ...f, valid_to: e.target.value }))} /></label>
+                  <label className="smp-wide">{tr('Note')}<textarea rows={2} value={seriesForm.notes} onChange={e => setSeriesForm(f => ({ ...f, notes: e.target.value }))} /></label>
                 </div>
                 <div className="smp-actions">
-                  <button className="smp-btn smp-primary" disabled={saving || !seriesForm.series.trim()} onClick={saveSeries}>{saving ? 'Salvataggio…' : 'Salva'}</button>
-                  <button className="smp-btn" onClick={() => setEditSeries(null)}>Annulla</button>
+                  <button className="smp-btn smp-primary" disabled={saving || !seriesForm.series.trim()} onClick={saveSeries}>{saving ? tr('Salvataggio…') : tr('Salva')}</button>
+                  <button className="smp-btn" onClick={() => setEditSeries(null)}>{tr('Annulla')}</button>
                 </div>
               </div>
             )}
-            {list.length === 0 ? <div className="smp-empty">Nessuna serie in esclusiva.</div> : (
+            {list.length === 0 ? <div className="smp-empty">{tr('Nessuna serie in esclusiva.')}</div> : (
               <div className="ex-series">
                 {list.map(s => (
                   <div key={s.id} className="ex-series-row">
                     <div className="ex-series-main">
                       <strong>{s.series}</strong>
-                      <span className="smp-muted">{[s.decision, s.valid_to ? `fino al ${fmtDate(s.valid_to)}` : ''].filter(Boolean).join(' · ')}</span>
+                      <span className="smp-muted">{[s.decision, s.valid_to ? tr('fino al {date}', { date: fmtDate(s.valid_to) }) : ''].filter(Boolean).join(' · ')}</span>
                       {s.notes && <div className="ex-notes">{s.notes}</div>}
                     </div>
-                    <button className="smp-link" onClick={() => openSeries(c.id, s)}>Modifica</button>
-                    <button className="smp-link smp-danger" onClick={() => removeSeries(s)}>Elimina</button>
+                    <button className="smp-link" onClick={() => openSeries(c.id, s)}>{tr('Modifica')}</button>
+                    <button className="smp-link smp-danger" onClick={() => removeSeries(s)}>{tr('Elimina')}</button>
                   </div>
                 ))}
               </div>

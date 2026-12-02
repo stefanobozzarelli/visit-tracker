@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { OrderLineItems } from '../components/OrderLineItems';
 import { CustomerOrder, CustomerOrderItem, Visit, Company } from '../types';
 import '../styles/OrderForm.css';
+import { tr } from '../i18n';
 
 export const OrderForm: React.FC = () => {
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ export const OrderForm: React.FC = () => {
               }
             }
           } else {
-            setError('Order not found');
+            setError(tr('Ordine non trovato'));
           }
         } else if (urlVisitId) {
           // Create mode: load visit data
@@ -116,19 +117,19 @@ export const OrderForm: React.FC = () => {
         const response = await apiService.addOrderItem(order.id, itemData);
         if (response.success && response.data) {
           setItems([...items, response.data]);
-          setSuccess('Order line added');
+          setSuccess(tr('Riga ordine aggiunta'));
           setTimeout(() => setSuccess(null), 3000);
         } else {
-          setError(response.error || 'Error adding order line');
+          setError(response.error || tr("Errore nell'aggiunta della riga ordine"));
         }
       } catch (err) {
         console.error('Error adding item:', err);
-        setError((err as Error).message || 'Unknown error');
+        setError((err as Error).message || tr('Errore sconosciuto'));
       } finally {
         setIsLoading(false);
       }
     } else {
-      setError('You must create the order first');
+      setError(tr("Devi prima creare l'ordine"));
     }
   };
 
@@ -144,7 +145,7 @@ export const OrderForm: React.FC = () => {
           if (updatedOrder.success && updatedOrder.data) {
             setItems(updatedOrder.data.items || []);
             setOrder(updatedOrder.data);
-            setSuccess('Order line updated');
+            setSuccess(tr('Riga ordine aggiornata'));
             setTimeout(() => setSuccess(null), 3000);
           }
         }
@@ -173,7 +174,7 @@ export const OrderForm: React.FC = () => {
 
   // Delete order item
   const handleDeleteItem = async (itemId: string) => {
-    if (!window.confirm('Delete this order line?')) return;
+    if (!window.confirm(tr('Eliminare questa riga ordine?'))) return;
 
     if (order) {
       try {
@@ -181,7 +182,7 @@ export const OrderForm: React.FC = () => {
         const response = await apiService.deleteOrderItem(order.id, itemId);
         if (response.success) {
           setItems(items.filter(i => i.id !== itemId));
-          setSuccess('Order line deleted');
+          setSuccess(tr('Riga ordine eliminata'));
           setTimeout(() => setSuccess(null), 3000);
         }
       } catch (err) {
@@ -201,13 +202,13 @@ export const OrderForm: React.FC = () => {
       const activeVisitId = resolvedVisitId || urlVisitId;
 
       if (!formData.order_date || !formData.company_id) {
-        setError('Please fill required fields: Supplier and Date');
+        setError(tr('Compila i campi obbligatori: Fornitore e Data'));
         return;
       }
 
       const selectedCompany = companies.find(c => c.id === formData.company_id);
       if (!selectedCompany) {
-        setError('Invalid supplier selected');
+        setError(tr('Fornitore selezionato non valido'));
         return;
       }
 
@@ -220,7 +221,7 @@ export const OrderForm: React.FC = () => {
           status: formData.status,
         });
         if (response.success) {
-          setSuccess('Order updated successfully');
+          setSuccess(tr('Ordine aggiornato con successo'));
           setTimeout(() => {
             navigate(activeVisitId ? `/visits/${activeVisitId}` : '/orders');
           }, 1500);
@@ -228,7 +229,7 @@ export const OrderForm: React.FC = () => {
       } else {
         // Create new order - visitId required
         if (!activeVisitId) {
-          setError('Visit not found');
+          setError(tr('Incontro non trovato'));
           return;
         }
         const response = await apiService.createOrder({
@@ -245,7 +246,7 @@ export const OrderForm: React.FC = () => {
         if (response.success && response.data) {
           setOrder(response.data);
           setItems(response.data.items || []);
-          setSuccess('Order created successfully');
+          setSuccess(tr('Ordine creato con successo'));
         }
       }
     } catch (err) {
@@ -257,14 +258,14 @@ export const OrderForm: React.FC = () => {
 
   // Delete order
   const handleDeleteOrder = async () => {
-    if (!window.confirm('Delete this order? This action cannot be undone.')) return;
+    if (!window.confirm(tr("Eliminare questo ordine? L'azione non può essere annullata."))) return;
 
     try {
       setIsLoading(true);
       if (order) {
         const response = await apiService.deleteOrder(order.id);
         if (response.success) {
-          setSuccess('Order deleted');
+          setSuccess(tr('Ordine eliminato'));
           setTimeout(() => {
             navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits');
           }, 1500);
@@ -291,11 +292,11 @@ export const OrderForm: React.FC = () => {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        setSuccess('PDF downloaded successfully');
+        setSuccess(tr('PDF scaricato con successo'));
         setTimeout(() => setSuccess(null), 2000);
       }
     } catch (err) {
-      setError('Error downloading PDF');
+      setError(tr('Errore nel download del PDF'));
     } finally {
       setIsLoading(false);
     }
@@ -314,11 +315,11 @@ export const OrderForm: React.FC = () => {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        setSuccess('Excel downloaded successfully');
+        setSuccess(tr('Excel scaricato con successo'));
         setTimeout(() => setSuccess(null), 2000);
       }
     } catch (err) {
-      setError('Error downloading Excel');
+      setError(tr("Errore nel download dell'Excel"));
     } finally {
       setIsLoading(false);
     }
@@ -327,33 +328,33 @@ export const OrderForm: React.FC = () => {
   const totalAmount = items.reduce((sum, item) => sum + item.total_line, 0);
 
   if (!visit && urlVisitId) {
-    return <div className="loading">Loading...</div>;
+    return <div className="loading">{tr('Caricamento...')}</div>;
   }
 
   return (
     <div className="order-form-page">
       <div className="order-form-container">
         <div className="order-header">
-          <h1>📦 {order ? 'Edit' : 'Create'} Customer Order</h1>
-          <button onClick={() => navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits')} className="btn-back">← Back</button>
+          <h1>📦 {order ? tr('Modifica ordine cliente') : tr('Crea ordine cliente')}</h1>
+          <button onClick={() => navigate(resolvedVisitId ? `/visits/${resolvedVisitId}` : '/visits')} className="btn-back">← {tr('Indietro')}</button>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
         {success && <div className="alert alert-success">{success}</div>}
 
         <div className="order-testata">
-          <h2>Order Header</h2>
+          <h2>{tr('Testata ordine')}</h2>
 
           <div className="testata-grid">
             <div className="testata-field">
-              <label>Supplier *</label>
+              <label>{tr('Fornitore')} *</label>
               <select
                 name="company_id"
                 value={formData.company_id}
                 onChange={handleChange}
                 disabled={isLoading || order !== null}
               >
-                <option value="">-- Select --</option>
+                <option value="">-- {tr('Seleziona')} --</option>
                 {companies.map(company => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -363,12 +364,12 @@ export const OrderForm: React.FC = () => {
             </div>
 
             <div className="testata-field">
-              <label>Client</label>
+              <label>{tr('Cliente')}</label>
               <input type="text" value={visit?.client?.name || ''} disabled className="input-disabled" />
             </div>
 
             <div className="testata-field">
-              <label>Order Date *</label>
+              <label>{tr('Data ordine')} *</label>
               <input
                 type="date"
                 name="order_date"
@@ -379,40 +380,40 @@ export const OrderForm: React.FC = () => {
             </div>
 
             <div className="testata-field">
-              <label>Payment</label>
+              <label>{tr('Pagamento')}</label>
               <input
                 type="text"
                 name="payment_method"
                 value={formData.payment_method}
                 onChange={handleChange}
-                placeholder="E.g: Bank Transfer, Cash, Card, etc."
+                placeholder={tr('Es: bonifico, contanti, carta, ecc.')}
                 disabled={isLoading}
               />
             </div>
 
             <div className="testata-field full-width">
-              <label>Notes</label>
+              <label>{tr('Note')}</label>
               <textarea
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
-                placeholder="Additional notes..."
+                placeholder={tr('Note aggiuntive...')}
                 disabled={isLoading}
               />
             </div>
 
             {order && (
               <div className="testata-field">
-                <label>Status</label>
+                <label>{tr('Stato')}</label>
                 <select
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
                   disabled={isLoading}
                 >
-                  <option value="draft">Draft</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="shipped">Shipped</option>
+                  <option value="draft">{tr('Bozza')}</option>
+                  <option value="confirmed">{tr('Confermato')}</option>
+                  <option value="shipped">{tr('Spedito')}</option>
                 </select>
               </div>
             )}
@@ -437,7 +438,7 @@ export const OrderForm: React.FC = () => {
             disabled={isLoading}
             className="btn-save-order"
           >
-            {isLoading ? 'Saving...' : order ? 'Update Order' : 'Create Order'}
+            {isLoading ? tr('Salvataggio...') : order ? tr('Aggiorna ordine') : tr('Crea ordine')}
           </button>
 
           {order && (
@@ -446,7 +447,7 @@ export const OrderForm: React.FC = () => {
                 onClick={handleExportPdf}
                 disabled={isLoading}
                 className="btn-export"
-                title="Download order as PDF"
+                title={tr("Scarica l'ordine in PDF")}
               >
                 📄 PDF
               </button>
@@ -455,7 +456,7 @@ export const OrderForm: React.FC = () => {
                 onClick={handleExportExcel}
                 disabled={isLoading}
                 className="btn-export"
-                title="Download order as Excel"
+                title={tr("Scarica l'ordine in Excel")}
               >
                 📊 Excel
               </button>
@@ -465,7 +466,7 @@ export const OrderForm: React.FC = () => {
                 disabled={isLoading}
                 className="btn-delete-order"
               >
-                Delete Order
+                {tr('Elimina ordine')}
               </button>
             </>
           )}
@@ -475,7 +476,7 @@ export const OrderForm: React.FC = () => {
             disabled={isLoading}
             className="btn-cancel"
           >
-            Cancel
+            {tr('Annulla')}
           </button>
         </div>
       </div>

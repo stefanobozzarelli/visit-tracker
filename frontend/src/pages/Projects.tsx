@@ -9,7 +9,7 @@ import { Project, Company, Client } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Projects.css';
 import { itNumberFormat, fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -107,7 +107,7 @@ export const Projects: React.FC = () => {
       if (compRes.success && compRes.data) setCompanies(compRes.data);
       if (cliRes.success && cliRes.data) setClients(cliRes.data);
     } catch {
-      setError('Error loading projects');
+      setError(tr('Errore nel caricamento dei progetti'));
     } finally {
       setLoading(false);
     }
@@ -220,10 +220,10 @@ export const Projects: React.FC = () => {
       const res = await apiService.deleteProject(deleteConfirm.id);
       if (res.success) {
         setProjects(prev => prev.filter(p => p.id !== deleteConfirm.id));
-        setSuccess('Project deleted');
+        setSuccess(tr('Progetto eliminato'));
       }
     } catch {
-      setError('Error deleting project');
+      setError(tr('Errore durante l\'eliminazione del progetto'));
     }
     setDeleteConfirm(null);
     setDeleteChecked(false);
@@ -244,7 +244,7 @@ export const Projects: React.FC = () => {
         setNlpResults(res.data.data || []);
       }
     } catch {
-      setError('AI search failed');
+      setError(tr('Ricerca AI non riuscita'));
     } finally {
       setNlpSearching(false);
     }
@@ -270,7 +270,7 @@ export const Projects: React.FC = () => {
     }
   };
 
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading projects...</div>;
+  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento progetti...')}</div>;
 
   return (
     <div className="projects-page">
@@ -278,7 +278,7 @@ export const Projects: React.FC = () => {
       <div className="projects-header">
         <div>
           <h1>{t('page.projects')}</h1>
-          <p>Manage and track project registrations</p>
+          <p>{tr('Gestisci e segui le registrazioni dei progetti')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -299,11 +299,11 @@ export const Projects: React.FC = () => {
             onClick={() => setDuplicateMode(m => !m)}
             style={{ padding: '0.5rem 0.75rem', background: duplicateMode ? '#7c3aed' : '#6b7280', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
-            {duplicateMode ? '✕ Duplicati' : '⚡ Duplicati'}
+            {duplicateMode ? '✕ ' + tr('Duplicati') : '⚡ ' + tr('Duplicati')}
           </button>
           {isAdmin && (
             <button className="projects-new-btn" onClick={() => navigate('/projects/new')}>
-              + New Project
+              {tr('+ Nuovo progetto')}
             </button>
           )}
         </div>
@@ -316,51 +316,51 @@ export const Projects: React.FC = () => {
       <div className="projects-kpi-row">
         <div className="projects-kpi-card">
           <div className="projects-kpi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
-          <div><div className="projects-kpi-value">{fmtNum(kpis.total)}</div><div className="projects-kpi-label">Total Projects</div></div>
+          <div><div className="projects-kpi-value">{fmtNum(kpis.total)}</div><div className="projects-kpi-label">{tr('Progetti totali')}</div></div>
         </div>
         <div className="projects-kpi-card">
           <div className="projects-kpi-icon" style={{ color: '#7A7E3A' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
-          <div><div className="projects-kpi-value">{kpis.active}</div><div className="projects-kpi-label">Active</div></div>
+          <div><div className="projects-kpi-value">{kpis.active}</div><div className="projects-kpi-label">{tr('Attivi')}</div></div>
         </div>
         <div className="projects-kpi-card">
           <div className="projects-kpi-icon" style={{ color: '#3C6B94' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-          <div><div className="projects-kpi-value">{kpis.completed}</div><div className="projects-kpi-label">Completed</div></div>
+          <div><div className="projects-kpi-value">{kpis.completed}</div><div className="projects-kpi-label">{tr('Completati')}</div></div>
         </div>
         <div className="projects-kpi-card">
           <div className="projects-kpi-icon" style={{ color: '#A46F37' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          <div><div className="projects-kpi-value">{formatCurrency(kpis.totalValue)}</div><div className="projects-kpi-label">Active Value</div></div>
+          <div><div className="projects-kpi-value">{formatCurrency(kpis.totalValue)}</div><div className="projects-kpi-label">{tr('Valore attivi')}</div></div>
         </div>
       </div>
 
       {/* Filters */}
       <div className="projects-filters">
         <input
-          type="text" placeholder="Search projects..."
+          type="text" placeholder={tr('Cerca progetti...')}
           value={search} onChange={e => setSearch(e.target.value)}
         />
         <select value={supplierFilter} onChange={e => setSupplierFilter(e.target.value)}>
-          <option value="">All Suppliers</option>
+          <option value="">{tr('Tutti i fornitori')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={clientFilter} onChange={e => setClientFilter(e.target.value)}>
-          <option value="">All Clients</option>
+          <option value="">{tr('Tutti i clienti')}</option>
           {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={countryFilter} onChange={e => setCountryFilter(e.target.value)}>
-          <option value="">All Countries</option>
+          <option value="">{tr('Tutti i paesi')}</option>
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-          <option value="">All Statuses</option>
-          <option value="ATTIVO">Attivo</option>
-          <option value="COMPLETATO">Completato</option>
-          <option value="SOSPESO">Sospeso</option>
-          <option value="CANCELLATO">Cancellato</option>
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="ATTIVO">{tr('Attivo')}</option>
+          <option value="COMPLETATO">{tr('Completato')}</option>
+          <option value="SOSPESO">{tr('Sospeso')}</option>
+          <option value="CANCELLATO">{tr('Cancellato')}</option>
         </select>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
-          <option value="">All Types</option>
-          <option value="RESIDENTIAL">Residential</option>
-          <option value="COMMERCIAL">Commercial</option>
+          <option value="">{tr('Tutti i tipi')}</option>
+          <option value="RESIDENTIAL">{tr('Residenziale')}</option>
+          <option value="COMMERCIAL">{tr('Commerciale')}</option>
         </select>
       </div>
 
@@ -368,16 +368,16 @@ export const Projects: React.FC = () => {
       <form className="projects-nlp-row" onSubmit={handleNlpSearch}>
         <input
           type="text"
-          placeholder='Natural language search... e.g. "hotel projects in Korea" or "progetti attivi Kronos"'
+          placeholder={tr('Ricerca in linguaggio naturale... es. "progetti hotel in Corea" o "progetti attivi Kronos"')}
           value={nlpQuery}
           onChange={e => setNlpQuery(e.target.value)}
         />
         <button type="submit" disabled={nlpSearching || !nlpQuery.trim()}>
-          {nlpSearching ? 'Searching...' : 'AI Search'}
+          {nlpSearching ? tr('Ricerca...') : tr('Ricerca AI')}
         </button>
         {nlpResults !== null && (
           <button type="button" className="projects-nlp-clear" onClick={clearNlpSearch}>
-            Clear
+            {tr('Cancella ricerca')}
           </button>
         )}
       </form>
@@ -386,9 +386,9 @@ export const Projects: React.FC = () => {
       {duplicateMode && (
         <div style={{ background: '#f3f0ff', border: '1.5px solid #7c3aed', borderRadius: 10, padding: '1rem 1.25rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap', marginBottom: duplicateGroups.length > 0 ? '1rem' : 0 }}>
-            <span style={{ fontWeight: 700, color: '#5b21b6', fontSize: '0.9375rem' }}>⚡ Ricerca Duplicati</span>
+            <span style={{ fontWeight: 700, color: '#5b21b6', fontSize: '0.9375rem' }}>⚡ {tr('Ricerca Duplicati')}</span>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#374151' }}>
-              Sensibilità: <strong style={{ color: '#5b21b6', minWidth: 32 }}>{duplicateSensitivity}%</strong>
+              {tr('Sensibilità:')} <strong style={{ color: '#5b21b6', minWidth: 32 }}>{duplicateSensitivity}%</strong>
               <input
                 type="range" min={40} max={90} step={5}
                 value={duplicateSensitivity}
@@ -397,28 +397,28 @@ export const Projects: React.FC = () => {
               />
             </label>
             <span style={{ fontSize: '0.8125rem', color: '#6b7280' }}>
-              {duplicateGroups.length === 0 ? 'Nessun duplicato trovato' : `${duplicateGroups.length} gruppo${duplicateGroups.length > 1 ? 'i' : ''} trovato${duplicateGroups.length > 1 ? 'i' : ''}`}
+              {duplicateGroups.length === 0 ? tr('Nessun duplicato trovato') : duplicateGroups.length > 1 ? tr('{n} gruppi trovati', { n: duplicateGroups.length }) : tr('{n} gruppo trovato', { n: duplicateGroups.length })}
             </span>
           </div>
           {duplicateGroups.map((group, gi) => (
             <div key={gi} style={{ background: 'white', border: '1px solid #c4b5fd', borderRadius: 8, marginBottom: '0.75rem', overflow: 'hidden' }}>
               <div style={{ background: '#ede9fe', padding: '0.4rem 0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, color: '#5b21b6', fontSize: '0.8125rem' }}>Gruppo {gi + 1} — {group.projects.length} progetti simili</span>
+                <span style={{ fontWeight: 600, color: '#5b21b6', fontSize: '0.8125rem' }}>{tr('Gruppo {g} — {n} progetti simili', { g: gi + 1, n: group.projects.length })}</span>
                 <span style={{ background: '#7c3aed', color: 'white', borderRadius: 12, padding: '0.15rem 0.6rem', fontSize: '0.75rem', fontWeight: 700 }}>
-                  {Math.round(group.maxScore)}% similitudine
+                  {tr('{p}% similitudine', { p: Math.round(group.maxScore) })}
                 </span>
               </div>
               <table style={{ width: '100%', fontSize: '0.8125rem', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: '#faf5ff' }}>
                     <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>#</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Progetto</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Fornitore</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Cliente</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Paese</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Architetto</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Developer</th>
-                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>Stato</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Progetto')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Fornitore')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Cliente')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Paese')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Architetto')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Developer')}</th>
+                    <th style={{ padding: '0.4rem 0.75rem', textAlign: 'left', color: '#374151', fontWeight: 600 }}>{tr('Stato')}</th>
                     <th style={{ padding: '0.4rem 0.75rem' }}></th>
                   </tr>
                 </thead>
@@ -435,7 +435,7 @@ export const Projects: React.FC = () => {
                       <td style={{ padding: '0.4rem 0.75rem' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', fontWeight: 600, color: STATUS_DOT[p.status] || '#888' }}>
                           <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[p.status] || '#888', display: 'inline-block' }} />
-                          {p.status}
+                          {tr(p.status)}
                         </span>
                       </td>
                       <td style={{ padding: '0.4rem 0.75rem' }}>
@@ -443,7 +443,7 @@ export const Projects: React.FC = () => {
                           onClick={() => navigate(`/projects/${p.id}`)}
                           style={{ padding: '0.25rem 0.6rem', background: '#7c3aed', color: 'white', border: 'none', borderRadius: 5, fontSize: '0.75rem', cursor: 'pointer' }}
                         >
-                          Apri
+                          {tr('Apri')}
                         </button>
                       </td>
                     </tr>
@@ -458,26 +458,26 @@ export const Projects: React.FC = () => {
       {/* Table */}
       <div className="projects-table-wrapper">
         <div className="projects-count">
-          {filteredProjects.length} projects{nlpResults !== null ? ' (AI search results)' : ''}
+          {tr('{n} progetti', { n: filteredProjects.length })}{nlpResults !== null ? ' ' + tr('(risultati ricerca AI)') : ''}
         </div>
         {filteredProjects.length === 0 ? (
-          <div className="projects-empty">No projects found</div>
+          <div className="projects-empty">{tr('Nessun progetto trovato')}</div>
         ) : (
           <table className="projects-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Code</th>
-                <th>Project</th>
-                <th>Supplier</th>
-                <th>Client</th>
-                <th>Country</th>
-                <th>Status</th>
-                <th>Development</th>
-                <th>Type</th>
-                <th>Value</th>
-                <th>Shipped</th>
-                <th>Actions</th>
+                <th>{tr('Codice')}</th>
+                <th>{tr('Progetto')}</th>
+                <th>{tr('Fornitore')}</th>
+                <th>{tr('Cliente')}</th>
+                <th>{tr('Paese')}</th>
+                <th>{tr('Stato')}</th>
+                <th>{tr('Sviluppo')}</th>
+                <th>{tr('Tipo')}</th>
+                <th>{tr('Valore')}</th>
+                <th>{tr('Spedito')}</th>
+                <th>{tr('Azioni')}</th>
               </tr>
             </thead>
             <tbody>
@@ -495,19 +495,19 @@ export const Projects: React.FC = () => {
                   <td>
                     <span className={`project-status ${p.status}`}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[p.status] || '#888', display: 'inline-block' }} />
-                      {p.status}
+                      {tr(p.status)}
                     </span>
                   </td>
-                  <td><span className="project-dev-badge">{p.project_development || '-'}</span></td>
+                  <td><span className="project-dev-badge">{p.project_development ? tr(p.project_development) : '-'}</span></td>
                   <td>{p.project_type || '-'}</td>
                   <td><span className="project-value">{formatCurrency(p.project_value)}</span></td>
                   <td><span className="project-value shipped">{formatCurrency(p.total_value_shipped)}</span></td>
                   <td onClick={e => e.stopPropagation()}>
                     <div className="projects-actions">
-                      <button className="projects-btn primary" onClick={() => navigate(`/projects/${p.id}`)}>View</button>
-                      <button className="projects-btn" onClick={() => navigate(`/projects/${p.id}/edit`)}>Edit</button>
+                      <button className="projects-btn primary" onClick={() => navigate(`/projects/${p.id}`)}>{tr('Vedi')}</button>
+                      <button className="projects-btn" onClick={() => navigate(`/projects/${p.id}/edit`)}>{tr('Modifica')}</button>
                       {(user?.role === 'admin' || user?.role === 'master_admin') && (
-                        <button className="projects-btn delete" onClick={() => { setDeleteConfirm(p); setDeleteChecked(false); }}>Delete</button>
+                        <button className="projects-btn delete" onClick={() => { setDeleteConfirm(p); setDeleteChecked(false); }}>{tr('Elimina')}</button>
                       )}
                     </div>
                   </td>
@@ -522,15 +522,15 @@ export const Projects: React.FC = () => {
       {deleteConfirm && (
         <div className="projects-delete-overlay" onClick={() => setDeleteConfirm(null)}>
           <div className="projects-delete-modal" onClick={e => e.stopPropagation()}>
-            <h3>Delete Project</h3>
-            <p>Are you sure you want to delete project <strong>#{deleteConfirm.project_number} - {deleteConfirm.project_name}</strong>?</p>
+            <h3>{tr('Elimina progetto')}</h3>
+            <p>{tr('Vuoi davvero eliminare il progetto')} <strong>#{deleteConfirm.project_number} - {deleteConfirm.project_name}</strong>?</p>
             <label>
               <input type="checkbox" checked={deleteChecked} onChange={e => setDeleteChecked(e.target.checked)} />
-              I confirm deletion
+              {tr('Confermo l\'eliminazione')}
             </label>
             <div className="projects-delete-actions">
-              <button className="cancel" onClick={() => setDeleteConfirm(null)}>Cancel</button>
-              <button className="confirm" disabled={!deleteChecked} onClick={handleDelete}>Delete</button>
+              <button className="cancel" onClick={() => setDeleteConfirm(null)}>{tr('Annulla')}</button>
+              <button className="confirm" disabled={!deleteChecked} onClick={handleDelete}>{tr('Elimina')}</button>
             </div>
           </div>
         </div>

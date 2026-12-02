@@ -8,7 +8,7 @@ import axios from 'axios';
 import { config } from '../config';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Tasks.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -16,10 +16,10 @@ const API_BASE_URL = config.API_BASE_URL;
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'To Do',       dot: '#ff9500' },
-  in_progress: { label: 'In Progress', dot: '#007aff' },
-  waiting:     { label: 'Waiting',     dot: '#8e8e93' },
-  completed:   { label: 'Completed',   dot: '#34c759' },
+  todo:        { label: 'Da fare',       dot: '#ff9500' },
+  in_progress: { label: 'In corso', dot: '#007aff' },
+  waiting:     { label: 'In attesa',     dot: '#8e8e93' },
+  completed:   { label: 'Completata',   dot: '#34c759' },
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -175,7 +175,7 @@ export const Tasks: React.FC = () => {
       } catch {}
       await loadTodos();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -224,7 +224,7 @@ export const Tasks: React.FC = () => {
         setNlpResults(null);
       }
     } catch {
-      setError('Error loading tasks');
+      setError(tr('Errore nel caricamento delle attività'));
     }
   };
 
@@ -234,22 +234,22 @@ export const Tasks: React.FC = () => {
     try {
       setTodos(prev => prev.map(t => t.id === todoId ? { ...t, status: newStatus as any } : t));
       await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
-      setSuccess('Status updated');
+      setSuccess(tr('Stato aggiornato'));
     } catch {
-      setError('Error updating status');
+      setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
     }
   };
 
   const handleDelete = async (todoId: string) => {
     setOpenMoreId(null);
-    if (!window.confirm('Delete this task?')) return;
+    if (!window.confirm(tr('Eliminare questa attività?'))) return;
     try {
       await apiService.deleteTodo(todoId);
-      setSuccess('Task deleted');
+      setSuccess(tr('Attività eliminata'));
       loadTodos();
     } catch {
-      setError('Error deleting task');
+      setError(tr("Errore nell'eliminazione dell'attività"));
     }
   };
 
@@ -273,7 +273,7 @@ export const Tasks: React.FC = () => {
         setNlpResults(normalized);
       }
     } catch {
-      setError('Search failed');
+      setError(tr('Ricerca non riuscita'));
     } finally {
       setNlpSearching(false);
     }
@@ -369,7 +369,7 @@ export const Tasks: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="tasks-page"><div className="tasks-loading">Loading tasks...</div></div>;
+    return <div className="tasks-page"><div className="tasks-loading">{tr('Caricamento attività...')}</div></div>;
   }
 
   return (
@@ -378,7 +378,7 @@ export const Tasks: React.FC = () => {
       <div className="tasks-header">
         <div className="tasks-header-left">
           <h1>{isAdmin ? t('page.tasks') : t('page.my-tasks')}</h1>
-          <p className="tasks-header-subtitle">Track follow-ups, reminders and team actions</p>
+          <p className="tasks-header-subtitle">{tr('Gestisci follow-up, promemoria e azioni del team')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -396,7 +396,7 @@ export const Tasks: React.FC = () => {
             Excel
           </button>
           <button className="tasks-btn-new" onClick={() => navigate('/todos/new')}>
-            + New Task
+            + {tr('Nuova attività')}
           </button>
         </div>
       </div>
@@ -413,7 +413,7 @@ export const Tasks: React.FC = () => {
           </div>
           <div className="tasks-kpi-body">
             <div className="tasks-kpi-value">{kpis.open}</div>
-            <div className="tasks-kpi-label">Open Tasks</div>
+            <div className="tasks-kpi-label">{tr('Attività aperte')}</div>
           </div>
         </div>
         <div className="tasks-kpi">
@@ -422,7 +422,7 @@ export const Tasks: React.FC = () => {
           </div>
           <div className="tasks-kpi-body">
             <div className={`tasks-kpi-value${kpis.overdue > 0 ? ' alert' : ''}`}>{kpis.overdue}</div>
-            <div className="tasks-kpi-label">Overdue</div>
+            <div className="tasks-kpi-label">{tr('Scadute')}</div>
           </div>
         </div>
         <div className="tasks-kpi">
@@ -431,7 +431,7 @@ export const Tasks: React.FC = () => {
           </div>
           <div className="tasks-kpi-body">
             <div className="tasks-kpi-value">{kpis.dueThisWeek}</div>
-            <div className="tasks-kpi-label">Due This Week</div>
+            <div className="tasks-kpi-label">{tr('In scadenza questa settimana')}</div>
           </div>
         </div>
         <div className="tasks-kpi">
@@ -440,7 +440,7 @@ export const Tasks: React.FC = () => {
           </div>
           <div className="tasks-kpi-body">
             <div className="tasks-kpi-value">{kpis.completed}</div>
-            <div className="tasks-kpi-label">Completed</div>
+            <div className="tasks-kpi-label">{tr('Completate')}</div>
           </div>
         </div>
       </div>
@@ -451,7 +451,7 @@ export const Tasks: React.FC = () => {
           <input
             type="text"
             className="tasks-search-input"
-            placeholder="Search tasks..."
+            placeholder={tr('Cerca attività...')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
@@ -461,7 +461,7 @@ export const Tasks: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{tr('Tutti i clienti')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -470,7 +470,7 @@ export const Tasks: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Companies</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -479,11 +479,11 @@ export const Tasks: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="todo">To Do</option>
-            <option value="in_progress">In Progress</option>
-            <option value="waiting">Waiting</option>
-            <option value="completed">Completed</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="todo">{tr('Da fare')}</option>
+            <option value="in_progress">{tr('In corso')}</option>
+            <option value="waiting">{tr('In attesa')}</option>
+            <option value="completed">{tr('Completata')}</option>
           </select>
 
           <select
@@ -491,10 +491,10 @@ export const Tasks: React.FC = () => {
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
           >
-            <option value="">All Priorities</option>
-            <option value="3">&#9733;&#9733;&#9733; High</option>
-            <option value="2">&#9733;&#9733; Medium</option>
-            <option value="1">&#9733; Low</option>
+            <option value="">{tr('Tutte le priorità')}</option>
+            <option value="3">&#9733;&#9733;&#9733; {tr('Alta')}</option>
+            <option value="2">&#9733;&#9733; {tr('Media')}</option>
+            <option value="1">&#9733; {tr('Bassa')}</option>
           </select>
 
           <select
@@ -502,11 +502,11 @@ export const Tasks: React.FC = () => {
             value={categoryFilter}
             onChange={e => setCategoryFilter(e.target.value)}
           >
-            <option value="">All Categories</option>
-            <option value="work">Work</option>
-            <option value="personal">Personal</option>
+            <option value="">{tr('Tutte le categorie')}</option>
+            <option value="work">{tr('Lavoro')}</option>
+            <option value="personal">{tr('Personale')}</option>
             {(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli')) && (
-              <option value="architectural_lines">Architectural Lines</option>
+              <option value="architectural_lines">{tr('Linee architettoniche')}</option>
             )}
           </select>
 
@@ -516,7 +516,7 @@ export const Tasks: React.FC = () => {
               value={assignedToUserId}
               onChange={e => setAssignedToUserId(e.target.value)}
             >
-              <option value="">All Assignees</option>
+              <option value="">{tr('Tutti gli assegnatari')}</option>
               {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           )}
@@ -543,7 +543,7 @@ export const Tasks: React.FC = () => {
               }}
               style={{ background: '#fff3cd', color: '#856404', borderColor: '#ffc107' }}
             >
-              ✕ Reset Filters
+              ✕ {tr('Azzera filtri')}
             </button>
           )}
 
@@ -551,9 +551,9 @@ export const Tasks: React.FC = () => {
             type="button"
             className={`tasks-sort-btn${sortBy === 'priority' ? ' active' : ''}`}
             onClick={() => setSortBy(sortBy === 'due_date' ? 'priority' : 'due_date')}
-            title={sortBy === 'due_date' ? 'Sort by Priority' : 'Sort by Due Date'}
+            title={sortBy === 'due_date' ? tr('Ordina per priorità') : tr('Ordina per scadenza')}
           >
-            {sortBy === 'due_date' ? 'Sort by Due Date' : 'Sort by Priority'}
+            {sortBy === 'due_date' ? tr('Ordina per scadenza') : tr('Ordina per priorità')}
           </button>
 
           {/* Quick filter chips */}
@@ -563,28 +563,28 @@ export const Tasks: React.FC = () => {
               onClick={() => setOverdue(!overdue)}
             >
               <span className="tasks-chip-dot" />
-              Overdue
+              {tr('Scadute')}
             </button>
             <button
               className={`tasks-chip${thisWeek ? ' active chip-orange' : ''}`}
               onClick={() => setThisWeek(!thisWeek)}
             >
               <span className="tasks-chip-dot" />
-              This Week
+              {tr('Questa settimana')}
             </button>
             <button
               className={`tasks-chip${next7Days ? ' active' : ''}`}
               onClick={() => setNext7Days(!next7Days)}
             >
               <span className="tasks-chip-dot" />
-              Next 7 Days
+              {tr('Prossimi 7 giorni')}
             </button>
             <button
               className={`tasks-chip${showCompleted ? ' active' : ''}`}
               onClick={() => setShowCompleted(!showCompleted)}
             >
               <span className="tasks-chip-dot" />
-              Completed
+              {tr('Completate')}
             </button>
           </div>
         </div>
@@ -594,17 +594,17 @@ export const Tasks: React.FC = () => {
           <input
             type="text"
             className="tasks-nlp-input"
-            placeholder="Natural language search... e.g. &quot;overdue tasks for client X&quot;"
+            placeholder={tr('Ricerca in linguaggio naturale... es. "attività scadute per il cliente X"')}
             value={nlpQuery}
             onChange={e => setNlpQuery(e.target.value)}
             disabled={nlpSearching}
           />
           <button type="submit" className="tasks-nlp-btn" disabled={nlpSearching || !nlpQuery.trim()}>
-            {nlpSearching ? 'Searching...' : 'AI Search'}
+            {nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}
           </button>
           {nlpResults !== null && (
             <button type="button" className="tasks-nlp-clear" onClick={clearNlpSearch}>
-              Clear
+              {tr('Pulisci')}
             </button>
           )}
         </form>
@@ -614,29 +614,29 @@ export const Tasks: React.FC = () => {
       <div className="tasks-table-wrap">
         {visibleTodos.length > 0 && (
           <div className="tasks-result-count">
-            {visibleTodos.length} task{visibleTodos.length !== 1 ? 's' : ''}
-            {nlpResults !== null && ' (AI search results)'}
+            {visibleTodos.length !== 1 ? tr('{n} attività', { n: visibleTodos.length }) : tr('1 attività')}
+            {nlpResults !== null && ` ${tr('(risultati ricerca AI)')}`}
           </div>
         )}
 
         {visibleTodos.length === 0 ? (
           <div className="tasks-empty">
             <div className="tasks-empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
-            <div className="tasks-empty-text">No tasks found</div>
-            <div className="tasks-empty-hint">Try adjusting your filters or create a new task</div>
+            <div className="tasks-empty-text">{tr('Nessuna attività trovata')}</div>
+            <div className="tasks-empty-hint">{tr('Prova a modificare i filtri o crea una nuova attività')}</div>
           </div>
         ) : (
           <div className="tasks-table-scroll">
             <table className="tasks-table">
               <thead>
                 <tr>
-                  <th>Task</th>
-                  <th>Priority</th>
-                  <th>Client / Company</th>
-                  <th>Assigned To</th>
-                  <th>Status</th>
-                  <th>Due Date</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th>{tr('Attività')}</th>
+                  <th>{tr('Priorità')}</th>
+                  <th>{tr('Cliente / Fornitore')}</th>
+                  <th>{tr('Assegnata a')}</th>
+                  <th>{tr('Stato')}</th>
+                  <th>{tr('Scadenza')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -647,7 +647,7 @@ export const Tasks: React.FC = () => {
                   const assigneeName = getUserName(todo.assigned_to_user_id);
                   const createdByName = (todo as any).created_by_user?.name;
 
-                  const sourceLabel = ((todo as any).visit_report_id || (todo as any).visit_id) ? 'Visit' : (todo as any).claim_id ? 'Claim' : (todo as any).company_visit_id ? 'Supplier Meeting' : null;
+                  const sourceLabel = ((todo as any).visit_report_id || (todo as any).visit_id) ? tr('Incontro') : (todo as any).claim_id ? tr('Reclamo') : (todo as any).company_visit_id ? tr('Incontro fornitore') : null;
 
                   return (
                     <tr
@@ -676,11 +676,11 @@ export const Tasks: React.FC = () => {
                                 color: todo.category === 'personal' ? '#0369a1' : '#92400e',
                               }}
                             >
-                              {todo.category === 'personal' ? 'Personal' : 'Arch. Lines'}
+                              {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}
                             </span>
                           )}
                           {(todo.attachments?.length ?? 0) > 0 && (
-                            <span className="task-attachment-badge" title={`${todo.attachments!.length} allegat${todo.attachments!.length === 1 ? 'o' : 'i'}`}>
+                            <span className="task-attachment-badge" title={todo.attachments!.length === 1 ? tr('1 allegato') : tr('{n} allegati', { n: todo.attachments!.length })}>
                               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle' }}>
                                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                               </svg>
@@ -689,7 +689,7 @@ export const Tasks: React.FC = () => {
                           )}
                         </div>
                         {createdByName && (
-                          <div className="task-created-by">by {createdByName}</div>
+                          <div className="task-created-by">{tr('creata da {name}', { name: createdByName })}</div>
                         )}
                         {todo.todoist_deleted_at && (
                           <TodoistDeletedNotice
@@ -757,7 +757,7 @@ export const Tasks: React.FC = () => {
                             onClick={() => setOpenStatusId(openStatusId === todo.id ? null : todo.id)}
                           >
                             <span className="status-dot" />
-                            {STATUS_CONFIG[status].label}
+                            {tr(STATUS_CONFIG[status].label)}
                           </button>
                           {openStatusId === todo.id && (
                             <div className="task-status-dropdown">
@@ -768,7 +768,7 @@ export const Tasks: React.FC = () => {
                                   onClick={() => handleStatusChange(todo.id, s)}
                                 >
                                   <span className="status-dot" style={{ color: STATUS_CONFIG[s].dot }} />
-                                  {STATUS_CONFIG[s].label}
+                                  {tr(STATUS_CONFIG[s].label)}
                                 </button>
                               ))}
                             </div>
@@ -794,19 +794,19 @@ export const Tasks: React.FC = () => {
                             className="task-action-btn primary"
                             onClick={() => navigate(`/todos/${todo.id}`)}
                           >
-                            View
+                            {tr('Visualizza')}
                           </button>
                           <button
                             className="task-action-btn"
                             onClick={() => navigate(`/todos/edit/${todo.id}`)}
                           >
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           <button
                             className="task-action-btn danger"
                             onClick={() => handleDelete(todo.id)}
                           >
-                            Delete
+                            {tr('Elimina')}
                           </button>
                         </div>
                       </td>

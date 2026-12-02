@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { decodeMetadata, METADATA_SECTION } from '../utils/visitMetadata';
 import '../styles/Dashboard.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 interface DashboardData {
   visits: any[];
@@ -158,7 +158,7 @@ export const Dashboard: React.FC = () => {
         items.push({
           type: 'missing_report',
           title: clientName,
-          subtitle: companies.length > 0 ? companies.join(' · ') : 'Missing report',
+          subtitle: companies.length > 0 ? companies.join(' · ') : tr('Report mancante'),
           date: formatDate(v.visit_date),
           onClick: () => navigate(`/visits/${v.id}`),
         });
@@ -178,7 +178,7 @@ export const Dashboard: React.FC = () => {
 
     for (const t of overdueTasks) {
       const parts = [getClientName(t.client_id)];
-      if (t.created_by_user?.name) parts.push(`by ${t.created_by_user.name}`);
+      if (t.created_by_user?.name) parts.push(tr('da {name}', { name: t.created_by_user.name }));
       if (t.assigned_to_user?.name) parts.push(`→ ${t.assigned_to_user.name}`);
       items.push({
         type: 'overdue_task',
@@ -250,7 +250,7 @@ export const Dashboard: React.FC = () => {
       items.push({
         type: 'visit',
         icon: 'visit',
-        label: `Visit registered — ${clientName}`,
+        label: tr('Incontro registrato — {name}', { name: clientName }),
         detail: companies.length > 0 ? companies.join(', ') : '',
         date: new Date(v.visit_date),
         onClick: () => navigate(`/visits/${v.id}`),
@@ -262,7 +262,7 @@ export const Dashboard: React.FC = () => {
       items.push({
         type: 'task',
         icon: isDone ? 'done' : 'task',
-        label: isDone ? `Task completed — ${t.title}` : `Task created — ${t.title}`,
+        label: isDone ? tr('Attività completata — {title}', { title: t.title }) : tr('Attività creata — {title}', { title: t.title }),
         detail: getClientName(t.client_id),
         date: new Date(t.updated_at || t.created_at || Date.now()),
         onClick: () => navigate('/tasks'),
@@ -275,7 +275,7 @@ export const Dashboard: React.FC = () => {
   }, [data, navigate]);
 
   if (isLoading) {
-    return <div className="dashboard"><p className="dashboard-loading">Loading...</p></div>;
+    return <div className="dashboard"><p className="dashboard-loading">{tr('Caricamento...')}</p></div>;
   }
 
   return (
@@ -284,10 +284,10 @@ export const Dashboard: React.FC = () => {
       <div className="dash-header">
         <div className="dash-header-left">
           <h1>{t('page.dashboard.welcome', { name: user?.name?.split(' ')[0] || '' })}</h1>
-          <p className="dash-header-subtitle">Here's what needs your attention today</p>
+          <p className="dash-header-subtitle">{tr('Ecco cosa richiede la tua attenzione oggi')}</p>
         </div>
         <button className="dash-btn-primary" onClick={() => navigate('/visits/new')}>
-          + Register New Visit
+          + {tr('Registra nuovo incontro')}
         </button>
       </div>
 
@@ -301,7 +301,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="dash-kpi-body">
             <div className="dash-kpi-value">{kpis.visitsThisMonth}</div>
-            <div className="dash-kpi-label">Client Meetings This Month</div>
+            <div className="dash-kpi-label">{tr('Incontri clienti questo mese')}</div>
           </div>
         </div>
 
@@ -313,7 +313,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="dash-kpi-body">
             <div className={`dash-kpi-value${kpis.reportsPending > 0 ? ' alert' : ''}`}>{kpis.reportsPending}</div>
-            <div className="dash-kpi-label">Reports Pending</div>
+            <div className="dash-kpi-label">{tr('Report in attesa')}</div>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="dash-kpi-body">
             <div className={`dash-kpi-value${kpis.openFollowups > 0 ? ' alert' : ''}`}>{kpis.openFollowups}</div>
-            <div className="dash-kpi-label">Open Follow-ups</div>
+            <div className="dash-kpi-label">{tr('Follow-up aperti')}</div>
           </div>
         </div>
 
@@ -337,7 +337,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="dash-kpi-body">
             <div className="dash-kpi-value">{kpis.neglectedClients}</div>
-            <div className="dash-kpi-label">Not Visited (60d)</div>
+            <div className="dash-kpi-label">{tr('Non visitati (60 gg)')}</div>
           </div>
         </div>
       </div>
@@ -354,11 +354,11 @@ export const Dashboard: React.FC = () => {
             </div>
             <div>
               <div className="dash-task-kpi-count today">{kpis.tasksDueToday.length}</div>
-              <div className="dash-task-kpi-label">Due Today</div>
+              <div className="dash-task-kpi-label">{tr('In scadenza oggi')}</div>
             </div>
           </div>
           {kpis.tasksDueToday.length === 0 ? (
-            <div className="dash-task-kpi-empty">No tasks due today</div>
+            <div className="dash-task-kpi-empty">{tr('Nessuna attività in scadenza oggi')}</div>
           ) : (
             <ul className="dash-task-kpi-list">
               {kpis.tasksDueToday.map((t: any) => (
@@ -390,11 +390,11 @@ export const Dashboard: React.FC = () => {
             </div>
             <div>
               <div className="dash-task-kpi-count overdue">{kpis.tasksOverdue.length}</div>
-              <div className="dash-task-kpi-label">Overdue Tasks</div>
+              <div className="dash-task-kpi-label">{tr('Attività scadute')}</div>
             </div>
           </div>
           {kpis.tasksOverdue.length === 0 ? (
-            <div className="dash-task-kpi-empty">No overdue tasks</div>
+            <div className="dash-task-kpi-empty">{tr('Nessuna attività scaduta')}</div>
           ) : (
             <ul className="dash-task-kpi-list">
               {kpis.tasksOverdue.map((t: any) => (
@@ -423,10 +423,10 @@ export const Dashboard: React.FC = () => {
         {/* Today's Visits */}
         <div className="dash-card">
           <div className="dash-card-header">
-            <h3>Today's Visits</h3>
+            <h3>{tr('Incontri di oggi')}</h3>
             <div className="dash-today-actions">
-              <button className="dash-add-btn" onClick={() => navigate('/visits/new')} title="New client visit">+ Client</button>
-              <button className="dash-add-btn supplier" onClick={() => navigate('/company-visits/new')} title="New supplier visit">+ Supplier</button>
+              <button className="dash-add-btn" onClick={() => navigate('/visits/new')} title={tr('Nuovo incontro cliente')}>+ {tr('Cliente')}</button>
+              <button className="dash-add-btn supplier" onClick={() => navigate('/company-visits/new')} title={tr('Nuova visita fornitore')}>+ {tr('Fornitore')}</button>
             </div>
           </div>
 
@@ -434,10 +434,10 @@ export const Dashboard: React.FC = () => {
           <div className="dash-today-section">
             <div className="dash-today-section-label">
               <span className="dash-today-dot client" />
-              Clients ({todaysVisits.clientVisits.length})
+              {tr('Clienti')} ({todaysVisits.clientVisits.length})
             </div>
             {todaysVisits.clientVisits.length === 0 ? (
-              <p className="dash-empty-small">No client visits today</p>
+              <p className="dash-empty-small">{tr('Nessun incontro con clienti oggi')}</p>
             ) : (
               <div className="dash-list">
                 {todaysVisits.clientVisits.map(v => {
@@ -461,7 +461,7 @@ export const Dashboard: React.FC = () => {
                           <span className="dash-visitor-name">{visitorName}</span>
                         </div>
                         <div className="dash-visit-info">
-                          <span className={`dash-report-badge ${hasReport ? 'ready' : 'missing'}`}>{hasReport ? 'Report' : 'No report'}</span>
+                          <span className={`dash-report-badge ${hasReport ? 'ready' : 'missing'}`}>{hasReport ? tr('Report') : tr('Nessun report')}</span>
                         </div>
                       </div>
                     </div>
@@ -475,10 +475,10 @@ export const Dashboard: React.FC = () => {
           <div className="dash-today-section">
             <div className="dash-today-section-label">
               <span className="dash-today-dot supplier" />
-              Suppliers ({todaysVisits.supplierVisits.length})
+              {tr('Fornitori')} ({todaysVisits.supplierVisits.length})
             </div>
             {todaysVisits.supplierVisits.length === 0 ? (
-              <p className="dash-empty-small">No supplier visits today</p>
+              <p className="dash-empty-small">{tr('Nessuna visita fornitori oggi')}</p>
             ) : (
               <div className="dash-list">
                 {todaysVisits.supplierVisits.map(v => {
@@ -498,7 +498,7 @@ export const Dashboard: React.FC = () => {
                           </div>
                         )}
                         <div className="dash-visit-info">
-                          <span className={`dash-report-badge ${v.report ? 'ready' : 'missing'}`}>{v.report ? 'Report' : 'No report'}</span>
+                          <span className={`dash-report-badge ${v.report ? 'ready' : 'missing'}`}>{v.report ? tr('Report') : tr('Nessun report')}</span>
                         </div>
                       </div>
                     </div>
@@ -512,11 +512,11 @@ export const Dashboard: React.FC = () => {
         {/* Recent Client Meetings */}
         <div className="dash-card">
           <div className="dash-card-header">
-            <h3>Recent Client Meetings</h3>
-            <button className="dash-link" onClick={() => navigate('/visits')}>View all</button>
+            <h3>{tr('Incontri clienti recenti')}</h3>
+            <button className="dash-link" onClick={() => navigate('/visits')}>{tr('Vedi tutti')}</button>
           </div>
           {recentVisits.length === 0 ? (
-            <p className="dash-empty">No recent visits found</p>
+            <p className="dash-empty">{tr('Nessun incontro recente trovato')}</p>
           ) : (
             <div className="dash-list">
               {recentVisits.map(v => {
@@ -546,7 +546,7 @@ export const Dashboard: React.FC = () => {
                       </div>
                       <div className="dash-visit-info">
                         <span className={`dash-report-badge ${hasReport ? 'ready' : 'missing'}`}>
-                          {hasReport ? 'Report' : 'No report'}
+                          {hasReport ? tr('Report') : tr('Nessun report')}
                         </span>
                         <span className="dash-visit-date">{formatDate(v.visit_date)}</span>
                       </div>
@@ -564,7 +564,7 @@ export const Dashboard: React.FC = () => {
       {recentActivity.length > 0 && (
         <div className="dash-card">
           <div className="dash-card-header">
-            <h3>Recent Activity</h3>
+            <h3>{tr('Attività recenti')}</h3>
           </div>
           <div className="dash-list">
             {recentActivity.map((item, i) => (

@@ -9,6 +9,7 @@ import { fmtNum } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { OfferVersionsPanel } from '../components/OfferVersionsPanel';
+import { tr } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -18,11 +19,11 @@ const formatFileSize = (bytes: number) => {
 };
 
 const STATUS_CONFIG: Record<OfferStatus, { label: string; color: string }> = {
-  draft:    { label: 'Draft',    color: '#b0b0b0' },
-  sent:     { label: 'Sent',     color: '#3498DB' },
-  accepted: { label: 'Accepted', color: '#2ECC71' },
-  rejected: { label: 'Rejected', color: '#E74C3C' },
-  expired:  { label: 'Expired',  color: '#8B7D6E' },
+  draft:    { label: 'Bozza',    color: '#b0b0b0' },
+  sent:     { label: 'Inviata',  color: '#3498DB' },
+  accepted: { label: 'Accettata', color: '#2ECC71' },
+  rejected: { label: 'Rifiutata', color: '#E74C3C' },
+  expired:  { label: 'Scaduta',  color: '#8B7D6E' },
 };
 
 export const OfferDetail: React.FC = () => {
@@ -65,10 +66,10 @@ export const OfferDetail: React.FC = () => {
       if (r.success && r.data) {
         setOffer(r.data);
       } else {
-        setError('Offer not found');
+        setError(tr('Offerta non trovata'));
       }
     } catch {
-      setError('Error loading offer');
+      setError(tr('Errore nel caricamento dell\'offerta'));
     } finally {
       setLoading(false);
     }
@@ -77,25 +78,25 @@ export const OfferDetail: React.FC = () => {
   // Delete offer
   const handleDelete = async () => {
     if (!id) return;
-    if (!window.confirm('Delete this offer? This cannot be undone.')) return;
+    if (!window.confirm(tr('Eliminare questa offerta? L\'operazione non si può annullare.'))) return;
     try {
       await apiService.deleteOffer(id);
       navigate('/offers');
     } catch {
-      setError('Error deleting offer');
+      setError(tr('Errore durante l\'eliminazione dell\'offerta'));
     }
   };
 
   // Delete item
   const handleDeleteItem = async (itemId: string) => {
     if (!id) return;
-    if (!window.confirm('Delete this item?')) return;
+    if (!window.confirm(tr('Eliminare questa riga?'))) return;
     try {
       await apiService.deleteOfferItem(id, itemId);
-      setSuccess('Item deleted');
+      setSuccess(tr('Riga eliminata'));
       await loadOffer();
     } catch {
-      setError('Error deleting item');
+      setError(tr('Errore durante l\'eliminazione della riga'));
     }
   };
 
@@ -107,10 +108,10 @@ export const OfferDetail: React.FC = () => {
       for (let i = 0; i < files.length; i++) {
         await apiService.uploadOfferAttachment(id, files[i]);
       }
-      setSuccess(`${files.length} file${files.length > 1 ? 's' : ''} uploaded`);
+      setSuccess(files.length > 1 ? tr('{n} file caricati', { n: files.length }) : tr('{n} file caricato', { n: files.length }));
       await loadOffer();
     } catch {
-      setError('Error uploading file');
+      setError(tr('Errore durante il caricamento del file'));
     } finally {
       setUploadingAttachment(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -125,19 +126,19 @@ export const OfferDetail: React.FC = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Error downloading file');
+      setError(tr('Errore durante il download del file'));
     }
   };
 
   const handleDeleteAttachment = async (attachmentId: string) => {
     if (!id) return;
-    if (!window.confirm('Delete this attachment?')) return;
+    if (!window.confirm(tr('Eliminare questo allegato?'))) return;
     try {
       await apiService.deleteOfferAttachment(id, attachmentId);
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
       await loadOffer();
     } catch {
-      setError('Error deleting attachment');
+      setError(tr('Errore durante l\'eliminazione dell\'allegato'));
     }
   };
 
@@ -151,15 +152,15 @@ export const OfferDetail: React.FC = () => {
       downloadBlob(blob, `offer-${id?.substring(0, 8)}-${Date.now()}.${format === 'pdf' ? 'pdf' : 'xlsx'}`);
     } catch (err) {
       console.error('Export error:', err);
-      setError('Error exporting');
+      setError(tr('Errore durante l\'esportazione'));
     } finally {
       setExporting(false);
     }
   };
 
   // Render
-  if (loading) return <div className="off-page"><div className="off-loading">Loading...</div></div>;
-  if (!offer) return <div className="off-page"><div className="off-loading">Offer not found</div></div>;
+  if (loading) return <div className="off-page"><div className="off-loading">{tr('Caricamento...')}</div></div>;
+  if (!offer) return <div className="off-page"><div className="off-loading">{tr('Offerta non trovata')}</div></div>;
 
   const statusCfg = STATUS_CONFIG[offer.status] || STATUS_CONFIG.draft;
   const items = offer.items || [];
@@ -172,9 +173,9 @@ export const OfferDetail: React.FC = () => {
         <div className="off-header-left">
           <button className="off-back-btn" onClick={() => navigate('/offers')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            Back to Offers
+            {tr('Torna alle offerte')}
           </button>
-          <h1>Offer Details</h1>
+          <h1>{tr('Dettagli offerta')}</h1>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -191,8 +192,8 @@ export const OfferDetail: React.FC = () => {
           >
             Excel
           </button>
-          <button className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/edit`)}>Edit</button>
-          {isAdmin && <button className="off-action-btn danger" onClick={handleDelete}>Delete</button>}
+          <button className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/edit`)}>{tr('Modifica')}</button>
+          {isAdmin && <button className="off-action-btn danger" onClick={handleDelete}>{tr('Elimina')}</button>}
         </div>
       </div>
 
@@ -202,10 +203,10 @@ export const OfferDetail: React.FC = () => {
 
       {/* Info card */}
       <div className="off-detail-card">
-        <h3 style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>Offer Information</h3>
+        <h3 style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>{tr('Informazioni offerta')}</h3>
         <div className="off-detail-grid">
           <div className="off-detail-item">
-            <span className="off-detail-label">Client</span>
+            <span className="off-detail-label">{tr('Cliente')}</span>
             <span className="off-detail-value">
               {offer.client ? (
                 <button type="button" className="off-link" onClick={() => navigate(`/contacts/${offer.client_id}`)}>
@@ -215,29 +216,29 @@ export const OfferDetail: React.FC = () => {
             </span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Supplier</span>
+            <span className="off-detail-label">{tr('Fornitore')}</span>
             <span className="off-detail-value">{offer.company?.name || '-'}</span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Project</span>
+            <span className="off-detail-label">{tr('Progetto')}</span>
             <span className="off-detail-value">
               {offer.project_id ? (
                 <button type="button" className="off-link" onClick={() => navigate(`/projects/${offer.project_id}`)}>
-                  {offer.project?.project_name || `Project #${offer.project_id.substring(0, 8)}`}
+                  {offer.project?.project_name || tr('Progetto #{id}', { id: offer.project_id.substring(0, 8) })}
                 </button>
               ) : '-'}
             </span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Offer Date</span>
+            <span className="off-detail-label">{tr('Data offerta')}</span>
             <span className="off-detail-value">{formatDate(offer.offer_date)}</span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Valid Until</span>
+            <span className="off-detail-label">{tr('Valida fino al')}</span>
             <span className="off-detail-value">{offer.valid_until ? formatDate(offer.valid_until) : '-'}</span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Status</span>
+            <span className="off-detail-label">{tr('Stato')}</span>
             <span className="off-detail-value">
               <span
                 className="off-status-badge"
@@ -248,43 +249,43 @@ export const OfferDetail: React.FC = () => {
                 }}
               >
                 <span className="off-status-dot" style={{ backgroundColor: statusCfg.color }} />
-                {statusCfg.label}
+                {tr(statusCfg.label)}
               </span>
             </span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Total Amount</span>
+            <span className="off-detail-label">{tr('Importo totale')}</span>
             <span className="off-detail-value" style={{ fontWeight: 600, fontSize: '1.125rem' }}>
               {offer.currency || '\u20AC'} {fmtNum(offer.total_amount || 0, { minimumFractionDigits: 2 })}
             </span>
           </div>
           <div className="off-detail-item">
-            <span className="off-detail-label">Currency</span>
+            <span className="off-detail-label">{tr('Valuta')}</span>
             <span className="off-detail-value">{offer.currency || 'EUR'}</span>
           </div>
           {offer.visit_id && (
             <div className="off-detail-item">
-              <span className="off-detail-label">Linked Visit</span>
+              <span className="off-detail-label">{tr('Incontro collegato')}</span>
               <span className="off-detail-value">
                 <button type="button" className="off-link" onClick={() => navigate(`/visits/${offer.visit_id}`)}>
-                  {offer.visit ? `${formatDate(offer.visit.visit_date)} - ${offer.visit.client?.name || ''}` : 'View Visit'}
+                  {offer.visit ? `${formatDate(offer.visit.visit_date)} - ${offer.visit.client?.name || ''}` : tr('Vedi incontro')}
                 </button>
               </span>
             </div>
           )}
           {offer.company_visit_id && (
             <div className="off-detail-item">
-              <span className="off-detail-label">Linked Company Visit</span>
+              <span className="off-detail-label">{tr('Incontro con il fornitore collegato')}</span>
               <span className="off-detail-value">
                 <button type="button" className="off-link" onClick={() => navigate(`/company-visits/${offer.company_visit_id}`)}>
-                  {offer.company_visit ? `${formatDate(offer.company_visit.visit_date)} - ${offer.company_visit.company?.name || ''}` : 'View Company Visit'}
+                  {offer.company_visit ? `${formatDate(offer.company_visit.visit_date)} - ${offer.company_visit.company?.name || ''}` : tr('Vedi incontro con il fornitore')}
                 </button>
               </span>
             </div>
           )}
           {offer.notes && (
             <div className="off-detail-item off-detail-full">
-              <span className="off-detail-label">Notes</span>
+              <span className="off-detail-label">{tr('Note')}</span>
               <span className="off-detail-value off-notes-text">{offer.notes}</span>
             </div>
           )}
@@ -294,40 +295,40 @@ export const OfferDetail: React.FC = () => {
       {/* Items section - card layout */}
       <div className="off-detail-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>Line Items ({items.length})</h3>
+          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Righe ({n})', { n: items.length })}</h3>
           <button
             type="button"
             className="off-btn-new"
             style={{ fontSize: '0.8125rem', padding: '0.4rem 0.875rem' }}
             onClick={() => navigate(`/offers/${id}/items/new`)}
           >
-            + Add Item
+            {tr('+ Aggiungi riga')}
           </button>
         </div>
 
         {items.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-tertiary)', fontSize: '0.875rem' }}>
-            No items yet. Click "+ Add Item" to add line items.
+            {tr('Nessuna riga. Clicca "+ Aggiungi riga" per aggiungere righe.')}
           </div>
         ) : (
           <div className="off-table-wrap">
             <table className="off-table" style={{ fontSize: '0.8125rem' }}>
               <thead>
                 <tr>
-                  <th>Serie</th>
-                  <th>Articolo</th>
-                  <th>Finitura</th>
-                  <th>Formato</th>
-                  <th>Sp. MM</th>
-                  <th>€ Unit.</th>
-                  <th>U.M.</th>
-                  <th>Qty</th>
-                  <th>Totale</th>
-                  <th>Tipo</th>
-                  <th>Consegna</th>
-                  <th>Note</th>
-                  <th>Allegati</th>
-                  <th>Azioni</th>
+                  <th>{tr('Serie')}</th>
+                  <th>{tr('Articolo')}</th>
+                  <th>{tr('Finitura')}</th>
+                  <th>{tr('Formato')}</th>
+                  <th>{tr('Sp. mm')}</th>
+                  <th>{tr('€ Unit.')}</th>
+                  <th>{tr('U.M.')}</th>
+                  <th>{tr('Q.tà')}</th>
+                  <th>{tr('Totale')}</th>
+                  <th>{tr('Tipo')}</th>
+                  <th>{tr('Consegna')}</th>
+                  <th>{tr('Note')}</th>
+                  <th>{tr('Allegati')}</th>
+                  <th>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -344,9 +345,9 @@ export const OfferDetail: React.FC = () => {
                     <td style={{ fontWeight: 600 }}>€ {fmtNum(item.total_amount || 0, { minimumFractionDigits: 2 })}</td>
                     <td>
                       <span className={`off-item-tipo ${item.tipo_offerta}`}>
-                        {item.tipo_offerta === 'progetto' ? 'Prog.' : 'Retail'}
+                        {item.tipo_offerta === 'progetto' ? tr('Prog.') : tr('Retail')}
                       </span>
-                      {item.promozionale && <span className="off-item-tag promo" style={{ marginLeft: '0.25rem' }} title={[(item as any).promo_name, (item as any).promo_from && `dal ${formatDate((item as any).promo_from)}`, (item as any).promo_to && `al ${formatDate((item as any).promo_to)}`].filter(Boolean).join(' ') || 'Prezzo promozionale'}>P</span>}
+                      {item.promozionale && <span className="off-item-tag promo" style={{ marginLeft: '0.25rem' }} title={[(item as any).promo_name, (item as any).promo_from && tr('dal {d}', { d: formatDate((item as any).promo_from) }), (item as any).promo_to && tr('al {d}', { d: formatDate((item as any).promo_to) })].filter(Boolean).join(' ') || tr('Prezzo promozionale')}>P</span>}
                       {item.promozionale && (item as any).promo_name && <div style={{ fontSize: '0.7rem', color: 'var(--color-text-tertiary)' }}>{(item as any).promo_name}</div>}
                     </td>
                     <td>{item.consegna_prevista ? formatDate(item.consegna_prevista) : '-'}</td>
@@ -371,8 +372,8 @@ export const OfferDetail: React.FC = () => {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.25rem' }}>
-                        <button type="button" className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/items/${item.id}/edit`)}>Edit</button>
-                        <button type="button" className="off-action-btn danger" onClick={() => handleDeleteItem(item.id)}>Del</button>
+                        <button type="button" className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/items/${item.id}/edit`)}>{tr('Modifica')}</button>
+                        <button type="button" className="off-action-btn danger" onClick={() => handleDeleteItem(item.id)}>{tr('Elimina')}</button>
                       </div>
                     </td>
                   </tr>
@@ -389,7 +390,7 @@ export const OfferDetail: React.FC = () => {
       {/* Offer-level Attachments */}
       <div className="off-detail-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>Attachments ({attachments.length})</h3>
+          <h3 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Allegati ({n})', { n: attachments.length })}</h3>
           <button
             type="button"
             className="off-btn-new"
@@ -397,7 +398,7 @@ export const OfferDetail: React.FC = () => {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadingAttachment}
           >
-            {uploadingAttachment ? 'Uploading...' : '+ Upload File'}
+            {uploadingAttachment ? tr('Caricamento...') : tr('+ Carica file')}
           </button>
           <input
             ref={fileInputRef}
@@ -410,7 +411,7 @@ export const OfferDetail: React.FC = () => {
 
         {attachments.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-text-tertiary)', fontSize: '0.875rem' }}>
-            No attachments yet
+            {tr('Nessun allegato')}
           </div>
         ) : (
           <div className="off-attachments-list">
@@ -422,8 +423,8 @@ export const OfferDetail: React.FC = () => {
                   <span className="off-attachment-date">{formatDate(att.created_at)}</span>
                 </div>
                 <div className="off-attachment-actions">
-                  <button type="button" className="off-action-btn primary" onClick={() => handleDownloadAttachment(att.id)}>Download</button>
-                  <button type="button" className="off-action-btn danger" onClick={() => handleDeleteAttachment(att.id)}>Delete</button>
+                  <button type="button" className="off-action-btn primary" onClick={() => handleDownloadAttachment(att.id)}>{tr('Scarica')}</button>
+                  <button type="button" className="off-action-btn danger" onClick={() => handleDeleteAttachment(att.id)}>{tr('Elimina')}</button>
                 </div>
               </div>
             ))}

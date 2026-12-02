@@ -11,13 +11,14 @@ import '../styles/CrudPages.css';
 import '../styles/VisitForms.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ChangeHistory } from '../components/ChangeHistory';
+import { tr } from '../i18n';
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'To Do',       dot: '#A46F37' },
-  in_progress: { label: 'In Progress', dot: '#3C6B94' },
-  waiting:     { label: 'Waiting',     dot: '#6e6e73' },
-  completed:   { label: 'Completed',   dot: '#5F6330' },
+  todo:        { label: 'Da fare',       dot: '#A46F37' },
+  in_progress: { label: 'In corso', dot: '#3C6B94' },
+  waiting:     { label: 'In attesa',     dot: '#6e6e73' },
+  completed:   { label: 'Completata',   dot: '#5F6330' },
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -33,7 +34,7 @@ const TaskStatusPill: React.FC<{ task: TodoItem }> = ({ task }) => {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${status === 'completed' ? '74, 118, 83' : status === 'in_progress' ? '74, 96, 120' : status === 'waiting' ? '110, 110, 115' : '176, 152, 64'}, 0.1)`, color: conf.dot, fontSize: '0.813rem', fontWeight: 600 }}>
       <span style={{ width: 7, height: 7, borderRadius: '50%', background: conf.dot }} />
-      {STATUS_CONFIG[status].label}
+      {tr(STATUS_CONFIG[status].label)}
     </span>
   );
 };
@@ -46,10 +47,10 @@ const TaskTable: React.FC<{ tasks: TodoItem[]; onNavigate: (taskId: string) => v
     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
       <thead>
         <tr>
-          <th style={thStyle}>Task</th>
-          <th style={thStyle}>Assigned To</th>
-          <th style={thStyle}>Due Date</th>
-          <th style={thStyle}>Status</th>
+          <th style={thStyle}>{tr('Attività')}</th>
+          <th style={thStyle}>{tr('Assegnata a')}</th>
+          <th style={thStyle}>{tr('Scadenza')}</th>
+          <th style={thStyle}>{tr('Stato')}</th>
         </tr>
       </thead>
       <tbody>
@@ -76,9 +77,9 @@ const TaskTable: React.FC<{ tasks: TodoItem[]; onNavigate: (taskId: string) => v
 
 type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
 const VISIT_STATUS_CONFIG: Record<VisitStatus, { label: string; color: string }> = {
-  scheduled:  { label: 'Scheduled',  color: '#87592A' },
-  completed:  { label: 'Completed',  color: '#5F6330' },
-  cancelled:  { label: 'Cancelled',  color: '#6e6e73' },
+  scheduled:  { label: 'Programmato',  color: '#87592A' },
+  completed:  { label: 'Completato',  color: '#5F6330' },
+  cancelled:  { label: 'Annullato',  color: '#6e6e73' },
 };
 
 export const VisitDetail: React.FC = () => {
@@ -108,7 +109,7 @@ export const VisitDetail: React.FC = () => {
       const updated = await apiService.getVisit(visit.id);
       if (updated.success && updated.data) setVisit(updated.data);
     } catch (e: any) {
-      setError(`Errore aggiornamento stato consegna: ${e?.message || 'Errore sconosciuto'}`);
+      setError(tr('Errore aggiornamento stato consegna: {msg}', { msg: e?.message || tr('Errore sconosciuto') }));
     } finally {
       setDeliveryLoading(null);
     }
@@ -131,7 +132,7 @@ export const VisitDetail: React.FC = () => {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
-      setError(`Errore generazione PDF: ${e?.message || 'Errore sconosciuto'}`);
+      setError(tr('Errore generazione PDF: {msg}', { msg: e?.message || tr('Errore sconosciuto') }));
     } finally {
       setEmailLoading(null);
     }
@@ -156,7 +157,7 @@ export const VisitDetail: React.FC = () => {
       const pdfFilename = `${subject.replace(/[/\\:*?<>|]/g, '')}.pdf`;
       await openEmailWithPdf(blob, pdfFilename, subject);
     } catch (e: any) {
-      setError(`Errore condivisione: ${e?.message || 'Errore sconosciuto'}`);
+      setError(tr('Errore condivisione: {msg}', { msg: e?.message || tr('Errore sconosciuto') }));
     } finally {
       setEmailLoading(null);
     }
@@ -172,18 +173,18 @@ export const VisitDetail: React.FC = () => {
     try {
       const res = await apiService.createOutlookDraft(visit.id, reportId ? { reportId } : {});
       if (res.success) {
-        setSuccessMsg('✓ Bozza creata in Outlook con il PDF allegato. La trovi nella cartella "Bozze" (anche nell’app desktop).');
+        setSuccessMsg(tr('✓ Bozza creata in Outlook con il PDF allegato. La trovi nella cartella "Bozze" (anche nell’app desktop).'));
       } else {
-        setError(res.error || 'Errore creazione bozza Outlook');
+        setError(res.error || tr('Errore creazione bozza Outlook'));
       }
     } catch (e: any) {
       const errCode = e?.response?.data?.error;
       if (errCode === 'OUTLOOK_NOT_CONNECTED' || e?.response?.status === 409) {
-        if (window.confirm('Outlook non è collegato. Vuoi collegarlo ora nelle impostazioni?')) {
+        if (window.confirm(tr('Outlook non è collegato. Vuoi collegarlo ora nelle impostazioni?'))) {
           navigate('/settings');
         }
       } else {
-        setError(`Errore bozza Outlook: ${errCode || e?.message || 'Errore sconosciuto'}`);
+        setError(tr('Errore bozza Outlook: {msg}', { msg: errCode || e?.message || tr('Errore sconosciuto') }));
       }
     } finally {
       setEmailLoading(null);
@@ -294,7 +295,7 @@ export const VisitDetail: React.FC = () => {
         } catch {}
       }
     } catch {
-      setError('Error loading visit');
+      setError(tr('Errore nel caricamento dell\'incontro'));
     } finally {
       setIsLoading(false);
     }
@@ -312,25 +313,25 @@ export const VisitDetail: React.FC = () => {
     navigate(`/tasks?highlight=${taskId}`);
   };
 
-  if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
-  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>Visit not found</div>;
+  if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
+  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Incontro non trovato')}</div>;
 
   const statusConf = VISIT_STATUS_CONFIG[visit.status as VisitStatus] || VISIT_STATUS_CONFIG.scheduled;
 
   return (
     <div className="vx-page vx-detail">
-      <button className="vx-back" onClick={() => navigate('/visits')}>← Back to Client Meetings</button>
+      <button className="vx-back" onClick={() => navigate('/visits')}>{tr('← Torna agli incontri con i clienti')}</button>
       <div className="vx-head">
         <div>
-          <h1>{visit.client?.name || 'Client Meeting'}</h1>
-          <div className="vx-sub">Client meeting · {new Date(visit.visit_date).toLocaleDateString('it-IT')}</div>
+          <h1>{visit.client?.name || tr('Incontro con il cliente')}</h1>
+          <div className="vx-sub">{tr('Incontro con il cliente')} · {new Date(visit.visit_date).toLocaleDateString('it-IT')}</div>
         </div>
         <div className="vx-head-actions">
           <button
             onClick={() => handleDownloadPdf()}
             disabled={emailLoading !== null}
             className="vx-btn"
-            title="Scarica PDF con il report dell'intera visita"
+            title={tr('Scarica PDF con il report dell\'intera visita')}
           >
             {emailLoading === 'pdf-all' ? '⏳…' : '📄 PDF'}
           </button>
@@ -338,25 +339,25 @@ export const VisitDetail: React.FC = () => {
             onClick={() => handleGenerateEmail()}
             disabled={emailLoading !== null}
             className="vx-btn"
-            title="Condividi PDF (apre il share sheet di sistema)"
+            title={tr('Condividi PDF (apre il share sheet di sistema)')}
           >
-            {emailLoading === 'eml-all' ? '⏳…' : '✉️ Condividi'}
+            {emailLoading === 'eml-all' ? '⏳…' : '✉️ ' + tr('Condividi')}
           </button>
           <button
             onClick={() => handleOutlookDraft()}
             disabled={emailLoading !== null}
             className="vx-btn"
-            title="Crea una bozza in Outlook con il PDF allegato"
+            title={tr('Crea una bozza in Outlook con il PDF allegato')}
           >
-            {emailLoading === 'outlook-all' ? '⏳…' : '📧 Bozza Outlook'}
+            {emailLoading === 'outlook-all' ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
           </button>
           <button
             onClick={() => navigate(`/todos/new?visitId=${id}&clientId=${visit.client_id}&returnTo=/visits/${id}`)}
             className="vx-btn"
           >
-            + Task
+            {tr('+ Attività')}
           </button>
-          <button className="vx-btn vx-primary" onClick={() => navigate(`/visits/${id}/edit`)}>Edit</button>
+          <button className="vx-btn vx-primary" onClick={() => navigate(`/visits/${id}/edit`)}>{tr('Modifica')}</button>
         </div>
       </div>
 
@@ -374,39 +375,39 @@ export const VisitDetail: React.FC = () => {
           </div>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${statusConf.color === '#87592A' ? '148, 126, 53' : statusConf.color === '#5F6330' ? '74, 118, 83' : '110, 110, 115'}, 0.1)`, color: statusConf.color, fontSize: '0.813rem', fontWeight: 600 }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusConf.color }} />
-            {statusConf.label}
+            {tr(statusConf.label)}
           </span>
         </div>
         <div className="vx-facts" style={{ marginBottom: '0.25rem' }}>
           <div>
-            <label className="vx-label">Date</label>
+            <label className="vx-label">{tr('Data')}</label>
             <p className="vx-value">{new Date(visit.visit_date).toLocaleDateString('it-IT')}</p>
           </div>
           <div>
-            <label className="vx-label">Visited By</label>
+            <label className="vx-label">{tr('Visitato da')}</label>
             <p className="vx-value">{visit.visited_by_user?.name || '-'}</p>
           </div>
           <div>
-            <label className="vx-label">Meeting Type</label>
+            <label className="vx-label">{tr('Tipo di incontro')}</label>
             <p className="vx-value">
-              {visit.meeting_type === 'call' ? '\uD83D\uDCDE Call' : visit.meeting_type === 'video_call' ? '\uD83D\uDCF9 Video Call' : '\uD83C\uDFE2 In Person'}
+              {visit.meeting_type === 'call' ? '\uD83D\uDCDE ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '\uD83D\uDCF9 ' + tr('Videochiamata') : '\uD83C\uDFE2 ' + tr('Di persona')}
             </p>
           </div>
           {(visit as any).trip && (
             <div>
-              <label className="vx-label">Viaggio</label>
-              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/trips/${(visit as any).trip.id}`} onClick={e => { e.preventDefault(); navigate(`/trips/${(visit as any).trip.id}`); }}>{(visit as any).trip.name || 'Viaggio'}{(visit as any).trip.destination ? ` · ${(visit as any).trip.destination}` : ''}</a></p>
+              <label className="vx-label">{tr('Viaggio')}</label>
+              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/trips/${(visit as any).trip.id}`} onClick={e => { e.preventDefault(); navigate(`/trips/${(visit as any).trip.id}`); }}>{(visit as any).trip.name || tr('Viaggio')}{(visit as any).trip.destination ? ` · ${(visit as any).trip.destination}` : ''}</a></p>
             </div>
           )}
           {(visit as any).project && (
             <div>
-              <label className="vx-label">Progetto</label>
-              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/projects/${(visit as any).project.id}`} onClick={e => { e.preventDefault(); navigate(`/projects/${(visit as any).project.id}`); }}>{(visit as any).project.project_code ? `${(visit as any).project.project_code} · ` : ''}{(visit as any).project.project_name || `Progetto #${(visit as any).project.project_number}`}</a></p>
+              <label className="vx-label">{tr('Progetto')}</label>
+              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/projects/${(visit as any).project.id}`} onClick={e => { e.preventDefault(); navigate(`/projects/${(visit as any).project.id}`); }}>{(visit as any).project.project_code ? `${(visit as any).project.project_code} · ` : ''}{(visit as any).project.project_name || tr('Progetto #{n}', { n: (visit as any).project.project_number })}</a></p>
             </div>
           )}
           {visit.participants && (
             <div>
-              <label className="vx-label">Meeting Participants</label>
+              <label className="vx-label">{tr('Partecipanti all\'incontro')}</label>
               <p className="vx-value" style={{ whiteSpace: 'pre-wrap' }}>{visit.participants}</p>
             </div>
           )}
@@ -414,26 +415,26 @@ export const VisitDetail: React.FC = () => {
         {visitMetadata && (
           <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--color-border)' }}>
             <div className="vx-facts">
-              {visitMetadata.location && <div><label className="vx-label">Location</label><p className="vx-value">{visitMetadata.location}</p></div>}
-              {visitMetadata.purpose && <div><label className="vx-label">Purpose</label><p className="vx-value">{visitMetadata.purpose}</p></div>}
-              {visitMetadata.outcome && <div><label className="vx-label">Outcome</label><p className="vx-value">{visitMetadata.outcome}</p></div>}
-              {visitMetadata.nextAction && <div><label className="vx-label">Next Action</label><p className="vx-value">{visitMetadata.nextAction}</p></div>}
+              {visitMetadata.location && <div><label className="vx-label">{tr('Luogo')}</label><p className="vx-value">{visitMetadata.location}</p></div>}
+              {visitMetadata.purpose && <div><label className="vx-label">{tr('Scopo')}</label><p className="vx-value">{visitMetadata.purpose}</p></div>}
+              {visitMetadata.outcome && <div><label className="vx-label">{tr('Esito')}</label><p className="vx-value">{visitMetadata.outcome}</p></div>}
+              {visitMetadata.nextAction && <div><label className="vx-label">{tr('Prossima azione')}</label><p className="vx-value">{visitMetadata.nextAction}</p></div>}
             </div>
-            {visitMetadata.followUpRequired && <div style={{ marginTop: '1rem' }}><label className="vx-label">Follow-up</label><p style={{ margin: 0, fontSize: '1rem', color: 'var(--color-warning)', fontWeight: 500 }}>Required</p></div>}
+            {visitMetadata.followUpRequired && <div style={{ marginTop: '1rem' }}><label className="vx-label">{tr('Follow-up')}</label><p style={{ margin: 0, fontSize: '1rem', color: 'var(--color-warning)', fontWeight: 500 }}>{tr('Necessario')}</p></div>}
           </div>
         )}
       </div>
 
       {visit.preparation && (
         <div className="vx-card">
-          <div className="vx-label">Preparation / Pre-meeting Notes</div>
+          <div className="vx-label">{tr('Preparazione / Note pre-incontro')}</div>
           <p className="vx-prose" style={{ color: 'var(--color-text-secondary)' }}>{visit.preparation}</p>
         </div>
       )}
 
       {displayReports.length > 0 && (
         <div>
-          <div className="vx-section"><h2>Report per Company</h2><span>{displayReports.length} {displayReports.length === 1 ? 'company' : 'companies'}</span></div>
+          <div className="vx-section"><h2>{tr('Report per fornitore')}</h2><span>{displayReports.length === 1 ? tr('1 fornitore') : tr('{n} fornitori', { n: displayReports.length })}</span></div>
           <div>
             {displayReports.map((report) => {
               const reportTasks = getTasksForReport(report.id);
@@ -455,7 +456,7 @@ export const VisitDetail: React.FC = () => {
                             <button
                               onClick={() => handleToggleDelivery(report.id, true)}
                               disabled={deliveryLoading === report.id}
-                              title="Click per annullare la consegna"
+                              title={tr('Click per annullare la consegna')}
                               style={{
                                 padding: '0.25rem 0.75rem',
                                 borderRadius: '4px',
@@ -469,13 +470,13 @@ export const VisitDetail: React.FC = () => {
                             >
                               {deliveryLoading === report.id
                                 ? '⏳…'
-                                : `✓ Consegnato il ${new Date(report.delivered_at).toLocaleDateString('it-IT')}`}
+                                : tr('✓ Consegnato il {date}', { date: new Date(report.delivered_at).toLocaleDateString('it-IT') })}
                             </button>
                           ) : (
                             <button
                               onClick={() => handleToggleDelivery(report.id, false)}
                               disabled={deliveryLoading === report.id}
-                              title="Marca questo report come consegnato al cliente"
+                              title={tr('Marca questo report come consegnato al cliente')}
                               style={{
                                 padding: '0.25rem 0.75rem',
                                 borderRadius: '4px',
@@ -487,7 +488,7 @@ export const VisitDetail: React.FC = () => {
                                 whiteSpace: 'nowrap',
                               }}
                             >
-                              {deliveryLoading === report.id ? '⏳…' : '📤 Marca come consegnato'}
+                              {deliveryLoading === report.id ? '⏳…' : '📤 ' + tr('Marca come consegnato')}
                             </button>
                           )}
                         </div>
@@ -497,7 +498,7 @@ export const VisitDetail: React.FC = () => {
                           onClick={() => handleDownloadPdf(report.id)}
                           disabled={emailLoading !== null}
                           className="vx-btn vx-sm"
-                          title="Scarica PDF con questa sezione (testo, allegati e ordini del fornitore)"
+                          title={tr('Scarica PDF con questa sezione (testo, allegati e ordini del fornitore)')}
                         >
                           {emailLoading === `pdf-${report.id}` ? '⏳…' : '📄 PDF'}
                         </button>
@@ -505,43 +506,43 @@ export const VisitDetail: React.FC = () => {
                           onClick={() => handleGenerateEmail(report.id, `${report.company?.name} - ${report.section}`)}
                           disabled={emailLoading !== null}
                           className="vx-btn vx-sm"
-                          title="Condividi PDF (apre il share sheet di sistema)"
+                          title={tr('Condividi PDF (apre il share sheet di sistema)')}
                         >
-                          {emailLoading === `eml-${report.id}` ? '⏳…' : '✉️ Condividi'}
+                          {emailLoading === `eml-${report.id}` ? '⏳…' : '✉️ ' + tr('Condividi')}
                         </button>
                         <button
                           onClick={() => handleOutlookDraft(report.id)}
                           disabled={emailLoading !== null}
                           className="vx-btn vx-sm"
-                          title="Crea una bozza in Outlook con questa sezione in PDF"
+                          title={tr('Crea una bozza in Outlook con questa sezione in PDF')}
                         >
-                          {emailLoading === `outlook-${report.id}` ? '⏳…' : '📧 Bozza Outlook'}
+                          {emailLoading === `outlook-${report.id}` ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
                         </button>
                         <button
                           onClick={() => navigate(`/todos/new?visitReportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}&returnTo=/visits/${id}`)}
                           className="vx-btn vx-sm"
                         >
-                          + Task
+                          {tr('+ Attività')}
                         </button>
                         <button
                           onClick={() => navigate(`/orders/new/${id}?supplierId=${report.company_id}`)}
                           className="vx-btn vx-sm"
                         >
-                          + Order
+                          {tr('+ Ordine')}
                         </button>
                         {reportOpportunities[report.id]?.length > 0 ? (
                           <button
                             onClick={() => navigate(`/opportunities/${reportOpportunities[report.id][0].id}`)}
                             className="vx-btn vx-sm"
                           >
-                            View Opportunity →
+                            {tr('Vedi opportunità →')}
                           </button>
                         ) : (
                           <button
                             onClick={() => navigate(`/opportunities/new?visitId=${id}&reportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}`)}
                             className="vx-btn vx-sm"
                           >
-                            + Opportunity
+                            {tr('+ Opportunità')}
                           </button>
                         )}
                       </div>
@@ -552,8 +553,8 @@ export const VisitDetail: React.FC = () => {
                   <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                       <h4 style={{ margin: 0 }}>
-                        Attachments ({report.attachments?.length || 0})
-                        {uploadingReportId === report.id && <span style={{ fontSize: '0.75rem', color: 'var(--color-info)', marginLeft: '0.5rem' }}>⏳ Uploading...</span>}
+                        {tr('Allegati ({n})', { n: report.attachments?.length || 0 })}
+                        {uploadingReportId === report.id && <span style={{ fontSize: '0.75rem', color: 'var(--color-info)', marginLeft: '0.5rem' }}>⏳ {tr('Caricamento in corso...')}</span>}
                       </h4>
                       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                         <button
@@ -564,9 +565,9 @@ export const VisitDetail: React.FC = () => {
                             backgroundColor: pasteTargetReportId === report.id ? 'var(--color-info)' : 'transparent',
                             padding: '4px 10px', border: `1px ${pasteTargetReportId === report.id ? 'solid var(--color-info)' : 'dashed var(--color-border)'}`, borderRadius: '4px',
                           }}
-                          title={pasteTargetReportId === report.id ? 'Now paste with ⌘+V' : 'Click to enable paste'}
+                          title={pasteTargetReportId === report.id ? tr('Ora incolla con ⌘+V') : tr('Clicca per abilitare l\'incolla')}
                         >
-                          📋 {pasteTargetReportId === report.id ? '⌘+V to Paste' : 'Paste'}
+                          📋 {pasteTargetReportId === report.id ? tr('⌘+V per incollare') : tr('Incolla')}
                         </button>
                         <label
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--color-info)', padding: '4px 10px', border: '1px dashed var(--color-border)', borderRadius: '4px' }}
@@ -574,7 +575,7 @@ export const VisitDetail: React.FC = () => {
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                           </svg>
-                          + Add File
+                          {tr('+ Aggiungi file')}
                           <input type="file" multiple style={{ display: 'none' }} onChange={async (e) => {
                             const files = e.target.files;
                             if (!files || !visit) return;
@@ -597,14 +598,14 @@ export const VisitDetail: React.FC = () => {
                               onClick={(e) => { e.preventDefault(); openSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'preview')); }}
                               style={{ fontSize: '0.8rem', color: 'var(--color-info)', textDecoration: 'none', padding: '2px 8px', border: '1px solid var(--color-info)', borderRadius: '4px' }}
                             >
-                              View
+                              {tr('Apri')}
                             </a>
                             <a
                               href="#"
                               onClick={(e) => { e.preventDefault(); downloadSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'download'), att.filename); }}
                               style={{ fontSize: '0.8rem', color: '#fff', textDecoration: 'none', padding: '2px 8px', backgroundColor: 'var(--color-info)', borderRadius: '4px' }}
                             >
-                              Download
+                              {tr('Scarica')}
                             </a>
                           </li>
                         ))}
@@ -613,7 +614,7 @@ export const VisitDetail: React.FC = () => {
                   </div>
                   {reportTasks.length > 0 && (
                     <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                      <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>Tasks ({reportTasks.length})</h4>
+                      <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>{tr('Attività ({n})', { n: reportTasks.length })}</h4>
                       <TaskTable tasks={reportTasks} onNavigate={handleTaskNavigate} />
                     </div>
                   )}
@@ -622,7 +623,7 @@ export const VisitDetail: React.FC = () => {
                     const reportOrders = getOrdersForReport(report.company_id);
                     return reportOrders.length > 0 ? (
                       <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                        <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>Orders ({reportOrders.length})</h4>
+                        <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>{tr('Ordini ({n})', { n: reportOrders.length })}</h4>
                         <div style={{ display: 'grid', gap: '0.75rem' }}>
                           {reportOrders.map((order) => (
                             <div
@@ -634,13 +635,13 @@ export const VisitDetail: React.FC = () => {
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <div>
-                                  <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>Order #{order.id.substring(0, 8)}</p>
+                                  <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>{tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
                                   <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                                    Date: {new Date(order.order_date).toLocaleDateString('it-IT')} | Payment: {order.payment_method} | Status: {order.status || 'draft'}
+                                    {tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method} | {tr('Stato')}: {order.status || 'draft'}
                                   </p>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                  <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>View →</span>
+                                  <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
                                 </div>
                               </div>
                             </div>
@@ -658,7 +659,7 @@ export const VisitDetail: React.FC = () => {
 
       {(visit.direct_attachments && visit.direct_attachments.length > 0) && (
         <div style={{ marginBottom: '2rem' }}>
-          <h2>Visit Attachments ({visit.direct_attachments.length})</h2>
+          <h2>{tr('Allegati dell\'incontro ({n})', { n: visit.direct_attachments.length })}</h2>
           <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1.5rem' }}>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {visit.direct_attachments.map((att: any) => (
@@ -676,12 +677,12 @@ export const VisitDetail: React.FC = () => {
                         const url = res?.data?.url || res?.url;
                         if (url) window.open(url, '_blank', 'noopener,noreferrer');
                       } catch (e: any) {
-                        alert(`Errore: ${e?.message || 'unknown'}`);
+                        alert(tr('Errore: {msg}', { msg: e?.message || tr('sconosciuto') }));
                       }
                     }}
                     style={{ fontSize: '0.8rem', color: '#fff', background: 'var(--color-info)', border: 'none', padding: '2px 10px', borderRadius: '4px', cursor: 'pointer' }}
                   >
-                    Apri
+                    {tr('Apri')}
                   </button>
                 </li>
               ))}
@@ -692,7 +693,7 @@ export const VisitDetail: React.FC = () => {
 
       {visitLevelTasks.length > 0 && (
         <div style={{ marginBottom: '2rem' }}>
-          <h2>Visit Tasks</h2>
+          <h2>{tr('Attività dell\'incontro')}</h2>
           <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem' }}>
             <TaskTable tasks={visitLevelTasks} onNavigate={handleTaskNavigate} />
           </div>
@@ -701,7 +702,7 @@ export const VisitDetail: React.FC = () => {
 
       {unmatchedOrders.length > 0 && (
         <div style={{ marginBottom: '2rem' }}>
-          <h2>Other Orders</h2>
+          <h2>{tr('Altri ordini')}</h2>
           <div style={{ display: 'grid', gap: '0.75rem' }}>
             {unmatchedOrders.map((order) => (
               <div
@@ -713,11 +714,11 @@ export const VisitDetail: React.FC = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <p style={{ margin: 0, fontWeight: '600' }}>{order.supplier_name || 'Supplier'} - Order #{order.id.substring(0, 8)}</p>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: '#666' }}>Date: {new Date(order.order_date).toLocaleDateString('it-IT')} | Payment: {order.payment_method}</p>
+                    <p style={{ margin: 0, fontWeight: '600' }}>{order.supplier_name || tr('Fornitore')} - {tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
+                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: '#666' }}>{tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method}</p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>View →</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
                   </div>
                 </div>
               </div>
@@ -729,12 +730,12 @@ export const VisitDetail: React.FC = () => {
       {/* Offers section */}
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>Offers ({offers.length})</h2>
+          <h2 style={{ margin: 0 }}>{tr('Offerte ({n})', { n: offers.length })}</h2>
           <button
             onClick={() => navigate(`/offers/new?visitId=${id}&clientId=${visit.client_id}`)}
             className="vx-btn vx-sm"
           >
-            + New Offer
+            {tr('+ Nuova offerta')}
           </button>
         </div>
         {offers.length > 0 ? (
@@ -750,24 +751,24 @@ export const VisitDetail: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>
-                      {offer.company?.name || 'Supplier'} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
+                      {offer.company?.name || tr('Fornitore')} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
                     </p>
                     <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                      Status: {offer.status || 'draft'} | Items: {offer.items?.length || 0}
+                      {tr('Stato')}: {offer.status || 'draft'} | {tr('Articoli')}: {offer.items?.length || 0}
                     </p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span style={{ fontWeight: 'bold', color: '#007aff' }}>
                       {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>View →</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>No offers linked to this visit.</p>
+          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo incontro.')}</p>
         )}
       </div>
 
@@ -776,7 +777,7 @@ export const VisitDetail: React.FC = () => {
           onClick={() => navigate(`/visits/${id}/edit`)}
           className="vx-btn vx-primary"
         >
-          Edit
+          {tr('Modifica')}
         </button>
       </div>
 

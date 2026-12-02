@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { apiService } from '../services/api';
 import { Opportunity, Client, Company } from '../types';
 import '../styles/OpportunityForm.css';
+import { tr } from '../i18n';
 
 export const OpportunityForm: React.FC = () => {
   const navigate = useNavigate();
@@ -92,7 +93,7 @@ export const OpportunityForm: React.FC = () => {
               expected_close_date: existing.expected_close_date ? new Date(existing.expected_close_date).toISOString().split('T')[0] : '',
             });
           } else {
-            setError('Opportunity not found');
+            setError(tr('Opportunità non trovata'));
           }
         }
       } catch (err) {
@@ -118,15 +119,15 @@ export const OpportunityForm: React.FC = () => {
       setError(null);
 
       if (!formData.title.trim()) {
-        setError('Please fill required field: Title');
+        setError(tr('Compila il campo obbligatorio: Titolo'));
         return;
       }
       if (!formData.client_id) {
-        setError('Please select a Client');
+        setError(tr('Seleziona un cliente'));
         return;
       }
       if (!formData.company_id) {
-        setError('Please select a Company');
+        setError(tr('Seleziona un fornitore'));
         return;
       }
 
@@ -148,14 +149,14 @@ export const OpportunityForm: React.FC = () => {
         if (response.success) {
           navigate(`/opportunities/${opportunity.id}`);
         } else {
-          setError(response.error || 'Error updating opportunity');
+          setError(response.error || tr('Errore durante l\'aggiornamento dell\'opportunità'));
         }
       } else {
         const response = await apiService.createOpportunity(oppData);
         if (response.success && response.data) {
           navigate(`/opportunities/${response.data.id}`);
         } else {
-          setError(response.error || 'Error creating opportunity');
+          setError(response.error || tr('Errore durante la creazione dell\'opportunità'));
         }
       }
     } catch (err) {
@@ -168,10 +169,10 @@ export const OpportunityForm: React.FC = () => {
   return (
     <div className="oppf-page">
       <div className="oppf-header">
-        <h1>{isEditMode ? 'Edit Opportunity' : 'New Opportunity'}</h1>
+        <h1>{isEditMode ? tr('Modifica opportunità') : tr('Nuova opportunità')}</h1>
         <button className="oppf-back" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Back
+          {tr('Indietro')}
         </button>
       </div>
 
@@ -180,25 +181,25 @@ export const OpportunityForm: React.FC = () => {
 
       {/* Form card */}
       <div className="oppf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>Opportunity Details</h2>
+        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli opportunità')}</h2>
 
         <div className="oppf-form-group" style={{ marginBottom: '0.75rem' }}>
-          <label>Title *</label>
-          <input type="text" name="title" value={formData.title} onChange={handleChange} placeholder="Opportunity title..." disabled={isLoading} />
+          <label>{tr('Titolo *')}</label>
+          <input type="text" name="title" value={formData.title} onChange={handleChange} placeholder={tr('Titolo dell\'opportunità...')} disabled={isLoading} />
         </div>
 
         <div className="oppf-form-row">
           <div className="oppf-form-group">
-            <label>Client *</label>
+            <label>{tr('Cliente *')}</label>
             <select name="client_id" value={formData.client_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- Select Client --</option>
+              <option value="">{tr('-- Seleziona cliente --')}</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="oppf-form-group">
-            <label>Company (Supplier) *</label>
+            <label>{tr('Fornitore *')}</label>
             <select name="company_id" value={formData.company_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- Select Company --</option>
+              <option value="">{tr('-- Seleziona fornitore --')}</option>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
@@ -206,41 +207,41 @@ export const OpportunityForm: React.FC = () => {
 
         <div className="oppf-form-row">
           <div className="oppf-form-group">
-            <label>Status</label>
+            <label>{tr('Stato')}</label>
             <select name="status" value={formData.status} onChange={handleChange} disabled={isLoading}>
-              <option value="open">Open</option>
-              <option value="in_progress">In Progress</option>
-              <option value="qualified">Qualified</option>
-              <option value="negotiation">Negotiation</option>
-              <option value="closed_won">Closed Won</option>
-              <option value="closed_lost">Closed Lost</option>
+              <option value="open">{tr('Aperta')}</option>
+              <option value="in_progress">{tr('In corso')}</option>
+              <option value="qualified">{tr('Qualificata')}</option>
+              <option value="negotiation">{tr('In trattativa')}</option>
+              <option value="closed_won">{tr('Chiusa vinta')}</option>
+              <option value="closed_lost">{tr('Chiusa persa')}</option>
             </select>
           </div>
           <div className="oppf-form-group">
-            <label>Expected Close Date</label>
+            <label>{tr('Data di chiusura prevista')}</label>
             <input type="date" name="expected_close_date" value={formData.expected_close_date} onChange={handleChange} disabled={isLoading} />
           </div>
         </div>
 
         <div className="oppf-form-row">
           <div className="oppf-form-group">
-            <label>Estimated Value</label>
+            <label>{tr('Valore stimato')}</label>
             <input type="number" name="estimated_value" value={formData.estimated_value} onChange={handleChange} placeholder="0.00" step="0.01" disabled={isLoading} />
           </div>
           <div className="oppf-form-group">
-            <label>Currency</label>
+            <label>{tr('Valuta')}</label>
             <input type="text" name="currency" value={formData.currency} onChange={handleChange} placeholder="EUR" disabled={isLoading} />
           </div>
         </div>
 
         {formData.visit_id && (
           <>
-            <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>Links</h3>
+            <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>{tr('Collegamenti')}</h3>
             <div className="oppf-form-group" style={{ marginBottom: '0.75rem' }}>
-              <label>Linked Visit</label>
+              <label>{tr('Incontro collegato')}</label>
               <div style={{ fontSize: '0.875rem', padding: '0.5rem 0' }}>
                 <Link to={`/visits/${formData.visit_id}`} style={{ color: 'var(--color-info)', textDecoration: 'none' }}>
-                  View Visit #{formData.visit_id.substring(0, 8)}...
+                  {tr('Vedi incontro #{id}...', { id: formData.visit_id.substring(0, 8) })}
                 </Link>
               </div>
             </div>
@@ -248,18 +249,18 @@ export const OpportunityForm: React.FC = () => {
         )}
 
         <div className="oppf-form-group" style={{ marginTop: '0.5rem' }}>
-          <label>Description</label>
-          <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Additional details about this opportunity..." disabled={isLoading} rows={4} />
+          <label>{tr('Descrizione')}</label>
+          <textarea name="description" value={formData.description} onChange={handleChange} placeholder={tr('Altri dettagli su questa opportunità...')} disabled={isLoading} rows={4} />
         </div>
       </div>
 
       {/* Actions */}
       <div className="oppf-form-actions">
         <button className="oppf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? 'Saving...' : isEditMode ? 'Update Opportunity' : 'Create Opportunity'}
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna opportunità') : tr('Crea opportunità')}
         </button>
         <button className="oppf-btn-cancel" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')} disabled={isLoading}>
-          Cancel
+          {tr('Annulla')}
         </button>
       </div>
     </div>

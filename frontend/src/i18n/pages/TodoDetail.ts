@@ -1,0 +1,41 @@
+import type { Dict } from '../texts';
+
+export const en: Dict = {
+  "Da fare": "To Do",
+  "In corso": "In Progress",
+  "In attesa": "Waiting",
+  "Completata": "Completed",
+  "Attività non trovata": "Task not found",
+  "Errore nel caricamento dell'attività": "Error loading task",
+  "Caricamento...": "Loading...",
+  "Non trovato": "Not found",
+  "Indietro": "Back",
+  "Dettagli attività": "Task Details",
+  "Titolo": "Title",
+  "Stato": "Status",
+  "Scadenza": "Due Date",
+  "Assegnata a": "Assigned To",
+  "Descrizione": "Description",
+  "Allegati ({n})": "Attachments ({n})",
+  "Modifica": "Edit",
+};
+
+export const zh: Dict = {
+  "Da fare": "待办",
+  "In corso": "进行中",
+  "In attesa": "等待中",
+  "Completata": "已完成",
+  "Attività non trovata": "未找到任务",
+  "Errore nel caricamento dell'attività": "加载任务出错",
+  "Caricamento...": "加载中...",
+  "Non trovato": "未找到",
+  "Indietro": "返回",
+  "Dettagli attività": "任务详情",
+  "Titolo": "标题",
+  "Stato": "状态",
+  "Scadenza": "截止日期",
+  "Assegnata a": "负责人",
+  "Descrizione": "描述",
+  "Allegati ({n})": "附件（{n}）",
+  "Modifica": "编辑",
+};

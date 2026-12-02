@@ -6,19 +6,19 @@ import { Client, Company, Showroom, ShowroomStatus } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Showrooms.css';
 import { fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string }> = {
-  open:    { label: 'Open',    color: '#7A7E3A' },
-  closed:  { label: 'Closed',  color: '#8B7D6E' },
-  opening: { label: 'Opening', color: '#A46F37' },
-  none:    { label: 'None',    color: '#b0b0b0' },
+  open:    { label: 'In attività', color: '#7A7E3A' },
+  closed:  { label: 'Chiuso',  color: '#8B7D6E' },
+  opening: { label: 'In apertura', color: '#A46F37' },
+  none:    { label: 'Nessuno', color: '#b0b0b0' },
 };
 
 const TYPE_LABELS: Record<string, string> = {
   shop_in_shop: 'Shop in Shop',
-  dedicated: 'Dedicated',
+  dedicated: 'Dedicato',
 };
 
 // ---- Component ----
@@ -92,7 +92,7 @@ export const Showrooms: React.FC = () => {
       } catch {}
       await loadShowrooms();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -112,19 +112,19 @@ export const Showrooms: React.FC = () => {
         setShowrooms(data);
       }
     } catch {
-      setError('Error loading showrooms');
+      setError(tr('Errore nel caricamento degli showroom'));
     }
   };
 
   // ---- Actions ----
   const handleDelete = async (showroomId: string) => {
-    if (!window.confirm('Delete this showroom?')) return;
+    if (!window.confirm(tr('Eliminare questo showroom?'))) return;
     try {
       await apiService.deleteShowroom(showroomId);
-      setSuccess('Showroom deleted');
+      setSuccess(tr('Showroom eliminato'));
       loadShowrooms();
     } catch {
-      setError('Error deleting showroom');
+      setError(tr('Errore nell\'eliminazione dello showroom'));
     }
   };
 
@@ -186,7 +186,7 @@ export const Showrooms: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="sr-page"><div className="sr-loading">Loading showrooms...</div></div>;
+    return <div className="sr-page"><div className="sr-loading">{tr('Caricamento showroom...')}</div></div>;
   }
 
   return (
@@ -195,7 +195,7 @@ export const Showrooms: React.FC = () => {
       <div className="sr-header">
         <div className="sr-header-left">
           <h1>{t('page.showrooms')}</h1>
-          <p className="sr-header-subtitle">Manage showrooms</p>
+          <p className="sr-header-subtitle">{tr('Gestisci gli showroom')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -214,10 +214,10 @@ export const Showrooms: React.FC = () => {
           </button>
           <button className="sr-btn-new" style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} onClick={() => navigate('/showrooms/map')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.25rem', verticalAlign: 'middle' }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Map View
+            {tr('Vista mappa')}
           </button>
           <button className="sr-btn-new" onClick={() => navigate('/showrooms/new')}>
-            + New Showroom
+            {tr('+ Nuovo showroom')}
           </button>
         </div>
       </div>
@@ -234,7 +234,7 @@ export const Showrooms: React.FC = () => {
           </div>
           <div className="sr-kpi-body">
             <div className="sr-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="sr-kpi-label">Total</div>
+            <div className="sr-kpi-label">{tr('Totale')}</div>
           </div>
         </div>
         <div className="sr-kpi kpi-open">
@@ -243,7 +243,7 @@ export const Showrooms: React.FC = () => {
           </div>
           <div className="sr-kpi-body">
             <div className="sr-kpi-value">{kpis.open}</div>
-            <div className="sr-kpi-label">Open</div>
+            <div className="sr-kpi-label">{tr('In attività')}</div>
           </div>
         </div>
         <div className="sr-kpi kpi-closed">
@@ -252,7 +252,7 @@ export const Showrooms: React.FC = () => {
           </div>
           <div className="sr-kpi-body">
             <div className="sr-kpi-value">{kpis.closed}</div>
-            <div className="sr-kpi-label">Closed</div>
+            <div className="sr-kpi-label">{tr('Chiuso')}</div>
           </div>
         </div>
         <div className="sr-kpi kpi-opening">
@@ -261,7 +261,7 @@ export const Showrooms: React.FC = () => {
           </div>
           <div className="sr-kpi-body">
             <div className="sr-kpi-value">{kpis.opening}</div>
-            <div className="sr-kpi-label">Opening</div>
+            <div className="sr-kpi-label">{tr('In apertura')}</div>
           </div>
         </div>
         <div className="sr-kpi kpi-sqm">
@@ -270,7 +270,7 @@ export const Showrooms: React.FC = () => {
           </div>
           <div className="sr-kpi-body">
             <div className="sr-kpi-value">{fmtNum(kpis.totalSqm)}</div>
-            <div className="sr-kpi-label">Total SQM</div>
+            <div className="sr-kpi-label">{tr('Mq totali')}</div>
           </div>
         </div>
       </div>
@@ -283,7 +283,7 @@ export const Showrooms: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{tr('Tutti i clienti')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -292,7 +292,7 @@ export const Showrooms: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Suppliers</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -301,11 +301,11 @@ export const Showrooms: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="closed">Closed</option>
-            <option value="opening">Opening</option>
-            <option value="none">None</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="open">{tr('In attività')}</option>
+            <option value="closed">{tr('Chiuso')}</option>
+            <option value="opening">{tr('In apertura')}</option>
+            <option value="none">{tr('Nessuno')}</option>
           </select>
 
           <select
@@ -313,14 +313,14 @@ export const Showrooms: React.FC = () => {
             value={areaFilter}
             onChange={e => setAreaFilter(e.target.value)}
           >
-            <option value="">All Areas</option>
+            <option value="">{tr('Tutte le aree')}</option>
             {areas.map(a => <option key={a} value={a}>{a}</option>)}
           </select>
 
           <input
             type="text"
             className="sr-filter-input"
-            placeholder="Search city..."
+            placeholder={tr('Cerca città...')}
             value={citySearch}
             onChange={e => setCitySearch(e.target.value)}
           />
@@ -337,7 +337,7 @@ export const Showrooms: React.FC = () => {
                 setCitySearch('');
               }}
             >
-              Reset Filters
+              {tr('Azzera filtri')}
             </button>
           )}
         </div>
@@ -347,7 +347,7 @@ export const Showrooms: React.FC = () => {
       <div className="sr-table-wrap">
         {filteredShowrooms.length > 0 && (
           <div className="sr-result-count">
-            {filteredShowrooms.length} showroom{filteredShowrooms.length !== 1 ? 's' : ''}
+            {tr('{n} showroom', { n: filteredShowrooms.length })}
           </div>
         )}
 
@@ -356,23 +356,23 @@ export const Showrooms: React.FC = () => {
             <div className="sr-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             </div>
-            <div className="sr-empty-text">No showrooms found</div>
-            <div className="sr-empty-hint">Try adjusting your filters or create a new showroom</div>
+            <div className="sr-empty-text">{tr('Nessuno showroom trovato')}</div>
+            <div className="sr-empty-hint">{tr('Prova a modificare i filtri o crea un nuovo showroom')}</div>
           </div>
         ) : (
           <div className="sr-table-scroll">
             <table className="sr-table">
               <thead>
                 <tr>
-                  <th style={{ width: '15%' }}>Name</th>
-                  <th style={{ width: '12%' }}>Client</th>
-                  <th style={{ width: '12%' }}>Supplier</th>
-                  <th style={{ width: '8%' }}>Status</th>
-                  <th style={{ width: '8%' }}>Type</th>
-                  <th style={{ width: '6%' }}>SQM</th>
-                  <th style={{ width: '15%' }}>City / Area</th>
-                  <th style={{ width: '6%' }}>Photos</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th style={{ width: '15%' }}>{tr('Nome')}</th>
+                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
+                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
+                  <th style={{ width: '8%' }}>{tr('Stato')}</th>
+                  <th style={{ width: '8%' }}>{tr('Tipo')}</th>
+                  <th style={{ width: '6%' }}>{tr('Mq')}</th>
+                  <th style={{ width: '15%' }}>{tr('Città / Area')}</th>
+                  <th style={{ width: '6%' }}>{tr('Foto')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -394,11 +394,11 @@ export const Showrooms: React.FC = () => {
                       <td>
                         <span className={`sr-status-pill status-${sr.status}`}>
                           <span className="sr-status-dot" />
-                          {STATUS_CONFIG[sr.status]?.label || sr.status}
+                          {STATUS_CONFIG[sr.status] ? tr(STATUS_CONFIG[sr.status].label) : sr.status}
                         </span>
                       </td>
                       <td style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                        {sr.type ? (TYPE_LABELS[sr.type] || sr.type) : '-'}
+                        {sr.type ? (TYPE_LABELS[sr.type] ? tr(TYPE_LABELS[sr.type]) : sr.type) : '-'}
                       </td>
                       <td>{sr.sqm ?? '-'}</td>
                       <td style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
@@ -411,20 +411,20 @@ export const Showrooms: React.FC = () => {
                             className="sr-action-btn primary"
                             onClick={() => navigate(`/showrooms/${sr.id}`)}
                           >
-                            View
+                            {tr('Visualizza')}
                           </button>
                           <button
                             className="sr-action-btn"
                             onClick={() => navigate(`/showrooms/${sr.id}/edit`)}
                           >
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           {isAdmin && (
                             <button
                               className="sr-action-btn danger"
                               onClick={() => handleDelete(sr.id)}
                             >
-                              Delete
+                              {tr('Elimina')}
                             </button>
                           )}
                         </div>

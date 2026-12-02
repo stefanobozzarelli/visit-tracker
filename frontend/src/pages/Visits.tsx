@@ -9,7 +9,7 @@ import axios from 'axios';
 import { config } from '../config';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Visits.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -58,19 +58,19 @@ const getReportStatus = (reports?: VisitReport[]): ReportStatus => {
 };
 
 const REPORT_STATUS_CONFIG: Record<ReportStatus, { label: string; className: string }> = {
-  has_report:         { label: 'Report Ready',               className: 'report-ready' },
-  partial_delivered:  { label: 'Report Partially Delivered', className: 'report-partial' },
-  fully_delivered:    { label: 'Report Fully Delivered',     className: 'report-delivered' },
-  missing:            { label: 'Missing Report',             className: 'report-missing' },
+  has_report:         { label: 'Report pronto',               className: 'report-ready' },
+  partial_delivered:  { label: 'Report consegnato in parte', className: 'report-partial' },
+  fully_delivered:    { label: 'Report consegnato completamente',     className: 'report-delivered' },
+  missing:            { label: 'Report mancante',             className: 'report-missing' },
 };
 
 // Follow-up status
 type FollowUpStatus = 'none' | 'needed' | 'open' | 'completed';
 const FOLLOWUP_CONFIG: Record<FollowUpStatus, { label: string; className: string }> = {
-  none:      { label: 'No Follow-up', className: 'followup-none' },
-  needed:    { label: 'Follow-up Needed', className: 'followup-needed' },
-  open:      { label: 'Task Open', className: 'followup-open' },
-  completed: { label: 'Completed', className: 'followup-completed' },
+  none:      { label: 'Nessun follow-up', className: 'followup-none' },
+  needed:    { label: 'Follow-up necessario', className: 'followup-needed' },
+  open:      { label: 'Attività aperta', className: 'followup-open' },
+  completed: { label: 'Completato', className: 'followup-completed' },
 };
 
 // ---- Component ----
@@ -198,7 +198,7 @@ export const Visits: React.FC = () => {
         }
       } catch {}
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -223,11 +223,11 @@ export const Visits: React.FC = () => {
   }, []);
 
   const companyFilterLabel = useMemo(() => {
-    if (selectedCompanyIds.length === 0) return 'All Companies';
+    if (selectedCompanyIds.length === 0) return tr('Tutti i fornitori');
     if (selectedCompanyIds.length === 1) {
-      return companies.find(c => c.id === selectedCompanyIds[0])?.name || '1 company';
+      return companies.find(c => c.id === selectedCompanyIds[0])?.name || tr('1 fornitore');
     }
-    return `${selectedCompanyIds.length} companies`;
+    return tr('{n} fornitori', { n: selectedCompanyIds.length });
   }, [selectedCompanyIds, companies]);
 
   // ---- Follow-up status per visit ----
@@ -394,7 +394,7 @@ export const Visits: React.FC = () => {
         setNlpResults(res.data.data || []);
       }
     } catch {
-      setError('Search failed');
+      setError(tr('Ricerca non riuscita'));
     } finally {
       setNlpSearching(false);
     }
@@ -426,19 +426,19 @@ export const Visits: React.FC = () => {
   // ---- Delete ----
   const handleDelete = async (visitId: string) => {
     setOpenMoreId(null);
-    if (!window.confirm('Delete this visit?')) return;
+    if (!window.confirm(tr('Eliminare questo incontro?'))) return;
     try {
       await apiService.deleteVisit(visitId);
-      setSuccess('Visit deleted');
+      setSuccess(tr('Incontro eliminato'));
       setVisits(prev => prev.filter(v => v.id !== visitId));
     } catch {
-      setError('Error deleting visit');
+      setError(tr('Errore nell\'eliminazione dell\'incontro'));
     }
   };
 
   // ---- Render ----
   if (loading) {
-    return <div className="visits-page"><div className="visits-loading">Loading visits...</div></div>;
+    return <div className="visits-page"><div className="visits-loading">{tr('Caricamento incontri...')}</div></div>;
   }
 
   return (
@@ -447,11 +447,11 @@ export const Visits: React.FC = () => {
       <div className="visits-header">
         <div className="visits-header-left">
           <h1>{t('page.visits')}</h1>
-          <p className="visits-header-subtitle">Track client meetings, reports, and follow-up activity</p>
+          <p className="visits-header-subtitle">{tr('Segui incontri con i clienti, report e follow-up')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button className="visits-btn-new" onClick={() => navigate('/visits/new')}>
-            + Register New Visit
+            {tr('+ Registra nuovo incontro')}
           </button>
         </div>
       </div>
@@ -470,7 +470,7 @@ export const Visits: React.FC = () => {
           </div>
           <div className="visits-kpi-body">
             <div className="visits-kpi-value">{kpis.thisMonth}</div>
-            <div className="visits-kpi-label">This Month</div>
+            <div className="visits-kpi-label">{tr('Questo mese')}</div>
           </div>
         </div>
         <div className="visits-kpi">
@@ -481,7 +481,7 @@ export const Visits: React.FC = () => {
           </div>
           <div className="visits-kpi-body">
             <div className={`visits-kpi-value${kpis.reportsPending > 0 ? ' alert' : ''}`}>{kpis.reportsPending}</div>
-            <div className="visits-kpi-label">Reports Pending</div>
+            <div className="visits-kpi-label">{tr('Report in sospeso')}</div>
           </div>
         </div>
         <div className="visits-kpi">
@@ -492,7 +492,7 @@ export const Visits: React.FC = () => {
           </div>
           <div className="visits-kpi-body">
             <div className={`visits-kpi-value${kpis.openFollowups > 0 ? ' alert' : ''}`}>{kpis.openFollowups}</div>
-            <div className="visits-kpi-label">Open Follow-ups</div>
+            <div className="visits-kpi-label">{tr('Follow-up aperti')}</div>
           </div>
         </div>
         <div className="visits-kpi">
@@ -503,7 +503,7 @@ export const Visits: React.FC = () => {
           </div>
           <div className="visits-kpi-body">
             <div className="visits-kpi-value">{kpis.neglected}</div>
-            <div className="visits-kpi-label">Not Visited (60d)</div>
+            <div className="visits-kpi-label">{tr('Non visitati (60 gg)')}</div>
           </div>
         </div>
       </div>
@@ -514,7 +514,7 @@ export const Visits: React.FC = () => {
           <input
             type="text"
             className="visits-search-input"
-            placeholder="Search visits..."
+            placeholder={tr('Cerca incontri...')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
@@ -524,7 +524,7 @@ export const Visits: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{tr('Tutti i clienti')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -560,7 +560,7 @@ export const Visits: React.FC = () => {
                     style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', color: '#AF6047', cursor: 'pointer', borderBottom: '1px solid var(--color-border, #eee)' }}
                     onClick={() => setSelectedCompanyIds([])}
                   >
-                    Clear selection
+                    {tr('Cancella selezione')}
                   </div>
                 )}
                 {companies.map(c => (
@@ -594,7 +594,7 @@ export const Visits: React.FC = () => {
             value={countryFilter}
             onChange={e => setCountryFilter(e.target.value)}
           >
-            <option value="">All Countries</option>
+            <option value="">{tr('Tutti i paesi')}</option>
             {countries.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
@@ -604,7 +604,7 @@ export const Visits: React.FC = () => {
               value={visitedBy}
               onChange={e => setVisitedBy(e.target.value)}
             >
-              <option value="">All Visitors</option>
+              <option value="">{tr('Tutti i commerciali')}</option>
               {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           )}
@@ -614,10 +614,10 @@ export const Visits: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="scheduled">{tr('Programmato')}</option>
+            <option value="completed">{tr('Completato')}</option>
+            <option value="cancelled">{tr('Annullato')}</option>
           </select>
 
           <div className="visits-filter-divider" />
@@ -644,7 +644,7 @@ export const Visits: React.FC = () => {
               }}
               style={{ background: '#fff3cd', color: '#856404', borderColor: '#ffc107' }}
             >
-              ✕ Reset Filters
+              ✕ {tr('Azzera filtri')}
             </button>
           )}
 
@@ -655,49 +655,49 @@ export const Visits: React.FC = () => {
               onClick={() => { setThisMonth(!thisMonth); if (!thisMonth) setLast30Days(false); }}
             >
               <span className="visits-chip-dot" />
-              This Month
+              {tr('Questo mese')}
             </button>
             <button
               className={`visits-chip${last30Days ? ' active' : ''}`}
               onClick={() => { setLast30Days(!last30Days); if (!last30Days) setThisMonth(false); }}
             >
               <span className="visits-chip-dot" />
-              Last 30 Days
+              {tr('Ultimi 30 giorni')}
             </button>
             <button
               className={`visits-chip${withReport ? ' active chip-green' : ''}`}
               onClick={() => { setWithReport(!withReport); if (!withReport) setMissingReport(false); }}
             >
               <span className="visits-chip-dot" />
-              With Report
+              {tr('Con report')}
             </button>
             <button
               className={`visits-chip${missingReport ? ' active chip-orange' : ''}`}
               onClick={() => { setMissingReport(!missingReport); if (!missingReport) setWithReport(false); }}
             >
               <span className="visits-chip-dot" />
-              Missing Report
+              {tr('Report mancante')}
             </button>
             <button
               className={`visits-chip${partialDeliveredFilter ? ' active chip-yellow' : ''}`}
               onClick={() => { setPartialDeliveredFilter(!partialDeliveredFilter); if (!partialDeliveredFilter) setFullyDeliveredFilter(false); }}
             >
               <span className="visits-chip-dot" />
-              Partially Delivered
+              {tr('Consegnato in parte')}
             </button>
             <button
               className={`visits-chip${fullyDeliveredFilter ? ' active chip-blue' : ''}`}
               onClick={() => { setFullyDeliveredFilter(!fullyDeliveredFilter); if (!fullyDeliveredFilter) setPartialDeliveredFilter(false); }}
             >
               <span className="visits-chip-dot" />
-              Fully Delivered
+              {tr('Consegnato completamente')}
             </button>
             <button
               className={`visits-chip${followUpNeeded ? ' active chip-red' : ''}`}
               onClick={() => setFollowUpNeeded(!followUpNeeded)}
             >
               <span className="visits-chip-dot" />
-              Follow-up Needed
+              {tr('Follow-up necessario')}
             </button>
           </div>
         </div>
@@ -707,17 +707,17 @@ export const Visits: React.FC = () => {
           <input
             type="text"
             className="visits-nlp-input"
-            placeholder='Natural language search... e.g. "visits with issues this month"'
+            placeholder={tr('Ricerca in linguaggio naturale... es. "incontri con problemi questo mese"')}
             value={nlpQuery}
             onChange={e => setNlpQuery(e.target.value)}
             disabled={nlpSearching}
           />
           <button type="submit" className="visits-nlp-btn" disabled={nlpSearching || !nlpQuery.trim()}>
-            {nlpSearching ? 'Searching...' : 'AI Search'}
+            {nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}
           </button>
           {nlpResults !== null && (
             <button type="button" className="visits-nlp-clear" onClick={clearNlpSearch}>
-              Clear
+              {tr('Cancella')}
             </button>
           )}
         </form>
@@ -727,8 +727,8 @@ export const Visits: React.FC = () => {
       <div className="visits-table-wrap">
         {visibleVisits.length > 0 && (
           <div className="visits-result-count">
-            {visibleVisits.length} visit{visibleVisits.length !== 1 ? 's' : ''}
-            {nlpResults !== null && ' (AI search results)'}
+            {visibleVisits.length !== 1 ? tr('{n} incontri', { n: visibleVisits.length }) : tr('{n} incontro', { n: visibleVisits.length })}
+            {nlpResults !== null && ` (${tr('risultati ricerca AI')})`}
           </div>
         )}
 
@@ -739,21 +739,21 @@ export const Visits: React.FC = () => {
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
               </svg>
             </div>
-            <div className="visits-empty-text">No visits found for this period</div>
-            <div className="visits-empty-hint">Try changing filters or register a new visit</div>
+            <div className="visits-empty-text">{tr('Nessun incontro trovato per questo periodo')}</div>
+            <div className="visits-empty-hint">{tr('Prova a cambiare i filtri o registra un nuovo incontro')}</div>
           </div>
         ) : (
           <div className="visits-table-scroll">
             <table className="visits-table">
               <thead>
                 <tr>
-                  <th>Visit</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Visited By</th>
-                  <th>Report</th>
-                  <th>Follow-up</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th>{tr('Incontro')}</th>
+                  <th>{tr('Data')}</th>
+                  <th>{tr('Stato')}</th>
+                  <th>{tr('Visitato da')}</th>
+                  <th>{tr('Report')}</th>
+                  <th>{tr('Follow-up')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -803,15 +803,15 @@ export const Visits: React.FC = () => {
                         {(() => {
                           const st = (visit.status || 'scheduled') as 'scheduled' | 'completed' | 'cancelled';
                           const configs: Record<string, { label: string; className: string }> = {
-                            scheduled:  { label: 'Scheduled',  className: 'visit-status-scheduled' },
-                            completed:  { label: 'Completed',  className: 'visit-status-completed' },
-                            cancelled:  { label: 'Cancelled',  className: 'visit-status-cancelled' },
+                            scheduled:  { label: 'Programmato',  className: 'visit-status-scheduled' },
+                            completed:  { label: 'Completato',  className: 'visit-status-completed' },
+                            cancelled:  { label: 'Annullato',  className: 'visit-status-cancelled' },
                           };
                           const c = configs[st] || configs.scheduled;
                           return (
                             <span className={`visit-status-pill ${c.className}`}>
                               <span className="visit-status-dot" />
-                              {c.label}
+                              {tr(c.label)}
                             </span>
                           );
                         })()}
@@ -829,7 +829,7 @@ export const Visits: React.FC = () => {
                       <td>
                         <span className={`visit-report-pill ${reportConf.className}`}>
                           <span className="visit-report-dot" />
-                          {reportConf.label}
+                          {tr(reportConf.label)}
                           {displayReports.length > 1 && (
                             <span className="visit-report-count">{displayReports.length}</span>
                           )}
@@ -842,7 +842,7 @@ export const Visits: React.FC = () => {
                           className={`visit-followup-pill ${followUpConf.className}${followUp === 'open' || followUp === 'needed' ? ' clickable' : ''}`}
                           onClick={followUp === 'open' || followUp === 'needed' ? () => navigate('/tasks') : undefined}
                         >
-                          {followUpConf.label}
+                          {tr(followUpConf.label)}
                         </span>
                       </td>
 
@@ -853,19 +853,19 @@ export const Visits: React.FC = () => {
                             className="visit-action-btn primary"
                             onClick={() => navigate(`/visits/${visit.id}`)}
                           >
-                            View
+                            {tr('Apri')}
                           </button>
                           <button
                             className="visit-action-btn"
                             onClick={() => navigate(`/visits/${visit.id}`)}
                           >
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           <button
                             className="visit-action-btn danger"
                             onClick={() => handleDelete(visit.id)}
                           >
-                            Delete
+                            {tr('Elimina')}
                           </button>
                           <div
                             className="visit-more-wrap"
@@ -883,7 +883,7 @@ export const Visits: React.FC = () => {
                                   className="visit-more-item"
                                   onClick={() => { setOpenMoreId(null); navigate('/todos/new'); }}
                                 >
-                                  Create Follow-up
+                                  {tr('Crea follow-up')}
                                 </button>
                               </div>
                             )}

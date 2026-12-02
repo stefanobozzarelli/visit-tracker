@@ -6,7 +6,7 @@ import { Opportunity, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Opportunities.css';
 import { itNumberFormat } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 type OppStatus = 'open' | 'in_progress' | 'qualified' | 'negotiation' | 'closed_won' | 'closed_lost';
@@ -103,7 +103,7 @@ export const Opportunities: React.FC = () => {
       } catch {}
       await loadOpportunities();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -122,19 +122,19 @@ export const Opportunities: React.FC = () => {
         setOpportunities(data);
       }
     } catch {
-      setError('Error loading opportunities');
+      setError(tr('Errore nel caricamento delle opportunità'));
     }
   };
 
   // ---- Actions ----
   const handleDelete = async (oppId: string) => {
-    if (!window.confirm('Delete this opportunity?')) return;
+    if (!window.confirm(tr('Eliminare questa opportunità?'))) return;
     try {
       await apiService.deleteOpportunity(oppId);
-      setSuccess('Opportunity deleted');
+      setSuccess(tr('Opportunità eliminata'));
       loadOpportunities();
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Error deleting opportunity');
+      setError(err?.response?.data?.error || tr('Errore durante l\'eliminazione dell\'opportunità'));
     }
   };
 
@@ -143,7 +143,7 @@ export const Opportunities: React.FC = () => {
       await apiService.updateOpportunity(oppId, { status: newStatus });
       setOpportunities(prev => prev.map(o => o.id === oppId ? { ...o, status: newStatus as OppStatus } : o));
     } catch {
-      setError('Error updating status');
+      setError(tr('Errore durante l\'aggiornamento dello stato'));
     }
   };
 
@@ -209,7 +209,7 @@ export const Opportunities: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="opp-page"><div className="opp-loading">Loading opportunities...</div></div>;
+    return <div className="opp-page"><div className="opp-loading">{tr('Caricamento opportunità...')}</div></div>;
   }
 
   return (
@@ -218,7 +218,7 @@ export const Opportunities: React.FC = () => {
       <div className="opp-header">
         <div className="opp-header-left">
           <h1>{t('page.opportunities')}</h1>
-          <p className="opp-header-subtitle">Track and manage sales opportunities through the pipeline</p>
+          <p className="opp-header-subtitle">{tr('Segui e gestisci le opportunità di vendita lungo la pipeline')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -236,7 +236,7 @@ export const Opportunities: React.FC = () => {
             Excel
           </button>
           <button className="opp-btn-new" onClick={() => navigate('/opportunities/new')}>
-            + New Opportunity
+            {tr('+ Nuova opportunità')}
           </button>
         </div>
       </div>
@@ -253,7 +253,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.open}</div>
-            <div className="opp-kpi-label">Open</div>
+            <div className="opp-kpi-label">{tr('Aperte')}</div>
           </div>
         </div>
         <div className="opp-kpi kpi-in-progress">
@@ -262,7 +262,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.inProgress}</div>
-            <div className="opp-kpi-label">In Progress</div>
+            <div className="opp-kpi-label">{tr('In corso')}</div>
           </div>
         </div>
         <div className="opp-kpi kpi-qualified">
@@ -271,7 +271,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.qualified}</div>
-            <div className="opp-kpi-label">Qualified</div>
+            <div className="opp-kpi-label">{tr('Qualificate')}</div>
           </div>
         </div>
         <div className="opp-kpi kpi-negotiation">
@@ -280,7 +280,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.negotiation}</div>
-            <div className="opp-kpi-label">Negotiation</div>
+            <div className="opp-kpi-label">{tr('In trattativa')}</div>
           </div>
         </div>
         <div className="opp-kpi kpi-closed-won">
@@ -289,7 +289,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.closedWon}</div>
-            <div className="opp-kpi-label">Won</div>
+            <div className="opp-kpi-label">{tr('Vinte')}</div>
           </div>
         </div>
         <div className="opp-kpi kpi-closed-lost">
@@ -298,7 +298,7 @@ export const Opportunities: React.FC = () => {
           </div>
           <div className="opp-kpi-body">
             <div className="opp-kpi-value">{kpis.closedLost}</div>
-            <div className="opp-kpi-label">Lost</div>
+            <div className="opp-kpi-label">{tr('Perse')}</div>
           </div>
         </div>
       </div>
@@ -311,7 +311,7 @@ export const Opportunities: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{tr('Tutti i clienti')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -320,7 +320,7 @@ export const Opportunities: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Companies</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -329,13 +329,13 @@ export const Opportunities: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in_progress">In Progress</option>
-            <option value="qualified">Qualified</option>
-            <option value="negotiation">Negotiation</option>
-            <option value="closed_won">Closed Won</option>
-            <option value="closed_lost">Closed Lost</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="open">{tr('Aperta')}</option>
+            <option value="in_progress">{tr('In corso')}</option>
+            <option value="qualified">{tr('Qualificata')}</option>
+            <option value="negotiation">{tr('In trattativa')}</option>
+            <option value="closed_won">{tr('Chiusa vinta')}</option>
+            <option value="closed_lost">{tr('Chiusa persa')}</option>
           </select>
 
           {(clientId || companyId || statusFilter) && (
@@ -348,7 +348,7 @@ export const Opportunities: React.FC = () => {
                 setStatusFilter('');
               }}
             >
-              Reset Filters
+              {tr('Azzera filtri')}
             </button>
           )}
         </div>
@@ -358,7 +358,7 @@ export const Opportunities: React.FC = () => {
       <div className="opp-table-wrap">
         {opportunities.length > 0 && (
           <div className="opp-result-count">
-            {opportunities.length} opportunit{opportunities.length !== 1 ? 'ies' : 'y'}
+            {opportunities.length !== 1 ? tr('{n} opportunità', { n: opportunities.length }) : tr('1 opportunità')}
           </div>
         )}
 
@@ -367,22 +367,22 @@ export const Opportunities: React.FC = () => {
             <div className="opp-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
             </div>
-            <div className="opp-empty-text">No opportunities found</div>
-            <div className="opp-empty-hint">Try adjusting your filters or create a new opportunity</div>
+            <div className="opp-empty-text">{tr('Nessuna opportunità trovata')}</div>
+            <div className="opp-empty-hint">{tr('Prova a cambiare i filtri o crea una nuova opportunità')}</div>
           </div>
         ) : (
           <div className="opp-table-scroll">
             <table className="opp-table">
               <thead>
                 <tr>
-                  <th style={{ width: '18%' }}>Title</th>
-                  <th style={{ width: '12%' }}>Client</th>
-                  <th style={{ width: '12%' }}>Company</th>
-                  <th style={{ width: '10%' }}>Value</th>
-                  <th style={{ width: '9%' }}>Close Date</th>
-                  <th style={{ width: '10%' }}>Status</th>
-                  <th style={{ width: '5%' }}>Adv.</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th style={{ width: '18%' }}>{tr('Titolo')}</th>
+                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
+                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
+                  <th style={{ width: '10%' }}>{tr('Valore')}</th>
+                  <th style={{ width: '9%' }}>{tr('Data chiusura')}</th>
+                  <th style={{ width: '10%' }}>{tr('Stato')}</th>
+                  <th style={{ width: '5%' }}>{tr('Avanz.')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -420,12 +420,12 @@ export const Opportunities: React.FC = () => {
                             ...statusStyle,
                           }}
                         >
-                          <option value="open">Open</option>
-                          <option value="in_progress">In Progress</option>
-                          <option value="qualified">Qualified</option>
-                          <option value="negotiation">Negotiation</option>
-                          <option value="closed_won">Closed Won</option>
-                          <option value="closed_lost">Closed Lost</option>
+                          <option value="open">{tr('Aperta')}</option>
+                          <option value="in_progress">{tr('In corso')}</option>
+                          <option value="qualified">{tr('Qualificata')}</option>
+                          <option value="negotiation">{tr('In trattativa')}</option>
+                          <option value="closed_won">{tr('Chiusa vinta')}</option>
+                          <option value="closed_lost">{tr('Chiusa persa')}</option>
                         </select>
                       </td>
                       <td>
@@ -434,14 +434,14 @@ export const Opportunities: React.FC = () => {
                       <td onClick={e => e.stopPropagation()}>
                         <div className="opp-actions">
                           <button className="opp-action-btn primary" onClick={() => navigate(`/opportunities/${opp.id}`)}>
-                            View
+                            {tr('Vedi')}
                           </button>
                           <button className="opp-action-btn" onClick={() => navigate(`/opportunities/${opp.id}/edit`)}>
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           {canDelete(opp) && (
                             <button className="opp-action-btn danger" onClick={() => handleDelete(opp.id)}>
-                              Delete
+                              {tr('Elimina')}
                             </button>
                           )}
                         </div>
@@ -452,7 +452,7 @@ export const Opportunities: React.FC = () => {
                         <td colSpan={8} style={{ padding: '0.75rem 1rem', background: '#fafaf5', borderBottom: '2px solid #e8e5da' }}>
                           {opp.advances && opp.advances.length > 0 ? (
                             <div>
-                              <strong style={{ fontSize: '0.8rem', color: '#555' }}>Advances ({opp.advances.length})</strong>
+                              <strong style={{ fontSize: '0.8rem', color: '#555' }}>{tr('Avanzamenti ({n})', { n: opp.advances.length })}</strong>
                               <div style={{ marginTop: '0.4rem' }}>
                                 {[...opp.advances].sort((a, b) => new Date(b.date || b.created_at).getTime() - new Date(a.date || a.created_at).getTime()).map(adv => (
                                   <div key={adv.id} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.4rem 0', borderBottom: '1px solid #eee', fontSize: '0.82rem' }}>
@@ -467,7 +467,7 @@ export const Opportunities: React.FC = () => {
                               </div>
                             </div>
                           ) : (
-                            <span style={{ fontSize: '0.82rem', color: '#888' }}>No advances yet</span>
+                            <span style={{ fontSize: '0.82rem', color: '#888' }}>{tr('Nessun avanzamento')}</span>
                           )}
                         </td>
                       </tr>

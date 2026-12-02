@@ -7,6 +7,7 @@ import { CompanyExclusives } from '../components/CompanyExclusives';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { canViewRevenue } from './ClientSection';
 import { fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 import '../styles/ClientDetail.css';
 import '../styles/Exclusives.css';
 
@@ -93,7 +94,7 @@ export const CompanySection: React.FC = () => {
         }
         if (alive) setRows(data);
       } catch (e: any) {
-        if (alive) setError(e?.response?.data?.error || e.message || 'Errore nel caricamento');
+        if (alive) setError(e?.response?.data?.error || e.message || tr('Errore nel caricamento'));
       } finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
@@ -113,18 +114,18 @@ export const CompanySection: React.FC = () => {
     } catch (e: any) { setError(e?.response?.data?.error || e.message); }
   };
 
-  if (!meta) return <div className="cd-page"><div className="cd-loading">Sezione non trovata</div></div>;
+  if (!meta) return <div className="cd-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
 
   const renderList = () => {
     if (section === 'condizioni') {
       return <>
-        <div className="cd-card"><GeneralConditionsPanel companyIds={[id!]} editable title="Condizioni generali" /></div>
+        <div className="cd-card"><GeneralConditionsPanel companyIds={[id!]} editable title={tr('Condizioni generali')} /></div>
         <CompanyExclusives companyId={id!} />
       </>;
     }
-    if (loading) return <div className="cd-empty">Caricamento…</div>;
-    if (section === 'listino' && !revenue) return <div className="cd-empty">I listini sono visibili solo a chi ha accesso al fatturato.</div>;
-    if (!shown.length) return <div className="cd-empty">{search ? 'Nessun risultato.' : 'Nessun elemento.'}</div>;
+    if (loading) return <div className="cd-empty">{tr('Caricamento…')}</div>;
+    if (section === 'listino' && !revenue) return <div className="cd-empty">{tr('I listini sono visibili solo a chi ha accesso al fatturato.')}</div>;
+    if (!shown.length) return <div className="cd-empty">{search ? tr('Nessun risultato.') : tr('Nessun elemento.')}</div>;
 
     switch (section) {
       case 'clienti': {
@@ -135,7 +136,7 @@ export const CompanySection: React.FC = () => {
             <Row key={c.id} onClick={() => navigate(`/clients/${c.id}`)}
               title={c.name}
               sub={[c.city, c.country, t?.territory].filter(Boolean).join(' · ') || '-'}
-              right={t?.exclusivity ? <span className={`ex-badge ${t.exclusivity}`}>{t.exclusivity === 'esclusiva' ? 'Esclusiva' : 'Non esclusiva'}</span> : undefined} />
+              right={t?.exclusivity ? <span className={`ex-badge ${t.exclusivity}`}>{t.exclusivity === 'esclusiva' ? tr('Esclusiva') : tr('Non esclusiva')}</span> : undefined} />
           );
         })}</div>;
       }
@@ -143,7 +144,7 @@ export const CompanySection: React.FC = () => {
         const groups = new Map<string, { name: string; list: any[] }>();
         for (const o of shown) {
           const key = o.client_id || '-';
-          const g = groups.get(key) || { name: o.client?.name || 'Senza cliente', list: [] };
+          const g = groups.get(key) || { name: o.client?.name || tr('Senza cliente'), list: [] };
           g.list.push(o); groups.set(key, g);
         }
         return [...groups.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([cid, g]) => (
@@ -153,8 +154,8 @@ export const CompanySection: React.FC = () => {
             </h4>
             <div className="cd-list">{g.list.map(o => (
               <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
-                title={<>{fmtDate(o.offer_date)} · {OFFER_STATUS[o.status] || o.status || 'Bozza'}</>}
-                sub={<>{o.items?.length || 0} righe{o.project?.project_name ? ` · Progetto ${o.project.project_name}` : ''}{o.valid_until ? ` · valida fino al ${fmtDate(o.valid_until)}` : ''}{o.company_id !== id && o.company?.name ? ` · ${o.company.name}` : ''}</>}
+                title={<>{fmtDate(o.offer_date)} · {OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status || tr('Bozza')}</>}
+                sub={<>{tr('{n} righe', { n: o.items?.length || 0 })}{o.project?.project_name ? ` · ${tr('Progetto {name}', { name: o.project.project_name })}` : ''}{o.valid_until ? ` · ${tr('valida fino al {date}', { date: fmtDate(o.valid_until) })}` : ''}{o.company_id !== id && o.company?.name ? ` · ${o.company.name}` : ''}</>}
                 right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
             ))}</div>
           </React.Fragment>
@@ -164,13 +165,13 @@ export const CompanySection: React.FC = () => {
         return <div className="cd-list">{shown.map(p => (
           <Row key={p.id}
             title={p.name}
-            sub={<>{p.company_id !== id && p.company?.name ? `${p.company.name} · ` : ''}{p.valid_from ? `valido dal ${fmtDate(p.valid_from)}` : `caricato il ${fmtDate(p.created_at)}`} · {fmtNum(p.article_count || 0)} articoli{p.original_filename ? ` · ${p.original_filename}` : ''}</>}
-            right={p.s3_key ? <button className="cd-link" onClick={() => download(p)}>Scarica</button> : undefined} />
+            sub={<>{p.company_id !== id && p.company?.name ? `${p.company.name} · ` : ''}{p.valid_from ? tr('valido dal {date}', { date: fmtDate(p.valid_from) }) : tr('caricato il {date}', { date: fmtDate(p.created_at) })} · {tr('{n} articoli', { n: fmtNum(p.article_count || 0) })}{p.original_filename ? ` · ${p.original_filename}` : ''}</>}
+            right={p.s3_key ? <button className="cd-link" onClick={() => download(p)}>{tr('Scarica')}</button> : undefined} />
         ))}</div>;
       case 'eliminazioni': {
         const years = new Map<string, any[]>();
         for (const a of shown) {
-          const y = a.elimination_year ? String(a.elimination_year) : 'Senza anno';
+          const y = a.elimination_year ? String(a.elimination_year) : tr('Senza anno');
           years.set(y, [...(years.get(y) || []), a]);
         }
         return [...years.entries()].map(([y, list]) => (
@@ -179,7 +180,7 @@ export const CompanySection: React.FC = () => {
             <div className="cd-list">{list.map(a => (
               <Row key={a.id}
                 title={<>{a.code}<LifecycleBadge article={a} /></>}
-                sub={[a.description, a.replaced_by_code ? `sostituito da ${a.replaced_by_code}` : '', a.on_request_note, a.company_id !== id ? a.company_name : ''].filter(Boolean).join(' · ') || '-'} />
+                sub={[a.description, a.replaced_by_code ? tr('sostituito da {code}', { code: a.replaced_by_code }) : '', a.on_request_note, a.company_id !== id ? a.company_name : ''].filter(Boolean).join(' · ') || '-'} />
             ))}</div>
           </React.Fragment>
         ));
@@ -189,8 +190,8 @@ export const CompanySection: React.FC = () => {
           <Row key={`${d.source}-${d.id}`}
             onClick={() => navigate(`${DOC_LINK[d.source] || '/visits/'}${d.parent_id}`)}
             title={d.filename}
-            sub={<>{DOC_SOURCE[d.source] || d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.client_name ? ` · ${d.client_name}` : ''}{d.company_id !== id && d.company_name ? ` · ${d.company_name}` : ''} · caricato il {fmtDate(d.created_at)}{d.uploaded_by ? ` da ${d.uploaded_by}` : ''}</>}
-            right={<span className="cd-link">Apri ›</span>} />
+            sub={<>{DOC_SOURCE[d.source] ? tr(DOC_SOURCE[d.source]) : d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.client_name ? ` · ${d.client_name}` : ''}{d.company_id !== id && d.company_name ? ` · ${d.company_name}` : ''} · {tr('caricato il {date}', { date: fmtDate(d.created_at) })}{d.uploaded_by ? ` ${tr('da {name}', { name: d.uploaded_by })}` : ''}</>}
+            right={<span className="cd-link">{tr('Apri ›')}</span>} />
         ))}</div>;
     }
     return null;
@@ -203,20 +204,20 @@ export const CompanySection: React.FC = () => {
       <div className="cd-header">
         <button className="cd-back" onClick={() => navigate(`/companies/${id}`)}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {company?.name || 'Scheda azienda'}
+          {company?.name || tr('Scheda azienda')}
         </button>
-        <h1>{meta.title}</h1>
-        <div className="cd-header-meta"><span className="cd-header-country">{company?.name}{meta.sub ? ` · ${meta.sub}` : ''}</span></div>
+        <h1>{tr(meta.title)}</h1>
+        <div className="cd-header-meta"><span className="cd-header-country">{company?.name}{meta.sub ? ` · ${tr(meta.sub)}` : ''}</span></div>
       </div>
 
       {error && <div className="cd-alert cd-alert-error">{error}</div>}
 
       {searchable && (
         <div className="cs-filter">
-          <input className="cs-search" value={search} placeholder={section === 'eliminazioni' ? 'Cerca codice o descrizione' : 'Cerca'}
+          <input className="cs-search" value={search} placeholder={section === 'eliminazioni' ? tr('Cerca codice o descrizione') : tr('Cerca')}
             onChange={e => setSearch(e.target.value)} />
           {section === 'eliminazioni' && revenue && (
-            <button className="cs-chip" onClick={() => navigate('/amministrazione/fatturato')}>Gestisci eliminazioni annuali</button>
+            <button className="cs-chip" onClick={() => navigate('/amministrazione/fatturato')}>{tr('Gestisci eliminazioni annuali')}</button>
           )}
         </div>
       )}

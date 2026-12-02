@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { apiService } from '../services/api';
 import { itNumberFormat, fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const ABK_GROUP_NAMES = ['materia', 'abk stone', 'abk group', 'gardenia ariana', 'versace', 'abk', 'flaviker'];
 
@@ -16,7 +17,8 @@ const STATUSES = [
 ];
 
 function statusLabel(s: string): string {
-  return STATUSES.find(st => st.value === s)?.label || s;
+  const label = STATUSES.find(st => st.value === s)?.label;
+  return label ? tr(label) : s;
 }
 
 export const CommissionDashboard: React.FC = () => {
@@ -92,8 +94,8 @@ export const CommissionDashboard: React.FC = () => {
 
   useEffect(() => { loadStats(); }, [loadStats]);
 
-  if (loading && !stats) return <div className="admin-tab-content"><div className="admin-empty">Caricamento statistiche...</div></div>;
-  if (!stats) return <div className="admin-tab-content"><div className="admin-empty">Nessun dato disponibile</div></div>;
+  if (loading && !stats) return <div className="admin-tab-content"><div className="admin-empty">{tr('Caricamento statistiche...')}</div></div>;
+  if (!stats) return <div className="admin-tab-content"><div className="admin-empty">{tr('Nessun dato disponibile')}</div></div>;
 
   const byStatus = stats.by_status || [];
   const byCompany = stats.by_company || [];
@@ -105,19 +107,19 @@ export const CommissionDashboard: React.FC = () => {
       {/* Filters */}
       <div className="admin-filters" style={{ flexWrap: 'wrap' }}>
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
-          <option value="">Tutte le Aziende</option>
-          <option value="gruppo_abk" style={{ fontWeight: 700 }}>── Gruppo ABK ──</option>
+          <option value="">{tr('Tutte le Aziende')}</option>
+          <option value="gruppo_abk" style={{ fontWeight: 700 }}>── {tr('Gruppo ABK')} ──</option>
           {companies.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterCountry} onChange={e => setFilterCountry(e.target.value)}>
-          <option value="">Tutti i Paesi</option>
+          <option value="">{tr('Tutti i Paesi')}</option>
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
         <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)} />
         <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)} />
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-          <option value="">Tutti gli Stati</option>
-          {STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+          <option value="">{tr('Tutti gli Stati')}</option>
+          {STATUSES.map(s => <option key={s.value} value={s.value}>{tr(s.label)}</option>)}
         </select>
       </div>
 
@@ -125,28 +127,28 @@ export const CommissionDashboard: React.FC = () => {
       <div className="admin-kpi-row">
         <div className="admin-kpi-card">
           <div className="admin-kpi-value">{formatCurrency(stats.total_gross || 0)}</div>
-          <div className="admin-kpi-label">PROVVIGIONI LORDE</div>
+          <div className="admin-kpi-label">{tr('PROVVIGIONI LORDE')}</div>
         </div>
         <div className="admin-kpi-card">
           <div className="admin-kpi-value">{formatCurrency(stats.total_net || 0)}</div>
-          <div className="admin-kpi-label">PROVVIGIONI NETTE</div>
+          <div className="admin-kpi-label">{tr('PROVVIGIONI NETTE')}</div>
         </div>
         <div className="admin-kpi-card">
           <div className="admin-kpi-value">{formatCurrency(stats.total_sub_agents || 0)}</div>
-          <div className="admin-kpi-label">PROVVIGIONI SUBAGENTI</div>
+          <div className="admin-kpi-label">{tr('PROVVIGIONI SUBAGENTI')}</div>
         </div>
         <div className="admin-kpi-card">
           <div className="admin-kpi-value">{stats.count || 0}</div>
-          <div className="admin-kpi-label">FATTURE</div>
+          <div className="admin-kpi-label">{tr('FATTURE')}</div>
         </div>
       </div>
 
       {/* By Status */}
       {byStatus.length > 0 && (
         <div className="admin-card">
-          <h3 className="admin-card-title">Per Stato</h3>
+          <h3 className="admin-card-title">{tr('Per Stato')}</h3>
           <table className="admin-table">
-            <thead><tr><th>STATO</th><th className="num">FATTURE</th><th className="num">LORDO</th><th className="num">NETTO</th></tr></thead>
+            <thead><tr><th>{tr('STATO')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
             <tbody>
               {byStatus.map((row: any) => (
                 <tr key={row.status}>
@@ -164,9 +166,9 @@ export const CommissionDashboard: React.FC = () => {
       {/* By Company */}
       {byCompany.length > 0 && (
         <div className="admin-card">
-          <h3 className="admin-card-title">Per Azienda</h3>
+          <h3 className="admin-card-title">{tr('Per Azienda')}</h3>
           <table className="admin-table">
-            <thead><tr><th>AZIENDA</th><th className="num">FATTURE</th><th className="num">LORDO</th><th className="num">NETTO</th></tr></thead>
+            <thead><tr><th>{tr('AZIENDA')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
             <tbody>
               {byCompany.map((row: any) => (
                 <tr key={row.company_id}><td><strong>{row.company_name}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
@@ -179,9 +181,9 @@ export const CommissionDashboard: React.FC = () => {
       {/* By Country */}
       {byCountry.length > 0 && (
         <div className="admin-card">
-          <h3 className="admin-card-title">Per Nazione</h3>
+          <h3 className="admin-card-title">{tr('Per Nazione')}</h3>
           <table className="admin-table">
-            <thead><tr><th>NAZIONE</th><th className="num">FATTURE</th><th className="num">LORDO</th><th className="num">NETTO</th></tr></thead>
+            <thead><tr><th>{tr('NAZIONE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
             <tbody>
               {byCountry.map((row: any) => (
                 <tr key={row.country}><td><strong>{row.country}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
@@ -194,9 +196,9 @@ export const CommissionDashboard: React.FC = () => {
       {/* By Sub-Agent */}
       {bySubAgent.length > 0 && (
         <div className="admin-card">
-          <h3 className="admin-card-title">Per Subagente</h3>
+          <h3 className="admin-card-title">{tr('Per Subagente')}</h3>
           <table className="admin-table">
-            <thead><tr><th>SUBAGENTE</th><th className="num">FATTURE</th><th className="num">PROVVIGIONI</th></tr></thead>
+            <thead><tr><th>{tr('SUBAGENTE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('PROVVIGIONI')}</th></tr></thead>
             <tbody>
               {bySubAgent.map((row: any) => (
                 <tr key={row.sub_agent_id}><td><strong>{row.sub_agent_name}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total)}</td></tr>

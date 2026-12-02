@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 import { LifecycleBadge, isOutOfCollection } from '../utils/articleLifecycle';
 import { fmtNum } from '../utils/numberFormat';
 
@@ -40,21 +41,21 @@ export const ArticlePicker: React.FC<{
 
   return (
     <div className="ofrf-form-group ofrf-form-full" style={{ marginBottom: '0.75rem' }} ref={box}>
-      <label>Articolo dal listino</label>
+      <label>{tr('Articolo dal listino')}</label>
       {selected ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '0.45rem 0.6rem', border: '1px solid var(--color-border)', borderRadius: 6, background: 'var(--color-white)' }}>
           <strong style={{ fontFamily: 'monospace' }}>{selected.code}</strong>
           <span>{selected.description}</span>
-          {selected.list_price != null && <span style={{ color: 'var(--color-text-tertiary)', fontSize: '0.8rem' }}>listino € {fmtNum(selected.list_price, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{selected.unit ? ` / ${selected.unit}` : ''}</span>}
+          {selected.list_price != null && <span style={{ color: 'var(--color-text-tertiary)', fontSize: '0.8rem' }}>{tr('listino')} € {fmtNum(selected.list_price, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{selected.unit ? ` / ${selected.unit}` : ''}</span>}
           <LifecycleBadge article={selected} />
-          {!disabled && <button type="button" onClick={() => onPick(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--color-info)', cursor: 'pointer', fontSize: '0.8rem' }}>Cambia</button>}
+          {!disabled && <button type="button" onClick={() => onPick(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--color-info)', cursor: 'pointer', fontSize: '0.8rem' }}>{tr('Cambia')}</button>}
         </div>
       ) : (
         <div style={{ position: 'relative' }}>
           <input
             type="text" value={q} disabled={disabled}
             onChange={e => setQ(e.target.value)} onFocus={() => results.length && setOpen(true)}
-            placeholder="Cerca per codice o descrizione (facoltativo)"
+            placeholder={tr('Cerca per codice o descrizione (facoltativo)')}
           />
           {loading && <span style={{ position: 'absolute', right: 10, top: 9, fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>…</span>}
           {open && results.length > 0 && (
@@ -70,15 +71,15 @@ export const ArticlePicker: React.FC<{
             </div>
           )}
           {open && !loading && q.trim().length >= 2 && results.length === 0 && (
-            <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: 4 }}>Nessun articolo trovato nel listino di questa azienda.</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: 4 }}>{tr('Nessun articolo trovato nel listino di questa azienda.')}</div>
           )}
         </div>
       )}
       {error && <div style={{ fontSize: '0.75rem', color: 'var(--color-error)', marginTop: 4 }}>{error}</div>}
       {selected && isOutOfCollection(selected) && (
         <div style={{ marginTop: 6, padding: '0.5rem 0.7rem', borderRadius: 6, background: 'rgba(196,140,40,0.12)', color: '#6e4f10', fontSize: '0.8rem' }}>
-          Questo articolo è fuori collezione: verifica la disponibilità residua o la produzione su richiesta prima di inviare l'offerta.
-          {selected.on_request_note && <div style={{ marginTop: 4 }}><strong>Nota:</strong> {selected.on_request_note}</div>}
+          {tr('Questo articolo è fuori collezione: verifica la disponibilità residua o la produzione su richiesta prima di inviare l\'offerta.')}
+          {selected.on_request_note && <div style={{ marginTop: 4 }}><strong>{tr('Nota:')}</strong> {selected.on_request_note}</div>}
         </div>
       )}
     </div>
