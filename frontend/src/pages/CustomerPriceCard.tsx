@@ -419,7 +419,7 @@ export const CustomerPriceCard: React.FC = () => {
           <SupplierGroups rows={visible(specialLines)} empty={tr('Nessun prezzo progetto o speciale fatturato.')} render={(rows) => (
             <table className="cp-table cp-table-card">
               <thead>
-                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Quantità')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
+                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
               </thead>
               <tbody>
                 {rows.map(r => (
@@ -429,7 +429,6 @@ export const CustomerPriceCard: React.FC = () => {
                     <td className="cp-strong">{r.article || '—'}</td>
                     <td><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></td>
                     <td className="num cp-price-strong"><InvoiceLink id={r.invoice_id}>{fmtPrice(r.price)}</InvoiceLink></td>
-                    <td className="num nowrap">{r.quantity ? `${fmtNum(r.quantity)} ${r.unit || ''}` : ''}</td>
                     <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}</td>
                     <td className="num">{discountOf(r.price, r.supplier_price)}</td>
                     <td className="nowrap"><InvoiceLink id={r.invoice_id}>{r.invoice_number ? tr('n. {n}', { n: r.invoice_number }) : '—'}</InvoiceLink></td>
