@@ -212,7 +212,7 @@
 .fe-closure {
   position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
-.fe-closure i { display: block; width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.fe-closure i { position: absolute; inset: 2px; display: block; border-radius: 4px; }
 .fe-closure:hover { filter: brightness(.96); }
 
 /* presence */
@@ -223,10 +223,12 @@
 .fe-pad { text-align: left !important; padding: 0 1rem !important; font-size: .85rem; }
 
 /* legend */
-.fe-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .82rem; color: var(--fe-muted); padding: 0 .25rem; }
-.fe-legend span { display: inline-flex; align-items: center; gap: .35rem; }
-.fe-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
-.fe-legend i.sq { width: 8px; height: 12px; border-radius: 2px; }
+.fe-legend { display: flex; flex-direction: column; gap: .45rem; font-size: .82rem; color: var(--fe-muted); padding: 0 .25rem; }
+.fe-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; }
+.fe-legend-title { flex: 0 0 150px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fe-muted); }
+.fe-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.fe-legend i { display: inline-block; width: 20px; height: 14px; border-radius: 4px; }
+.fe-legend i.sq { width: 18px; height: 18px; border-radius: 4px; }
 .fe-legend i.half { background: #DDEEF0; border: 1.5px solid #3C6B94; }
 .fe-legend i.hol { background: var(--fe-hol); border: 1px solid #E8C2BC; }
 .fe-legend i.asia { background: #D9534A; }
@@ -485,6 +487,7 @@
   .fe-face .fe-avatar { width: 22px; height: 22px; font-size: .55rem; }
   .fe-day-cols { grid-template-columns: 1fr; gap: .8rem; }
   .fe-hint { display: none; }
+  .fe-legend-title { flex-basis: 100%; }
   .fe-row2, .fe-export-btns, .fe-emp-cols { grid-template-columns: 1fr; }
   .fe-grid .fe-person .fe-avatar { display: none; }
   .fe-grid-scroll { max-height: none; }

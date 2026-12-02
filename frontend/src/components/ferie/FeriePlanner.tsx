@@ -399,18 +399,26 @@ export const FeriePlanner: React.FC<Props> = ({
       </div>
 
       <div className="fe-legend">
-        {Object.entries(LEAVE_TYPES).map(([k, t]) => (
-          <span key={k}><i style={{ background: t.color }} />{t.label}</span>
-        ))}
-        <span><i className="half" />Mezza giornata</span>
-        <span className="sep" />
-        {Object.entries(SCOPES).map(([k, s]) => (
-          <span key={k}><i className="sq" style={{ background: s.color }} />{s.label}</span>
-        ))}
-        <span className="sep" />
-        <span><i className="hol" />Festivo IT</span>
-        {showAsia && <span><i className="asia" />Festività Asia (clicca per i paesi)</span>}
-        <span className="fe-hint">Trascina sulla tua riga per segnare più giorni</span>
+        <div className="fe-legend-row">
+          <span className="fe-legend-title">Ferie dipendenti</span>
+          {Object.entries(LEAVE_TYPES).map(([k, t]) => (
+            <span key={k}><i style={{ background: t.color }} />{t.label}</span>
+          ))}
+          <span><i className="half" />Mezza giornata</span>
+        </div>
+        <div className="fe-legend-row">
+          <span className="fe-legend-title">Chiusure aziende</span>
+          {Object.entries(SCOPES).map(([k, s]) => (
+            <span key={k}><i className="sq" style={{ background: s.color }} />{k === 'totale' ? 'Chiusura totale (o tutti i reparti)' : s.label}</span>
+          ))}
+          <span><i className="sq" style={{ background: scopeFill(['uffici', 'spedizioni']) }} />Più reparti</span>
+        </div>
+        <div className="fe-legend-row">
+          <span className="fe-legend-title">Festività</span>
+          <span><i className="hol" />Festivo IT</span>
+          {showAsia && <span><i className="asia" />Festività Asia (clicca per i paesi)</span>}
+          <span className="fe-hint">Trascina sulla tua riga per segnare più giorni</span>
+        </div>
       </div>
 
       {asiaPop && (() => {
