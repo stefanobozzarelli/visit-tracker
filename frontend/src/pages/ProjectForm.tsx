@@ -67,11 +67,13 @@ const toDateInput = (d?: string) => {
 };
 
 // Month/year fields are stored as a date on the 1st of the month; the form keeps "YYYY-MM"
-// (either part may be empty while the user is still choosing).
-const toMonthInput = (d?: string) => {
+// (either part may be empty while the user is still choosing). Year only is "YYYY-",
+// saved as 1 January with the "year only" flag.
+const toMonthInput = (d?: string, yearOnly?: boolean) => {
   if (!d) return '';
   const m = String(d).match(/^(\d{4})-(\d{2})/);
-  return m ? `${m[1]}-${m[2]}` : '';
+  if (!m) return '';
+  return yearOnly ? `${m[1]}-` : `${m[1]}-${m[2]}`;
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -181,11 +183,11 @@ export const ProjectForm: React.FC = () => {
             item: p.item || '',
             quantity: p.quantity || '',
             note: p.note || '',
-            estimated_order_date: toMonthInput(p.estimated_order_date),
+            estimated_order_date: toMonthInput(p.estimated_order_date, p.estimated_order_year_only),
             estimated_order_note: p.estimated_order_note || '',
-            estimated_delivery_date: toMonthInput(p.estimated_delivery_date),
+            estimated_delivery_date: toMonthInput(p.estimated_delivery_date, p.estimated_delivery_year_only),
             estimated_delivery_note: p.estimated_delivery_note || '',
-            estimated_arrival_date: toMonthInput(p.estimated_arrival_date),
+            estimated_arrival_date: toMonthInput(p.estimated_arrival_date, p.estimated_arrival_year_only),
             estimated_arrival_note: p.estimated_arrival_note || '',
             project_value: p.project_value != null ? String(p.project_value) : '',
             project_value_manual: !!p.project_value_manual,
@@ -296,8 +298,8 @@ export const ProjectForm: React.FC = () => {
     e.preventDefault();
     if (!form.project_name) { setError('Project name is required'); return; }
     const partialMonth = [form.estimated_order_date, form.estimated_delivery_date, form.estimated_arrival_date]
-      .some(v => v && !/^\d{4}-\d{2}$/.test(v));
-    if (partialMonth) { setError('Timeline: please select both month and year (or clear both)'); return; }
+      .some(v => v && !/^\d{4}-(\d{2})?$/.test(v));
+    if (partialMonth) { setError('Timeline: select the year (the month is optional)'); return; }
 
     try {
       setSaving(true);
@@ -318,8 +320,10 @@ export const ProjectForm: React.FC = () => {
       if (!payload.developer_client_id) payload.developer_client_id = null;
       if (!payload.registration_date) payload.registration_date = null;
       for (const k of ['estimated_order_date', 'estimated_delivery_date', 'estimated_arrival_date']) {
-        const v = payload[k];
-        payload[k] = /^\d{4}-\d{2}$/.test(v || '') ? `${v}-01` : null;
+        const v = payload[k] || '';
+        const yearOnly = /^\d{4}-$/.test(v);
+        payload[k] = /^\d{4}-\d{2}$/.test(v) ? `${v}-01` : yearOnly ? `${v}01-01` : null;
+        payload[k.replace('_date', '_year_only')] = yearOnly;
       }
       for (const k of ['estimated_order_note', 'estimated_delivery_note', 'estimated_arrival_note']) {
         payload[k] = (payload[k] || '').trim() || null;
