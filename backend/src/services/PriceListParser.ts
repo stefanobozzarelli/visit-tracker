@@ -165,9 +165,18 @@ export function sheetRows(wb: XLSX.WorkBook, sheetName?: string): Cell[][] {
 const HEADER_HINTS: Record<'code' | 'description' | 'price' | 'unit', RegExp[]> = {
   code: [/^cod(ice)?\.?\s*comm/, /^cod(ice)?\.?\s*(art(icolo)?\.?)?$/, /^cod(ice)?\b/, /^art(icolo)?\.?$/, /^(item|sku|ref(erence)?|riferimento|article|code|product code|part)\b/],
   description: [/^desc(rizione)?\.?/, /^(description|denominazione|prodotto|product|nome|name)/],
-  price: [/prezzo|listino|price|€|\beur(o)?\b|importo|valore|tariff/],
-  unit: [/^u\.?\s?m\.?$/, /^(unit(à|a)?|uom|misura|unit of measure)$/],
+  price: [/prezzo|listino|price|€|\beur(o)?\b|importo|valore|tariff|\blordo\b|\bnetto\b|pubblico/],
+  unit: [/^u\.?\s?m\.?$/, /^u\.?d\.?m\b/, /^(unit(à|a)?|uom|misura|unit of measure)$/],
 };
+
+/**
+ * Headers that name a price but hold a code, e.g. Novabell "Fascia Prezzo"
+ * (3030 = a price band) next to the real price "Lordo 1' sc" (57,50).
+ */
+export function isNotPriceHeader(header: string): boolean {
+  return /fascia|categoria|\bcat\.|classe|\bcod(ice)?\b|gruppo|sconto|\bsc\.?\s*%/.test(String(header).toLowerCase())
+    && !/\blordo\b|\bnetto\b/.test(String(header).toLowerCase());
+}
 
 function textOf(c: Cell | undefined): string {
   return c === null || c === undefined ? '' : String(c).trim().toLowerCase();
@@ -201,7 +210,10 @@ export function guessMapping(rows: Cell[][], headerRow: number): Omit<ColumnMapp
   const used = new Set<number>();
   const pick = (field: keyof typeof HEADER_HINTS): number => {
     for (const re of HEADER_HINTS[field]) {
-      const idx = headers.findIndex((h, i) => !used.has(i) && !!h && h.length < 60 && re.test(h));
+      const idx = headers.findIndex((h, i) => !used.has(i) && !!h && h.length < 60 && re.test(h)
+        && !(field === 'price' && isNotPriceHeader(h))
+        // the name of the series ("Descrizione SERIE") is not the article's description
+        && !(field === 'description' && /\bserie\b|collezione|famiglia/.test(h)));
       if (idx >= 0) { used.add(idx); return idx; }
     }
     return -1;

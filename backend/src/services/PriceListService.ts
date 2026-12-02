@@ -4,7 +4,7 @@ import { ArticleService } from './ArticleService';
 import { S3Service } from './S3Service';
 import {
   Cell, CodeCandidate, ColumnMapping, ParsedArticle, analyzeCodeColumns, buildArticles, chunkText, detectHeaderRow, fileKind,
-  guessMapping, normalizeCode, parsePdfLines, pdfText, readWorkbook, sheetRows,
+  guessMapping, isNotPriceHeader, normalizeCode, parsePdfLines, pdfText, readWorkbook, sheetRows,
 } from './PriceListParser';
 import Anthropic from '@anthropic-ai/sdk';
 import { v4 as uuidv4 } from 'uuid';
@@ -141,6 +141,8 @@ function reuseByHeaderName(rows: Cell[][], headerRow: number, previous?: SavedMa
   for (const field of MAPPED_FIELDS) {
     const name = names[field];
     if (!name) continue;
+    // a price band saved by mistake (Novabell "Fascia Prezzo") is not proposed again
+    if (field === 'price' && isNotPriceHeader(name)) continue;
     const idx = headers.indexOf(headerKey(name));
     if (idx >= 0) out[field] = idx;
   }
