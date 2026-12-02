@@ -1959,6 +1959,12 @@ class ApiService {
     return response.data;
   }
 
+  // Articles and prices of the project (linked invoice and offer lines)
+  async getProjectArticles(id: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/projects/${id}/articles`);
+    return response.data;
+  }
+
   // ---- Project Attachments ----
   async uploadProjectAttachment(projectId: string, file: File) {
     const formData = new FormData();
