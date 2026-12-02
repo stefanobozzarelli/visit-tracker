@@ -15,9 +15,10 @@ import { v4 as uuidv4 } from 'uuid';
  *   4. code without a trailing "_x" (price category, LEMUD111198_6 →
  *      LEMUD111198) equals an article's invoice code or code without version  → matched
  *   5. equal after dropping leading zeros                                     → matched
- *   6. equal after dropping the first letters of the supplier's name, which
- *      some put before the code (Novabell: NOVWDS380K on the invoice,
- *      WDS380K in the list)                                                   → matched
+ *   6. equal after dropping a prefix of 2-4 letters (Novabell: NOVWDS380K on
+ *      the invoice, WDS380K in the list): the first letters of the supplier's
+ *      name or a collection code of its lists, or any prefix when the
+ *      descriptions match                                                     → matched
  *   otherwise → unmatched (or no_code when the line has no code).
  * When a step finds several articles (the same code in different materials or
  * finishes) the one whose description shares most words with the line wins.
@@ -79,21 +80,34 @@ async function companiesUsing(companyId: string): Promise<string[]> {
 }
 
 /**
- * The code without the supplier's own prefix: some suppliers put the first
- * letters of their name before the list code on the invoice (Novabell:
- * NOVWDS380K = WDS380K). Only 2 to 4 letters that start the company name are
- * removed, and the rest must keep at least 4 characters and a digit, so other
- * codes never lose letters by chance.
+ * The code without a prefix of 2 to 4 letters that some suppliers put before
+ * the list code on the invoice (Novabell: NOVWDS380K = WDS380K), longest
+ * prefix first. "sure" are the prefixes known for the supplier (the first
+ * letters of its name, or a collection code of its lists such as SCK); the
+ * others are only used when the descriptions say it is the same article.
+ * The rest must keep at least 4 characters and a digit.
  */
-export function withoutPrefix(nc: string, companyName: string | null | undefined): string[] {
-  const name = String(companyName || '').toUpperCase().replace(/[^A-Z]+/g, '');
-  const out: string[] = [];
+export function withoutPrefix(nc: string, known: string[]): { code: string; sure: boolean }[] {
+  const out: { code: string; sure: boolean }[] = [];
   for (let p = 4; p >= 2; p--) {
-    if (name.length < p || !nc.startsWith(name.slice(0, p))) continue;
+    const prefix = nc.slice(0, p);
+    if (!/^[A-Z]+$/.test(prefix)) continue;
     const rest = nc.slice(p);
-    if (rest.length >= 4 && /\d/.test(rest)) out.push(rest);
+    if (rest.length >= 4 && /\d/.test(rest)) out.push({ code: rest, sure: known.includes(prefix) });
   }
   return out;
+}
+
+/** Prefixes known for a supplier: first 2-4 letters of its name, and short collection codes of its lists. */
+function knownPrefixes(companyName: string | null | undefined, collections: string[]): string[] {
+  const name = String(companyName || '').toUpperCase().replace(/[^A-Z]+/g, '');
+  const out = new Set<string>();
+  for (let p = 2; p <= 4 && p <= name.length; p++) out.add(name.slice(0, p));
+  for (const c of collections) {
+    const v = String(c || '').toUpperCase().replace(/[^A-Z]+/g, '');
+    if (v.length >= 2 && v.length <= 4) out.add(v);
+  }
+  return [...out];
 }
 
 export const LIFECYCLE = ['in_collezione', 'eliminazione_programmata', 'eliminato'];
@@ -125,23 +139,34 @@ export class ArticleService {
     );
     if (!lines.length) return { matched: 0, unmatched: 0, no_code: 0 };
 
-    const keysOf = (code: string | null, companyName: string | null = null) => {
-      const nc = normalizeCode(code);
-      const raw = code || '';
-      const base = raw.includes('_') ? normalizeCode(raw.replace(/_[^_]*$/, '')) : '';
-      return { nc, base: base && base !== nc ? base : '', nozeros: nc.replace(/^0+/, ''), unprefixed: withoutPrefix(nc, companyName) };
-    };
     const invoiceCompanies = [...new Set(lines.map(l => l.company_id))];
     const sourcesOf = await articleCompanies(invoiceCompanies);
     const companies = [...new Set([...sourcesOf.values()].flat())];
+    // collection codes of each company's lists (e.g. Novabell: NOV, SCK)
+    const collRows: { company_id: string; v: string }[] = await AppDataSource.query(
+      `SELECT DISTINCT company_id::text AS company_id, upper(COALESCE(extra->>'Collezione', extra->>'Collection', extra->>'Marchio', extra->>'Brand')) AS v
+       FROM articles WHERE company_id::text = ANY($1::text[])
+         AND COALESCE(extra->>'Collezione', extra->>'Collection', extra->>'Marchio', extra->>'Brand') IS NOT NULL`, [companies]);
+    const prefixesOf = new Map<string, string[]>();
+    for (const l of lines) {
+      if (prefixesOf.has(l.company_id)) continue;
+      const own = sourcesOf.get(l.company_id) || [l.company_id];
+      prefixesOf.set(l.company_id, knownPrefixes(l.company_name, collRows.filter(r => own.includes(r.company_id)).map(r => r.v)));
+    }
+    const keysOf = (code: string | null, companyId = '') => {
+      const nc = normalizeCode(code);
+      const raw = code || '';
+      const base = raw.includes('_') ? normalizeCode(raw.replace(/_[^_]*$/, '')) : '';
+      return { nc, base: base && base !== nc ? base : '', nozeros: nc.replace(/^0+/, ''), unprefixed: withoutPrefix(nc, prefixesOf.get(companyId) || []) };
+    };
     const keys = new Set<string>();
     const zkeys = new Set<string>();
     for (const l of lines) {
-      const k = keysOf(l.article_code, l.company_name);
+      const k = keysOf(l.article_code, l.company_id);
       if (k.nc) keys.add(k.nc);
       if (k.base) keys.add(k.base);
       if (k.nozeros) zkeys.add(k.nozeros);
-      k.unprefixed.forEach(c => keys.add(c));
+      k.unprefixed.forEach(c => keys.add(c.code));
     }
 
     type Cand = { id: string; company_id: string; match_code: string | null; base_code: string | null; alt_code: string | null; words: Set<string> };
@@ -191,7 +216,7 @@ export class ArticleService {
     const statuses: string[] = [];
     const counts = { matched: 0, unmatched: 0, no_code: 0 };
     for (const l of lines) {
-      const k = keysOf(l.article_code, l.company_name);
+      const k = keysOf(l.article_code, l.company_id);
       let articleId: string | null = null;
       let status = 'unmatched';
       if (!k.nc) {
@@ -210,9 +235,18 @@ export class ArticleService {
           () => k.base ? find(c => c.match_code === k.base || c.base_code === k.base) : null,
           () => k.nozeros ? find(c => (c.match_code || '').replace(/^0+/, '') === k.nozeros) : null,
           () => {
-            // longest prefix first (NOV before NO)
-            for (const code of k.unprefixed) {
-              const id = find(c => c.match_code === code || c.alt_code === code || c.base_code === code);
+            // an unknown prefix only when at least half of the line's
+            // description words are in the article (Novabell Pro: NVPOP12RT)
+            const words = wordsOf(l.description || '');
+            const sameText = (c: Cand) => {
+              if (words.size < 2) return false;
+              let same = 0;
+              words.forEach(w => { if (c.words.has(w)) same++; });
+              return same / words.size >= 0.5;
+            };
+            // known prefixes first (WDS380K before DS380K)
+            for (const u of [...k.unprefixed.filter(x => x.sure), ...k.unprefixed.filter(x => !x.sure)]) {
+              const id = find(c => (c.match_code === u.code || c.alt_code === u.code || c.base_code === u.code) && (u.sure || sameText(c)));
               if (id) return id;
             }
             return null;
