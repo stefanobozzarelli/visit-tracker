@@ -1,6 +1,13 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  '1 prezzo': '1 price',
+  '{n} prezzi': '{n} prices',
+  'Dal': 'From',
+  'Ultima fatturazione': 'Last invoiced',
+  'Fatture': 'Invoices',
+  'Variazione': 'Change',
+  'listino': 'list price',
   'Listino retail del cliente': 'Client retail price list',
   '{n} prezzi da confermare': '{n} prices to confirm',
   'Il prezzo di listino resta fermo: se una fattura ha un prezzo retail diverso, va confermato. Clic sul prezzo per aprire la fattura.': 'The list price stays as it is: if an invoice has a different retail price, it must be confirmed. Click a price to open the invoice.',
@@ -193,6 +200,13 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  '1 prezzo': '1 个价格',
+  '{n} prezzi': '{n} 个价格',
+  'Dal': '起始',
+  'Ultima fatturazione': '最近开票',
+  'Fatture': '发票',
+  'Variazione': '变化',
+  'listino': '价目表',
   'Listino retail del cliente': '客户零售价目表',
   '{n} prezzi da confermare': '{n} 个价格待确认',
   'Il prezzo di listino resta fermo: se una fattura ha un prezzo retail diverso, va confermato. Clic sul prezzo per aprire la fattura.': '价目表价格保持不变：如果发票上的零售价不同，需要确认。点击价格可打开发票。',
