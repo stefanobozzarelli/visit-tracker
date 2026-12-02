@@ -469,27 +469,27 @@ export const Projects: React.FC = () => {
                 role="button" tabIndex={0}
                 onClick={() => navigate(`/projects/${p.id}`)}
                 onKeyDown={e => { if (e.key === 'Enter') navigate(`/projects/${p.id}`); }}>
-                <div className="projects-card-top">
-                  <div className="projects-card-ids">
-                    <span className="projects-card-code">{p.project_code || `#${p.project_number}`}</span>
-                    {p.project_code && <span className="projects-card-num">#{p.project_number}</span>}
+                <div className="projects-card-main">
+                  <div className="projects-card-top">
+                    <div className="projects-card-ids">
+                      <span className="projects-card-code">{p.project_code || `#${p.project_number}`}</span>
+                      {p.project_code && <span className="projects-card-num">#{p.project_number}</span>}
+                    </div>
+                    <span className={`project-status ${p.status}`}>
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[p.status] || '#888', display: 'inline-block' }} />
+                      {tr(p.status)}
+                    </span>
+                    {p.project_development && <span className="project-dev-badge">{tr(p.project_development)}</span>}
                   </div>
-                  <span className={`project-status ${p.status}`}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[p.status] || '#888', display: 'inline-block' }} />
-                    {tr(p.status)}
-                  </span>
+                  <div className="projects-card-title">{p.project_name || '-'}</div>
+                  {p.registration_date && <div className="projects-card-date">{tr('Registrato il {date}', { date: formatDate(p.registration_date) })}</div>}
                 </div>
-                <div className="projects-card-title">{p.project_name || '-'}</div>
-                {p.registration_date && <div className="projects-card-date">{tr('Registrato il {date}', { date: formatDate(p.registration_date) })}</div>}
                 <dl className="projects-card-facts">
                   <div><dt>{tr('Fornitore')}</dt><dd>{p.supplier?.name || '-'}</dd></div>
                   <div><dt>{tr('Cliente')}</dt><dd>{p.client?.name || '-'}</dd></div>
                   <div><dt>{tr('Paese')}</dt><dd>{p.country || '-'}</dd></div>
                   <div><dt>{tr('Tipo')}</dt><dd>{p.project_type || '-'}</dd></div>
                 </dl>
-                <div className="projects-card-tags">
-                  {p.project_development && <span className="project-dev-badge">{tr(p.project_development)}</span>}
-                </div>
                 <div className="projects-card-bottom">
                   <div className="projects-card-values">
                     <div><span>{tr('Valore')}</span><strong className="project-value">{formatCurrency(p.project_value)}</strong></div>
