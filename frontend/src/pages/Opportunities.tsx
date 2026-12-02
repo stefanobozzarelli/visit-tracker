@@ -6,6 +6,7 @@ import { Opportunity, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Opportunities.css';
 import { itNumberFormat } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 // ---- Status helpers ----
 type OppStatus = 'open' | 'in_progress' | 'qualified' | 'negotiation' | 'closed_won' | 'closed_lost';
@@ -28,6 +29,7 @@ const formatCurrency = (val?: number, currency?: string) => {
 
 // ---- Component ----
 export const Opportunities: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -215,7 +217,7 @@ export const Opportunities: React.FC = () => {
       {/* Header */}
       <div className="opp-header">
         <div className="opp-header-left">
-          <h1>Opportunità</h1>
+          <h1>{t('page.opportunities')}</h1>
           <p className="opp-header-subtitle">Track and manage sales opportunities through the pipeline</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

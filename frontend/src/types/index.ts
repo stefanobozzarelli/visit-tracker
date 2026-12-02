@@ -7,6 +7,7 @@ export interface User {
   leave_enabled?: boolean;
   leave_admin?: boolean;
   leave_only?: boolean;
+  language?: string;
 }
 
 export interface AuthContextType {

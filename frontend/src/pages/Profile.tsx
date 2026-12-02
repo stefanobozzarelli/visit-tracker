@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
+import { useT, LANGUAGES, Lang } from '../i18n';
 import '../styles/Profile.css';
 
 export const Profile: React.FC = () => {
   const { user } = useAuth();
+  const { t, lang, setLang } = useT();
+  const [langMsg, setLangMsg] = useState('');
+
+  const changeLanguage = async (l: Lang) => {
+    setLangMsg('');
+    try { await setLang(l); setLangMsg('ok'); }
+    catch { setLangMsg('error'); }
+  };
 
   // Profile
   const [name, setName] = useState(user?.name || '');
@@ -23,12 +32,12 @@ export const Profile: React.FC = () => {
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileError(''); setProfileSuccess('');
-    if (!name.trim()) { setProfileError('Name is required'); return; }
+    if (!name.trim()) { setProfileError(t('profile.name-required')); return; }
     try {
       setProfileLoading(true);
       const res = await apiService.updateProfile({ name: name.trim() });
       if (res.success) {
-        setProfileSuccess('Profile updated successfully');
+        setProfileSuccess(t('profile.updated'));
         // Update local storage user data
         const stored = localStorage.getItem('user');
         if (stored) {
@@ -37,10 +46,10 @@ export const Profile: React.FC = () => {
           localStorage.setItem('user', JSON.stringify(userData));
         }
       } else {
-        setProfileError(res.error || 'Failed to update profile');
+        setProfileError(res.error || t('profile.update-error'));
       }
     } catch (err) {
-      setProfileError((err as Error).message || 'Error updating profile');
+      setProfileError((err as Error).message || t('profile.update-error'));
     } finally {
       setProfileLoading(false);
     }
@@ -50,27 +59,27 @@ export const Profile: React.FC = () => {
     e.preventDefault();
     setPasswordError(''); setPasswordSuccess('');
     if (!currentPassword || !newPassword) {
-      setPasswordError('All fields are required'); return;
+      setPasswordError(t('profile.password-required')); return;
     }
     if (newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters'); return;
+      setPasswordError(t('profile.password-short')); return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match'); return;
+      setPasswordError(t('profile.password-mismatch')); return;
     }
     try {
       setPasswordLoading(true);
       const res = await apiService.changeMyPassword(currentPassword, newPassword);
       if (res.success) {
-        setPasswordSuccess('Password changed successfully');
+        setPasswordSuccess(t('profile.password-changed'));
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
       } else {
-        setPasswordError(res.error || 'Failed to change password');
+        setPasswordError(res.error || t('profile.password-error'));
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.error || err?.message || 'Error changing password';
+      const msg = err?.response?.data?.error || err?.message || t('profile.password-error');
       setPasswordError(msg);
     } finally {
       setPasswordLoading(false);
@@ -79,77 +88,91 @@ export const Profile: React.FC = () => {
 
   return (
     <div className="profile-page">
-      <h1>My Profile</h1>
-      <p className="profile-subtitle">Manage your account settings</p>
+      <h1>{t('profile.title')}</h1>
+      <p className="profile-subtitle">{t('profile.subtitle')}</p>
 
       <div className="profile-grid">
         {/* Profile Info */}
         <div className="profile-card">
-          <h3>Profile Information</h3>
+          <h3>{t('profile.info')}</h3>
           {profileError && <div className="profile-alert error">{profileError}</div>}
           {profileSuccess && <div className="profile-alert success">{profileSuccess}</div>}
 
           <form onSubmit={handleProfileUpdate}>
             <div className="profile-form-group">
-              <label>Email</label>
+              <label>{t('profile.email')}</label>
               <input type="email" value={user?.email || ''} disabled />
-              <span className="profile-hint">Email cannot be changed</span>
+              <span className="profile-hint">{t('profile.email-hint')}</span>
             </div>
             <div className="profile-form-group">
-              <label>Role</label>
+              <label>{t('profile.role')}</label>
               <input type="text" value={user?.role || ''} disabled />
             </div>
             <div className="profile-form-group">
-              <label>Name</label>
+              <label>{t('profile.name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="Your full name"
+                placeholder={t('profile.name-placeholder')}
               />
             </div>
             <button type="submit" className="profile-btn primary" disabled={profileLoading}>
-              {profileLoading ? 'Saving...' : 'Save Changes'}
+              {profileLoading ? t('common.saving') : t('common.save')}
             </button>
           </form>
         </div>
 
+        {/* Language: saved on the user, so it follows them on every device */}
+        <div className="profile-card">
+          <h3>{t('profile.language')}</h3>
+          {langMsg === 'ok' && <div className="profile-alert success">{t('profile.language-saved')}</div>}
+          {langMsg === 'error' && <div className="profile-alert error">{t('profile.update-error')}</div>}
+          <div className="profile-form-group">
+            <label>{t('profile.language')}</label>
+            <select value={lang} onChange={e => changeLanguage(e.target.value as Lang)}>
+              {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+            <span className="profile-hint">{t('profile.language-hint')}</span>
+          </div>
+        </div>
+
         {/* Change Password */}
         <div className="profile-card">
-          <h3>Change Password</h3>
+          <h3>{t('profile.password')}</h3>
           {passwordError && <div className="profile-alert error">{passwordError}</div>}
           {passwordSuccess && <div className="profile-alert success">{passwordSuccess}</div>}
 
           <form onSubmit={handlePasswordChange}>
             <div className="profile-form-group">
-              <label>Current Password</label>
+              <label>{t('profile.current-password')}</label>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder={t('profile.current-password-placeholder')}
               />
             </div>
             <div className="profile-form-group">
-              <label>New Password</label>
+              <label>{t('profile.new-password')}</label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                placeholder="Min 8 characters"
+                placeholder={t('profile.new-password-placeholder')}
               />
             </div>
             <div className="profile-form-group">
-              <label>Confirm New Password</label>
+              <label>{t('profile.confirm-password')}</label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
+                placeholder={t('profile.confirm-password-placeholder')}
               />
             </div>
             <button type="submit" className="profile-btn primary" disabled={passwordLoading}>
-              {passwordLoading ? 'Changing...' : 'Change Password'}
+              {passwordLoading ? t('profile.changing') : t('profile.password')}
             </button>
           </form>
         </div>

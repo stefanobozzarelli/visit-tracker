@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company } from '../types';
 import '../styles/Companies.css';
+import { useT } from '../i18n';
 
 const SECTOR_OPTIONS = ['Tiles', 'Slabs', 'Bathroom Furniture'];
 const RAPPORTO_OPTIONS = ['AGENZIA', 'PROCACCERIA', 'OCCASIONALE', 'CHIUSO'];
@@ -28,6 +29,7 @@ const CompanyChecks: React.FC<{
 );
 
 export const Companies: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
@@ -229,7 +231,7 @@ export const Companies: React.FC = () => {
       {/* Header */}
       <div className="co-header">
         <div className="co-header-left">
-          <h1>Fornitori</h1>
+          <h1>{t('page.companies')}</h1>
           <p className="co-header-subtitle">Represented brands and company registry</p>
         </div>
         {isAdmin && (

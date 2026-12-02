@@ -1482,7 +1482,7 @@ class ApiService {
     return response.data;
   }
 
-  async updateProfile(data: { name: string }) {
+  async updateProfile(data: { name?: string; language?: string }) {
     const response = await this.api.put<ApiResponse<any>>('/auth/profile', data);
     return response.data;
   }

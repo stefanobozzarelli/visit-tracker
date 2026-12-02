@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/CrudPages.css';
 import { fmtEur } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
@@ -14,6 +15,7 @@ const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
 };
 
 export const Orders: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -86,7 +88,7 @@ export const Orders: React.FC = () => {
   return (
     <div className="crud-page">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Ordini</h1>
+        <h1>{t('page.orders')}</h1>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
             onClick={() => handleExport('pdf')}

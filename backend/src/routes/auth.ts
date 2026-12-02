@@ -15,8 +15,10 @@ import { isLoginBlocked, recordLoginFailure, clearLoginFailures } from '../servi
 const router = Router();
 
 // Ferie module flags the frontend needs (menu entry, Ferie-only accounts)
+const LANGUAGES = ['it', 'en', 'zh'];
 function leaveFlags(u: any) {
   return {
+    language: LANGUAGES.includes(u?.language) ? u.language : 'it',
     leave_enabled: !!u?.leave_enabled,
     leave_admin: u?.role === 'master_admin' || !!u?.leave_admin,
     leave_only: !!u?.leave_only,
@@ -142,14 +144,21 @@ router.get('/me', authMiddleware, async (req: Request, res: Response) => {
 router.put('/profile', authMiddleware, async (req: Request, res: Response) => {
   try {
     const userId = (req.user as any)?.id;
-    const { name } = req.body;
+    const { name, language } = req.body;
+    if (language !== undefined) {
+      if (!LANGUAGES.includes(language)) return res.status(400).json({ success: false, error: 'Lingua non valida' });
+      await AppDataSource.query(`UPDATE users SET language = $2 WHERE id::text = $1`, [userId, language]);
+    }
+    if (name === undefined && language !== undefined) {
+      return res.json({ success: true, data: { language } });
+    }
     if (!name) {
       return res.status(400).json({ success: false, error: 'Name is required' });
     }
     const user = await userService.updateUser(userId, { name });
     res.json({
       success: true,
-      data: { id: user.id, email: user.email, name: user.name, role: user.role },
+      data: { id: user.id, email: user.email, name: user.name, role: user.role, ...leaveFlags(user) },
     });
   } catch (error) {
     res.status(400).json({ success: false, error: (error as Error).message });

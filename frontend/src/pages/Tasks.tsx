@@ -8,6 +8,7 @@ import axios from 'axios';
 import { config } from '../config';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Tasks.css';
+import { useT } from '../i18n';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -59,6 +60,7 @@ const getInitials = (name: string) => {
 
 // ---- Component ----
 export const Tasks: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -375,7 +377,7 @@ export const Tasks: React.FC = () => {
       {/* Header */}
       <div className="tasks-header">
         <div className="tasks-header-left">
-          <h1>{isAdmin ? 'Attività' : 'Le mie attività'}</h1>
+          <h1>{isAdmin ? t('page.tasks') : t('page.my-tasks')}</h1>
           <p className="tasks-header-subtitle">Track follow-ups, reminders and team actions</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

@@ -5,6 +5,7 @@ import { apiService } from '../services/api';
 import { forceAppUpdate } from '../services/appUpdate';
 import '../styles/Sidebar.css';
 import { quoteOfTheDay } from '../utils/dailyQuote';
+import { useT } from '../i18n';
 
 const DEFAULT_MENU_ORDER = [
   'dashboard',
@@ -46,6 +47,7 @@ const MENU_ITEMS: Record<MenuItemKey, { path: string; label: string; icon: strin
 
 export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   // Phrase of the day: re-checked every minute, so it changes at midnight with the app open
   const [quote, setQuote] = useState(() => quoteOfTheDay());
@@ -160,7 +162,7 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       {/* Mobile hamburger */}
-      <button className="sidebar-toggle" onClick={() => setOpen(!open)} aria-label="Apri menu">
+      <button className="sidebar-toggle" onClick={() => setOpen(!open)} aria-label={t('menu.open')}>
         {open ? '✕' : '☰'}
       </button>
 
@@ -185,7 +187,7 @@ export const Sidebar: React.FC = () => {
               </span>
             )}
           </Link>
-          <button className="sidebar-collapse-btn" onClick={toggleCollapse} title={collapsed ? 'Espandi' : 'Nascondi'}>
+          <button className="sidebar-collapse-btn" onClick={toggleCollapse} title={collapsed ? t('menu.expand') : t('menu.collapse')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {collapsed
                 ? <><polyline points="9 18 15 12 9 6" /></>
@@ -197,7 +199,7 @@ export const Sidebar: React.FC = () => {
 
         {/* Quote of the day */}
         {!collapsed && (
-          <div className="sidebar-quote" title="Frase del giorno">
+          <div className="sidebar-quote" title={t('menu.quote')}>
             <div className="sidebar-quote-text">“{quote.text}”</div>
             <div className="sidebar-quote-author">{quote.author}</div>
           </div>
@@ -207,20 +209,20 @@ export const Sidebar: React.FC = () => {
         <nav className="sidebar-nav">
           {showLeave && (
             <div className="sidebar-section">
-              <div className="sidebar-section-label">Ufficio</div>
+              <div className="sidebar-section-label">{t('menu.section.office')}</div>
               <NavLink
                 to="/ferie"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
                 onClick={closeSidebar}
               >
                 <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
-                Ferie
+                {t('menu.ferie')}
               </NavLink>
             </div>
           )}
           {!leaveOnly && (
           <div className="sidebar-section">
-            <div className="sidebar-section-label">Principale</div>
+            <div className="sidebar-section-label">{t('menu.section.main')}</div>
             {menuOrder.map((itemKey) => {
               const item = MENU_ITEMS[itemKey];
               if (!item) return null;
@@ -256,7 +258,7 @@ export const Sidebar: React.FC = () => {
                         {itemKey === 'customer-prices' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>}
                         {itemKey === 'reports' &&<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>}
                       </span>
-                      {item.label}
+                      {t('menu.' + itemKey)}
                     </NavLink>
                   </div>
                 </React.Fragment>
@@ -269,7 +271,7 @@ export const Sidebar: React.FC = () => {
             <>
               <div className="sidebar-divider" />
               <div className="sidebar-section">
-                <div className="sidebar-section-label">Amministratore</div>
+                <div className="sidebar-section-label">{t('menu.section.admin')}</div>
                 {canViewRevenue && (
                 <NavLink
                   to="/amministrazione"
@@ -277,7 +279,7 @@ export const Sidebar: React.FC = () => {
                   onClick={closeSidebar}
                 >
                   <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-                  Amministrazione
+                  {t('menu.admin.amministrazione')}
                 </NavLink>
                 )}
                 <NavLink
@@ -286,7 +288,7 @@ export const Sidebar: React.FC = () => {
                   onClick={closeSidebar}
                 >
                   <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
-                  Statistiche
+                  {t('menu.admin.statistics')}
                 </NavLink>
                 <NavLink
                   to="/settings"
@@ -294,7 +296,7 @@ export const Sidebar: React.FC = () => {
                   onClick={closeSidebar}
                 >
                   <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-                  Utenti e impostazioni
+                  {t('menu.admin.settings')}
                 </NavLink>
               </div>
             </>
@@ -307,10 +309,10 @@ export const Sidebar: React.FC = () => {
             type="button"
             className="sidebar-link sidebar-update-btn"
             onClick={() => { closeSidebar(); forceAppUpdate(); }}
-            title="Aggiorna app"
+            title={t('menu.update')}
           >
             <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
-            {!collapsed && 'Aggiorna app'}
+            {!collapsed && t('menu.update')}
           </button>
         </div>
 
@@ -321,12 +323,12 @@ export const Sidebar: React.FC = () => {
             {!collapsed && (
               <div>
                 <div className="sidebar-user-name">{user.name}</div>
-                <div className="sidebar-user-role">{leaveOnly ? 'Ferie' : user.role}</div>
+                <div className="sidebar-user-role">{leaveOnly ? t('menu.ferie') : user.role}</div>
               </div>
             )}
           </NavLink>
           {!collapsed && (
-            <button className="sidebar-logout" onClick={logout} title="Esci">
+            <button className="sidebar-logout" onClick={logout} title={t('menu.logout')}>
               ↪
             </button>
           )}

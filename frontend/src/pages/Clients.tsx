@@ -9,6 +9,7 @@ import { downloadBlob } from '../utils/downloadBlob';
 import { ClientDuplicates } from '../components/ClientDuplicates';
 import '../styles/Clients.css';
 import { fmtNum } from '../utils/numberFormat';
+import { useT } from '../i18n';
 
 // ---- Helpers ----
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -24,6 +25,7 @@ const daysSince = (d: string) => Math.floor((Date.now() - new Date(d).getTime())
 
 // ---- Component ----
 export const Clients: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
@@ -355,7 +357,7 @@ export const Clients: React.FC = () => {
       {/* Header */}
       <div className="clients-header">
         <div className="clients-header-left">
-          <h1>Clienti</h1>
+          <h1>{t('page.clients')}</h1>
           <p className="clients-header-subtitle">Manage your client portfolio and contacts</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

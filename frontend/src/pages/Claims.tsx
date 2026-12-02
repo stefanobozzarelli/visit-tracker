@@ -5,6 +5,7 @@ import { apiService } from '../services/api';
 import { Claim, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Claims.css';
+import { useT } from '../i18n';
 
 // ---- Status helpers ----
 type ClaimStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -20,6 +21,7 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 // ---- Component ----
 export const Claims: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -189,7 +191,7 @@ export const Claims: React.FC = () => {
       {/* Header */}
       <div className="claims-header">
         <div className="claims-header-left">
-          <h1>Reclami</h1>
+          <h1>{t('page.claims')}</h1>
           <p className="claims-header-subtitle">Track and manage client claims and resolutions</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

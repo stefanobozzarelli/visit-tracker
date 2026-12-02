@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, fmtPrice, fmtDate, totalQty, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
+import { useT } from '../i18n';
 
 /* ========================================
    PREZZI CLIENTI — search across all clients + list of client cards
@@ -24,6 +25,7 @@ const SORTS: Record<string, { label: string; fn: (a: any, b: any) => number }> =
 };
 
 export const CustomerPrices: React.FC = () => {
+  const { t } = useT();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [overview, setOverview] = useState<{ clients: OverviewClient[]; invoice_start: string; can_edit: boolean } | null>(null);
@@ -96,7 +98,7 @@ export const CustomerPrices: React.FC = () => {
   return (
     <div className="cp-page">
       <header className="cp-hero">
-        <h1 className="cp-title">Prezzi clienti</h1>
+        <h1 className="cp-title">{t('menu.customer-prices')}</h1>
         <p className="cp-subtitle">
           Quanto pagano i clienti ogni prodotto: storico dai file Excel e, dal {fmtDate(overview?.invoice_start || '2027-01-01')}, dalle fatture caricate in Amministrazione.
         </p>
