@@ -175,7 +175,7 @@ export const CompanyVisits: React.FC = () => {
       {/* Header */}
       <div className="cv-header">
         <div className="cv-header-left">
-          <h1>Supplier Meetings</h1>
+          <h1>Incontri fornitori</h1>
           <p className="cv-header-subtitle">Manage supplier meetings</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

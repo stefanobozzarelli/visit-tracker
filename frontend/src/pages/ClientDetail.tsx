@@ -210,7 +210,7 @@ export const ClientDetail: React.FC = () => {
         <div className="cd-header-left">
           <button className="cd-back" onClick={() => navigate('/contacts')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            Back to Clients
+            Clienti
           </button>
           <h1>{client.name}</h1>
           <div className="cd-header-meta">

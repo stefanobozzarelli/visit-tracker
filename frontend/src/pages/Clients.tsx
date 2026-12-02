@@ -355,7 +355,7 @@ export const Clients: React.FC = () => {
       {/* Header */}
       <div className="clients-header">
         <div className="clients-header-left">
-          <h1>Clients</h1>
+          <h1>Clienti</h1>
           <p className="clients-header-subtitle">Manage your client portfolio and contacts</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

@@ -28,19 +28,19 @@ type MenuItemKey = typeof DEFAULT_MENU_ORDER[number];
 
 const MENU_ITEMS: Record<MenuItemKey, { path: string; label: string; icon: string }> = {
   dashboard: { path: '/dashboard', label: 'Dashboard', icon: '◊' },
-  visits: { path: '/visits', label: 'Client Meetings', icon: '📅' },
-  orders: { path: '/orders', label: 'Orders', icon: '📦' },
-  'company-visits': { path: '/company-visits', label: 'Supplier Meetings', icon: '🏢' },
-  companies: { path: '/companies', label: 'Suppliers', icon: '🏠' },
-  contacts: { path: '/contacts', label: 'Clients', icon: '👥' },
+  visits: { path: '/visits', label: 'Incontri clienti', icon: '📅' },
+  orders: { path: '/orders', label: 'Ordini', icon: '📦' },
+  'company-visits': { path: '/company-visits', label: 'Incontri fornitori', icon: '🏢' },
+  companies: { path: '/companies', label: 'Fornitori', icon: '🏠' },
+  contacts: { path: '/contacts', label: 'Clienti', icon: '👥' },
   'customer-prices': { path: '/prezzi-clienti', label: 'Prezzi clienti', icon: '€' },
   showrooms: { path: '/showrooms', label: 'Showrooms', icon: '🏬' },
-  projects: { path: '/projects', label: 'Projects', icon: '📁' },
-  offers: { path: '/offers', label: 'Offers', icon: '📋' },
-  tasks: { path: '/tasks', label: 'Tasks', icon: '✓' },
-  claims: { path: '/claims', label: 'Claims', icon: '⚠' },
-  opportunities: { path: '/opportunities', label: 'Opportunities', icon: '🎯' },
-  reports: { path: '/reports', label: 'Reports', icon: '📄' },
+  projects: { path: '/projects', label: 'Progetti', icon: '📁' },
+  offers: { path: '/offers', label: 'Offerte', icon: '📋' },
+  tasks: { path: '/tasks', label: 'Attività', icon: '✓' },
+  claims: { path: '/claims', label: 'Reclami', icon: '⚠' },
+  opportunities: { path: '/opportunities', label: 'Opportunità', icon: '🎯' },
+  reports: { path: '/reports', label: 'Report', icon: '📄' },
   trips: { path: '/trips', label: 'Viaggi', icon: '✈' },
 };
 
@@ -160,7 +160,7 @@ export const Sidebar: React.FC = () => {
   return (
     <>
       {/* Mobile hamburger */}
-      <button className="sidebar-toggle" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+      <button className="sidebar-toggle" onClick={() => setOpen(!open)} aria-label="Apri menu">
         {open ? '✕' : '☰'}
       </button>
 
@@ -220,7 +220,7 @@ export const Sidebar: React.FC = () => {
           )}
           {!leaveOnly && (
           <div className="sidebar-section">
-            <div className="sidebar-section-label">Main</div>
+            <div className="sidebar-section-label">Principale</div>
             {menuOrder.map((itemKey) => {
               const item = MENU_ITEMS[itemKey];
               if (!item) return null;
@@ -269,7 +269,7 @@ export const Sidebar: React.FC = () => {
             <>
               <div className="sidebar-divider" />
               <div className="sidebar-section">
-                <div className="sidebar-section-label">Admin</div>
+                <div className="sidebar-section-label">Amministratore</div>
                 {canViewRevenue && (
                 <NavLink
                   to="/amministrazione"
@@ -286,7 +286,7 @@ export const Sidebar: React.FC = () => {
                   onClick={closeSidebar}
                 >
                   <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
-                  Statistics
+                  Statistiche
                 </NavLink>
                 <NavLink
                   to="/settings"
@@ -294,7 +294,7 @@ export const Sidebar: React.FC = () => {
                   onClick={closeSidebar}
                 >
                   <span className="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-                  Users Settings
+                  Utenti e impostazioni
                 </NavLink>
               </div>
             </>
@@ -326,7 +326,7 @@ export const Sidebar: React.FC = () => {
             )}
           </NavLink>
           {!collapsed && (
-            <button className="sidebar-logout" onClick={logout} title="Logout">
+            <button className="sidebar-logout" onClick={logout} title="Esci">
               ↪
             </button>
           )}

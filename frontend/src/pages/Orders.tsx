@@ -86,7 +86,7 @@ export const Orders: React.FC = () => {
   return (
     <div className="crud-page">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Orders</h1>
+        <h1>Ordini</h1>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
             onClick={() => handleExport('pdf')}

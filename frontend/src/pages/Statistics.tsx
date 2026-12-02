@@ -51,7 +51,7 @@ export const Statistics: React.FC = () => {
   return (
     <div className="stats-page">
       <div className="stats-header">
-        <h1>Statistics</h1>
+        <h1>Statistiche</h1>
         <p className="stats-subtitle">Per-user activity statistics</p>
       </div>
 
