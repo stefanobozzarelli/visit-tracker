@@ -30,6 +30,7 @@ import leaveRoutes from './routes/leave';
 import customerPriceRoutes from './routes/customerPrices';
 import sampleRoutes from './routes/samples';
 import changeRoutes from './routes/changes';
+import commercialTermsRoutes from './routes/commercialTerms';
 import { changeLogMiddleware } from './middleware/changeLog';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
 
@@ -65,6 +66,7 @@ app.use('/api/articles', articleRoutes);
 app.use('/api/customer-prices', customerPriceRoutes);
 app.use('/api/samples', sampleRoutes);
 app.use('/api/changes', changeRoutes);
+app.use('/api/terms', commercialTermsRoutes);
 app.use('/api/commissions', commissionRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/claims', claimRoutes);

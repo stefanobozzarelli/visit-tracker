@@ -22,6 +22,7 @@ const HIDDEN_FIELDS = new Set(['id', 'password', 'password_hash', 'token', 'crea
 const CLIENT_TABLE: Record<string, string> = {
   visits: 'visits', projects: 'projects', offers: 'offers', samples: 'samples',
   orders: 'customer_orders', claims: 'claims', opportunities: 'opportunities', showrooms: 'showrooms',
+  'exclusive-series': 'exclusive_series',
 };
 
 const ID_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
@@ -48,7 +49,8 @@ export function changeLogMiddleware(req: Request, res: Response, next: NextFunct
   const pathClient = clientsIdx >= 0 && ID_RE.test(parts[clientsIdx + 1] || '') ? parts[clientsIdx + 1] : null;
 
   // Read the client before the request runs, so deleted records still find it
-  const clientBefore = pathClient ? Promise.resolve(pathClient) : clientOfRecord(type, entityId);
+  const lookupType = parts.includes('series') ? 'exclusive-series' : type;
+  const clientBefore = pathClient ? Promise.resolve(pathClient) : clientOfRecord(lookupType, entityId);
 
   let sent: any;
   const json = res.json.bind(res);
