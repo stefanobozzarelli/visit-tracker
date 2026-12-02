@@ -19,7 +19,7 @@ const STATUS_CONFIG: Record<OfferStatus, { label: string; color: string }> = {
   sent:     { label: 'Sent',     color: '#3498DB' },
   accepted: { label: 'Accepted', color: '#2ECC71' },
   rejected: { label: 'Rejected', color: '#E74C3C' },
-  expired:  { label: 'Expired',  color: '#8A7F72' },
+  expired:  { label: 'Expired',  color: '#8B7D6E' },
 };
 
 export const OfferDetail: React.FC = () => {
@@ -177,14 +177,14 @@ export const OfferDetail: React.FC = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#16a34a', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             Excel
           </button>

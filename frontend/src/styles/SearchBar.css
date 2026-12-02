@@ -47,12 +47,12 @@
 }
 
 .search-btn:hover:not(:disabled) {
-  background-color: #3D5068;
+  background-color: #2F5878;
   box-shadow: var(--shadow-md);
 }
 
 .search-btn:active:not(:disabled) {
-  background-color: #334358;
+  background-color: #2A4D6B;
 }
 
 .search-btn:disabled {

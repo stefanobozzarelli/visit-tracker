@@ -110,17 +110,17 @@ th.cp-year { color: var(--color-info); }
 .cp-price strong { font-weight: var(--font-weight-semibold); }
 .cp-price small { color: var(--color-text-tertiary); font-size: 0.7rem; }
 .cp-price.muted strong { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
-.cp-pricebar { position: relative; width: 64px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(91,138,101,0.5), rgba(176,152,64,0.5), rgba(158,90,82,0.5)); }
+.cp-pricebar { position: relative; width: 64px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(122,126,58,0.5), rgba(164,111,55,0.5), rgba(175,96,71,0.5)); }
 .cp-pricebar span { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--color-white); border: 2px solid var(--color-text-primary); }
 
 /* Badges & chips */
 .cp-badge { display: inline-flex; align-items: center; padding: 0.12rem 0.5rem; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: var(--font-weight-medium); border: 1px solid transparent; white-space: nowrap; }
-.cp-badge-purchase { background: rgba(74,96,120,0.08); color: var(--color-info); border-color: rgba(74,96,120,0.2); }
-.cp-badge-net_price { background: rgba(91,138,101,0.08); color: var(--color-success); border-color: rgba(91,138,101,0.25); }
-.cp-badge-offer { background: rgba(176,152,64,0.1); color: #8C7830; border-color: rgba(176,152,64,0.3); }
+.cp-badge-purchase { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
+.cp-badge-net_price { background: rgba(122,126,58,0.08); color: var(--color-success); border-color: rgba(122,126,58,0.25); }
+.cp-badge-offer { background: rgba(164,111,55,0.1); color: #87592A; border-color: rgba(164,111,55,0.3); }
 .cp-badge-invoice { background: rgba(44,41,38,0.06); color: var(--color-text-primary); border-color: rgba(44,41,38,0.15); }
 .cp-badge-project { background: rgba(138,100,160,0.08); color: #7A5A90; border-color: rgba(138,100,160,0.25); }
-.cp-badge-retail { background: rgba(74,96,120,0.08); color: var(--color-info); border-color: rgba(74,96,120,0.2); }
+.cp-badge-retail { background: rgba(60,107,148,0.08); color: var(--color-info); border-color: rgba(60,107,148,0.2); }
 
 .cp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .cp-chip { display: inline-flex; padding: 0.15rem 0.55rem; border-radius: var(--radius-full); background: var(--color-bg-secondary); color: var(--color-text-secondary); font-size: 0.75rem; }
@@ -145,7 +145,7 @@ th.cp-year { color: var(--color-info); }
 .cp-client-top { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .cp-avatar {
   flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #4A6078, #6E8397); color: #fff; font-weight: var(--font-weight-semibold); font-size: 0.85rem; letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #3C6B94, #6F93B3); color: #fff; font-weight: var(--font-weight-semibold); font-size: 0.85rem; letter-spacing: 0.03em;
 }
 .cp-avatar-lg { width: 56px; height: 56px; border-radius: 14px; font-size: 1.1rem; }
 .cp-client-name { display: flex; flex-direction: column; min-width: 0; }
@@ -159,8 +159,8 @@ th.cp-year { color: var(--color-info); }
 .cp-client-foot { font-size: 0.75rem; color: var(--color-text-tertiary); border-top: 1px solid var(--color-bg-secondary); padding-top: 0.6rem; }
 
 .cp-empty { padding: 2rem 1rem; text-align: center; color: var(--color-text-tertiary); background: var(--color-white); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); font-size: var(--text-sm); width: 100%; box-sizing: border-box; }
-.cp-alert { padding: 0.6rem 0.8rem; border-radius: var(--radius-md); background: #F5EDEB; color: var(--color-error); border: 1px solid rgba(158,90,82,0.25); font-size: var(--text-xs); margin: 0.75rem 0; }
-.cp-ok { padding: 0.6rem 0.8rem; border-radius: var(--radius-md); background: #ECF2ED; color: var(--color-success); border: 1px solid rgba(91,138,101,0.25); font-size: var(--text-xs); margin-bottom: 0.75rem; }
+.cp-alert { padding: 0.6rem 0.8rem; border-radius: var(--radius-md); background: #F6EBE6; color: var(--color-error); border: 1px solid rgba(175,96,71,0.25); font-size: var(--text-xs); margin: 0.75rem 0; }
+.cp-ok { padding: 0.6rem 0.8rem; border-radius: var(--radius-md); background: #F2F2E3; color: var(--color-success); border: 1px solid rgba(122,126,58,0.25); font-size: var(--text-xs); margin-bottom: 0.75rem; }
 
 /* Client card */
 .cp-card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
@@ -176,7 +176,7 @@ th.cp-year { color: var(--color-info); }
 .cp-btn:disabled { opacity: 0.55; cursor: default; }
 .cp-btn-primary { background: var(--color-text-primary); border-color: var(--color-text-primary); color: var(--color-white); }
 .cp-btn-primary:hover { background: #45403B; }
-.cp-btn-danger { color: var(--color-error); border-color: rgba(158,90,82,0.4); }
+.cp-btn-danger { color: var(--color-error); border-color: rgba(175,96,71,0.4); }
 
 .cp-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.9rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cp-tabs button {

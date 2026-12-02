@@ -11,12 +11,12 @@ import { itNumberFormat } from '../utils/numberFormat';
 type OppStatus = 'open' | 'in_progress' | 'qualified' | 'negotiation' | 'closed_won' | 'closed_lost';
 
 const STATUS_CONFIG: Record<OppStatus, { label: string; color: string }> = {
-  open:        { label: 'Open',        color: '#B09840' },
-  in_progress: { label: 'In Progress', color: '#4A6078' },
+  open:        { label: 'Open',        color: '#A46F37' },
+  in_progress: { label: 'In Progress', color: '#3C6B94' },
   qualified:   { label: 'Qualified',   color: '#7B68AE' },
   negotiation: { label: 'Negotiation', color: '#C07832' },
-  closed_won:  { label: 'Closed Won',  color: '#5B8A65' },
-  closed_lost: { label: 'Closed Lost', color: '#9E5A52' },
+  closed_won:  { label: 'Closed Won',  color: '#7A7E3A' },
+  closed_lost: { label: 'Closed Lost', color: '#AF6047' },
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -195,12 +195,12 @@ export const Opportunities: React.FC = () => {
   // ---- Status style helper ----
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case 'open': return { background: 'rgba(176, 152, 64, 0.08)', color: '#B09840', borderColor: 'rgba(176, 152, 64, 0.2)' };
-      case 'in_progress': return { background: 'rgba(74, 96, 120, 0.08)', color: '#4A6078', borderColor: 'rgba(74, 96, 120, 0.2)' };
+      case 'open': return { background: 'rgba(164, 111, 55, 0.08)', color: '#A46F37', borderColor: 'rgba(164, 111, 55, 0.2)' };
+      case 'in_progress': return { background: 'rgba(60, 107, 148, 0.08)', color: '#3C6B94', borderColor: 'rgba(60, 107, 148, 0.2)' };
       case 'qualified': return { background: 'rgba(123, 104, 174, 0.08)', color: '#7B68AE', borderColor: 'rgba(123, 104, 174, 0.2)' };
       case 'negotiation': return { background: 'rgba(192, 120, 50, 0.08)', color: '#C07832', borderColor: 'rgba(192, 120, 50, 0.2)' };
-      case 'closed_won': return { background: 'rgba(91, 138, 101, 0.08)', color: '#5B8A65', borderColor: 'rgba(91, 138, 101, 0.2)' };
-      case 'closed_lost': return { background: 'rgba(158, 90, 82, 0.08)', color: '#9E5A52', borderColor: 'rgba(158, 90, 82, 0.2)' };
+      case 'closed_won': return { background: 'rgba(122, 126, 58, 0.08)', color: '#7A7E3A', borderColor: 'rgba(122, 126, 58, 0.2)' };
+      case 'closed_lost': return { background: 'rgba(175, 96, 71, 0.08)', color: '#AF6047', borderColor: 'rgba(175, 96, 71, 0.2)' };
       default: return { background: 'rgba(142, 142, 147, 0.08)', color: '#636366', borderColor: 'rgba(142, 142, 147, 0.2)' };
     }
   };
@@ -222,14 +222,14 @@ export const Opportunities: React.FC = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#16a34a', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             Excel
           </button>

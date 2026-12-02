@@ -46,7 +46,7 @@
 }
 
 .tasks-btn-new:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 /* ---- Alerts ---- */
@@ -62,15 +62,15 @@
 }
 
 .tasks-alert-error {
-  background: #F5EDEB;
+  background: #F6EBE6;
   color: var(--color-error);
-  border: 1px solid rgba(158, 90, 82, 0.2);
+  border: 1px solid rgba(175, 96, 71, 0.2);
 }
 
 .tasks-alert-success {
-  background: #ECF2ED;
+  background: #F2F2E3;
   color: var(--color-success);
-  border: 1px solid rgba(91, 138, 101, 0.2);
+  border: 1px solid rgba(122, 126, 58, 0.2);
 }
 
 /* ---- KPI Summary ---- */
@@ -110,10 +110,10 @@
   flex-shrink: 0;
 }
 
-.tasks-kpi-icon.blue   { background: rgba(74, 96, 120, 0.08); }
-.tasks-kpi-icon.red    { background: rgba(158, 90, 82, 0.08); }
-.tasks-kpi-icon.orange { background: rgba(176, 152, 64, 0.08); }
-.tasks-kpi-icon.green  { background: rgba(91, 138, 101, 0.08); }
+.tasks-kpi-icon.blue   { background: rgba(60, 107, 148, 0.08); }
+.tasks-kpi-icon.red    { background: rgba(175, 96, 71, 0.08); }
+.tasks-kpi-icon.orange { background: rgba(164, 111, 55, 0.08); }
+.tasks-kpi-icon.green  { background: rgba(122, 126, 58, 0.08); }
 
 .tasks-kpi-body {
   min-width: 0;
@@ -176,7 +176,7 @@
 .tasks-search-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .tasks-filter-select {
@@ -197,13 +197,13 @@
 .tasks-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .tasks-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 
 .tasks-filter-divider {
@@ -245,21 +245,21 @@
 }
 
 .tasks-chip.active {
-  background: rgba(74, 96, 120, 0.08);
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.08);
+  border-color: rgba(60, 107, 148, 0.3);
   color: var(--color-info);
 }
 
 .tasks-chip.active.chip-red {
-  background: rgba(158, 90, 82, 0.06);
-  border-color: rgba(158, 90, 82, 0.25);
+  background: rgba(175, 96, 71, 0.06);
+  border-color: rgba(175, 96, 71, 0.25);
   color: var(--color-error);
 }
 
 .tasks-chip.active.chip-orange {
-  background: rgba(176, 152, 64, 0.06);
-  border-color: rgba(176, 152, 64, 0.25);
-  color: #947E35;
+  background: rgba(164, 111, 55, 0.06);
+  border-color: rgba(164, 111, 55, 0.25);
+  color: #87592A;
 }
 
 .tasks-chip-dot {
@@ -400,11 +400,11 @@
 
 /* Row states */
 .tasks-table tr.row-overdue {
-  background: rgba(158, 90, 82, 0.02);
+  background: rgba(175, 96, 71, 0.02);
 }
 
 .tasks-table tr.row-overdue:hover {
-  background: rgba(158, 90, 82, 0.05);
+  background: rgba(175, 96, 71, 0.05);
 }
 
 .tasks-table tr.row-completed {
@@ -457,7 +457,7 @@
   padding: 1px 5px;
   border-radius: 8px;
   margin-left: 4px;
-  background: rgba(74, 96, 120, 0.08);
+  background: rgba(60, 107, 148, 0.08);
   color: var(--color-info);
   font-weight: 500;
   letter-spacing: 0.3px;
@@ -470,7 +470,7 @@
 }
 
 .task-source-link:hover {
-  background: rgba(74, 96, 120, 0.18);
+  background: rgba(60, 107, 148, 0.18);
   text-decoration: underline;
 }
 
@@ -546,15 +546,15 @@
 }
 
 .task-status-pill.status-todo {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border-color: rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border-color: rgba(164, 111, 55, 0.2);
 }
 
 .task-status-pill.status-in_progress {
-  background: rgba(74, 96, 120, 0.08);
+  background: rgba(60, 107, 148, 0.08);
   color: var(--color-info);
-  border-color: rgba(74, 96, 120, 0.2);
+  border-color: rgba(60, 107, 148, 0.2);
 }
 
 .task-status-pill.status-waiting {
@@ -564,9 +564,9 @@
 }
 
 .task-status-pill.status-completed {
-  background: rgba(91, 138, 101, 0.08);
-  color: #4A7653;
-  border-color: rgba(91, 138, 101, 0.2);
+  background: rgba(122, 126, 58, 0.08);
+  color: #5F6330;
+  border-color: rgba(122, 126, 58, 0.2);
 }
 
 .task-status-pill:hover {
@@ -672,12 +672,12 @@
 
 .task-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(74, 96, 120, 0.2);
+  border-color: rgba(60, 107, 148, 0.2);
 }
 
 .task-action-btn.primary:hover {
-  background: rgba(74, 96, 120, 0.04);
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.04);
+  border-color: rgba(60, 107, 148, 0.3);
 }
 
 /* More menu */
@@ -745,7 +745,7 @@
 }
 
 .task-more-item.danger:hover {
-  background: rgba(158, 90, 82, 0.05);
+  background: rgba(175, 96, 71, 0.05);
 }
 
 /* ---- Priority Stars ---- */
@@ -757,7 +757,7 @@
 }
 
 .task-priority-stars .star {
-  color: #d0ccc4;
+  color: #d0cdc8;
 }
 
 .task-priority-stars .star.filled {
@@ -787,7 +787,7 @@
 
 .tasks-sort-btn.active {
   border-color: rgba(212, 160, 23, 0.4);
-  color: #947E35;
+  color: #87592A;
   background: rgba(212, 160, 23, 0.06);
 }
 

@@ -45,7 +45,7 @@
 .search-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 3px rgba(74, 96, 120, 0.1);
+  box-shadow: 0 0 0 3px rgba(60, 107, 148, 0.1);
 }
 
 .form-card {
@@ -107,7 +107,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 3px rgba(74, 96, 120, 0.1);
+  box-shadow: 0 0 0 3px rgba(60, 107, 148, 0.1);
 }
 
 .form-actions {
@@ -173,11 +173,11 @@ tbody tr:hover {
 }
 
 .btn-primary:hover {
-  background-color: #3D5068;
+  background-color: #2F5878;
 }
 
 .btn-primary:active {
-  background-color: #334358;
+  background-color: #2A4D6B;
 }
 
 .btn-secondary {
@@ -210,7 +210,7 @@ tbody tr:hover {
 }
 
 .btn-info:hover {
-  background-color: #3D5068;
+  background-color: #2F5878;
 }
 
 .btn-warning {
@@ -226,7 +226,7 @@ tbody tr:hover {
 }
 
 .btn-warning:hover {
-  background-color: #947E35;
+  background-color: #87592A;
 }
 
 .btn-danger {
@@ -242,7 +242,7 @@ tbody tr:hover {
 }
 
 .btn-danger:hover {
-  background-color: #874C44;
+  background-color: #6F303A;
 }
 
 .error-message {

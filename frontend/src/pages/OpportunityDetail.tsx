@@ -338,7 +338,7 @@ export const OpportunityDetail: React.FC = () => {
         <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--color-border)', display: 'flex', gap: '0.5rem' }}>
           <button
             onClick={() => navigate(`/opportunities/${opportunity.id}/edit`)}
-            style={{ padding: '0.6rem 1.2rem', background: '#4A6078', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 }}
+            style={{ padding: '0.6rem 1.2rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 }}
           >
             Edit
           </button>

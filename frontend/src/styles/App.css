@@ -1,30 +1,42 @@
 /* ========================================
-   Design System — Pantone 2026 Palette
+   Design System — Pantone 2027 Palette
+   Tiger's Eye · Sudan Brown · Spice Route · Tibetan Red
+   Temple Gray · Aqua Splash · Sea of Belize · Palm
    ======================================== */
 
 :root {
   --sidebar-width: 260px;
   --page-max-width: 1200px;
 
-  /* Pantone 2026 mapped neutrals */
+  /* Pantone 2027 — reference swatches */
+  --pantone-tigers-eye: #937D64;     /* 17-1038 TCX */
+  --pantone-sudan-brown: #A46F37;    /* 18-1160 TCX */
+  --pantone-spice-route: #AF6047;    /* 17-1345 TCX */
+  --pantone-tibetan-red: #6F303A;    /* 19-1934 TCX */
+  --pantone-temple-gray: #C7C4C1;    /* 13-0005 TCX */
+  --pantone-aqua-splash: #94CCCF;    /* 14-4812 TCX — colore dell'anno */
+  --pantone-sea-of-belize: #3C6B94;  /* 18-4037 TCX */
+  --pantone-palm: #B0AF6A;           /* 15-0535 TCX */
+
+  /* Neutrals — Temple Gray family */
   --color-white: #FFFFFF;
   --color-black: #000000;
-  --color-bg-primary: #F0EDE8;       /* Cloud Dancer */
-  --color-bg-secondary: #E8E4DE;
-  --color-bg-tertiary: #F5F3EF;
-  --color-text-primary: #2C2926;      /* near Hematite dark */
-  --color-text-secondary: #6B6560;    /* Hematite */
-  --color-text-tertiary: #A8A29E;     /* Cloud Cover lighter */
-  --color-border: #DDD8D0;
-  --color-border-strong: #C8C2BA;
+  --color-bg-primary: #EFEDEA;
+  --color-bg-secondary: #E6E3DF;
+  --color-bg-tertiary: #F5F4F2;
+  --color-text-primary: #2A2724;
+  --color-text-secondary: #6E6358;    /* Tiger's Eye, scurito */
+  --color-text-tertiary: #A8A39D;
+  --color-border: #DAD7D3;
+  --color-border-strong: #C7C4C1;     /* Temple Gray */
 
-  /* Accent — Blue Fusion */
-  --color-info: #4A6078;
+  /* Accent — Sea of Belize */
+  --color-info: #3C6B94;
 
-  /* Semantic — from Pantone palette */
-  --color-success: #5B8A65;           /* Veiled Vista dark */
-  --color-warning: #B09840;           /* Golden Mist dark */
-  --color-error: #9E5A52;             /* warm muted red */
+  /* Semantic */
+  --color-success: #7A7E3A;           /* Palm, scurito per leggibilità */
+  --color-warning: #A46F37;           /* Sudan Brown */
+  --color-error: #AF6047;             /* Spice Route (scuro: Tibetan Red) */
 
   /* Shadows */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);

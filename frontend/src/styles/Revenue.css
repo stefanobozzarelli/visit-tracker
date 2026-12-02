@@ -106,7 +106,7 @@
 .upload-zone:hover,
 .upload-zone.dragging {
   border-color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 .upload-zone.disabled {
   opacity: 0.5;
@@ -210,10 +210,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.status-processed { background: rgba(91, 138, 101, 0.1); color: var(--color-success); }
-.status-processing { background: rgba(74, 96, 120, 0.1); color: var(--color-info); }
-.status-error { background: rgba(158, 90, 82, 0.1); color: var(--color-error); }
-.status-pending { background: rgba(176, 152, 64, 0.1); color: var(--color-warning); }
+.status-processed { background: rgba(122, 126, 58, 0.1); color: var(--color-success); }
+.status-processing { background: rgba(60, 107, 148, 0.1); color: var(--color-info); }
+.status-error { background: rgba(175, 96, 71, 0.1); color: var(--color-error); }
+.status-pending { background: rgba(164, 111, 55, 0.1); color: var(--color-warning); }
 
 /* Actions */
 .invoice-actions {
@@ -241,7 +241,7 @@
 .btn-icon-danger:hover {
   border-color: var(--color-error);
   color: var(--color-error);
-  background: rgba(158, 90, 82, 0.06);
+  background: rgba(175, 96, 71, 0.06);
 }
 
 /* Invoice Detail (expanded) */
@@ -254,7 +254,7 @@
   background: var(--color-bg-tertiary);
 }
 .invoice-error-msg {
-  background: rgba(158, 90, 82, 0.08);
+  background: rgba(175, 96, 71, 0.08);
   color: var(--color-error);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
@@ -447,7 +447,7 @@
 .example-chip:hover {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 
 /* Chat messages */
@@ -468,11 +468,11 @@
   flex-shrink: 0;
 }
 .chat-message.user .message-avatar {
-  background: rgba(74, 96, 120, 0.1);
+  background: rgba(60, 107, 148, 0.1);
   color: var(--color-info);
 }
 .chat-message.assistant .message-avatar {
-  background: rgba(91, 138, 101, 0.1);
+  background: rgba(122, 126, 58, 0.1);
   color: var(--color-success);
 }
 .message-content {
@@ -529,7 +529,7 @@
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.send-btn:hover { background: #3D5064; }
+.send-btn:hover { background: #2A4D6B; }
 .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Responsive */

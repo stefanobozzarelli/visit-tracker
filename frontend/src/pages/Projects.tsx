@@ -15,7 +15,7 @@ const API_BASE_URL = config.API_BASE_URL;
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 const formatCurrency = (v?: number) => v != null ? itNumberFormat({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v) : '-';
 
-const STATUS_DOT: Record<string, string> = { ATTIVO: '#4caf50', COMPLETATO: '#1565c0', SOSPESO: '#e65100', CANCELLATO: '#c62828' };
+const STATUS_DOT: Record<string, string> = { ATTIVO: '#7A7E3A', COMPLETATO: '#3C6B94', SOSPESO: '#A46F37', CANCELLATO: '#6F303A' };
 
 export const Projects: React.FC = () => {
   const navigate = useNavigate();
@@ -282,14 +282,14 @@ export const Projects: React.FC = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#16a34a', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             Excel
           </button>
@@ -307,7 +307,7 @@ export const Projects: React.FC = () => {
         </div>
       </div>
 
-      {error && <div style={{ background: '#fce4ec', color: '#c62828', padding: '0.75rem 1rem', borderRadius: 8, marginBottom: '1rem' }}>{error}</div>}
+      {error && <div style={{ background: '#fce4ec', color: '#6F303A', padding: '0.75rem 1rem', borderRadius: 8, marginBottom: '1rem' }}>{error}</div>}
       {success && <div style={{ background: '#e8f5e9', color: '#2e7d32', padding: '0.75rem 1rem', borderRadius: 8, marginBottom: '1rem' }}>{success}</div>}
 
       {/* KPI Cards */}
@@ -317,15 +317,15 @@ export const Projects: React.FC = () => {
           <div><div className="projects-kpi-value">{fmtNum(kpis.total)}</div><div className="projects-kpi-label">Total Projects</div></div>
         </div>
         <div className="projects-kpi-card">
-          <div className="projects-kpi-icon" style={{ color: '#4caf50' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+          <div className="projects-kpi-icon" style={{ color: '#7A7E3A' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
           <div><div className="projects-kpi-value">{kpis.active}</div><div className="projects-kpi-label">Active</div></div>
         </div>
         <div className="projects-kpi-card">
-          <div className="projects-kpi-icon" style={{ color: '#1565c0' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div className="projects-kpi-icon" style={{ color: '#3C6B94' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
           <div><div className="projects-kpi-value">{kpis.completed}</div><div className="projects-kpi-label">Completed</div></div>
         </div>
         <div className="projects-kpi-card">
-          <div className="projects-kpi-icon" style={{ color: '#e65100' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div className="projects-kpi-icon" style={{ color: '#A46F37' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           <div><div className="projects-kpi-value">{formatCurrency(kpis.totalValue)}</div><div className="projects-kpi-label">Active Value</div></div>
         </div>
       </div>

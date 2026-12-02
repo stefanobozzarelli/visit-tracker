@@ -9,10 +9,10 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'To Do',       dot: '#B09840' },
-  in_progress: { label: 'In Progress', dot: '#4A6078' },
+  todo:        { label: 'To Do',       dot: '#A46F37' },
+  in_progress: { label: 'In Progress', dot: '#3C6B94' },
   waiting:     { label: 'Waiting',     dot: '#6e6e73' },
-  completed:   { label: 'Completed',   dot: '#4A7653' },
+  completed:   { label: 'Completed',   dot: '#5F6330' },
 };
 
 const ClaimTaskStatusPill: React.FC<{
@@ -561,10 +561,10 @@ export const ClaimForm: React.FC = () => {
                     {existingTasks.map(t => {
                       const normStatus = t.status === 'done' ? 'completed' : t.status;
                       const statusConf: Record<string, { bg: string; color: string; label: string; dot: string }> = {
-                        todo:        { bg: 'rgba(176,152,64,0.08)', color: '#947E35', label: 'To Do', dot: '#B09840' },
-                        in_progress: { bg: 'rgba(74,96,120,0.08)',  color: '#4A6078', label: 'In Progress', dot: '#4A6078' },
+                        todo:        { bg: 'rgba(164,111,55,0.08)', color: '#87592A', label: 'To Do', dot: '#A46F37' },
+                        in_progress: { bg: 'rgba(60,107,148,0.08)',  color: '#3C6B94', label: 'In Progress', dot: '#3C6B94' },
                         waiting:     { bg: 'rgba(168,162,158,0.08)',color: '#6e6e73', label: 'Waiting', dot: '#6e6e73' },
-                        completed:   { bg: 'rgba(91,138,101,0.08)', color: '#4A7653', label: 'Completed', dot: '#4A7653' },
+                        completed:   { bg: 'rgba(122,126,58,0.08)', color: '#5F6330', label: 'Completed', dot: '#5F6330' },
                       };
                       const st = statusConf[normStatus] || statusConf.todo;
                       return (

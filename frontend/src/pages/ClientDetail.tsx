@@ -404,7 +404,7 @@ export const ClientDetail: React.FC = () => {
               {referralData.map(rd => {
                 const roleLabelsIt: Record<string, string> = { cliente: 'Client', developer: 'Developer', 'architetto-designer': 'Arch/Design' };
                 const dirLabel = rd.direction === 'referral_to' ? '↗ Il suo cliente di riferimento è' : '↙ Cliente di riferimento per:';
-                const dirColor = rd.direction === 'referral_to' ? '#3D7DAA' : '#6a7e3d';
+                const dirColor = rd.direction === 'referral_to' ? '#3C6B94' : '#6a7e3d';
                 const hasData = rd.visits.length > 0 || rd.todos.length > 0 || rd.projects.length > 0 || rd.claims.length > 0 || rd.showrooms.length > 0;
                 return (
                   <div key={rd.clientId} style={{ marginBottom: '1.25rem', paddingBottom: '1.25rem', borderBottom: '1px solid var(--color-border)' }}>

@@ -477,12 +477,12 @@ export const ProjectForm: React.FC = () => {
                         setIsAddingCountry(false);
                         setNewCountryInput('');
                       }}
-                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #4A6078', background: '#4A6078', color: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
+                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #3C6B94', background: '#3C6B94', color: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
                     >OK</button>
                     <button
                       type="button"
                       onClick={() => { setIsAddingCountry(false); setNewCountryInput(''); }}
-                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #d5d0c8', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
+                      style={{ padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #d4d1cc', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
                     >X</button>
                   </div>
                 ) : isDeletingCountry ? (
@@ -496,7 +496,7 @@ export const ProjectForm: React.FC = () => {
                           onClick={() => setCountryToDelete(c)}
                           style={{
                             padding: '0.3rem 0.6rem', borderRadius: 6, fontSize: '0.78rem', cursor: 'pointer',
-                            border: countryToDelete === c ? '1px solid #c62828' : '1px solid #d5d0c8',
+                            border: countryToDelete === c ? '1px solid #c62828' : '1px solid #d4d1cc',
                             background: countryToDelete === c ? '#fce4ec' : 'white',
                             color: countryToDelete === c ? '#c62828' : '#333',
                           }}
@@ -529,7 +529,7 @@ export const ProjectForm: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => { setIsDeletingCountry(false); setCountryToDelete(null); }}
-                        style={{ padding: '0.4rem 0.8rem', borderRadius: 8, border: '1px solid #d5d0c8', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
+                        style={{ padding: '0.4rem 0.8rem', borderRadius: 8, border: '1px solid #d4d1cc', background: 'white', cursor: 'pointer', fontSize: '0.8rem' }}
                       >Cancel</button>
                     </div>
                   </div>
@@ -562,7 +562,7 @@ export const ProjectForm: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleChange('country', '')}
-                        style={{ padding: '0.45rem 0.6rem', borderRadius: 8, border: '1px solid #d5d0c8', background: 'white', cursor: 'pointer', fontSize: '0.8rem', color: '#c62828', flexShrink: 0 }}
+                        style={{ padding: '0.45rem 0.6rem', borderRadius: 8, border: '1px solid #d4d1cc', background: 'white', cursor: 'pointer', fontSize: '0.8rem', color: '#c62828', flexShrink: 0 }}
                         title="Clear country"
                       >X</button>
                     )}
@@ -674,14 +674,14 @@ export const ProjectForm: React.FC = () => {
                       </optgroup>
                     )}
                   </select>
-                  <button type="button" title="Aggiungi nuovo architetto" onClick={() => { setQuickAddTarget('architect'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#4A6078', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
+                  <button type="button" title="Aggiungi nuovo architetto" onClick={() => { setQuickAddTarget('architect'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
                 </div>
                 {form.architect_client_ids.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
                     {form.architect_client_ids.map(cid => {
                       const linked = clients.find(c => c.id === cid);
                       return (
-                        <span key={cid} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#e8f0f7', color: '#2c5282', borderRadius: 12, padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>
+                        <span key={cid} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#e8f3f4', color: '#2c5282', borderRadius: 12, padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>
                           {linked?.name || cid}
                           <button type="button" onClick={() => removeArchitectClient(cid)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#888', padding: 0, lineHeight: 1 }}>✕</button>
                         </span>
@@ -722,7 +722,7 @@ export const ProjectForm: React.FC = () => {
                       </optgroup>
                     )}
                   </select>
-                  <button type="button" title="Aggiungi nuovo developer" onClick={() => { setQuickAddTarget('developer'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#4A6078', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
+                  <button type="button" title="Aggiungi nuovo developer" onClick={() => { setQuickAddTarget('developer'); setQuickAddForm({ name: '', country: '', addToAnagrafica: true }); setQuickAddError(''); }} style={{ flexShrink: 0, padding: '0.3rem 0.6rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1 }}>+</button>
                 </div>
                 {form.developer_client_id && (
                   <button
@@ -877,7 +877,7 @@ export const ProjectForm: React.FC = () => {
                 value={quickAddForm.name}
                 onChange={e => setQuickAddForm(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="Nome cliente / azienda"
-                style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d5d0c8', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d4d1cc', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAdd(); } }}
               />
             </div>
@@ -897,14 +897,14 @@ export const ProjectForm: React.FC = () => {
                   value={quickAddForm.country}
                   onChange={e => setQuickAddForm(prev => ({ ...prev, country: e.target.value }))}
                   placeholder="es. Italy, China…"
-                  style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d5d0c8', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d4d1cc', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAdd(); } }}
                 />
               </div>
             )}
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={() => setQuickAddTarget(null)} style={{ padding: '0.5rem 1rem', border: '1px solid #d5d0c8', borderRadius: 8, background: '#f5f0ea', cursor: 'pointer', fontSize: '0.85rem' }}>Annulla</button>
-              <button type="button" onClick={handleQuickAdd} disabled={quickAddSaving} style={{ padding: '0.5rem 1.2rem', background: '#4A6078', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem' }}>
+              <button type="button" onClick={() => setQuickAddTarget(null)} style={{ padding: '0.5rem 1rem', border: '1px solid #d4d1cc', borderRadius: 8, background: '#f5f3f0', cursor: 'pointer', fontSize: '0.85rem' }}>Annulla</button>
+              <button type="button" onClick={handleQuickAdd} disabled={quickAddSaving} style={{ padding: '0.5rem 1.2rem', background: '#3C6B94', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '0.85rem' }}>
                 {quickAddSaving ? 'Salvo...' : 'Aggiungi'}
               </button>
             </div>

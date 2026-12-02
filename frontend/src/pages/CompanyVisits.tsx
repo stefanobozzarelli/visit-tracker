@@ -11,9 +11,9 @@ import { fmtNum } from '../utils/numberFormat';
 type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
 
 const STATUS_CONFIG: Record<VisitStatus, { label: string; color: string }> = {
-  scheduled:  { label: 'Scheduled',  color: '#B09840' },
-  completed:  { label: 'Completed',  color: '#5B8A65' },
-  cancelled:  { label: 'Cancelled',  color: '#8A7F72' },
+  scheduled:  { label: 'Scheduled',  color: '#A46F37' },
+  completed:  { label: 'Completed',  color: '#7A7E3A' },
+  cancelled:  { label: 'Cancelled',  color: '#8B7D6E' },
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -182,14 +182,14 @@ export const CompanyVisits: React.FC = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#16a34a', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             Excel
           </button>

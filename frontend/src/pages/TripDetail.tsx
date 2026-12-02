@@ -760,7 +760,7 @@ export const TripDetail: React.FC = () => {
                     </div>
                   </div>
                 )))}
-                {totalFlights === 0 && <span style={{ color: '#A09A96', fontSize: '0.8rem' }}>Nessun volo</span>}
+                {totalFlights === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>Nessun volo</span>}
               </div>
             </div>
             <div className="td-overview-card">
@@ -772,7 +772,7 @@ export const TripDetail: React.FC = () => {
                     <strong>{count}</strong>
                   </div>
                 ))}
-                {totalApts === 0 && <span style={{ color: '#A09A96', fontSize: '0.8rem' }}>Nessun appuntamento</span>}
+                {totalApts === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>Nessun appuntamento</span>}
               </div>
             </div>
           </div>
@@ -841,7 +841,7 @@ export const TripDetail: React.FC = () => {
                       <div key={h.id} className="td-hotel-item">
                         <span className="td-hotel-icon">🏨</span>
                         <span className="td-hotel-name">{h.name}</span>
-                        <span className="td-hotel-dates" style={{ fontSize: '0.75rem', color: '#A09A96' }}>
+                        <span className="td-hotel-dates" style={{ fontSize: '0.75rem', color: '#A09A94' }}>
                           {fmtMed(h.checkIn)} → {checkOutDisplay(h.checkOut)}
                         </span>
                         <StatusDropdown status={h.status} statuses={HOTEL_STATUSES} onChange={s => updateHotelStatus(h.id, s)} type="hotel" />
@@ -892,7 +892,7 @@ export const TripDetail: React.FC = () => {
                           <input className="td-input" value={flightForm.route} onChange={e => setFlightForm(f => ({ ...f, route: e.target.value }))} placeholder="Tratta (es. BLQ-IST)" autoFocus />
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <input className="td-input" type="time" value={flightForm.departureTime} onChange={e => setFlightForm(f => ({ ...f, departureTime: e.target.value }))} placeholder="Partenza" style={{ flex: 1 }} />
-                            <span style={{ color: '#A09A96', fontSize: '0.85rem' }}>→</span>
+                            <span style={{ color: '#A09A94', fontSize: '0.85rem' }}>→</span>
                             <input className="td-input" type="time" value={flightForm.arrivalTime} onChange={e => setFlightForm(f => ({ ...f, arrivalTime: e.target.value }))} placeholder="Arrivo" style={{ flex: 1 }} />
                           </div>
                           <input className="td-input" value={flightForm.details} onChange={e => setFlightForm(f => ({ ...f, details: e.target.value }))} placeholder="Dettagli (es. TK1322 10:55)" />
@@ -923,8 +923,8 @@ export const TripDetail: React.FC = () => {
                         <span className="td-flight-icon">{TRANSPORT_ICONS[item.f.type || 'volo']}</span>
                         <div className="td-flight-info">
                           <span className="td-flight-route">{item.f.route}</span>
-                          {item.f.departureTime && <span style={{ fontSize: '0.75rem', color: '#6AAED6', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{item.f.departureTime}{item.f.arrivalTime ? ` → ${item.f.arrivalTime}` : ''}</span>}
-                          {item.f.endDate && <span style={{ fontSize: '0.7rem', color: '#6AAED6', marginLeft: 4 }}>→ {fmtMed(item.f.endDate)}</span>}
+                          {item.f.departureTime && <span style={{ fontSize: '0.75rem', color: '#4FA3AA', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{item.f.departureTime}{item.f.arrivalTime ? ` → ${item.f.arrivalTime}` : ''}</span>}
+                          {item.f.endDate && <span style={{ fontSize: '0.7rem', color: '#4FA3AA', marginLeft: 4 }}>→ {fmtMed(item.f.endDate)}</span>}
                           {item.f.details && <span className="td-flight-details">{item.f.details}</span>}
                         </div>
                         <StatusDropdown status={item.f.status} statuses={FLIGHT_STATUSES} onChange={s => updateFlightStatus(day.id, item.f!.id, s)} type="flight" />
@@ -962,10 +962,10 @@ export const TripDetail: React.FC = () => {
                           const key = `${(item.a.client || '').trim().toLowerCase()}|${day.date}`;
                           const delivery = visitDeliveryMap.get(key);
                           if (delivery === 'fully') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(74, 96, 120, 0.12)', color: '#3D5068', borderColor: 'rgba(74, 96, 120, 0.3)' }} title="Tutti i report consegnati al cliente">✓ Fully Delivered</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(60, 107, 148, 0.12)', color: '#2F5878', borderColor: 'rgba(60, 107, 148, 0.3)' }} title="Tutti i report consegnati al cliente">✓ Fully Delivered</span>;
                           }
                           if (delivery === 'partial') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#997b1a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title="Alcuni report consegnati, altri no">◐ Partially Delivered</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#87592a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title="Alcuni report consegnati, altri no">◐ Partially Delivered</span>;
                           }
                           if (delivery === 'ready') {
                             return <span className="td-visit-done" title="Report pronti ma non ancora consegnati">✓ Report Ready</span>;
@@ -1032,7 +1032,7 @@ export const TripDetail: React.FC = () => {
                 <tbody>
                   {sortedDays.map(day => (
                     <tr key={day.id} onDoubleClick={() => goToDay(day.id)} style={{ cursor: 'pointer' }} title="Doppio click per aprire nella lista">
-                      <td style={{ whiteSpace: 'nowrap', color: '#6AAED6', fontWeight: 600 }}>{fmtShort(day.date)}</td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#4FA3AA', fontWeight: 600 }}>{fmtShort(day.date)}</td>
                       <td style={{ fontWeight: 600 }}>{day.location}</td>
                       <td>
                         {[...day.flights].sort((a, b) => flightSortTime(a).localeCompare(flightSortTime(b))).map(f => (
@@ -1040,7 +1040,7 @@ export const TripDetail: React.FC = () => {
                             <div className="td-rpt-main">
                               <span style={{ marginRight: '4px' }}>{TRANSPORT_ICONS[f.type || 'volo']}</span>
                               <span className="td-report-route">{f.route}</span>
-                              {f.departureTime && <span style={{ fontSize: '0.78rem', color: '#6AAED6', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{f.departureTime}{f.arrivalTime ? ` → ${f.arrivalTime}` : ''}</span>}
+                              {f.departureTime && <span style={{ fontSize: '0.78rem', color: '#4FA3AA', marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>{f.departureTime}{f.arrivalTime ? ` → ${f.arrivalTime}` : ''}</span>}
                               {f.details && <span className="td-report-muted"> {f.details}</span>}
                             </div>
                             <StatusDropdown status={f.status} statuses={FLIGHT_STATUSES} onChange={s => updateFlightStatus(day.id, f.id, s)} type="flight" />
@@ -1276,11 +1276,11 @@ export const TripDetail: React.FC = () => {
               <div className="form-group" style={{ marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button type="button" onClick={() => setDayMultiMode(false)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,150,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#506A7E' : 'transparent', color: !dayMultiMode ? '#fff' : '#506A7E', fontWeight: !dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#46769E' : 'transparent', color: !dayMultiMode ? '#fff' : '#46769E', fontWeight: !dayMultiMode ? 600 : 400 }}>
                     Giorno singolo
                   </button>
                   <button type="button" onClick={() => setDayMultiMode(true)}
-                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,150,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#506A7E' : 'transparent', color: dayMultiMode ? '#fff' : '#506A7E', fontWeight: dayMultiMode ? 600 : 400 }}>
+                    style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#46769E' : 'transparent', color: dayMultiMode ? '#fff' : '#46769E', fontWeight: dayMultiMode ? 600 : 400 }}>
                     Più giorni (Dal → Al)
                   </button>
                 </div>
@@ -1335,9 +1335,9 @@ export const TripDetail: React.FC = () => {
                 {(['cliente', 'impegno'] as const).map(t => (
                   <button key={t} type="button"
                     style={{ flex: 1, padding: '0.45rem', borderRadius: 8, border: '1.5px solid', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
-                      background: aptForm.aptType === t ? '#506A7E' : 'white',
-                      color: aptForm.aptType === t ? 'white' : '#506A7E',
-                      borderColor: aptForm.aptType === t ? '#506A7E' : 'rgba(160,154,150,0.4)' }}
+                      background: aptForm.aptType === t ? '#46769E' : 'white',
+                      color: aptForm.aptType === t ? 'white' : '#46769E',
+                      borderColor: aptForm.aptType === t ? '#46769E' : 'rgba(160,154,148,0.4)' }}
                     onClick={() => setAptForm(f => ({ ...f, aptType: t, client: '' }))}>
                     {t === 'cliente' ? '👤 Cliente' : '📌 Impegno vario'}
                   </button>
@@ -1382,11 +1382,11 @@ export const TripDetail: React.FC = () => {
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                   />
                   {showSuggestions && (
-                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: 'white', border: '1px solid rgba(160,154,150,0.3)', borderRadius: '0.5rem', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', maxHeight: 200, overflowY: 'auto' }}>
+                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: 'white', border: '1px solid rgba(160,154,148,0.3)', borderRadius: '0.5rem', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', maxHeight: 200, overflowY: 'auto' }}>
                       {clientSuggestions.map(c => (
                         <div key={c.id} onMouseDown={() => { setAptForm(f => ({ ...f, client: c.name })); setShowSuggestions(false); }}
-                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#506A7E', borderBottom: '1px solid rgba(160,154,150,0.1)' }}
-                          onMouseEnter={e => (e.currentTarget.style.background = '#F0EDE5')}
+                          style={{ padding: '0.5rem 0.75rem', cursor: 'pointer', fontSize: '0.875rem', color: '#46769E', borderBottom: '1px solid rgba(160,154,148,0.1)' }}
+                          onMouseEnter={e => (e.currentTarget.style.background = '#F0EEEA')}
                           onMouseLeave={e => (e.currentTarget.style.background = 'white')}>
                           {c.name}
                         </div>

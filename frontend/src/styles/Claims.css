@@ -47,7 +47,7 @@
 }
 
 .claims-btn-new:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 /* Alerts */
@@ -63,15 +63,15 @@
 }
 
 .claims-alert-error {
-  background: #F5EDEB;
+  background: #F6EBE6;
   color: var(--color-error);
-  border: 1px solid rgba(158, 90, 82, 0.2);
+  border: 1px solid rgba(175, 96, 71, 0.2);
 }
 
 .claims-alert-success {
-  background: #ECF2ED;
+  background: #F2F2E3;
   color: var(--color-success);
-  border: 1px solid rgba(91, 138, 101, 0.2);
+  border: 1px solid rgba(122, 126, 58, 0.2);
 }
 
 /* ---- KPI Summary ---- */
@@ -101,19 +101,19 @@
 }
 
 .claims-kpi.kpi-open {
-  border-left-color: #B09840;
+  border-left-color: #A46F37;
 }
 
 .claims-kpi.kpi-in-progress {
-  border-left-color: #4A6078;
+  border-left-color: #3C6B94;
 }
 
 .claims-kpi.kpi-resolved {
-  border-left-color: #5B8A65;
+  border-left-color: #7A7E3A;
 }
 
 .claims-kpi.kpi-closed {
-  border-left-color: #8A7F72;
+  border-left-color: #8B7D6E;
 }
 
 .claims-kpi-icon {
@@ -127,10 +127,10 @@
   flex-shrink: 0;
 }
 
-.claims-kpi-icon.orange  { background: rgba(176, 152, 64, 0.1); color: #B09840; }
-.claims-kpi-icon.blue    { background: rgba(74, 96, 120, 0.1); color: #4A6078; }
-.claims-kpi-icon.green   { background: rgba(91, 138, 101, 0.1); color: #5B8A65; }
-.claims-kpi-icon.gray    { background: rgba(138, 127, 114, 0.1); color: #8A7F72; }
+.claims-kpi-icon.orange  { background: rgba(164, 111, 55, 0.1); color: #A46F37; }
+.claims-kpi-icon.blue    { background: rgba(60, 107, 148, 0.1); color: #3C6B94; }
+.claims-kpi-icon.green   { background: rgba(122, 126, 58, 0.1); color: #7A7E3A; }
+.claims-kpi-icon.gray    { background: rgba(138, 127, 114, 0.1); color: #8B7D6E; }
 
 .claims-kpi-body {
   min-width: 0;
@@ -186,13 +186,13 @@
 .claims-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .claims-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 
 .claims-reset-btn {
@@ -380,22 +380,22 @@
 
 .claim-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(74, 96, 120, 0.2);
+  border-color: rgba(60, 107, 148, 0.2);
 }
 
 .claim-action-btn.primary:hover {
-  background: rgba(74, 96, 120, 0.04);
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.04);
+  border-color: rgba(60, 107, 148, 0.3);
 }
 
 .claim-action-btn.danger {
   color: var(--color-error);
-  border-color: rgba(158, 90, 82, 0.2);
+  border-color: rgba(175, 96, 71, 0.2);
 }
 
 .claim-action-btn.danger:hover {
-  background: rgba(158, 90, 82, 0.05);
-  border-color: rgba(158, 90, 82, 0.3);
+  background: rgba(175, 96, 71, 0.05);
+  border-color: rgba(175, 96, 71, 0.3);
 }
 
 /* Empty state */
@@ -507,7 +507,7 @@
 .claim-form-card .form-group textarea:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .claim-form-card .form-group textarea {
@@ -541,7 +541,7 @@
 }
 
 .claim-form-actions .btn-primary:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 .claim-form-actions .btn-primary:disabled {
@@ -621,7 +621,7 @@
 }
 
 .claim-movement-delete:hover {
-  background: rgba(158, 90, 82, 0.08);
+  background: rgba(175, 96, 71, 0.08);
 }
 
 .claim-movement-action {
@@ -678,7 +678,7 @@
 }
 
 .claim-attachment-chip .delete-btn:hover {
-  color: #a0302a;
+  color: #6f303a;
 }
 
 /* Add movement form */
@@ -752,7 +752,7 @@
 
 .claim-add-movement-file-label:hover {
   border-color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 
 .claim-add-movement-file-chip {
@@ -789,7 +789,7 @@
 }
 
 .claim-movement-add-btn:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 .claim-movement-add-btn:disabled {
@@ -1057,7 +1057,7 @@
 
 /* Highlight animation */
 @keyframes highlight-fade {
-  0% { background-color: rgba(74, 96, 120, 0.2); }
+  0% { background-color: rgba(60, 107, 148, 0.2); }
   100% { background-color: transparent; }
 }
 

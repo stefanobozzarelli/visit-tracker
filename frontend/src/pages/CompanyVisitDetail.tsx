@@ -192,9 +192,9 @@ export const CompanyVisitDetail: React.FC = () => {
 
   const v: any = visit;
   const statusTone: Record<string, { color: string; bg: string; label: string }> = {
-    scheduled: { color: '#8a7630', bg: 'rgba(176, 152, 64, 0.14)', label: 'Scheduled' },
-    completed: { color: 'var(--color-success)', bg: 'rgba(91, 138, 101, 0.13)', label: 'Completed' },
-    cancelled: { color: 'var(--color-error)', bg: 'rgba(158, 90, 82, 0.12)', label: 'Cancelled' },
+    scheduled: { color: '#87592a', bg: 'rgba(164, 111, 55, 0.14)', label: 'Scheduled' },
+    completed: { color: 'var(--color-success)', bg: 'rgba(122, 126, 58, 0.13)', label: 'Completed' },
+    cancelled: { color: 'var(--color-error)', bg: 'rgba(175, 96, 71, 0.12)', label: 'Cancelled' },
   };
   const st = statusTone[visit.status] || statusTone.scheduled;
   let internalNames = '';
@@ -313,7 +313,7 @@ export const CompanyVisitDetail: React.FC = () => {
           <h2 style={{ margin: 0, fontSize: '1.125rem' }}>Tasks ({tasks.length})</h2>
           <button
             onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}
-            style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info, #4A6078)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem' }}
+            style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info, #3C6B94)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem' }}
           >
             + New Task
           </button>
@@ -332,14 +332,14 @@ export const CompanyVisitDetail: React.FC = () => {
             <tbody>
               {tasks.map((t: any) => {
                 const isOverdue = t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done';
-                const statusColors: Record<string, string> = { todo: '#B09840', in_progress: '#4A6078', done: '#5B8A65' };
+                const statusColors: Record<string, string> = { todo: '#A46F37', in_progress: '#3C6B94', done: '#7A7E3A' };
                 return (
                   <tr key={t.id}
                     style={{ borderBottom: '1px solid #eee', cursor: 'pointer' }}
                     onDoubleClick={() => navigate(`/tasks?highlight=${t.id}`)}
                     title="Double-click to view in Tasks list"
                   >
-                    <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : 'var(--color-info, #4A6078)', fontWeight: 500 }}>{t.title}</td>
+                    <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : 'var(--color-info, #3C6B94)', fontWeight: 500 }}>{t.title}</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>{t.assigned_to_user?.name || '-'}</td>
                     <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : undefined }}>{t.due_date ? formatDate(t.due_date) : '-'}</td>
                     <td style={{ padding: '0.5rem 0.75rem', color: '#D4A017' }}>{'★'.repeat(t.priority || 1)}{'☆'.repeat(3 - (t.priority || 1))}</td>
