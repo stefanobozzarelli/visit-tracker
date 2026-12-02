@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country,
-  LEAVE_TYPES, SCOPES, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
+  LEAVE_TYPES, SCOPES, scopeFill, MONTHS, WEEKDAYS, WEEKDAYS_SHORT, PERIOD_LABELS,
   ymd, daysInMonth, weekday, isWeekend, todayStr, isPresence, dayOffLabel, PRESENCE_TYPE, initials, fmtRange, fmtDate, fmtDays,
 } from '../../utils/ferie';
 
@@ -371,19 +371,20 @@ export const FeriePlanner: React.FC<Props> = ({
               <tr key={r.id} className="fe-company">
                 <th className="fe-sticky"><span className="fe-company-icon">🏭</span><span className="fe-person-name">{r.name}</span></th>
                 {days.map(d => {
-                  const c = r.list.find(x => x.start_date <= d && x.end_date >= d);
-                  if (!c) return <td key={d} className={dayClass(d)} onClick={() => setFocusDay(d)} />;
-                  const total = c.scopes.includes('totale');
-                  const start = c.start_date === d || d === from;
+                  // Several closures can cover the same day (e.g. offices and shipping with different dates)
+                  const here = r.list.filter(x => x.start_date <= d && x.end_date >= d);
+                  if (!here.length) return <td key={d} className={dayClass(d)} onClick={() => setFocusDay(d)} />;
+                  const scopes = [...new Set(here.flatMap(x => x.scopes))];
+                  const c = here[0];
                   return (
                     <td key={d} className={`${dayClass(d)} fe-cell has`}>
                       <button
                         type="button"
-                        className={`fe-closure ${total ? 'total' : ''} ${start ? 'start' : ''} ${c.end_date === d || d === to ? 'end' : ''}`}
-                        title={`${r.name}\n${c.scopes.map(s => SCOPES[s]?.label || s).join(', ')}\n${fmtRange(c.start_date, c.end_date)}${c.note ? '\n' + c.note : ''}`}
+                        className="fe-closure"
+                        title={`${r.name}\n${here.map(x => `${x.scopes.map(s => SCOPES[s]?.label || s).join(', ')}: ${fmtRange(x.start_date, x.end_date)}${x.note ? ' · ' + x.note : ''}`).join('\n')}`}
                         onClick={() => { setFocusDay(d); onEditClosure(c); }}
                       >
-                        {total ? null : c.scopes.map(s => <i key={s} style={{ background: SCOPES[s]?.color }} />)}
+                        <i style={{ background: scopeFill(scopes) }} />
                       </button>
                     </td>
                   );

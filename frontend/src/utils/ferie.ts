@@ -25,13 +25,25 @@ export const ABSENCE_TYPES = Object.keys(LEAVE_TYPES).filter(k => k !== PRESENCE
 
 export const PERIOD_LABELS: Record<string, string> = { full: 'Giornata intera', am: 'Mattina', pm: 'Pomeriggio' };
 
+// Colours far apart from each other, so the closed departments are told apart at a glance
 export const SCOPES: Record<string, { label: string; short: string; color: string }> = {
-  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#6F303A' },
-  uffici:     { label: 'Uffici',          short: 'UFF', color: '#3C6B94' },
-  produzione: { label: 'Produzione',      short: 'PRO', color: '#B07040' },
-  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#7A7E3A' },
-  campioni:   { label: 'Campioni',        short: 'CAM', color: '#8A5B86' },
+  totale:     { label: 'Chiusura totale', short: 'TOT', color: '#D7263D' },
+  uffici:     { label: 'Uffici',          short: 'UFF', color: '#1F6FEB' },
+  produzione: { label: 'Produzione',      short: 'PRO', color: '#F28C28' },
+  spedizioni: { label: 'Spedizioni',      short: 'SPE', color: '#2BA84A' },
+  campioni:   { label: 'Campioni',        short: 'CAM', color: '#9B30D9' },
 };
+const SCOPE_ORDER = ['uffici', 'produzione', 'spedizioni', 'campioni'];
+
+/** Background of a closure day square: one solid colour, or equal stripes for several departments. */
+export function scopeFill(scopes: string[]): string {
+  if (scopes.includes('totale')) return SCOPES.totale.color;
+  const list = SCOPE_ORDER.filter(s => scopes.includes(s));
+  if (!list.length) return '#CFC8BF';
+  if (list.length === 1) return SCOPES[list[0]].color;
+  const w = 100 / list.length;
+  return `linear-gradient(90deg, ${list.map((s, i) => `${SCOPES[s].color} ${i * w}% ${(i + 1) * w}%`).join(', ')})`;
+}
 
 export const MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 export const WEEKDAYS_SHORT = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
