@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { TodoItem, TodoAttachment } from '../types';
 import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
@@ -14,6 +15,8 @@ const STATUS_CONFIG: Record<string, string> = {
   completed: 'Completata',
   done: 'Completata',
 };
+
+const TODO_STATUS_CLASS: Record<string, string> = { todo: '', in_progress: 'pause', waiting: 'stop', completed: 'ok', done: 'ok' };
 
 export const TodoDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -42,15 +45,29 @@ export const TodoDetail: React.FC = () => {
   }, [id]);
 
   if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
-  if (!todo) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div>;
+  if (!todo) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{error || tr('Non trovato')}</div>;
+
+  const statusLabel = (STATUS_CONFIG[todo.status] && tr(STATUS_CONFIG[todo.status])) || todo.status;
+  const assignee = (todo as any).assigned_to_user?.name || '';
+  const fmtSize = (n: number) => n < 1024 ? n + ' B' : n < 1024 * 1024 ? (n / 1024).toFixed(1) + ' KB' : (n / (1024 * 1024)).toFixed(1) + ' MB';
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
-      <button onClick={() => navigate('/tasks')} style={{ marginBottom: '1rem', padding: '0.5rem 1rem', background: '#f0f0f0', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>
-        ← {tr('Indietro')}
-      </button>
+    <div className="pd-page td-page">
+      <button className="pd-back" onClick={() => navigate('/tasks')}>← {tr('Indietro')}</button>
 
-      <h1 style={{ marginBottom: '1.5rem' }}>{tr('Dettagli attività')}</h1>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Dettagli attività')}</span>
+            {todo.status && <span className={`pd-status ${TODO_STATUS_CLASS[todo.status] || ''}`}><i />{statusLabel}</span>}
+            {todo.due_date && <span className="pd-chip">{tr('Scadenza')}: {formatDate(todo.due_date)}</span>}
+          </div>
+          <h1 className="pd-title">{todo.title || '-'}</h1>
+          {assignee && <p className="pd-subtitle">{tr('Assegnata a')}: {assignee}</p>}
+        </div>
+        <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
+      </header>
 
       {todo.todoist_deleted_at && (
         <TodoistDeletedNotice
@@ -63,69 +80,51 @@ export const TodoDetail: React.FC = () => {
         />
       )}
 
-      <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem', marginBottom: '2rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Titolo')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{todo.title || '-'}</p>
+      <div className="pd-grid">
+        <section className="pd-card" style={accent('#6F303A')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli attività')}</h3>
+          <div className="pd-fields">
+            <div className="pd-field"><span className="pd-field-label">{tr('Titolo')}</span><span className={`pd-field-value${todo.title ? '' : ' empty'}`}>{todo.title || '—'}</span></div>
+            <div className="pd-field"><span className="pd-field-label">{tr('Stato')}</span><span className="pd-field-value">{statusLabel || '—'}</span></div>
+            <div className="pd-field"><span className="pd-field-label">{tr('Scadenza')}</span><span className={`pd-field-value${todo.due_date ? '' : ' empty'}`}>{formatDate(todo.due_date)}</span></div>
+            <div className="pd-field"><span className="pd-field-label">{tr('Assegnata a')}</span><span className={`pd-field-value${assignee ? '' : ' empty'}`}>{assignee || '—'}</span></div>
           </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Stato')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{(STATUS_CONFIG[todo.status] && tr(STATUS_CONFIG[todo.status])) || todo.status}</p>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Scadenza')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{formatDate(todo.due_date)}</p>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Assegnata a')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{(todo as any).assigned_to_user?.name || '-'}</p>
-          </div>
-        </div>
+        </section>
 
-        <div style={{ marginBottom: '2rem' }}>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Descrizione')}</label>
-          <p style={{ margin: 0, fontSize: '1rem', whiteSpace: 'pre-wrap' }}>{todo.description || '-'}</p>
-        </div>
-
-        {/* Attachments */}
-        {todo.attachments && todo.attachments.length > 0 && (
-          <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid #e0e0e0' }}>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.75rem' }}>{tr('Allegati ({n})', { n: todo.attachments.length })}</label>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {todo.attachments.map((att: TodoAttachment) => (
-                  <div key={att.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem 0.75rem', background: '#fafafa', border: '1px solid #e8e8e8', borderRadius: '6px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}
-                      onClick={async () => {
-                        try {
-                          const res = await apiService.downloadTodoAttachment(todo.id, att.id);
-                          if (res.success && res.data?.url) {
-                            window.open(res.data.url, '_blank');
-                          }
-                        } catch {}
-                      }}
-                    >
-                      <span style={{ fontSize: '1.1rem' }}>📄</span>
-                      <span style={{ fontSize: '0.9rem', fontWeight: '500', color: 'var(--color-info)' }}>{att.filename}</span>
-                      <span style={{ fontSize: '0.8rem', color: '#999' }}>
-                        {att.file_size < 1024 ? att.file_size + ' B' : att.file_size < 1024 * 1024 ? (att.file_size / 1024).toFixed(1) + ' KB' : (att.file_size / (1024 * 1024)).toFixed(1) + ' MB'}
-                      </span>
-                    </div>
-                  </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid #e0e0e0' }}>
-          <button
-            onClick={() => navigate(`/todos/edit/${todo.id}`)}
-            style={{ padding: '0.6rem 1.2rem', background: 'var(--color-info)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
-          >
-            {tr('Modifica')}
-          </button>
-        </div>
+        <section className="pd-card" style={accent('#A46F37')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Descrizione')}</h3>
+          <p className="pd-note">{todo.description || '-'}</p>
+        </section>
       </div>
+
+      {/* Attachments */}
+      {todo.attachments && todo.attachments.length > 0 && (
+        <section className="pd-panel" style={accent('#937D64')}>
+          <div className="pd-panel-head"><h2>{tr('Allegati ({n})', { n: todo.attachments.length })}</h2></div>
+          <div className="pd-list">
+            {todo.attachments.map((att: TodoAttachment) => (
+              <button
+                key={att.id}
+                type="button"
+                className="pd-row"
+                onClick={async () => {
+                  try {
+                    const res = await apiService.downloadTodoAttachment(todo.id, att.id);
+                    if (res.success && res.data?.url) {
+                      window.open(res.data.url, '_blank');
+                    }
+                  } catch {}
+                }}
+              >
+                <div>
+                  <strong>📄 {att.filename}</strong>
+                  <small>{fmtSize(att.file_size)}</small>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

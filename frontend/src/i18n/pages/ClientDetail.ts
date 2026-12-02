@@ -57,6 +57,8 @@ export const en: Dict = {
   'Biglietto da visita': 'Business Card',
   'Fronte:': 'Front:',
   'Retro:': 'Back:',
+  'Scheda cliente': 'Client card',
+  'Vedi': 'View',
 };
 
 export const zh: Dict = {
@@ -115,4 +117,6 @@ export const zh: Dict = {
   'Biglietto da visita': '名片',
   'Fronte:': '正面：',
   'Retro:': '背面：',
+  'Scheda cliente': '客户档案',
+  'Vedi': '查看',
 };

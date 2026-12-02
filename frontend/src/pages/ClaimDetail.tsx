@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Claim } from '../types';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
@@ -12,6 +13,18 @@ const STATUS_CONFIG: Record<string, string> = {
   resolved: 'Risolto',
   closed: 'Chiuso',
 };
+const STATUS_CLASS: Record<string, string> = { open: 'stop', in_progress: 'pause', resolved: 'ok', closed: 'done' };
+
+const SPICE = '#AF6047';  // Spice Route
+const SUDAN = '#A46F37';  // Sudan Brown
+const TIGER = '#937D64';  // Tiger's Eye
+
+const Field: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+  <div className="pd-field">
+    <span className="pd-field-label">{label}</span>
+    <span className={`pd-field-value${!value || value === '-' ? ' empty' : ''}`}>{value && value !== '-' ? value : '—'}</span>
+  </div>
+);
 
 export const ClaimDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -39,50 +52,53 @@ export const ClaimDetail: React.FC = () => {
     loadClaim();
   }, [id]);
 
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
-  if (!claim) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div>;
+  if (loading) return <div className="pd-page" style={{ textAlign: 'center' }}>{tr('Caricamento...')}</div>;
+  if (!claim) return <div className="pd-page" style={{ textAlign: 'center', color: 'var(--pantone-tibetan-red)' }}>{error || tr('Non trovato')}</div>;
+
+  const statusLabel = (STATUS_CONFIG[claim.status] && tr(STATUS_CONFIG[claim.status])) || claim.status;
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
-      <button onClick={() => navigate('/claims')} style={{ marginBottom: '1rem', padding: '0.5rem 1rem', background: '#f0f0f0', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>
-        ← {tr('Indietro')}
-      </button>
+    <div className="pd-page">
+      <button className="pd-back" onClick={() => navigate('/claims')}>← {tr('Indietro')}</button>
 
-      <h1 style={{ marginBottom: '1.5rem' }}>{tr('Dettagli reclamo')}</h1>
-
-      <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem', marginBottom: '2rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Cliente')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{claim.client?.name || '-'}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Reclamo')}</span>
+            {claim.status && <span className={`pd-status ${STATUS_CLASS[claim.status] || ''}`}><i />{statusLabel}</span>}
+            {claim.date && <span className="pd-chip">{formatDate(claim.date)}</span>}
           </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Fornitore')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{claim.company?.name || '-'}</p>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Data')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{formatDate(claim.date)}</p>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Stato')}</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{(STATUS_CONFIG[claim.status] && tr(STATUS_CONFIG[claim.status])) || claim.status}</p>
-          </div>
+          <h1 className="pd-title">{claim.client?.name || tr('Dettagli reclamo')}</h1>
+          <p className="pd-subtitle">
+            {claim.company?.name || '—'}
+          </p>
         </div>
+        <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/claims/${claim.id}/edit`)}>{tr('Modifica')}</button>
+      </header>
 
-        <div style={{ marginBottom: '2rem' }}>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Commenti')}</label>
-          <p style={{ margin: 0, fontSize: '1rem', whiteSpace: 'pre-wrap' }}>{claim.comments || '-'}</p>
-        </div>
+      <div className="pd-grid">
+        <section className="pd-card" style={{ '--pd-accent': SPICE } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Parti coinvolte')}</h3>
+          <div className="pd-fields">
+            <Field label={tr('Cliente')} value={claim.client?.name || ''} />
+            <Field label={tr('Fornitore')} value={claim.company?.name || ''} />
+          </div>
+        </section>
 
-        <div style={{ marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid #e0e0e0' }}>
-          <button
-            onClick={() => navigate(`/claims/${claim.id}/edit`)}
-            style={{ padding: '0.6rem 1.2rem', background: '#6f303a', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
-          >
-            {tr('Modifica')}
-          </button>
-        </div>
+        <section className="pd-card" style={{ '--pd-accent': TIGER } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>▲</span>{tr('Stato e data')}</h3>
+          <div className="pd-fields">
+            <Field label={tr('Data')} value={formatDate(claim.date)} />
+            <Field label={tr('Stato')} value={statusLabel || ''} />
+          </div>
+        </section>
+
+        <section className="pd-card pd-card-wide" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Commenti')}</h3>
+          {claim.comments
+            ? <p className="pd-note">{claim.comments}</p>
+            : <p className="pd-empty">—</p>}
+        </section>
       </div>
     </div>
   );

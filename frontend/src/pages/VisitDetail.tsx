@@ -7,8 +7,8 @@ import { Visit, VisitReport, CustomerOrder, TodoItem } from '../types';
 import { decodeMetadata, filterDisplayReports } from '../utils/visitMetadata';
 import { compressImages } from '../utils/compressImage';
 import { openEmailWithPdf } from '../utils/openEmailWithPdf';
-import '../styles/CrudPages.css';
-import '../styles/VisitForms.css';
+import '../styles/ProjectDetail.css';
+import '../styles/Visits.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
@@ -32,8 +32,8 @@ const TaskStatusPill: React.FC<{ task: TodoItem }> = ({ task }) => {
   const status = normalizeStatus(task.status);
   const conf = STATUS_CONFIG[status];
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${status === 'completed' ? '74, 118, 83' : status === 'in_progress' ? '74, 96, 120' : status === 'waiting' ? '110, 110, 115' : '176, 152, 64'}, 0.1)`, color: conf.dot, fontSize: '0.813rem', fontWeight: 600 }}>
-      <span style={{ width: 7, height: 7, borderRadius: '50%', background: conf.dot }} />
+    <span className="pd-status" style={{ color: conf.dot, background: `${conf.dot}1F`, whiteSpace: 'nowrap' }}>
+      <i />
       {tr(STATUS_CONFIG[status].label)}
     </span>
   );
@@ -42,36 +42,54 @@ const TaskStatusPill: React.FC<{ task: TodoItem }> = ({ task }) => {
 // Read-only task table
 const TaskTable: React.FC<{ tasks: TodoItem[]; onNavigate: (taskId: string) => void }> = ({ tasks, onNavigate }) => {
   if (tasks.length === 0) return null;
-  const thStyle: React.CSSProperties = { textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-text-secondary)', borderBottom: '1px solid var(--color-border)' };
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-      <thead>
-        <tr>
-          <th style={thStyle}>{tr('Attività')}</th>
-          <th style={thStyle}>{tr('Assegnata a')}</th>
-          <th style={thStyle}>{tr('Scadenza')}</th>
-          <th style={thStyle}>{tr('Stato')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {tasks.map(t => (
-          <tr
-            key={t.id}
-            style={{ borderBottom: '1px solid var(--color-border)', cursor: 'pointer' }}
-            onDoubleClick={() => onNavigate(t.id)}
-          >
-            <td style={{ padding: '0.5rem 0.75rem', color: 'var(--color-info)' }}>
-              {t.title}
-            </td>
-            <td style={{ padding: '0.5rem 0.75rem', fontSize: '0.8rem' }}>{t.assigned_to_user?.name || '-'}</td>
-            <td style={{ padding: '0.5rem 0.75rem', fontSize: '0.8rem' }}>{t.due_date ? new Date(t.due_date).toLocaleDateString('it-IT') : '-'}</td>
-            <td style={{ padding: '0.5rem 0.75rem' }}>
-              <TaskStatusPill task={t} />
-            </td>
+    <div className="vd-table-wrap">
+      <table className="vd-table">
+        <thead>
+          <tr>
+            <th>{tr('Attività')}</th>
+            <th>{tr('Assegnata a')}</th>
+            <th>{tr('Scadenza')}</th>
+            <th>{tr('Stato')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {tasks.map(t => (
+            <tr key={t.id} onDoubleClick={() => onNavigate(t.id)}>
+              <td className="vd-task-title">{t.title}</td>
+              <td style={{ fontSize: '0.8rem' }}>{t.assigned_to_user?.name || '-'}</td>
+              <td style={{ fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{t.due_date ? new Date(t.due_date).toLocaleDateString('it-IT') : '-'}</td>
+              <td><TaskStatusPill task={t} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const SUDAN = '#A46F37';  // Sudan Brown
+const TIGER = '#937D64';  // Tiger's Eye
+const PALM = '#B0AF6A';   // Palm
+const AQUA = '#94CCCF';   // Aqua Splash
+
+const Card: React.FC<{ title: string; accent?: string; icon?: string; wide?: boolean; children: React.ReactNode }> = ({ title, accent, icon, wide, children }) => (
+  <section className={`pd-card${wide ? ' pd-card-wide' : ''}`} style={accent ? ({ '--pd-accent': accent } as React.CSSProperties) : undefined}>
+    <h3 className="pd-card-title">{icon && <span className="pd-card-icon" aria-hidden>{icon}</span>}{title}</h3>
+    {children}
+  </section>
+);
+
+const Field: React.FC<{ label: string; value: string; children?: React.ReactNode }> = ({ label, value, children }) => {
+  const hasChildren = !!children;
+  const empty = !hasChildren && (!value || value === '-');
+  return (
+    <div className="pd-field">
+      <span className="pd-field-label">{label}</span>
+      <span className={`pd-field-value${empty ? ' empty' : ''}`} style={{ whiteSpace: 'pre-wrap' }}>{hasChildren ? children : (value || '—')}</span>
+    </div>
   );
 };
 
@@ -314,23 +332,38 @@ export const VisitDetail: React.FC = () => {
   };
 
   if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
-  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Incontro non trovato')}</div>;
+  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--pantone-spice-route)' }}>{tr('Incontro non trovato')}</div>;
 
   const statusConf = VISIT_STATUS_CONFIG[visit.status as VisitStatus] || VISIT_STATUS_CONFIG.scheduled;
+  const v: any = visit;
+  const visitDate = new Date(visit.visit_date).toLocaleDateString('it-IT');
+  const meetingLabel = visit.meeting_type === 'call' ? '📞 ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '📹 ' + tr('Videochiamata') : '🏢 ' + tr('Di persona');
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+  const REPORT_ACCENTS = [P, SPICE, SUDAN, TIGER, PALM];
 
   return (
-    <div className="vx-page vx-detail">
-      <button className="vx-back" onClick={() => navigate('/visits')}>{tr('← Torna agli incontri con i clienti')}</button>
-      <div className="vx-head">
-        <div>
-          <h1>{visit.client?.name || tr('Incontro con il cliente')}</h1>
-          <div className="vx-sub">{tr('Incontro con il cliente')} · {new Date(visit.visit_date).toLocaleDateString('it-IT')}</div>
+    <div className="pd-page vd-page">
+      <button className="pd-back" onClick={() => navigate('/visits')}>{tr('← Torna agli incontri con i clienti')}</button>
+
+      {/* Header */}
+      <header className="pd-hero">
+        <div className="pd-hero-main vd-hero-id">
+          <div className="pd-hero-avatar" aria-hidden>{(visit.client?.name || '?').charAt(0)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{visitDate}</span>
+              <span className="pd-status" style={{ color: statusConf.color, background: `${statusConf.color}1F` }}><i />{tr(statusConf.label)}</span>
+              <span className="pd-chip">{meetingLabel}</span>
+            </div>
+            <h1 className="pd-title">{visit.client?.name || tr('Incontro con il cliente')}</h1>
+            <p className="pd-subtitle">{[tr('Incontro con il cliente'), visit.client?.country].filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
-        <div className="vx-head-actions">
+        <div className="vd-actions">
           <button
             onClick={() => handleDownloadPdf()}
             disabled={emailLoading !== null}
-            className="vx-btn"
+            className="pd-btn pd-btn-sm"
             title={tr('Scarica PDF con il report dell\'intera visita')}
           >
             {emailLoading === 'pdf-all' ? '⏳…' : '📄 PDF'}
@@ -338,7 +371,7 @@ export const VisitDetail: React.FC = () => {
           <button
             onClick={() => handleGenerateEmail()}
             disabled={emailLoading !== null}
-            className="vx-btn"
+            className="pd-btn pd-btn-sm"
             title={tr('Condividi PDF (apre il share sheet di sistema)')}
           >
             {emailLoading === 'eml-all' ? '⏳…' : '✉️ ' + tr('Condividi')}
@@ -346,331 +379,282 @@ export const VisitDetail: React.FC = () => {
           <button
             onClick={() => handleOutlookDraft()}
             disabled={emailLoading !== null}
-            className="vx-btn"
+            className="pd-btn pd-btn-sm"
             title={tr('Crea una bozza in Outlook con il PDF allegato')}
           >
             {emailLoading === 'outlook-all' ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
           </button>
           <button
             onClick={() => navigate(`/todos/new?visitId=${id}&clientId=${visit.client_id}&returnTo=/visits/${id}`)}
-            className="vx-btn"
+            className="pd-btn pd-btn-sm"
           >
             {tr('+ Attività')}
           </button>
-          <button className="vx-btn vx-primary" onClick={() => navigate(`/visits/${id}/edit`)}>{tr('Modifica')}</button>
+          <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/visits/${id}/edit`)}>{tr('Modifica')}</button>
+        </div>
+      </header>
+
+      {error && <div className="vd-alert err">{error}</div>}
+      {successMsg && <div className="vd-alert ok">{successMsg}</div>}
+
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(P)}>
+          <span>{tr('Data')}</span>
+          <strong>{visitDate}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(SPICE)}>
+          <span>{tr('Report per fornitore')}</span>
+          <strong>{displayReports.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(PALM)}>
+          <span>{tr('Attività')}</span>
+          <strong>{allTasks.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent(AQUA)}>
+          <span>{tr('Offerte')}</span>
+          <strong>{offers.length}</strong>
         </div>
       </div>
 
-      {error && <div style={{ padding: '0.75rem', marginBottom: '1rem', background: '#fee', border: '1px solid #fcc', borderRadius: '4px', color: '#c00' }}>{error}</div>}
-      {successMsg && <div style={{ padding: '0.75rem', marginBottom: '1rem', background: '#e8f5e9', border: '1px solid #a5d6a7', borderRadius: '4px', color: '#2E7D32' }}>{successMsg}</div>}
+      <div className="pd-grid">
+        <Card title={tr('Dettagli incontro')} accent={P} icon="◆">
+          <div className="pd-fields">
+            <Field label={tr('Cliente')} value={visit.client?.name || ''} />
+            <Field label={tr('Visitato da')} value={visit.visited_by_user?.name || ''} />
+            <Field label={tr('Tipo di incontro')} value={meetingLabel} />
+            {visit.client?.country && <Field label={tr('Paese')} value={visit.client.country} />}
+            {v.participants && <Field label={tr('Partecipanti all\'incontro')} value={v.participants} />}
+          </div>
+        </Card>
 
-      <div className="vx-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <div className="vx-avatar">{(visit.client?.name || '?').charAt(0)}</div>
-            <div>
-              <div className="vx-value" style={{ fontWeight: 600 }}>{visit.client?.name || '-'}</div>
-              {visit.client?.country && <div style={{ fontSize: '15px', color: 'var(--color-text-secondary)' }}>{visit.client.country}</div>}
-            </div>
+        <Card title={tr('Collegamenti')} accent={SPICE} icon="●">
+          <div className="pd-fields">
+            <Field label={tr('Viaggio')} value="">
+              {v.trip && <a className="vd-link" href={`/trips/${v.trip.id}`} onClick={e => { e.preventDefault(); navigate(`/trips/${v.trip.id}`); }}>{v.trip.name || tr('Viaggio')}{v.trip.destination ? ` · ${v.trip.destination}` : ''}</a>}
+            </Field>
+            <Field label={tr('Progetto')} value="">
+              {v.project && <a className="vd-link" href={`/projects/${v.project.id}`} onClick={e => { e.preventDefault(); navigate(`/projects/${v.project.id}`); }}>{v.project.project_code ? `${v.project.project_code} · ` : ''}{v.project.project_name || tr('Progetto #{n}', { n: v.project.project_number })}</a>}
+            </Field>
           </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${statusConf.color === '#87592A' ? '148, 126, 53' : statusConf.color === '#5F6330' ? '74, 118, 83' : '110, 110, 115'}, 0.1)`, color: statusConf.color, fontSize: '0.813rem', fontWeight: 600 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusConf.color }} />
-            {tr(statusConf.label)}
-          </span>
-        </div>
-        <div className="vx-facts" style={{ marginBottom: '0.25rem' }}>
-          <div>
-            <label className="vx-label">{tr('Data')}</label>
-            <p className="vx-value">{new Date(visit.visit_date).toLocaleDateString('it-IT')}</p>
-          </div>
-          <div>
-            <label className="vx-label">{tr('Visitato da')}</label>
-            <p className="vx-value">{visit.visited_by_user?.name || '-'}</p>
-          </div>
-          <div>
-            <label className="vx-label">{tr('Tipo di incontro')}</label>
-            <p className="vx-value">
-              {visit.meeting_type === 'call' ? '\uD83D\uDCDE ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '\uD83D\uDCF9 ' + tr('Videochiamata') : '\uD83C\uDFE2 ' + tr('Di persona')}
-            </p>
-          </div>
-          {(visit as any).trip && (
-            <div>
-              <label className="vx-label">{tr('Viaggio')}</label>
-              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/trips/${(visit as any).trip.id}`} onClick={e => { e.preventDefault(); navigate(`/trips/${(visit as any).trip.id}`); }}>{(visit as any).trip.name || tr('Viaggio')}{(visit as any).trip.destination ? ` · ${(visit as any).trip.destination}` : ''}</a></p>
-            </div>
-          )}
-          {(visit as any).project && (
-            <div>
-              <label className="vx-label">{tr('Progetto')}</label>
-              <p className="vx-value"><a style={{ color: 'var(--color-info)', textDecoration: 'none' }} href={`/projects/${(visit as any).project.id}`} onClick={e => { e.preventDefault(); navigate(`/projects/${(visit as any).project.id}`); }}>{(visit as any).project.project_code ? `${(visit as any).project.project_code} · ` : ''}{(visit as any).project.project_name || tr('Progetto #{n}', { n: (visit as any).project.project_number })}</a></p>
-            </div>
-          )}
-          {visit.participants && (
-            <div>
-              <label className="vx-label">{tr('Partecipanti all\'incontro')}</label>
-              <p className="vx-value" style={{ whiteSpace: 'pre-wrap' }}>{visit.participants}</p>
-            </div>
-          )}
-        </div>
+        </Card>
+
         {visitMetadata && (
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--color-border)' }}>
-            <div className="vx-facts">
-              {visitMetadata.location && <div><label className="vx-label">{tr('Luogo')}</label><p className="vx-value">{visitMetadata.location}</p></div>}
-              {visitMetadata.purpose && <div><label className="vx-label">{tr('Scopo')}</label><p className="vx-value">{visitMetadata.purpose}</p></div>}
-              {visitMetadata.outcome && <div><label className="vx-label">{tr('Esito')}</label><p className="vx-value">{visitMetadata.outcome}</p></div>}
-              {visitMetadata.nextAction && <div><label className="vx-label">{tr('Prossima azione')}</label><p className="vx-value">{visitMetadata.nextAction}</p></div>}
+          <Card title={tr('Esito')} accent={PALM} icon="▲" wide>
+            <div className="pd-fields vd-fields-4">
+              {visitMetadata.location && <Field label={tr('Luogo')} value={visitMetadata.location} />}
+              {visitMetadata.purpose && <Field label={tr('Scopo')} value={visitMetadata.purpose} />}
+              {visitMetadata.outcome && <Field label={tr('Esito')} value={visitMetadata.outcome} />}
+              {visitMetadata.nextAction && <Field label={tr('Prossima azione')} value={visitMetadata.nextAction} />}
+              {visitMetadata.followUpRequired && <Field label={tr('Follow-up')} value=""><span className="vd-warn">{tr('Necessario')}</span></Field>}
             </div>
-            {visitMetadata.followUpRequired && <div style={{ marginTop: '1rem' }}><label className="vx-label">{tr('Follow-up')}</label><p style={{ margin: 0, fontSize: '1rem', color: 'var(--color-warning)', fontWeight: 500 }}>{tr('Necessario')}</p></div>}
-          </div>
+          </Card>
+        )}
+
+        {visit.preparation && (
+          <Card title={tr('Preparazione / Note pre-incontro')} accent={SUDAN} icon="✎" wide>
+            <p className="pd-note">{visit.preparation}</p>
+          </Card>
         )}
       </div>
 
-      {visit.preparation && (
-        <div className="vx-card">
-          <div className="vx-label">{tr('Preparazione / Note pre-incontro')}</div>
-          <p className="vx-prose" style={{ color: 'var(--color-text-secondary)' }}>{visit.preparation}</p>
-        </div>
-      )}
-
-      {displayReports.length > 0 && (
-        <div>
-          <div className="vx-section"><h2>{tr('Report per fornitore')}</h2><span>{displayReports.length === 1 ? tr('1 fornitore') : tr('{n} fornitori', { n: displayReports.length })}</span></div>
-          <div>
-            {displayReports.map((report) => {
-              const reportTasks = getTasksForReport(report.id);
-              return (
-                <div key={report.id} className="vx-card vx-report">
-                  <div style={{ marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '0.9rem' }}>
-                      <div className="vx-avatar">{(report.company?.name || '?').charAt(0)}</div>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="vx-report-company">{report.company?.name}</div>
-                        <h3 className="vx-report-title" style={{ margin: 0 }}>{report.section}</h3>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                      <div>
-                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <span style={{ padding: '0.25rem 0.75rem', borderRadius: '4px', fontSize: '0.875rem', backgroundColor: report.status === 'draft' ? '#fff3cd' : report.status === 'submitted' ? '#f5eaec' : '#d4edda', color: report.status === 'draft' ? '#856404' : report.status === 'submitted' ? '#5a2630' : '#155724' }}>{report.status}</span>
-                          {report.delivered_at ? (
-                            <button
-                              onClick={() => handleToggleDelivery(report.id, true)}
-                              disabled={deliveryLoading === report.id}
-                              title={tr('Click per annullare la consegna')}
-                              style={{
-                                padding: '0.25rem 0.75rem',
-                                borderRadius: '4px',
-                                fontSize: '0.875rem',
-                                backgroundColor: 'rgba(111, 48, 58, 0.12)',
-                                color: '#5A2630',
-                                border: '1px solid rgba(111, 48, 58, 0.3)',
-                                cursor: deliveryLoading === report.id ? 'wait' : 'pointer',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {deliveryLoading === report.id
-                                ? '⏳…'
-                                : tr('✓ Consegnato il {date}', { date: new Date(report.delivered_at).toLocaleDateString('it-IT') })}
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleToggleDelivery(report.id, false)}
-                              disabled={deliveryLoading === report.id}
-                              title={tr('Marca questo report come consegnato al cliente')}
-                              style={{
-                                padding: '0.25rem 0.75rem',
-                                borderRadius: '4px',
-                                fontSize: '0.875rem',
-                                backgroundColor: 'rgba(212, 175, 55, 0.12)',
-                                color: '#87592a',
-                                border: '1px dashed rgba(212, 175, 55, 0.4)',
-                                cursor: deliveryLoading === report.id ? 'wait' : 'pointer',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {deliveryLoading === report.id ? '⏳…' : '📤 ' + tr('Marca come consegnato')}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <button
-                          onClick={() => handleDownloadPdf(report.id)}
-                          disabled={emailLoading !== null}
-                          className="vx-btn vx-sm"
-                          title={tr('Scarica PDF con questa sezione (testo, allegati e ordini del fornitore)')}
-                        >
-                          {emailLoading === `pdf-${report.id}` ? '⏳…' : '📄 PDF'}
-                        </button>
-                        <button
-                          onClick={() => handleGenerateEmail(report.id, `${report.company?.name} - ${report.section}`)}
-                          disabled={emailLoading !== null}
-                          className="vx-btn vx-sm"
-                          title={tr('Condividi PDF (apre il share sheet di sistema)')}
-                        >
-                          {emailLoading === `eml-${report.id}` ? '⏳…' : '✉️ ' + tr('Condividi')}
-                        </button>
-                        <button
-                          onClick={() => handleOutlookDraft(report.id)}
-                          disabled={emailLoading !== null}
-                          className="vx-btn vx-sm"
-                          title={tr('Crea una bozza in Outlook con questa sezione in PDF')}
-                        >
-                          {emailLoading === `outlook-${report.id}` ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
-                        </button>
-                        <button
-                          onClick={() => navigate(`/todos/new?visitReportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}&returnTo=/visits/${id}`)}
-                          className="vx-btn vx-sm"
-                        >
-                          {tr('+ Attività')}
-                        </button>
-                        <button
-                          onClick={() => navigate(`/orders/new/${id}?supplierId=${report.company_id}`)}
-                          className="vx-btn vx-sm"
-                        >
-                          {tr('+ Ordine')}
-                        </button>
-                        {reportOpportunities[report.id]?.length > 0 ? (
-                          <button
-                            onClick={() => navigate(`/opportunities/${reportOpportunities[report.id][0].id}`)}
-                            className="vx-btn vx-sm"
-                          >
-                            {tr('Vedi opportunità →')}
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => navigate(`/opportunities/new?visitId=${id}&reportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}`)}
-                            className="vx-btn vx-sm"
-                          >
-                            {tr('+ Opportunità')}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="vx-prose" style={{ marginTop: '1.25rem' }}>{report.content}</p>
-                  {/* Attachments section - always show for upload capability */}
-                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                      <h4 style={{ margin: 0 }}>
-                        {tr('Allegati ({n})', { n: report.attachments?.length || 0 })}
-                        {uploadingReportId === report.id && <span style={{ fontSize: '0.75rem', color: 'var(--color-info)', marginLeft: '0.5rem' }}>⏳ {tr('Caricamento in corso...')}</span>}
-                      </h4>
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                        <button
-                          onClick={() => setPasteTargetReportId(pasteTargetReportId === report.id ? null : report.id)}
-                          style={{
-                            display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', fontSize: '0.8rem',
-                            color: pasteTargetReportId === report.id ? '#fff' : '#666',
-                            backgroundColor: pasteTargetReportId === report.id ? 'var(--color-info)' : 'transparent',
-                            padding: '4px 10px', border: `1px ${pasteTargetReportId === report.id ? 'solid var(--color-info)' : 'dashed var(--color-border)'}`, borderRadius: '4px',
-                          }}
-                          title={pasteTargetReportId === report.id ? tr('Ora incolla con ⌘+V') : tr('Clicca per abilitare l\'incolla')}
-                        >
-                          📋 {pasteTargetReportId === report.id ? tr('⌘+V per incollare') : tr('Incolla')}
-                        </button>
-                        <label
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--color-info)', padding: '4px 10px', border: '1px dashed var(--color-border)', borderRadius: '4px' }}
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-                          </svg>
-                          {tr('+ Aggiungi file')}
-                          <input type="file" multiple style={{ display: 'none' }} onChange={async (e) => {
-                            const files = e.target.files;
-                            if (!files || !visit) return;
-                            await uploadFilesToReport(report.id, Array.from(files));
-                        }} />
-                      </label>
-                      </div>
-                    </div>
-                    {report.attachments && report.attachments.length > 0 && (
-                      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                        {report.attachments.map((att: any) => (
-                          <li key={att.id} style={{ marginBottom: '0.5rem', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                            </svg>
-                            <span style={{ flex: 1 }}>{att.filename}</span>
-                            {att.file_size && <span style={{ fontSize: '0.75rem', color: '#999' }}>({(att.file_size / 1024 / 1024).toFixed(1)} MB)</span>}
-                            <a
-                              href="#"
-                              onClick={(e) => { e.preventDefault(); openSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'preview')); }}
-                              style={{ fontSize: '0.8rem', color: 'var(--color-info)', textDecoration: 'none', padding: '2px 8px', border: '1px solid var(--color-info)', borderRadius: '4px' }}
-                            >
-                              {tr('Apri')}
-                            </a>
-                            <a
-                              href="#"
-                              onClick={(e) => { e.preventDefault(); downloadSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'download'), att.filename); }}
-                              style={{ fontSize: '0.8rem', color: '#fff', textDecoration: 'none', padding: '2px 8px', backgroundColor: 'var(--color-info)', borderRadius: '4px' }}
-                            >
-                              {tr('Scarica')}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  {reportTasks.length > 0 && (
-                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                      <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>{tr('Attività ({n})', { n: reportTasks.length })}</h4>
-                      <TaskTable tasks={reportTasks} onNavigate={handleTaskNavigate} />
-                    </div>
-                  )}
-                  {/* Orders for this supplier */}
-                  {(() => {
-                    const reportOrders = getOrdersForReport(report.company_id);
-                    return reportOrders.length > 0 ? (
-                      <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                        <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>{tr('Ordini ({n})', { n: reportOrders.length })}</h4>
-                        <div style={{ display: 'grid', gap: '0.75rem' }}>
-                          {reportOrders.map((order) => (
-                            <div
-                              key={order.id}
-                              style={{ background: '#fafafa', border: '1px solid #e8e8e8', borderRadius: '6px', padding: '1rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
-                              onClick={() => navigate(`/orders/${order.id}/edit`)}
-                              onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                              onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <div>
-                                  <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>{tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
-                                  <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                                    {tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method} | {tr('Stato')}: {order.status || 'draft'}
-                                  </p>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                  <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null;
-                  })()}
+      {displayReports.map((report, idx) => {
+        const reportTasks = getTasksForReport(report.id);
+        const reportOrders = getOrdersForReport(report.company_id);
+        const statusTone = report.status === 'draft' ? 'pause' : report.status === 'submitted' ? 'stop' : 'ok';
+        return (
+          <section key={report.id} className="pd-panel" style={accent(REPORT_ACCENTS[idx % REPORT_ACCENTS.length])}>
+            <div className="vd-report-head">
+              <div className="vd-report-id">
+                <div className="vd-avatar">{(report.company?.name || '?').charAt(0)}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="vd-report-company">{report.company?.name}</div>
+                  <h2 className="vd-report-title">{report.section}</h2>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+              </div>
+              <div className="vd-chips">
+                <span className={`pd-status ${statusTone}`}><i />{report.status}</span>
+                {report.delivered_at ? (
+                  <button
+                    onClick={() => handleToggleDelivery(report.id, true)}
+                    disabled={deliveryLoading === report.id}
+                    title={tr('Click per annullare la consegna')}
+                    className="pd-chip vd-chip-btn delivered"
+                  >
+                    {deliveryLoading === report.id
+                      ? '⏳…'
+                      : tr('✓ Consegnato il {date}', { date: new Date(report.delivered_at).toLocaleDateString('it-IT') })}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleToggleDelivery(report.id, false)}
+                    disabled={deliveryLoading === report.id}
+                    title={tr('Marca questo report come consegnato al cliente')}
+                    className="pd-chip vd-chip-btn pending"
+                  >
+                    {deliveryLoading === report.id ? '⏳…' : '📤 ' + tr('Marca come consegnato')}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="vd-toolbar">
+              <button
+                onClick={() => handleDownloadPdf(report.id)}
+                disabled={emailLoading !== null}
+                className="pd-btn pd-btn-sm"
+                title={tr('Scarica PDF con questa sezione (testo, allegati e ordini del fornitore)')}
+              >
+                {emailLoading === `pdf-${report.id}` ? '⏳…' : '📄 PDF'}
+              </button>
+              <button
+                onClick={() => handleGenerateEmail(report.id, `${report.company?.name} - ${report.section}`)}
+                disabled={emailLoading !== null}
+                className="pd-btn pd-btn-sm"
+                title={tr('Condividi PDF (apre il share sheet di sistema)')}
+              >
+                {emailLoading === `eml-${report.id}` ? '⏳…' : '✉️ ' + tr('Condividi')}
+              </button>
+              <button
+                onClick={() => handleOutlookDraft(report.id)}
+                disabled={emailLoading !== null}
+                className="pd-btn pd-btn-sm"
+                title={tr('Crea una bozza in Outlook con questa sezione in PDF')}
+              >
+                {emailLoading === `outlook-${report.id}` ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
+              </button>
+              <button
+                onClick={() => navigate(`/todos/new?visitReportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}&returnTo=/visits/${id}`)}
+                className="pd-btn pd-btn-sm"
+              >
+                {tr('+ Attività')}
+              </button>
+              <button
+                onClick={() => navigate(`/orders/new/${id}?supplierId=${report.company_id}`)}
+                className="pd-btn pd-btn-sm"
+              >
+                {tr('+ Ordine')}
+              </button>
+              {reportOpportunities[report.id]?.length > 0 ? (
+                <button
+                  onClick={() => navigate(`/opportunities/${reportOpportunities[report.id][0].id}`)}
+                  className="pd-btn pd-btn-sm"
+                >
+                  {tr('Vedi opportunità →')}
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate(`/opportunities/new?visitId=${id}&reportId=${report.id}&clientId=${visit.client_id}&companyId=${report.company_id}`)}
+                  className="pd-btn pd-btn-sm"
+                >
+                  {tr('+ Opportunità')}
+                </button>
+              )}
+            </div>
+
+            <div className="vd-text-box"><p className="vd-prose">{report.content}</p></div>
+
+            {/* Attachments section - always show for upload capability */}
+            <div className="vd-sub">
+              <div className="vd-sub-head">
+                <h4 className="vd-sub-title">
+                  {tr('Allegati ({n})', { n: report.attachments?.length || 0 })}
+                  {uploadingReportId === report.id && <em>⏳ {tr('Caricamento in corso...')}</em>}
+                </h4>
+                <div className="vd-sub-actions">
+                  <button
+                    onClick={() => setPasteTargetReportId(pasteTargetReportId === report.id ? null : report.id)}
+                    className={`vd-ghost${pasteTargetReportId === report.id ? ' on' : ''}`}
+                    title={pasteTargetReportId === report.id ? tr('Ora incolla con ⌘+V') : tr('Clicca per abilitare l\'incolla')}
+                  >
+                    📋 {pasteTargetReportId === report.id ? tr('⌘+V per incollare') : tr('Incolla')}
+                  </button>
+                  <label className="vd-ghost">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    {tr('+ Aggiungi file')}
+                    <input type="file" multiple style={{ display: 'none' }} onChange={async (e) => {
+                      const files = e.target.files;
+                      if (!files || !visit) return;
+                      await uploadFilesToReport(report.id, Array.from(files));
+                    }} />
+                  </label>
+                </div>
+              </div>
+              {report.attachments && report.attachments.length > 0 && (
+                <div className="pd-list">
+                  {report.attachments.map((att: any) => (
+                    <div key={att.id} className="pd-row pd-row-static">
+                      <div>
+                        <strong>📎 {att.filename}</strong>
+                        {att.file_size && <small>{(att.file_size / 1024 / 1024).toFixed(1)} MB</small>}
+                      </div>
+                      <div className="vd-file-actions">
+                        <a
+                          href="#"
+                          className="vd-textbtn"
+                          onClick={(e) => { e.preventDefault(); openSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'preview')); }}
+                        >
+                          {tr('Apri')}
+                        </a>
+                        <a
+                          href="#"
+                          className="pd-btn pd-btn-primary pd-btn-sm"
+                          style={{ textDecoration: 'none' }}
+                          onClick={(e) => { e.preventDefault(); downloadSignedLink(() => apiService.getReportAttachmentLink(visit!.id, report.id, att.id, 'download'), att.filename); }}
+                        >
+                          {tr('Scarica')}
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {reportTasks.length > 0 && (
+              <div className="vd-sub">
+                <h4 className="vd-sub-title" style={{ marginBottom: '0.4rem' }}>{tr('Attività ({n})', { n: reportTasks.length })}</h4>
+                <TaskTable tasks={reportTasks} onNavigate={handleTaskNavigate} />
+              </div>
+            )}
+
+            {/* Orders for this supplier */}
+            {reportOrders.length > 0 && (
+              <div className="vd-sub">
+                <h4 className="vd-sub-title" style={{ marginBottom: '0.6rem' }}>{tr('Ordini ({n})', { n: reportOrders.length })}</h4>
+                <div className="pd-list">
+                  {reportOrders.map((order) => (
+                    <button key={order.id} className="pd-row" onClick={() => navigate(`/orders/${order.id}/edit`)}>
+                      <div>
+                        <strong>{tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</strong>
+                        <small>{tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} · {tr('Pagamento')}: {order.payment_method} · {tr('Stato')}: {order.status || 'draft'}</small>
+                      </div>
+                      <span className="pd-row-amount"><span className="pd-row-go">{tr('Apri')} →</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })}
 
       {(visit.direct_attachments && visit.direct_attachments.length > 0) && (
-        <div style={{ marginBottom: '2rem' }}>
-          <h2>{tr('Allegati dell\'incontro ({n})', { n: visit.direct_attachments.length })}</h2>
-          <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1.5rem' }}>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {visit.direct_attachments.map((att: any) => (
-                <li key={att.id} style={{ marginBottom: '0.5rem', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                  </svg>
-                  <span style={{ flex: 1 }}>{att.filename}</span>
-                  {att.file_size && <span style={{ fontSize: '0.75rem', color: '#999' }}>({(att.file_size / 1024 / 1024).toFixed(1)} MB)</span>}
+        <section className="pd-panel" style={accent(TIGER)}>
+          <div className="pd-panel-head"><h2>{tr('Allegati dell\'incontro ({n})', { n: visit.direct_attachments.length })}</h2></div>
+          <div className="pd-list">
+            {visit.direct_attachments.map((att: any) => (
+              <div key={att.id} className="pd-row pd-row-static">
+                <div>
+                  <strong>📎 {att.filename}</strong>
+                  {att.file_size && <small>{(att.file_size / 1024 / 1024).toFixed(1)} MB</small>}
+                </div>
+                <div className="vd-file-actions">
                   <button
                     type="button"
+                    className="pd-btn pd-btn-primary pd-btn-sm"
                     onClick={async () => {
                       try {
                         const res: any = await apiService.downloadVisitDirectAttachment(visit.id, att.id);
@@ -680,106 +664,70 @@ export const VisitDetail: React.FC = () => {
                         alert(tr('Errore: {msg}', { msg: e?.message || tr('sconosciuto') }));
                       }
                     }}
-                    style={{ fontSize: '0.8rem', color: '#fff', background: 'var(--color-info)', border: 'none', padding: '2px 10px', borderRadius: '4px', cursor: 'pointer' }}
                   >
                     {tr('Apri')}
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {visitLevelTasks.length > 0 && (
-        <div style={{ marginBottom: '2rem' }}>
-          <h2>{tr('Attività dell\'incontro')}</h2>
-          <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem' }}>
-            <TaskTable tasks={visitLevelTasks} onNavigate={handleTaskNavigate} />
-          </div>
-        </div>
-      )}
-
-      {unmatchedOrders.length > 0 && (
-        <div style={{ marginBottom: '2rem' }}>
-          <h2>{tr('Altri ordini')}</h2>
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
-            {unmatchedOrders.map((order) => (
-              <div
-                key={order.id}
-                style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1.5rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
-                onClick={() => navigate(`/orders/${order.id}/edit`)}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <p style={{ margin: 0, fontWeight: '600' }}>{order.supplier_name || tr('Fornitore')} - {tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: '#666' }}>{tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method}</p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
-                  </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
+      )}
+
+      {visitLevelTasks.length > 0 && (
+        <section className="pd-panel" style={accent(PALM)}>
+          <div className="pd-panel-head"><h2>{tr('Attività dell\'incontro')}</h2></div>
+          <TaskTable tasks={visitLevelTasks} onNavigate={handleTaskNavigate} />
+        </section>
+      )}
+
+      {unmatchedOrders.length > 0 && (
+        <section className="pd-panel" style={accent(SUDAN)}>
+          <div className="pd-panel-head"><h2>{tr('Altri ordini')}</h2></div>
+          <div className="pd-list">
+            {unmatchedOrders.map((order) => (
+              <button key={order.id} className="pd-row" onClick={() => navigate(`/orders/${order.id}/edit`)}>
+                <div>
+                  <strong>{order.supplier_name || tr('Fornitore')} · {tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</strong>
+                  <small>{tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} · {tr('Pagamento')}: {order.payment_method}</small>
+                </div>
+                <span className="pd-row-amount"><span className="pd-row-go">{tr('Apri')} →</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Offers section */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>{tr('Offerte ({n})', { n: offers.length })}</h2>
+      <section className="pd-panel" style={accent(AQUA)}>
+        <div className="pd-panel-head">
+          <h2>{tr('Offerte ({n})', { n: offers.length })}</h2>
           <button
             onClick={() => navigate(`/offers/new?visitId=${id}&clientId=${visit.client_id}`)}
-            className="vx-btn vx-sm"
+            className="pd-btn pd-btn-primary pd-btn-sm"
           >
             {tr('+ Nuova offerta')}
           </button>
         </div>
         {offers.length > 0 ? (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="pd-list">
             {offers.map((offer: any) => (
-              <div
-                key={offer.id}
-                style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
-                onClick={() => navigate(`/offers/${offer.id}`)}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>
-                      {offer.company?.name || tr('Fornitore')} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
-                    </p>
-                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                      {tr('Stato')}: {offer.status || 'draft'} | {tr('Articoli')}: {offer.items?.length || 0}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontWeight: 'bold', color: '#6f303a' }}>
-                      {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
-                    </span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
-                  </div>
+              <button key={offer.id} className="pd-row" onClick={() => navigate(`/offers/${offer.id}`)}>
+                <div>
+                  <strong>{offer.company?.name || tr('Fornitore')} · {new Date(offer.offer_date).toLocaleDateString('it-IT')}</strong>
+                  <small>{tr('Stato')}: {offer.status || 'draft'} · {tr('Articoli')}: {offer.items?.length || 0}</small>
                 </div>
-              </div>
+                <span className="pd-row-amount">
+                  {offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
+                  <span className="pd-row-go">{tr('Apri')} →</span>
+                </span>
+              </button>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo incontro.')}</p>
+          <p className="pd-empty">{tr('Nessuna offerta collegata a questo incontro.')}</p>
         )}
-      </div>
-
-      <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--color-border)' }}>
-        <button
-          onClick={() => navigate(`/visits/${id}/edit`)}
-          className="vx-btn vx-primary"
-        >
-          {tr('Modifica')}
-        </button>
-      </div>
+      </section>
 
       {id && <ChangeHistory entityType="visits" entityId={id} />}
     </div>

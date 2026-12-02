@@ -57,6 +57,10 @@ export const en: Dict = {
   "Programmato": "Scheduled",
   "Completato": "Completed",
   "Annullato": "Cancelled",
+  "Dettagli incontro": "Meeting details",
+  "Partecipanti": "Participants",
+  "Allegati": "Attachments",
+  "Offerte": "Offers",
 };
 
 export const zh: Dict = {
@@ -116,4 +120,8 @@ export const zh: Dict = {
   "Programmato": "已计划",
   "Completato": "已完成",
   "Annullato": "已取消",
+  "Dettagli incontro": "会面详情",
+  "Partecipanti": "参与者",
+  "Allegati": "附件",
+  "Offerte": "报价",
 };

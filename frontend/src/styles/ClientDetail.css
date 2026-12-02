@@ -156,3 +156,67 @@
 .cs-lines th, .cs-lines td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
 .cs-lines th { color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); }
 .cs-lines .num { text-align: right; }
+
+/* ===== Client / supplier detail in the Project-detail (pd-*) look ===== */
+.pd-page .cdx-hero-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; flex-shrink: 0; }
+.pd-page button.pd-chip { border: none; font-family: inherit; cursor: pointer; }
+.pd-page button.pd-chip:hover { filter: brightness(0.95); }
+.pd-page .cdx-chip-role { background: rgba(111, 48, 58, 0.12); color: var(--pantone-tibetan-red, #6F303A); }
+.pd-page .cdx-chip-role.role-developer { background: rgba(147, 125, 100, 0.18); color: #6E6358; }
+.pd-page .cdx-chip-role.role-architect { background: rgba(164, 111, 55, 0.16); color: #8A5A2B; }
+
+/* Clickable KPI tile */
+.pd-page button.pd-kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.pd-page button.pd-kpi:hover { border-color: var(--pd-accent); box-shadow: var(--shadow-sm); }
+.pd-page .pd-kpi strong.cdx-kpi-text { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.pd-page .pd-kpi strong.cdx-alert { color: var(--pantone-spice-route, #AF6047); }
+.pd-page .pd-kpi small.up { color: #5F6230; font-weight: 600; }
+.pd-page .pd-kpi small.down { color: var(--pantone-spice-route, #AF6047); font-weight: 600; }
+
+/* Company chips inside a card */
+.pd-page .cdx-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.pd-page .cdx-company {
+  padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--color-border);
+  background: var(--color-bg-tertiary); color: var(--pd-link); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.pd-page .cdx-company:hover { border-color: var(--pd-accent, var(--pantone-spice-route)); background: #fff; }
+.pd-page .cdx-none { margin: 0; font-size: 0.875rem; color: var(--color-text-tertiary); }
+.pd-page .cdx-none button { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--pd-link); cursor: pointer; }
+.pd-page .cdx-none button:hover { text-decoration: underline; }
+
+/* Section links (hub) */
+.pd-page .cdx-hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.75rem; }
+.pd-page .cdx-hub .pd-row-go { font-size: 1.1rem; }
+
+/* Panel header actions */
+.pd-page .cdx-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pd-page .pd-panel h2 .cdx-count { font-weight: 600; color: var(--color-text-tertiary); margin-left: 0.35rem; }
+.pd-page .pd-panel h2 .cdx-sub { font-size: 0.85rem; font-weight: 500; color: var(--color-text-secondary); margin-left: 0.5rem; }
+.pd-page .pd-row > div { min-width: 0; }
+.pd-page .pd-row strong { overflow-wrap: anywhere; }
+
+/* Two panels side by side */
+.pd-page .cdx-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: start; }
+
+/* Linked (referral) clients */
+.pd-page .cdx-ref { padding: 0.9rem 0 1rem; border-top: 1px solid var(--color-border); }
+.pd-page .cdx-ref:first-of-type { border-top: none; padding-top: 0; }
+.pd-page .cdx-ref-dir { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.3rem; }
+.pd-page .cdx-ref-name { display: inline-flex; align-items: center; gap: 0.5rem; background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: var(--color-text-primary); font-size: 1rem; font-weight: 700; }
+.pd-page .cdx-ref-name:hover { color: var(--pd-link); }
+.pd-page .cdx-ref-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; margin-top: 0.75rem; }
+.pd-page .cdx-ref-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary); margin-bottom: 0.35rem; }
+
+/* Contacts modal in Pantone tones */
+.pd-page .cd-modal-content { border-top: 4px solid var(--pantone-aqua-splash, #94CCCF); border-radius: 14px; }
+.pd-page .cd-contact-card { background: var(--color-bg-tertiary); border-radius: 10px; }
+.pd-page .cd-contact-role, .pd-page .cd-contact-field a { color: var(--pd-link); }
+
+@media (max-width: 900px) {
+  .pd-page .cdx-panels, .pd-page .cdx-ref-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .pd-page .cdx-hub { grid-template-columns: 1fr; }
+  .pd-page .pd-row { padding: 0.65rem 0.8rem; }
+}

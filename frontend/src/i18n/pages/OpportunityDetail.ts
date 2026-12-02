@@ -61,6 +61,9 @@ export const en: Dict = {
   'In trattativa': 'Negotiation',
   'Chiusa vinta': 'Closed won',
   'Chiusa persa': 'Closed lost',
+  'Opportunità': 'Opportunity',
+  'Parti coinvolte': 'Parties involved',
+  'Dati opportunità': 'Opportunity data',
 };
 
 export const zh: Dict = {
@@ -124,4 +127,7 @@ export const zh: Dict = {
   'In trattativa': '谈判中',
   'Chiusa vinta': '已成交',
   'Chiusa persa': '已丢单',
+  'Opportunità': '商机',
+  'Parti coinvolte': '相关方',
+  'Dati opportunità': '商机信息',
 };

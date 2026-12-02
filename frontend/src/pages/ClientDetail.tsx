@@ -8,9 +8,26 @@ import { ClientReferrals } from '../components/ClientReferrals';
 import { CLIENT_SECTIONS, canViewRevenue } from './ClientSection';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/ClientDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
+
+// Pantone 2027 accents (same as ProjectDetail)
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const SUDAN = '#A46F37';  // Sudan Brown
+const TIGER = '#937D64';  // Tiger's Eye
+const PALM = '#B0AF6A';   // Palm
+const AQUA = '#94CCCF';   // Aqua Splash
+
+const Card: React.FC<{ title: string; accent?: string; icon?: string; wide?: boolean; children: React.ReactNode }> = ({ title, accent, icon, wide, children }) => (
+  <section className={`pd-card${wide ? ' pd-card-wide' : ''}`} style={accent ? ({ '--pd-accent': accent } as React.CSSProperties) : undefined}>
+    <h3 className="pd-card-title">{icon && <span className="pd-card-icon" aria-hidden>{icon}</span>}{title}</h3>
+    {children}
+  </section>
+);
+
 const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '', wechat: '', notes: '' };
 
 export const ClientDetail: React.FC = () => {
@@ -110,7 +127,7 @@ export const ClientDetail: React.FC = () => {
   }, [visits, id]);
 
   const openTodos = useMemo(() => {
-    return todos.filter(t => t.client_id === id && t.status !== 'done' && t.status !== 'completed');
+    return todos.filter(t => t.client_id === id && t.status !== 'done' && (t.status as string) !== 'completed');
   }, [todos, id]);
 
   const clientProjects = useMemo(() => {
@@ -197,308 +214,300 @@ export const ClientDetail: React.FC = () => {
     setShowContactForm(false);
   };
 
-  if (loading) return <div className="cd-page"><div className="cd-loading">{tr('Caricamento...')}</div></div>;
-  if (!client) return <div className="cd-page"><div className="cd-loading">{tr('Cliente non trovato')}</div></div>;
+  if (loading) return <div className="pd-page"><div className="cd-loading">{tr('Caricamento...')}</div></div>;
+  if (!client) return <div className="pd-page"><div className="cd-loading">{tr('Cliente non trovato')}</div></div>;
 
   const role = (client as any).role || 'cliente';
   const roleLabels: Record<string, string> = { cliente: tr('Cliente'), developer: tr('Developer'), 'architetto-designer': tr('Architetto/Designer') };
+  const roleClass = role === 'architetto-designer' ? 'role-architect' : role === 'developer' ? 'role-developer' : 'role-client';
   const contacts = client.contacts || [];
+  const showroomLabels: Record<string, string> = { open: tr('In attività'), closed: tr('Chiuso'), opening: tr('In apertura'), none: tr('Nessuno') };
+  const showroomClass = (s: string) => (s === 'open' ? 'ok' : s === 'opening' ? 'done' : 'stop');
 
   return (
-    <div className="cd-page">
+    <div className="pd-page">
+      <button className="pd-back" onClick={() => navigate('/contacts')}>← {tr('Clienti')}</button>
+
       {/* Header */}
-      <div className="cd-header">
-        <div className="cd-header-left">
-          <button className="cd-back" onClick={() => navigate('/contacts')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            {tr('Clienti')}
-          </button>
-          <h1>{client.name}</h1>
-          <div className="cd-header-meta">
-            <span className="cd-header-country">{client.country}{client.city ? `, ${client.city}` : ''}</span>
-            <span className={`cd-role-badge role-${role === 'architetto-designer' ? 'architect' : role === 'developer' ? 'developer' : 'client'}`}>
-              {roleLabels[role] || tr('Cliente')}
-            </span>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className={`pd-chip cdx-chip-role ${roleClass}`}>{roleLabels[role] || tr('Cliente')}</span>
+            {client.country && <span className="pd-chip pd-chip-soft">{client.country}</span>}
+            {openTodos.length > 0 && <span className="pd-status pause"><i />{tr('Follow-up aperti')}: {openTodos.length}</span>}
           </div>
+          <h1 className="pd-title">{client.name}</h1>
+          <p className="pd-subtitle">{[client.city, client.country].filter(Boolean).join(', ') || '—'}</p>
         </div>
-      </div>
+      </header>
 
       {error && <div className="cd-alert cd-alert-error">{error}</div>}
       {success && <div className="cd-alert cd-alert-success">{success}</div>}
 
-      {/* Info cards row */}
-      <div className="cd-info-row">
-        <div className="cd-info-card">
-          <div className="cd-info-label">{tr('Fornitori')}</div>
-          <div className="cd-info-value">{relatedCompanies.length > 0 ? relatedCompanies.join(', ') : tr('Nessuno per ora')}</div>
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={{ '--pd-accent': SPICE } as React.CSSProperties}>
+          <span>{tr('Fornitori')}</span>
+          <strong className="cdx-kpi-text">{relatedCompanies.length > 0 ? relatedCompanies.join(', ') : tr('Nessuno per ora')}</strong>
         </div>
-        <div className="cd-info-card">
-          <div className="cd-info-label">{tr('Ultimo incontro')}</div>
-          <div className="cd-info-value">{clientVisits[0] ? formatDate(clientVisits[0].visit_date) : tr('Mai')}</div>
+        <div className="pd-kpi" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+          <span>{tr('Ultimo incontro')}</span>
+          <strong>{clientVisits[0] ? formatDate(clientVisits[0].visit_date) : tr('Mai')}</strong>
         </div>
-        <div className="cd-info-card">
-          <div className="cd-info-label">{tr('Follow-up aperti')}</div>
-          <div className={`cd-info-value${openTodos.length > 0 ? ' alert' : ''}`}>{openTodos.length}</div>
+        <div className="pd-kpi" style={{ '--pd-accent': P } as React.CSSProperties}>
+          <span>{tr('Follow-up aperti')}</span>
+          <strong className={openTodos.length > 0 ? 'cdx-alert' : undefined}>{openTodos.length}</strong>
         </div>
-        <button className="cd-info-card cd-info-card-clickable" onClick={() => setShowContactsModal(true)} style={{ cursor: 'pointer', border: '1px solid var(--color-border)', background: 'var(--color-white)', padding: '1rem' }}>
-          <div className="cd-info-label">{tr('Contatti')}</div>
-          <div className="cd-info-value">{contacts.length}</div>
+        <button className="pd-kpi" style={{ '--pd-accent': AQUA } as React.CSSProperties} onClick={() => setShowContactsModal(true)}>
+          <span>{tr('Contatti')}</span>
+          <strong>{contacts.length}</strong>
+          <small className="pd-row-go">{tr('Vedi')} →</small>
         </button>
       </div>
 
-      {client.notes && (
-        <div className="cd-notes-card">
-          <div className="cd-notes-label">{tr('Note')}</div>
-          <div className="cd-notes-text">{client.notes}</div>
-        </div>
-      )}
+      <div className="pd-grid">
+        {/* Companies the client works with */}
+        <Card title={tr('Aziende con cui collabora')} accent={SPICE} icon="●" wide={!client.notes}>
+          {companyChips.length > 0 ? (
+            <div className="cdx-chips">
+              {companyChips.map(c => (
+                <button key={c.id} className="cdx-company" onClick={() => navigate(`/companies/${c.id}`)}>{c.name} ›</button>
+              ))}
+            </div>
+          ) : (
+            <p className="cdx-none">{tr('Nessuna azienda collegata.')} <button onClick={() => navigate(`/contacts/${id}/edit`)}>{tr('Collega aziende')}</button></p>
+          )}
+        </Card>
 
-      {/* Client card: companies + one row per section */}
-      <div className="cd-card cd-hub">
-        <div className="cd-hub-label">{tr('Aziende con cui collabora')}</div>
-        {companyChips.length > 0 ? (
-          <div className="cd-hub-companies">
-            {companyChips.map(c => (
-              <button key={c.id} className="cd-hub-company" onClick={() => navigate(`/companies/${c.id}`)}>{c.name} ›</button>
-            ))}
-          </div>
-        ) : (
-          <div className="cd-hub-none">{tr('Nessuna azienda collegata.')} <button className="cd-link" onClick={() => navigate(`/contacts/${id}/edit`)}>{tr('Collega aziende')}</button></div>
+        {client.notes && (
+          <Card title={tr('Note')} accent={TIGER} icon="✎">
+            <p className="pd-note">{client.notes}</p>
+          </Card>
         )}
-        <div className="cd-hub-rows">
-          {CLIENT_SECTIONS.filter(s => s.key !== 'fatture' || canViewRevenue(user)).map(s => (
-            <button key={s.key} className="cd-hub-row" onClick={() => navigate(`/clients/${id}/${s.key}`)}>
-              <span><strong>{tr(s.title)}</strong><small>{tr(s.sub)}</small></span>
-              <span className="cd-hub-arrow">›</span>
-            </button>
-          ))}
-          <button className="cd-hub-row" onClick={() => navigate(`/prezzi-clienti/${id}`)}>
-            <span><strong>{tr('Prezzi clienti')}</strong><small>{tr('Prezzi, acquistato, listini e volumi per anno')}</small></span>
-            <span className="cd-hub-arrow">›</span>
-          </button>
-        </div>
       </div>
 
-      {id && <ChangeHistory clientId={id} />}
+      {/* Client card: one row per section */}
+      <section className="pd-panel" style={{ '--pd-accent': P } as React.CSSProperties}>
+        <div className="pd-panel-head"><h2>{tr('Scheda cliente')}</h2></div>
+        <div className="cdx-hub">
+          {CLIENT_SECTIONS.filter(s => s.key !== 'fatture' || canViewRevenue(user)).map(s => (
+            <button key={s.key} className="pd-row" onClick={() => navigate(`/clients/${id}/${s.key}`)}>
+              <div><strong>{tr(s.title)}</strong><small>{tr(s.sub)}</small></div>
+              <span className="pd-row-go">›</span>
+            </button>
+          ))}
+          <button className="pd-row" onClick={() => navigate(`/prezzi-clienti/${id}`)}>
+            <div><strong>{tr('Prezzi clienti')}</strong><small>{tr('Prezzi, acquistato, listini e volumi per anno')}</small></div>
+            <span className="pd-row-go">›</span>
+          </button>
+        </div>
+      </section>
 
-      {/* Sections */}
-      <div className="cd-right-col">
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>{tr('Attività')} ({openTodos.length})</h3>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/todos/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
-                <button className="cd-link" onClick={() => navigate('/tasks')}>{tr('Vedi tutti')}</button>
-              </div>
+      <div className="cdx-panels">
+        {/* Tasks */}
+        <section className="pd-panel" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+          <div className="pd-panel-head">
+            <h2>{tr('Attività')}<span className="cdx-count">({openTodos.length})</span></h2>
+            <div className="cdx-actions">
+              <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/todos/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+              <button className="pd-btn pd-btn-sm" onClick={() => navigate('/tasks')}>{tr('Vedi tutti')}</button>
             </div>
-            {openTodos.length === 0 ? (
-              <div className="cd-empty">{tr('Nessuna attività')}</div>
-            ) : (
-              <div className="cd-list">
-                {openTodos.slice(0, 5).map(t => (
-                  <div key={t.id} className="cd-list-item" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
-                    <div className="cd-list-main">
-                      <div className="cd-list-title">{t.title}</div>
-                      {t.due_date && <div className="cd-list-sub">{tr('Scadenza:')} {formatDate(t.due_date)}</div>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
-
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>{tr('Reclami')} ({clientClaims.length})</h3>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/claims/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
-                <button className="cd-link" onClick={() => navigate('/claims')}>{tr('Vedi tutti')}</button>
-              </div>
-            </div>
-            {clientClaims.length === 0 ? (
-              <div className="cd-empty">{tr('Ancora nessun reclamo')}</div>
-            ) : (
-              <div className="cd-list">
-                {clientClaims.map(c => (
-                  <div key={c.id} className="cd-list-item" onClick={() => navigate(`/claims?highlight=${c.id}`)}>
-                    <div className="cd-list-main">
-                      <div className="cd-list-title">{formatDate(c.date)}</div>
-                      <div className="cd-list-sub">{c.status}</div>
-                    </div>
+          {openTodos.length === 0 ? (
+            <p className="pd-empty">{tr('Nessuna attività')}</p>
+          ) : (
+            <div className="pd-list">
+              {openTodos.slice(0, 5).map(t => (
+                <button key={t.id} className="pd-row" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
+                  <div>
+                    <strong>{t.title}</strong>
+                    {t.due_date && <small>{tr('Scadenza:')} {formatDate(t.due_date)}</small>}
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>{tr('Showroom')} ({clientShowrooms.length})</h3>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/showrooms/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
-                <button className="cd-link" onClick={() => navigate(`/showrooms?clientId=${id}`)}>{tr('Vedi tutti')}</button>
-              </div>
+                  <span className="pd-row-go">→</span>
+                </button>
+              ))}
             </div>
-            {clientShowrooms.length === 0 ? (
-              <div className="cd-empty">{tr('Ancora nessuno showroom')}</div>
-            ) : (
-              <div className="cd-list">
-                {clientShowrooms.map(s => {
-                  const statusLabels: Record<string, string> = { open: tr('In attività'), closed: tr('Chiuso'), opening: tr('In apertura'), none: tr('Nessuno') };
-                  return (
-                    <div key={s.id} className="cd-list-item" onClick={() => navigate(`/showrooms/${s.id}`)}>
-                      <div className="cd-list-main">
-                        <div className="cd-list-title">{s.name}</div>
-                        <div className="cd-list-sub">
-                          {statusLabels[s.status] || s.status}
-                          {s.city && ` · ${s.city}`}
-                          {s.sqm && ` · ${s.sqm} ${tr('mq')}`}
+          )}
+        </section>
+
+        {/* Claims */}
+        <section className="pd-panel" style={{ '--pd-accent': SPICE } as React.CSSProperties}>
+          <div className="pd-panel-head">
+            <h2>{tr('Reclami')}<span className="cdx-count">({clientClaims.length})</span></h2>
+            <div className="cdx-actions">
+              <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/claims/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+              <button className="pd-btn pd-btn-sm" onClick={() => navigate('/claims')}>{tr('Vedi tutti')}</button>
+            </div>
+          </div>
+          {clientClaims.length === 0 ? (
+            <p className="pd-empty">{tr('Ancora nessun reclamo')}</p>
+          ) : (
+            <div className="pd-list">
+              {clientClaims.map(c => (
+                <button key={c.id} className="pd-row" onClick={() => navigate(`/claims?highlight=${c.id}`)}>
+                  <div>
+                    <strong>{formatDate(c.date)}</strong>
+                    <small>{c.status}</small>
+                  </div>
+                  <span className="pd-row-go">→</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Showrooms */}
+      <section className="pd-panel" style={{ '--pd-accent': PALM } as React.CSSProperties}>
+        <div className="pd-panel-head">
+          <h2>{tr('Showroom')}<span className="cdx-count">({clientShowrooms.length})</span></h2>
+          <div className="cdx-actions">
+            <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/showrooms/new?clientId=${id}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+            <button className="pd-btn pd-btn-sm" onClick={() => navigate(`/showrooms?clientId=${id}`)}>{tr('Vedi tutti')}</button>
+          </div>
+        </div>
+        {clientShowrooms.length === 0 ? (
+          <p className="pd-empty">{tr('Ancora nessuno showroom')}</p>
+        ) : (
+          <div className="pd-list">
+            {clientShowrooms.map(s => (
+              <button key={s.id} className="pd-row" onClick={() => navigate(`/showrooms/${s.id}`)}>
+                <div>
+                  <strong>{s.name}</strong>
+                  <small>
+                    {showroomLabels[s.status] || s.status}
+                    {s.city && ` · ${s.city}`}
+                    {s.sqm && ` · ${s.sqm} ${tr('mq')}`}
+                  </small>
+                </div>
+                <span className="pd-row-amount">
+                  <span className={`pd-status ${showroomClass(s.status)}`}><i />{showroomLabels[s.status] || s.status}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Referrals */}
+      <section className="pd-panel" style={{ '--pd-accent': AQUA } as React.CSSProperties}>
+        <div className="pd-panel-head"><h2>{tr('Referral')}</h2></div>
+        <ClientReferrals
+          clientId={id!}
+          clientName={client.name}
+          allClients={allClients}
+          isAdmin={isAdmin}
+        />
+      </section>
+
+      {referralData.length > 0 && (
+        <section className="pd-panel" style={{ '--pd-accent': TIGER } as React.CSSProperties}>
+          <div className="pd-panel-head"><h2>{tr('Clienti collegati')}</h2></div>
+          {referralData.map(rd => {
+            const roleLabelsIt: Record<string, string> = { cliente: tr('Cliente'), developer: tr('Developer'), 'architetto-designer': tr('Arch/Design') };
+            const dirLabel = rd.direction === 'referral_to' ? tr('↗ Il suo cliente di riferimento è') : tr('↙ Cliente di riferimento per:');
+            const dirColor = rd.direction === 'referral_to' ? P : '#5F6230';
+            const hasData = rd.visits.length > 0 || rd.todos.length > 0 || rd.projects.length > 0 || rd.claims.length > 0 || rd.showrooms.length > 0;
+            return (
+              <div key={rd.clientId} className="cdx-ref">
+                <div className="cdx-ref-dir" style={{ color: dirColor }}>{dirLabel}</div>
+                <button className="cdx-ref-name" onClick={() => navigate(`/clients/${rd.clientId}`)}>
+                  {rd.clientName}
+                  <span className="pd-chip">{roleLabelsIt[rd.clientRole] || rd.clientRole || tr('Cliente')}</span>
+                </button>
+                {!hasData ? (
+                  <p className="pd-empty" style={{ marginTop: '0.5rem' }}>{tr('Nessuna attività registrata')}</p>
+                ) : (
+                  <div className="cdx-ref-groups">
+                    {rd.visits.length > 0 && (
+                      <div>
+                        <div className="cdx-ref-label">{tr('Incontri recenti')}</div>
+                        <div className="pd-list">
+                          {rd.visits.map(v => {
+                            const reportCount = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION).length;
+                            return (
+                              <button key={v.id} className="pd-row" onClick={() => navigate(`/visits/${v.id}`)}>
+                                <div>
+                                  <strong>{formatDate(v.visit_date)}</strong>
+                                  <small>{tr('da {name}', { name: v.visited_by_user?.name || '-' })}</small>
+                                </div>
+                                <span className={`pd-status ${reportCount > 0 ? 'ok' : 'pause'}`}><i />{reportCount > 0 ? tr('{n} report', { n: reportCount }) : tr('Nessun report')}</span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
-                      <span className={`cd-report-badge ${s.status === 'open' ? 'ready' : s.status === 'opening' ? 'ready' : 'missing'}`}>
-                        {statusLabels[s.status] || s.status}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>{tr('Referral')}</h3>
-            </div>
-            <ClientReferrals
-              clientId={id!}
-              clientName={client.name}
-              allClients={allClients}
-              isAdmin={isAdmin}
-            />
-          </div>
-
-          {referralData.length > 0 && (
-            <div className="cd-card">
-              <div className="cd-card-header">
-                <h3>{tr('Clienti collegati')}</h3>
-              </div>
-              {referralData.map(rd => {
-                const roleLabelsIt: Record<string, string> = { cliente: tr('Cliente'), developer: tr('Developer'), 'architetto-designer': tr('Arch/Design') };
-                const dirLabel = rd.direction === 'referral_to' ? tr('↗ Il suo cliente di riferimento è') : tr('↙ Cliente di riferimento per:');
-                const dirColor = rd.direction === 'referral_to' ? '#6F303A' : '#6a7e3d';
-                const hasData = rd.visits.length > 0 || rd.todos.length > 0 || rd.projects.length > 0 || rd.claims.length > 0 || rd.showrooms.length > 0;
-                return (
-                  <div key={rd.clientId} style={{ marginBottom: '1.25rem', paddingBottom: '1.25rem', borderBottom: '1px solid var(--color-border)' }}>
-                    {/* Client header */}
-                    <div style={{ marginBottom: '0.75rem' }}>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: dirColor, marginBottom: 4 }}>{dirLabel}</div>
-                      <button
-                        onClick={() => navigate(`/clients/${rd.clientId}`)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 8 }}
-                      >
-                        <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text)' }}>{rd.clientName}</span>
-                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: 20, background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
-                          {roleLabelsIt[rd.clientRole] || rd.clientRole || tr('Cliente')}
-                        </span>
-                      </button>
-                    </div>
-                    {!hasData ? (
-                      <div className="cd-empty" style={{ fontSize: '0.82rem' }}>{tr('Nessuna attività registrata')}</div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {rd.visits.length > 0 && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Incontri recenti')}</div>
-                            <div className="cd-list" style={{ marginTop: 0 }}>
-                              {rd.visits.map(v => {
-                                const reportCount = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION).length;
-                                return (
-                                  <div key={v.id} className="cd-list-item" onClick={() => navigate(`/visits/${v.id}`)}>
-                                    <div className="cd-list-main">
-                                      <div className="cd-list-title">{formatDate(v.visit_date)}</div>
-                                      <div className="cd-list-sub">{tr('da {name}', { name: v.visited_by_user?.name || '-' })}</div>
-                                    </div>
-                                    <span className={`cd-report-badge ${reportCount > 0 ? 'ready' : 'missing'}`}>{reportCount > 0 ? tr('{n} report', { n: reportCount }) : tr('Nessun report')}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                        {rd.todos.length > 0 && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Attività aperte')} ({rd.todos.length})</div>
-                            <div className="cd-list" style={{ marginTop: 0 }}>
-                              {rd.todos.slice(0, 5).map(t => (
-                                <div key={t.id} className="cd-list-item" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
-                                  <div className="cd-list-main">
-                                    <div className="cd-list-title">{t.title}</div>
-                                    {t.due_date && <div className="cd-list-sub">{tr('Scadenza:')} {formatDate(t.due_date)}</div>}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {rd.projects.length > 0 && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Progetti')} ({rd.projects.length})</div>
-                            <div className="cd-list" style={{ marginTop: 0 }}>
-                              {rd.projects.map(p => (
-                                <div key={p.id} className="cd-list-item" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
-                                  <div className="cd-list-main">
-                                    <div className="cd-list-title">{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</div>
-                                    <div className="cd-list-sub">{p.status}</div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {rd.claims.length > 0 && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Reclami')} ({rd.claims.length})</div>
-                            <div className="cd-list" style={{ marginTop: 0 }}>
-                              {rd.claims.map(c => (
-                                <div key={c.id} className="cd-list-item" onClick={() => navigate(`/claims?highlight=${c.id}`)}>
-                                  <div className="cd-list-main">
-                                    <div className="cd-list-title">{formatDate(c.date)}</div>
-                                    <div className="cd-list-sub">{c.status}</div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {rd.showrooms.length > 0 && (
-                          <div>
-                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tr('Showroom')} ({rd.showrooms.length})</div>
-                            <div className="cd-list" style={{ marginTop: 0 }}>
-                              {rd.showrooms.map(s => {
-                                const statusLabels: Record<string, string> = { open: tr('In attività'), closed: tr('Chiuso'), opening: tr('In apertura'), none: tr('Nessuno') };
-                                return (
-                                  <div key={s.id} className="cd-list-item" onClick={() => navigate(`/showrooms/${s.id}`)}>
-                                    <div className="cd-list-main">
-                                      <div className="cd-list-title">{s.name}</div>
-                                      <div className="cd-list-sub">{statusLabels[s.status] || s.status}{s.city ? ` · ${s.city}` : ''}</div>
-                                    </div>
-                                    <span className={`cd-report-badge ${s.status === 'open' || s.status === 'opening' ? 'ready' : 'missing'}`}>{statusLabels[s.status] || s.status}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
+                    )}
+                    {rd.todos.length > 0 && (
+                      <div>
+                        <div className="cdx-ref-label">{tr('Attività aperte')} ({rd.todos.length})</div>
+                        <div className="pd-list">
+                          {rd.todos.slice(0, 5).map(t => (
+                            <button key={t.id} className="pd-row" onClick={() => navigate(`/tasks?highlight=${t.id}`)}>
+                              <div>
+                                <strong>{t.title}</strong>
+                                {t.due_date && <small>{tr('Scadenza:')} {formatDate(t.due_date)}</small>}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {rd.projects.length > 0 && (
+                      <div>
+                        <div className="cdx-ref-label">{tr('Progetti')} ({rd.projects.length})</div>
+                        <div className="pd-list">
+                          {rd.projects.map(p => (
+                            <button key={p.id} className="pd-row" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
+                              <div>
+                                <strong>{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</strong>
+                                <small>{p.status}</small>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {rd.claims.length > 0 && (
+                      <div>
+                        <div className="cdx-ref-label">{tr('Reclami')} ({rd.claims.length})</div>
+                        <div className="pd-list">
+                          {rd.claims.map(c => (
+                            <button key={c.id} className="pd-row" onClick={() => navigate(`/claims?highlight=${c.id}`)}>
+                              <div>
+                                <strong>{formatDate(c.date)}</strong>
+                                <small>{c.status}</small>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {rd.showrooms.length > 0 && (
+                      <div>
+                        <div className="cdx-ref-label">{tr('Showroom')} ({rd.showrooms.length})</div>
+                        <div className="pd-list">
+                          {rd.showrooms.map(s => (
+                            <button key={s.id} className="pd-row" onClick={() => navigate(`/showrooms/${s.id}`)}>
+                              <div>
+                                <strong>{s.name}</strong>
+                                <small>{showroomLabels[s.status] || s.status}{s.city ? ` · ${s.city}` : ''}</small>
+                              </div>
+                              <span className={`pd-status ${showroomClass(s.status)}`}><i />{showroomLabels[s.status] || s.status}</span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
-                );
-              })}
-            </div>
-          )}
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
 
-
-        </div>
+      {id && <ChangeHistory clientId={id} />}
 
       {/* Contacts Modal */}
       {showContactsModal && (

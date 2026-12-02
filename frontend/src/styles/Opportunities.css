@@ -785,3 +785,32 @@
   animation: opp-highlight-fade 5s ease-out forwards;
   border-color: var(--color-info);
 }
+
+/* ===================== Opportunity detail — Pantone 2027 boxed layout (pd-* look) ===================== */
+.opd-hero-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.opd-link { color: var(--pd-link); font-weight: 600; text-decoration: none; }
+.opd-link:hover { text-decoration: underline; }
+.opd-break { word-break: break-word; }
+.opd-row-actions { display: flex; gap: 0.35rem; align-items: center; flex-shrink: 0; }
+.opd-x { border: none; background: transparent; color: var(--pantone-spice-route); cursor: pointer; font-size: 0.9rem; padding: 2px 6px; }
+.opd-drop {
+  border: 2px dashed var(--color-border); border-radius: 10px; padding: 1rem; text-align: center; cursor: pointer;
+  font-size: 0.85rem; color: var(--color-text-tertiary); margin-top: 0.75rem; transition: border-color 0.15s, background 0.15s;
+}
+.opd-drop:hover, .opd-drop.is-over { border-color: var(--pantone-spice-route); background: rgba(175, 96, 71, 0.05); color: var(--pd-link); }
+.opd-drop-sm { border-width: 1px; padding: 0.5rem; font-size: 0.8rem; margin-top: 0.4rem; }
+.opd-advance { background: var(--color-bg-tertiary); border-radius: 10px; }
+.opd-adv-att {
+  display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem;
+  padding: 0.4rem 0.5rem; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 8px;
+}
+.opd-page .opp-add-advance { border-radius: 10px; }
+.opd-page .opp-advance-add-btn { background: var(--pd-primary); border-radius: 8px; }
+.opd-page .opp-advance-add-btn:hover { background: var(--pd-primary-hover); }
+.opd-page .opp-upload-label { color: var(--pd-link); }
+@media (max-width: 560px) {
+  .opd-hero-actions { justify-content: flex-start; }
+  .opd-page .pd-row { flex-direction: column; align-items: flex-start; }
+  .opd-adv-att { flex-wrap: wrap; }
+  .opd-page .opp-add-advance-row { grid-template-columns: 1fr; }
+}

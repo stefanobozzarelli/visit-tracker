@@ -74,6 +74,7 @@ export const en: Dict = {
   'Reclami': 'Claims',
   '{n} aperti': '{n} open',
   'Nessun reclamo': 'No claims',
+  'Scheda fornitore': 'Supplier card',
 };
 
 export const zh: Dict = {
@@ -145,4 +146,5 @@ export const zh: Dict = {
   'Reclami': '投诉',
   '{n} aperti': '{n} 个未完成',
   'Nessun reclamo': '暂无投诉',
+  'Scheda fornitore': '供应商档案',
 };

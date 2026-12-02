@@ -860,3 +860,27 @@
   .off-item-row-top { flex-direction: column; align-items: flex-start; }
   .off-item-pricing { margin-top: 0.25rem; }
 }
+
+/* ===================== Offer detail — Pantone 2027 boxed layout (pd-* look) ===================== */
+.od-hero-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.od-btn-danger { color: var(--pantone-spice-route); border-color: rgba(175, 96, 71, 0.35); }
+.od-btn-danger:hover { background: rgba(175, 96, 71, 0.06); }
+.od-page .pd-btn:disabled { opacity: 0.6; cursor: default; }
+.od-link { color: var(--pd-link); font-weight: 600; text-align: left; }
+.od-page .off-action-btn.primary { color: var(--pd-link); }
+.od-table-wrap { box-shadow: none; border-radius: 10px; }
+.od-att-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-att-actions { display: flex; gap: 0.375rem; flex-shrink: 0; }
+/* Sent versions: the shared panel renders its own .off-detail-card — give it the pd-panel look */
+.od-versions > .off-detail-card {
+  border-radius: 14px; padding: 1.1rem 1.25rem 1.2rem; box-shadow: var(--shadow-xs);
+  border-left: 4px solid var(--pd-accent, var(--pantone-temple-gray));
+}
+.od-versions > .off-detail-card > div:first-child h3 { font-size: 1.1rem !important; font-weight: 700; }
+.od-versions .off-btn-new { background: var(--pd-primary); border-radius: 8px; }
+.od-versions .off-btn-new:hover { background: var(--pd-primary-hover); }
+@media (max-width: 560px) {
+  .od-hero-actions { justify-content: flex-start; }
+  .od-page .pd-row { flex-direction: column; align-items: flex-start; }
+  .od-page .pd-kpi strong { font-size: 1.05rem; }
+}

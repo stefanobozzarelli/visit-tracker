@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { itNumberFormat } from '../utils/numberFormat';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 const authHeader = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
@@ -125,81 +126,94 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
     } catch (e) { console.error(e); }
   };
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+  const inputStyle: React.CSSProperties = { padding: '0.5rem 0.65rem', border: '1px solid #E3E0DC', borderRadius: '8px', background: '#fff', font: 'inherit', fontSize: '0.9rem' };
+
   return (
-    <div className="sub-agent-detail">
+    <div className="sub-agent-detail pd-page" style={{ padding: 0, maxWidth: 'none' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-        <button onClick={onBack} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>← {tr('Indietro')}</button>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 700, color: '#22211D' }}>{tr('Scheda {name}', { name: subAgentName })}</h2>
-          <p style={{ margin: 0, color: '#8B7D6E', fontSize: '1rem' }}>{tr('Provvigioni, spese e riepilogo')}</p>
+      <button className="pd-back" onClick={onBack}>← {tr('Indietro')}</button>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Subagente')}</span>
+            <span className="pd-chip">{tr('Fatture')}: {totals.count || 0}</span>
+            <span className="pd-chip pd-chip-soft">{tr('Spese')}: {expenses.length}</span>
+          </div>
+          <h1 className="pd-title">{tr('Scheda {name}', { name: subAgentName })}</h1>
+          <p className="pd-subtitle">{tr('Provvigioni, spese e riepilogo')}</p>
         </div>
-      </div>
+      </header>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22211D' }}>{totals.count || 0}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Fatture')}</div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent('#937D64')}>
+          <span>{tr('Fatture')}</span>
+          <strong>{totals.count || 0}</strong>
         </div>
-        <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#6F303A' }}>{fmtCur(totals.total_amount)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Totale Provvigioni')}</div>
+        <div className="pd-kpi" style={accent('#6F303A')}>
+          <span>{tr('Totale Provvigioni')}</span>
+          <strong style={{ color: '#6F303A' }}>{fmtCur(totals.total_amount)}</strong>
         </div>
-        <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#AF6047' }}>{fmtCur(allocatedExpenses)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Spese Allocate')}</div>
+        <div className="pd-kpi" style={accent('#AF6047')}>
+          <span>{tr('Spese Allocate')}</span>
+          <strong style={{ color: '#AF6047' }}>{fmtCur(allocatedExpenses)}</strong>
         </div>
-        <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#6F303A' }}>{fmtCur(saldoTotale)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tr('Saldo Totale')}</div>
+        <div className="pd-kpi" style={accent('#B0AF6A')}>
+          <span>{tr('Saldo Totale')}</span>
+          <strong style={{ color: '#6F303A' }}>{fmtCur(saldoTotale)}</strong>
         </div>
       </div>
 
-      {/* Date filters */}
-      <div className="admin-card" style={{ padding: '1rem', marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <label style={{ fontWeight: 600, color: '#666258' }}>{tr('Periodo:')}</label>
-        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }} />
-        <span style={{ color: '#8B7D6E' }}>—</span>
-        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }} />
-        {(startDate || endDate) && (
-          <button onClick={() => { setStartDate(''); setEndDate(''); }} className="btn-secondary" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem' }}>
-            {tr('Cancella filtro')}
-          </button>
-        )}
-      </div>
+      {/* Filters */}
+      <div className="pd-grid">
+        <section className="pd-card" style={accent('#A46F37')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Periodo:')}</h3>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ ...inputStyle, flex: '1 1 140px', minWidth: 140 }} />
+            <span style={{ color: '#8B7D6E' }}>—</span>
+            <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ ...inputStyle, flex: '1 1 140px', minWidth: 140 }} />
+            {(startDate || endDate) && (
+              <button onClick={() => { setStartDate(''); setEndDate(''); }} className="pd-btn pd-btn-sm">
+                {tr('Cancella filtro')}
+              </button>
+            )}
+          </div>
+        </section>
 
-      {/* Search + filters */}
-      <div className="admin-card" style={{ padding: '1rem', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          placeholder={tr('Cerca fattura, azienda, cliente...')}
-          style={{ flex: '1 1 200px', padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }}
-        />
-        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-          style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }}>
-          <option value="">{tr('Tutti gli stati')}</option>
-          <option value="aggiunta">{tr('Aggiunta')}</option>
-          <option value="controllata">{tr('Controllata')}</option>
-          <option value="fatturata">{tr('Fatturata')}</option>
-          <option value="pagata">{tr('Pagata')}</option>
-          <option value="pagati_subagenti">{tr('Pagati Subagenti')}</option>
-        </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9375rem', color: '#666258' }}>
-          <input type="checkbox" checked={showPaidSub} onChange={e => setShowPaidSub(e.target.checked)} />
-          {tr('Mostra pagati subagenti')}
-        </label>
+        <section className="pd-card" style={accent('#B0AF6A')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>■</span>{tr('Filtri')}</h3>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder={tr('Cerca fattura, azienda, cliente...')}
+              style={{ ...inputStyle, flex: '1 1 200px', minWidth: 0 }}
+            />
+            <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} style={{ ...inputStyle, flex: '1 1 140px', minWidth: 0 }}>
+              <option value="">{tr('Tutti gli stati')}</option>
+              <option value="aggiunta">{tr('Aggiunta')}</option>
+              <option value="controllata">{tr('Controllata')}</option>
+              <option value="fatturata">{tr('Fatturata')}</option>
+              <option value="pagata">{tr('Pagata')}</option>
+              <option value="pagati_subagenti">{tr('Pagati Subagenti')}</option>
+            </select>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', color: '#666258' }}>
+              <input type="checkbox" checked={showPaidSub} onChange={e => setShowPaidSub(e.target.checked)} />
+              {tr('Mostra pagati subagenti')}
+            </label>
+          </div>
+        </section>
       </div>
 
       {/* Status breakdown */}
       {totals.by_status && Object.keys(totals.by_status).length > 0 && (
-        <div className="admin-card" style={{ padding: '1rem', marginBottom: '1.5rem' }}>
-          <h3 style={{ margin: '0 0 0.75rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Riepilogo per Stato')}</h3>
-          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+        <section className="pd-panel" style={accent('#937D64')}>
+          <div className="pd-panel-head"><h2>{tr('Riepilogo per Stato')}</h2></div>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
             {Object.entries(totals.by_status).map(([status, data]: [string, any]) => (
-              <div key={status} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div key={status} className="pd-row pd-row-static" style={{ width: 'auto', flex: '0 1 auto', gap: '0.6rem', justifyContent: 'flex-start' }}>
                 <span style={{
                   padding: '0.25rem 0.75rem', borderRadius: '12px', fontSize: '0.8125rem', fontWeight: 600,
                   backgroundColor: (statusColors[status] || '#8B7D6E') + '15', color: statusColors[status] || '#8B7D6E',
@@ -211,16 +225,16 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Commissions table */}
-      <div className="admin-card" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
-        <h3 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Provvigioni')} ({filteredCommissions.length}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` / ${commissions.length}` : ''})</h3>
+      <section className="pd-panel" style={accent('#6F303A')}>
+        <div className="pd-panel-head"><h2>{tr('Provvigioni')} ({filteredCommissions.length}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` / ${commissions.length}` : ''})</h2></div>
         {loading ? (
-          <p style={{ color: '#8B7D6E' }}>{tr('Caricamento...')}</p>
+          <p className="pd-empty">{tr('Caricamento...')}</p>
         ) : filteredCommissions.length === 0 ? (
-          <p style={{ color: '#8B7D6E' }}>{tr('Nessuna provvigione trovata per questo periodo.')}</p>
+          <p className="pd-empty">{tr('Nessuna provvigione trovata per questo periodo.')}</p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="admin-table">
@@ -276,13 +290,13 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Expenses section */}
-      <div className="admin-card" style={{ padding: '1.25rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>{tr('Spese')} ({expenses.length})</h3>
-          <button onClick={() => setShowExpenseForm(!showExpenseForm)} className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
+      <section className="pd-panel" style={accent('#AF6047')}>
+        <div className="pd-panel-head">
+          <h2>{tr('Spese')} ({expenses.length})</h2>
+          <button onClick={() => setShowExpenseForm(!showExpenseForm)} className="pd-btn pd-btn-primary pd-btn-sm">
             + {tr('Nuova Spesa')}
           </button>
         </div>
@@ -290,7 +304,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
         {showExpenseForm && (
           <form onSubmit={handleAddExpense} style={{
             display: 'flex', gap: '0.75rem', alignItems: 'flex-end', flexWrap: 'wrap',
-            padding: '1rem', background: '#FBF9F4', borderRadius: '8px', marginBottom: '1rem',
+            padding: '1rem', background: '#FBF9F4', border: '1px solid #E3E0DC', borderRadius: '10px', marginBottom: '1rem',
           }}>
             <div className="admin-form-group" style={{ flex: '0 0 auto' }}>
               <label>{tr('Data')}</label>
@@ -324,8 +338,9 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
         )}
 
         {expenses.length === 0 ? (
-          <p style={{ color: '#8B7D6E' }}>{tr('Nessuna spesa registrata.')}</p>
+          <p className="pd-empty">{tr('Nessuna spesa registrata.')}</p>
         ) : (
+          <div style={{ overflowX: 'auto' }}>
           <table className="admin-table">
             <thead>
               <tr>
@@ -359,8 +374,9 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
               </tr>
             </tfoot>
           </table>
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

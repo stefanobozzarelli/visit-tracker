@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { decodeMetadata, METADATA_SECTION } from '../utils/visitMetadata';
+import '../styles/ProjectDetail.css';
 import '../styles/Dashboard.css';
 import { useT, tr } from '../i18n';
 
@@ -34,7 +35,7 @@ const getDisplayReports = (reports?: any[]) => {
 };
 
 export const Dashboard: React.FC = () => {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardData>({ visits: [], companyVisits: [], todos: [], companies: [], clients: [], users: [] });
@@ -281,10 +282,14 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="dashboard">
       {/* Header */}
-      <div className="dash-header">
-        <div className="dash-header-left">
-          <h1>{t('page.dashboard.welcome', { name: user?.name?.split(' ')[0] || '' })}</h1>
-          <p className="dash-header-subtitle">{tr('Ecco cosa richiede la tua attenzione oggi')}</p>
+      <div className="dash-header pd-hero">
+        <div className="dash-header-left pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">Dashboard</span>
+            <span className="pd-chip">{new Date().toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en-GB' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          </div>
+          <h1 className="pd-title">{t('page.dashboard.welcome', { name: user?.name?.split(' ')[0] || '' })}</h1>
+          <p className="dash-header-subtitle pd-subtitle">{tr('Ecco cosa richiede la tua attenzione oggi')}</p>
         </div>
         <button className="dash-btn-primary" onClick={() => navigate('/visits/new')}>
           + {tr('Registra nuovo incontro')}
@@ -421,9 +426,9 @@ export const Dashboard: React.FC = () => {
       {/* Two-column: Today's Visits + Recent Client Meetings */}
       <div className="dash-columns">
         {/* Today's Visits */}
-        <div className="dash-card">
+        <div className="dash-card" style={{ '--dash-accent': '#6F303A' } as React.CSSProperties}>
           <div className="dash-card-header">
-            <h3>{tr('Incontri di oggi')}</h3>
+            <h3><span className="dash-card-icon" aria-hidden>◆</span>{tr('Incontri di oggi')}</h3>
             <div className="dash-today-actions">
               <button className="dash-add-btn" onClick={() => navigate('/visits/new')} title={tr('Nuovo incontro cliente')}>+ {tr('Cliente')}</button>
               <button className="dash-add-btn supplier" onClick={() => navigate('/company-visits/new')} title={tr('Nuova visita fornitore')}>+ {tr('Fornitore')}</button>
@@ -510,9 +515,9 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Recent Client Meetings */}
-        <div className="dash-card">
+        <div className="dash-card" style={{ '--dash-accent': '#AF6047' } as React.CSSProperties}>
           <div className="dash-card-header">
-            <h3>{tr('Incontri clienti recenti')}</h3>
+            <h3><span className="dash-card-icon" aria-hidden>●</span>{tr('Incontri clienti recenti')}</h3>
             <button className="dash-link" onClick={() => navigate('/visits')}>{tr('Vedi tutti')}</button>
           </div>
           {recentVisits.length === 0 ? (
@@ -562,9 +567,9 @@ export const Dashboard: React.FC = () => {
 
       {/* Recent Activity */}
       {recentActivity.length > 0 && (
-        <div className="dash-card">
+        <div className="dash-card dash-card-activity" style={{ '--dash-accent': '#A46F37' } as React.CSSProperties}>
           <div className="dash-card-header">
-            <h3>{tr('Attività recenti')}</h3>
+            <h3><span className="dash-card-icon" aria-hidden>▲</span>{tr('Attività recenti')}</h3>
           </div>
           <div className="dash-list">
             {recentActivity.map((item, i) => (

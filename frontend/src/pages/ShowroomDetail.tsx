@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Showroom, ShowroomPhotoAlbum, ShowroomPhoto, ShowroomStatus } from '../types';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/ShowroomDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -289,17 +290,23 @@ export const ShowroomDetail: React.FC = () => {
 
   const statusCfg = STATUS_CONFIG[showroom.status] || STATUS_CONFIG.none;
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+  const totalPhotos = albums.reduce((n, a) => n + (a.photos?.length || 0), 0);
+  const typeLabel = showroom.type ? (TYPE_LABELS[showroom.type] ? tr(TYPE_LABELS[showroom.type]) : showroom.type) : '';
+  const fieldValue = (v: React.ReactNode) => {
+    const empty = v == null || v === '' || v === '-';
+    return <span className={`pd-field-value${empty ? ' empty' : ''}`}>{empty ? '—' : v}</span>;
+  };
+
   return (
-    <div className="srd-page">
+    <div className="pd-page srd-page">
+      <button className="pd-back" onClick={() => navigate('/showrooms')}>← {tr('Torna agli showroom')}</button>
+
       {/* Header */}
-      <div className="srd-header">
-        <div className="srd-header-left">
-          <button className="srd-back" onClick={() => navigate('/showrooms')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            {tr('Torna agli showroom')}
-          </button>
-          <h1>{showroom.name}</h1>
-          <div className="srd-header-meta">
+      <header className="pd-hero srd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">Showroom</span>
             {/* Status badge dropdown */}
             <div ref={statusRef} style={{ position: 'relative', display: 'inline-block' }}>
               <button
@@ -327,28 +334,53 @@ export const ShowroomDetail: React.FC = () => {
                 </div>
               )}
             </div>
+            {typeLabel && <span className="pd-chip pd-chip-soft">{typeLabel}</span>}
           </div>
+          <h1 className="pd-title">{showroom.name}</h1>
+          <p className="pd-subtitle">
+            {[showroom.client?.name, showroom.company?.name, showroom.city].filter(Boolean).join(' · ') || '—'}
+          </p>
         </div>
         <div className="srd-header-actions">
-          <button className="srd-btn" onClick={() => navigate(`/showrooms/${id}/edit`)}>{tr('Modifica')}</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/showrooms/${id}/edit`)}>{tr('Modifica')}</button>
           {isAdmin && (
-            <button className="srd-btn danger" onClick={handleDelete}>{tr('Elimina')}</button>
+            <button className="pd-btn srd-btn-danger" onClick={handleDelete}>{tr('Elimina')}</button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
       {error && <div className="srd-alert srd-alert-error">{error}</div>}
       {success && <div className="srd-alert srd-alert-success">{success}</div>}
 
+      {/* Key figures */}
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent('#6F303A')}>
+          <span>{tr('Stato')}</span>
+          <strong>{tr(statusCfg.label)}</strong>
+        </div>
+        <div className="pd-kpi" style={accent('#A46F37')}>
+          <span>{tr('Mq')}</span>
+          <strong>{showroom.sqm ?? '—'}</strong>
+        </div>
+        <div className="pd-kpi" style={accent('#B0AF6A')}>
+          <span>{tr('Album fotografici')}</span>
+          <strong>{albums.length}</strong>
+        </div>
+        <div className="pd-kpi" style={accent('#94CCCF')}>
+          <span>{tr('Foto')}</span>
+          <strong>{totalPhotos}</strong>
+        </div>
+      </div>
+
       {/* Info section */}
-      <div className="srd-info-card">
-        <h3>{tr('Dettagli')}</h3>
-        <div className="srd-info-grid">
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Cliente')}</span>
-            <span className="srd-info-value">
-              {showroom.client ? (
+      <div className="pd-grid">
+        <section className="pd-card" style={accent('#AF6047')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Dettagli')}</h3>
+          <div className="pd-fields">
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Cliente')}</span>
+              {fieldValue(showroom.client ? (
                 <button
                   type="button"
                   className="srd-link"
@@ -356,58 +388,65 @@ export const ShowroomDetail: React.FC = () => {
                 >
                   {showroom.client.name}
                 </button>
-              ) : showroom.client_id}
-            </span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Fornitore')}</span>
-            <span className="srd-info-value">{showroom.company?.name || '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Tipo')}</span>
-            <span className="srd-info-value">{showroom.type ? (TYPE_LABELS[showroom.type] ? tr(TYPE_LABELS[showroom.type]) : showroom.type) : '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Mq')}</span>
-            <span className="srd-info-value">{showroom.sqm ?? '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Indirizzo')}</span>
-            <span className="srd-info-value">{showroom.address || '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Città')}</span>
-            <span className="srd-info-value">{showroom.city || '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Provincia')}</span>
-            <span className="srd-info-value">{showroom.province || '-'}</span>
-          </div>
-          <div className="srd-info-item">
-            <span className="srd-info-label">{tr('Area')}</span>
-            <span className="srd-info-value">{showroom.area || '-'}</span>
-          </div>
-          {(showroom.latitude != null || showroom.longitude != null) && (
-            <div className="srd-info-item">
-              <span className="srd-info-label">{tr('Coordinate')}</span>
-              <span className="srd-info-value">{showroom.latitude}, {showroom.longitude}</span>
+              ) : showroom.client_id)}
             </div>
-          )}
-          {showroom.notes && (
-            <div className="srd-info-item srd-info-full">
-              <span className="srd-info-label">{tr('Note')}</span>
-              <span className="srd-info-value srd-notes-text">{showroom.notes}</span>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Fornitore')}</span>
+              {fieldValue(showroom.company?.name)}
             </div>
-          )}
-        </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Tipo')}</span>
+              {fieldValue(typeLabel)}
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Mq')}</span>
+              {fieldValue(showroom.sqm ?? '')}
+            </div>
+          </div>
+        </section>
+
+        <section className="pd-card" style={accent('#937D64')}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>■</span>{tr('Posizione')}</h3>
+          <div className="pd-fields">
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Indirizzo')}</span>
+              {fieldValue(showroom.address)}
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Città')}</span>
+              {fieldValue(showroom.city)}
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Provincia')}</span>
+              {fieldValue(showroom.province)}
+            </div>
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Area')}</span>
+              {fieldValue(showroom.area)}
+            </div>
+            {(showroom.latitude != null || showroom.longitude != null) && (
+              <div className="pd-field">
+                <span className="pd-field-label">{tr('Coordinate')}</span>
+                {fieldValue(`${showroom.latitude}, ${showroom.longitude}`)}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {showroom.notes && (
+          <section className="pd-card pd-card-wide" style={accent('#A46F37')}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Note')}</h3>
+            <p className="pd-note">{showroom.notes}</p>
+          </section>
+        )}
       </div>
 
       {/* Albums section */}
-      <div className="srd-albums-section">
-        <div className="srd-albums-header">
-          <h3>{tr('Album fotografici')} ({albums.length})</h3>
+      <section className="pd-panel srd-albums-section" style={accent('#B0AF6A')}>
+        <div className="pd-panel-head">
+          <h2>{tr('Album fotografici')} ({albums.length})</h2>
           <button
-            className="srd-btn-new-album"
+            className="pd-btn pd-btn-primary pd-btn-sm"
             onClick={() => setShowNewAlbum(!showNewAlbum)}
           >
             {tr('+ Nuovo album')}
@@ -570,7 +609,7 @@ export const ShowroomDetail: React.FC = () => {
             </div>
           );
         })}
-      </div>
+      </section>
     </div>
   );
 };

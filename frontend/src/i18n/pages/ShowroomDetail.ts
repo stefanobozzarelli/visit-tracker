@@ -58,6 +58,9 @@ export const en: Dict = {
   'Clicca per aprire a dimensione intera': 'Click to open full size',
   'Elimina foto': 'Delete photo',
   'Nessuna foto in questo album': 'No photos in this album',
+  'Posizione': 'Location',
+  'Foto': 'Photos',
+  'Stato': 'Status',
 };
 
 export const zh: Dict = {
@@ -118,4 +121,7 @@ export const zh: Dict = {
   'Clicca per aprire a dimensione intera': '点击查看原图',
   'Elimina foto': '删除照片',
   'Nessuna foto in questo album': '此相册中没有照片',
+  'Posizione': '位置',
+  'Foto': '照片',
+  'Stato': '状态',
 };

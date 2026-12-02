@@ -17,6 +17,9 @@ export const en: Dict = {
   "Stato": "Status",
   "Commenti": "Comments",
   "Modifica": "Edit",
+  "Reclamo": "Claim",
+  "Parti coinvolte": "Parties involved",
+  "Stato e data": "Status and date",
 };
 
 export const zh: Dict = {
@@ -36,4 +39,7 @@ export const zh: Dict = {
   "Stato": "状态",
   "Commenti": "备注",
   "Modifica": "编辑",
+  "Reclamo": "投诉",
+  "Parti coinvolte": "相关方",
+  "Stato e data": "状态和日期",
 };

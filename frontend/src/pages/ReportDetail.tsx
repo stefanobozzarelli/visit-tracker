@@ -4,7 +4,8 @@ import { apiService } from '../services/api';
 import { openSignedLink, downloadSignedLink } from '../utils/openSignedLink';
 import { VisitReport } from '../types';
 import { tr } from '../i18n';
-import '../styles/CrudPages.css';
+import '../styles/ProjectDetail.css';
+import '../styles/Visits.css';
 
 export const ReportDetail: React.FC = () => {
   const { reportId, visitId } = useParams<{ reportId: string; visitId: string }>();
@@ -116,82 +117,72 @@ export const ReportDetail: React.FC = () => {
     handleFileUpload(e.dataTransfer.files);
   };
 
-  if (isLoading) return <p>{tr('Caricamento...')}</p>;
+  if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
+
+  const files = report?.attachments || [];
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
   return (
-    <div className="crud-page">
-      <div className="page-header">
-        <h1>{tr('Allegati del report')}</h1>
-        <button onClick={() => navigate(-1)} className="btn-secondary">
-          ← {tr('Indietro')}
-        </button>
-      </div>
+    <div className="pd-page vd-page">
+      <button onClick={() => navigate(-1)} className="pd-back">
+        ← {tr('Indietro')}
+      </button>
 
-      {error && <div className="error-message">{error}</div>}
+      {/* Header */}
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            {report?.status && <span className={`pd-status ${report.status === 'draft' ? 'pause' : report.status === 'submitted' ? 'stop' : 'ok'}`}><i />{report.status}</span>}
+            {report?.company?.name && <span className="pd-chip">{report.company.name}</span>}
+            <span className="pd-chip pd-chip-soft">📎 {files.length}</span>
+          </div>
+          <h1 className="pd-title">{tr('Allegati del report')}</h1>
+          {report?.section && <p className="pd-subtitle">{report.section}</p>}
+        </div>
+      </header>
 
-      <div className="form-card">
-        <h3>{tr('Carica file')}</h3>
+      {error && <div className="vd-alert err">{error}</div>}
 
+      {/* Upload */}
+      <section className="pd-panel" style={accent('#A46F37')}>
+        <div className="pd-panel-head"><h2>{tr('Carica file')}</h2></div>
         <div
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          style={{
-            padding: '2rem',
-            border: '2px dashed ' + (isDragging ? '#6F303A' : '#ccc'),
-            borderRadius: '4px',
-            backgroundColor: isDragging ? '#f0f4ff' : '#fafafa',
-            textAlign: 'center',
-            cursor: 'pointer',
-            transition: 'all 0.3s',
-          }}
+          className={`vd-drop vd-drop-col${isDragging ? ' on' : ''}`}
         >
-          <p style={{ margin: '1rem 0' }}>
-            📁 {tr('Trascina qui i file o fai clic per sfogliare')}
-          </p>
+          <span>📁 {tr('Trascina qui i file o fai clic per sfogliare')}</span>
           <input
             type="file"
             multiple
             disabled={isUploading}
             onChange={(e) => handleFileUpload(e.target.files!)}
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: 'pointer', maxWidth: '100%' }}
           />
-          {isUploading && <p style={{ color: '#6F303A' }}>{tr('Caricamento in corso...')}</p>}
+          {isUploading && <span className="vd-link">{tr('Caricamento in corso...')}</span>}
         </div>
+        <p className="vd-hint">{tr('Dimensione massima del file: 50MB')}</p>
+      </section>
 
-        <p style={{ marginTop: '1rem', color: '#666', fontSize: '0.9rem' }}>
-          {tr('Dimensione massima del file: 50MB')}
-        </p>
-      </div>
-
-      <div className="form-card">
-        <h3>{tr('File caricati')}</h3>
-        {report?.attachments && report.attachments.length > 0 ? (
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {report.attachments.map((att) => (
-              <li
-                key={att.id}
-                style={{
-                  padding: '0.75rem',
-                  marginBottom: '0.5rem',
-                  backgroundColor: '#f9f9f9',
-                  borderRadius: '4px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <span>
-                  📄 {att.filename} ({Math.round(att.file_size / 1024)} KB)
-                </span>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+      {/* Files */}
+      <section className="pd-panel" style={accent('#937D64')}>
+        <div className="pd-panel-head"><h2>{tr('File caricati')}</h2></div>
+        {files.length > 0 ? (
+          <div className="pd-list">
+            {files.map((att) => (
+              <div key={att.id} className="pd-row pd-row-static">
+                <div>
+                  <strong>📄 {att.filename}</strong>
+                  <small>{Math.round(att.file_size / 1024)} KB</small>
+                </div>
+                <div className="vd-file-actions">
                   <button
                     onClick={() => {
                       // Open in new window (preview, not download)
                       openSignedLink(() => apiService.getReportAttachmentLink(visitId!, reportId!, att.id, 'preview'));
                     }}
-                    className="btn-primary"
-                    style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
+                    className="vd-textbtn"
                   >
                     {tr('Apri')}
                   </button>
@@ -200,8 +191,7 @@ export const ReportDetail: React.FC = () => {
                       // Signed link with "attachment" disposition: the browser downloads it
                       downloadSignedLink(() => apiService.getReportAttachmentLink(visitId!, reportId!, att.id, 'download'), att.filename);
                     }}
-                    className="btn-primary"
-                    style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
+                    className="pd-btn pd-btn-primary pd-btn-sm"
                   >
                     ⬇️ {tr('Scarica')}
                   </button>
@@ -226,19 +216,18 @@ export const ReportDetail: React.FC = () => {
                         setError((err as Error).message);
                       }
                     }}
-                    className="btn-danger"
-                    style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
+                    className="vd-textbtn danger"
                   >
                     {tr('Elimina')}
                   </button>
                 </div>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p>{tr('Nessun file caricato')}</p>
+          <p className="pd-empty">{tr('Nessun file caricato')}</p>
         )}
-      </div>
+      </section>
     </div>
   );
 };
