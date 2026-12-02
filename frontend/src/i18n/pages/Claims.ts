@@ -1,6 +1,7 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  "Movimenti": "Movements",
   "Errore nel caricamento dei dati": "Error loading data",
   "Errore nel caricamento dei reclami": "Error loading claims",
   "Eliminare questo reclamo?": "Delete this claim?",
@@ -38,6 +39,7 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  "Movimenti": "处理记录",
   "Errore nel caricamento dei dati": "加载数据出错",
   "Errore nel caricamento dei reclami": "加载投诉出错",
   "Eliminare questo reclamo?": "删除此投诉？",

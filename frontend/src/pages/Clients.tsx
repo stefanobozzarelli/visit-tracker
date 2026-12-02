@@ -7,6 +7,8 @@ import { Client, ClientContact, Visit, TodoItem, Company } from '../types';
 import { METADATA_SECTION } from '../utils/visitMetadata';
 import { downloadBlob } from '../utils/downloadBlob';
 import { ClientDuplicates } from '../components/ClientDuplicates';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/ListRows.css';
 import '../styles/Clients.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT, tr } from '../i18n';
@@ -349,37 +351,28 @@ export const Clients: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="clients-page"><div className="clients-loading">{tr('Caricamento clienti...')}</div></div>;
+    return <div className="clients-page lr-page"><div className="lr-loading">{tr('Caricamento clienti...')}</div></div>;
   }
 
   return (
-    <div className="clients-page">
+    <div className="clients-page lr-page">
       {/* Header */}
-      <div className="clients-header">
-        <div className="clients-header-left">
-          <h1>{t('page.clients')}</h1>
-          <p className="clients-header-subtitle">{tr('Gestisci il portafoglio clienti e i contatti')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-soft">{visibleClients.length !== 1 ? tr('{n} clienti', { n: visibleClients.length }) : tr('{n} cliente', { n: 1 })}</span>
+          </div>
+          <h1 className="pd-title">{t('page.clients')}</h1>
+          <p className="pd-subtitle">{tr('Gestisci il portafoglio clienti e i contatti')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="clients-btn-new" onClick={() => { resetForm(); setShowForm(true); }}>
+        <div className="lr-hero-actions">
+          <button className="pd-btn pd-btn-sm lr-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm lr-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => { resetForm(); setShowForm(true); }}>
             {tr('+ Aggiungi cliente')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
       {error && <div className="clients-alert clients-alert-error">{error}</div>}
@@ -387,17 +380,12 @@ export const Clients: React.FC = () => {
 
       {/* Tab switcher (admin only) */}
       {isAdmin && (
-        <div style={{ display: 'flex', gap: 0, marginBottom: '1rem', background: 'var(--color-bg)', borderRadius: 10, padding: 4, width: 'fit-content' }}>
+        <div className="lr-tabs">
           {(['list', 'duplicates'] as const).map(tab => (
             <button
               key={tab}
+              className={`lr-tab${activeTab === tab ? ' active' : ''}`}
               onClick={() => setActiveTab(tab)}
-              style={{
-                padding: '0.4rem 1rem', border: 'none', borderRadius: 7, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
-                background: activeTab === tab ? 'white' : 'transparent',
-                color: activeTab === tab ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                boxShadow: activeTab === tab ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
-              }}
             >
               {tab === 'list' ? tr('📋 Lista') : tr('🔍 Duplicati')}
             </button>
@@ -407,9 +395,9 @@ export const Clients: React.FC = () => {
 
       {/* Duplicates panel */}
       {activeTab === 'duplicates' && isAdmin && (
-        <div className="clients-form-card" style={{ padding: '1.5rem' }}>
-          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', color: 'var(--color-primary)' }}>{tr('Ricerca duplicati')}</h3>
-          <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+        <div className="pd-card clients-form-card" style={{ '--pd-accent': 'var(--pantone-sudan-brown)' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⧉</span>{tr('Ricerca duplicati')}</h3>
+          <p className="clients-form-hint">
             {tr('Confronta tutti i clienti per nome e unisci i doppioni in un click.')}
           </p>
           <ClientDuplicates allClients={clients} />
@@ -418,8 +406,8 @@ export const Clients: React.FC = () => {
 
       {/* Form */}
       {showForm && (
-        <div className="clients-form-card">
-          <h3>{tr('Aggiungi nuovo cliente')}</h3>
+        <div className="pd-card clients-form-card" style={{ '--pd-accent': 'var(--pantone-tibetan-red)' } as React.CSSProperties}>
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>+</span>{tr('Aggiungi nuovo cliente')}</h3>
           <form onSubmit={handleSubmit}>
             <div className="clients-form-row">
               <div className="clients-form-group">
@@ -544,65 +532,44 @@ export const Clients: React.FC = () => {
               )}
             </div>
             <div className="clients-form-actions">
-              <button type="submit" className="clients-btn-save">{tr('Crea cliente')}</button>
-              <button type="button" className="clients-btn-cancel" onClick={resetForm}>{tr('Annulla')}</button>
+              <button type="submit" className="pd-btn pd-btn-primary">{tr('Crea cliente')}</button>
+              <button type="button" className="pd-btn" onClick={resetForm}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>
       )}
 
       {/* KPI row + list (hidden when duplicates tab active) */}
-      {activeTab === 'list' && <><div className="clients-kpi-row">
-        <div className="clients-kpi">
-          <div className="clients-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-          </div>
-          <div className="clients-kpi-body">
-            <div className="clients-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="clients-kpi-label">{tr('Clienti totali')}</div>
-          </div>
+      {activeTab === 'list' && <><div className="pd-kpis">
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-tibetan-red)' } as React.CSSProperties}>
+          <span>{tr('Clienti totali')}</span>
+          <strong>{fmtNum(kpis.total)}</strong>
         </div>
-        <div className="clients-kpi">
-          <div className="clients-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><polyline points="17 11 19 13 23 9" /></svg>
-          </div>
-          <div className="clients-kpi-body">
-            <div className="clients-kpi-value">{kpis.withContacts}</div>
-            <div className="clients-kpi-label">{tr('Con contatti')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-palm)' } as React.CSSProperties}>
+          <span>{tr('Con contatti')}</span>
+          <strong>{kpis.withContacts}</strong>
         </div>
-        <div className="clients-kpi">
-          <div className="clients-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="23" y1="11" x2="17" y2="11" /></svg>
-          </div>
-          <div className="clients-kpi-body">
-            <div className={`clients-kpi-value${kpis.notVisited > 0 ? ' alert' : ''}`}>{kpis.notVisited}</div>
-            <div className="clients-kpi-label">{tr('Non visitati (60 gg)')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-sudan-brown)' } as React.CSSProperties}>
+          <span>{tr('Non visitati (60 gg)')}</span>
+          <strong className={kpis.notVisited > 0 ? 'lr-alert' : undefined}>{kpis.notVisited}</strong>
         </div>
-        <div className="clients-kpi">
-          <div className="clients-kpi-icon red">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-          </div>
-          <div className="clients-kpi-body">
-            <div className={`clients-kpi-value${kpis.withOpenFollowups > 0 ? ' alert' : ''}`}>{kpis.withOpenFollowups}</div>
-            <div className="clients-kpi-label">{tr('Follow-up aperti')}</div>
-          </div>
+        <div className="pd-kpi" style={{ '--pd-accent': 'var(--pantone-aqua-splash)' } as React.CSSProperties}>
+          <span>{tr('Follow-up aperti')}</span>
+          <strong className={kpis.withOpenFollowups > 0 ? 'lr-alert' : undefined}>{kpis.withOpenFollowups}</strong>
         </div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="clients-toolbar">
-        <div className="clients-filters-row">
+      <div className="lr-filters">
+        <div className="lr-filters-row">
           <input
             type="text"
-            className="clients-search-input"
             placeholder={tr('Cerca clienti...')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
           <select
-            className={`clients-filter-select${countryFilter ? ' active' : ''}`}
+            className={countryFilter ? 'active' : undefined}
             value={countryFilter}
             onChange={e => setCountryFilter(e.target.value)}
           >
@@ -610,7 +577,7 @@ export const Clients: React.FC = () => {
             {countries.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <select
-            className={`clients-filter-select${roleFilter ? ' active' : ''}`}
+            className={roleFilter ? 'active' : undefined}
             value={roleFilter}
             onChange={e => setRoleFilter(e.target.value)}
           >
@@ -623,141 +590,95 @@ export const Clients: React.FC = () => {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="clients-table-wrap">
-        {visibleClients.length > 0 && (
-          <div className="clients-result-count">
-            {visibleClients.length !== 1 ? tr('{n} clienti', { n: visibleClients.length }) : tr('{n} cliente', { n: 1 })}
+      {/* List: one box per client */}
+      {visibleClients.length === 0 ? (
+        <div className="lr-empty">
+          <div className="lr-empty-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
           </div>
-        )}
+          <div className="lr-empty-text">{tr('Nessun cliente trovato')}</div>
+          <div className="lr-empty-hint">{tr('Prova a modificare i filtri o aggiungi un nuovo cliente')}</div>
+        </div>
+      ) : (
+        <div className="lr-list">
+          {visibleClients.map(client => {
+            const role = (client as any).role || 'cliente';
+            const roleConf = ROLE_CONFIG[role] || ROLE_CONFIG.cliente;
+            const enrichment = clientEnrichment.get(client.id);
+            const contactCount = client.contacts?.length || 0;
+            const allCc = (client as any).clientCompanies || [];
+            const suppliers = (isAdmin ? allCc : allCc.filter((cc: any) => userAreaCompanyIds.includes(cc.company_id)))
+              .map((cc: any) => cc.company?.name || getCompanyName(cc.company_id));
+            const place = [client.city, client.country].filter(Boolean).join(', ');
 
-        {visibleClients.length === 0 ? (
-          <div className="clients-empty">
-            <div className="clients-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-            </div>
-            <div className="clients-empty-text">{tr('Nessun cliente trovato')}</div>
-            <div className="clients-empty-hint">{tr('Prova a modificare i filtri o aggiungi un nuovo cliente')}</div>
-          </div>
-        ) : (
-          <div className="clients-table-scroll">
-            <table className="clients-table">
-              <thead>
-                <tr>
-                  <th>{tr('Cliente')}</th>
-                  <th>{tr('Paese')}</th>
-                  <th>{tr('Città')}</th>
-                  <th>{tr('Tipo')}</th>
-                  <th>{tr('Fornitori')}</th>
-                  <th>{tr('Ultimo incontro')}</th>
-                  <th>{tr('Follow-up')}</th>
-                  <th>{tr('Contatti')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleClients.map(client => {
-                  const role = (client as any).role || 'cliente';
-                  const roleConf = ROLE_CONFIG[role] || ROLE_CONFIG.cliente;
-                  const enrichment = clientEnrichment.get(client.id);
-                  const contactCount = client.contacts?.length || 0;
+            return (
+              <div key={client.id} className="lr-card" onDoubleClick={() => navigate(`/clients/${client.id}`)}>
+                <div className="lr-main">
+                  <div className="lr-top">
+                    <span className={`client-role-badge ${roleConf.className}`}>{tr(roleConf.label)}</span>
+                  </div>
+                  <div className="lr-title">{client.name}</div>
+                  {place && <div className="lr-sub">{place}</div>}
+                  {client.notes && <div className="lr-sub lr-clamp">{client.notes}</div>}
+                </div>
 
-                  return (
-                    <tr key={client.id} onDoubleClick={() => navigate(`/clients/${client.id}`)} style={{ cursor: 'pointer' }}>
-                      {/* Client name */}
-                      <td className="client-name-cell">
-                        <div className="client-name">{client.name}</div>
-                        {client.notes && <div className="client-notes">{client.notes}</div>}
-                      </td>
-
-                      {/* Country */}
-                      <td><span className="client-country">{client.country}</span></td>
-
-                      {/* City */}
-                      <td>{client.city || <span className="client-muted">-</span>}</td>
-
-                      {/* Role badge */}
-                      <td>
-                        <span className={`client-role-badge ${roleConf.className}`}>
-                          {tr(roleConf.label)}
+                <dl className="lr-facts">
+                  <div>
+                    <dt>{tr('Fornitori')}</dt>
+                    <dd>{suppliers.length > 0 ? <span className="client-companies">{suppliers.join(', ')}</span> : <span className="lr-muted">-</span>}</dd>
+                  </div>
+                  <div>
+                    <dt>{tr('Ultimo incontro')}</dt>
+                    <dd>
+                      {enrichment?.lastVisit ? (
+                        <span className={`client-last-visit${daysSince(enrichment.lastVisit) > 60 ? ' overdue' : ''}`}>
+                          {formatDate(enrichment.lastVisit)}
                         </span>
-                      </td>
+                      ) : (
+                        <span className="lr-muted">{tr('Mai')}</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{tr('Follow-up')}</dt>
+                    <dd>
+                      {enrichment && enrichment.openFollowups > 0 ? (
+                        <span className="client-followup-badge clickable" onClick={e => { e.stopPropagation(); navigate('/tasks'); }}>{tr('{n} aperti', { n: enrichment.openFollowups })}</span>
+                      ) : (
+                        <span className="lr-muted">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{tr('Contatti')}</dt>
+                    <dd>
+                      <span className={`client-contacts-badge${contactCount > 0 ? ' has' : ''}`}>
+                        {contactCount !== 1 ? tr('{n} contatti', { n: contactCount }) : tr('{n} contatto', { n: 1 })}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
 
-                      {/* Suppliers (from clientCompanies, filtered for non-admin) */}
-                      <td>
-                        {(() => {
-                          const allCc = (client as any).clientCompanies || [];
-                          const filtered = isAdmin ? allCc : allCc.filter((cc: any) => userAreaCompanyIds.includes(cc.company_id));
-                          return filtered.length > 0 ? (
-                            <div className="client-companies">
-                              {filtered.map((cc: any) => cc.company?.name || getCompanyName(cc.company_id)).join(', ')}
-                            </div>
-                          ) : (
-                            <span className="client-muted">-</span>
-                          );
-                        })()}
-                      </td>
-
-                      {/* Last Visit */}
-                      <td>
-                        {enrichment?.lastVisit ? (
-                          <span className={`client-last-visit${daysSince(enrichment.lastVisit) > 60 ? ' overdue' : ''}`}>
-                            {formatDate(enrichment.lastVisit)}
-                          </span>
-                        ) : (
-                          <span className="client-muted">{tr('Mai')}</span>
-                        )}
-                      </td>
-
-                      {/* Follow-ups */}
-                      <td>
-                        {enrichment && enrichment.openFollowups > 0 ? (
-                          <span className="client-followup-badge clickable" onClick={() => navigate('/tasks')}>{tr('{n} aperti', { n: enrichment.openFollowups })}</span>
-                        ) : (
-                          <span className="client-muted">-</span>
-                        )}
-                      </td>
-
-                      {/* Contacts */}
-                      <td>
-                        <span className={`client-contacts-badge${contactCount > 0 ? ' has' : ''}`}>
-                          {contactCount !== 1 ? tr('{n} contatti', { n: contactCount }) : tr('{n} contatto', { n: 1 })}
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="client-actions">
-                          <button
-                            className="client-action-btn primary"
-                            onClick={() => navigate(`/clients/${client.id}`)}
-                          >
-                            {tr('Visualizza')}
-                          </button>
-                          <button
-                            className="client-action-btn"
-                            onClick={() => handleEdit(client)}
-                          >
-                            {tr('Modifica')}
-                          </button>
-                          {isAdmin && (
-                            <button
-                              className="client-action-btn danger"
-                              onClick={() => handleDelete(client)}
-                            >
-                              {tr('Elimina')}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                <div className="lr-side" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                  <div className="lr-actions">
+                    <button className="lr-btn primary" onClick={() => navigate(`/clients/${client.id}`)}>
+                      {tr('Visualizza')}
+                    </button>
+                    <button className="lr-btn" onClick={() => handleEdit(client)}>
+                      {tr('Modifica')}
+                    </button>
+                    {isAdmin && (
+                      <button className="lr-btn danger" onClick={() => handleDelete(client)}>
+                        {tr('Elimina')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       </>}
 

@@ -94,18 +94,24 @@ export const CommissionDashboard: React.FC = () => {
 
   useEffect(() => { loadStats(); }, [loadStats]);
 
-  if (loading && !stats) return <div className="admin-tab-content"><div className="admin-empty">{tr('Caricamento statistiche...')}</div></div>;
-  if (!stats) return <div className="admin-tab-content"><div className="admin-empty">{tr('Nessun dato disponibile')}</div></div>;
+  if (loading && !stats) return <div className="admin-tab-content adm-own"><div className="adm-empty">{tr('Caricamento statistiche...')}</div></div>;
+  if (!stats) return <div className="admin-tab-content adm-own"><div className="adm-empty">{tr('Nessun dato disponibile')}</div></div>;
 
   const byStatus = stats.by_status || [];
   const byCompany = stats.by_company || [];
   const byCountry = stats.by_country || [];
   const bySubAgent = stats.sub_agent_totals || [];
 
+  const maxOf = (rows: any[], key: string) => Math.max(1, ...rows.map(r => Number(r[key]) || 0));
+  const bar = (value: number, max: number) => (
+    <span className="adm-bar"><i style={{ width: `${Math.max(2, Math.round(((Number(value) || 0) / max) * 100))}%` }} /></span>
+  );
+  const accent = (c: string) => ({ ['--pd-accent' as any]: c } as React.CSSProperties);
+
   return (
-    <div className="admin-tab-content">
+    <div className="admin-tab-content adm-own">
       {/* Filters */}
-      <div className="admin-filters" style={{ flexWrap: 'wrap' }}>
+      <div className="adm-filterbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
           <option value="">{tr('Tutte le Aziende')}</option>
           <option value="gruppo_abk" style={{ fontWeight: 700 }}>── {tr('Gruppo ABK')} ──</option>
@@ -124,87 +130,95 @@ export const CommissionDashboard: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="admin-kpi-row">
-        <div className="admin-kpi-card">
-          <div className="admin-kpi-value">{formatCurrency(stats.total_gross || 0)}</div>
-          <div className="admin-kpi-label">{tr('PROVVIGIONI LORDE')}</div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent('var(--pantone-tibetan-red)')}>
+          <span>{tr('PROVVIGIONI LORDE')}</span>
+          <strong>{formatCurrency(stats.total_gross || 0)}</strong>
         </div>
-        <div className="admin-kpi-card">
-          <div className="admin-kpi-value">{formatCurrency(stats.total_net || 0)}</div>
-          <div className="admin-kpi-label">{tr('PROVVIGIONI NETTE')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-palm)')}>
+          <span>{tr('PROVVIGIONI NETTE')}</span>
+          <strong>{formatCurrency(stats.total_net || 0)}</strong>
         </div>
-        <div className="admin-kpi-card">
-          <div className="admin-kpi-value">{formatCurrency(stats.total_sub_agents || 0)}</div>
-          <div className="admin-kpi-label">{tr('PROVVIGIONI SUBAGENTI')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-sudan-brown)')}>
+          <span>{tr('PROVVIGIONI SUBAGENTI')}</span>
+          <strong>{formatCurrency(stats.total_sub_agents || 0)}</strong>
         </div>
-        <div className="admin-kpi-card">
-          <div className="admin-kpi-value">{stats.count || 0}</div>
-          <div className="admin-kpi-label">{tr('FATTURE')}</div>
+        <div className="pd-kpi" style={accent('var(--pantone-aqua-splash)')}>
+          <span>{tr('FATTURE')}</span>
+          <strong>{stats.count || 0}</strong>
         </div>
       </div>
 
       {/* By Status */}
       {byStatus.length > 0 && (
-        <div className="admin-card">
-          <h3 className="admin-card-title">{tr('Per Stato')}</h3>
-          <table className="admin-table">
-            <thead><tr><th>{tr('STATO')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
-            <tbody>
-              {byStatus.map((row: any) => (
-                <tr key={row.status}>
-                  <td><span className={`comm-status comm-status-${row.status}`}>{statusLabel(row.status)}</span></td>
-                  <td className="num">{fmtNum(row.count)}</td>
-                  <td className="num admin-amount">{formatCurrency(row.total_gross)}</td>
-                  <td className="num admin-amount">{formatCurrency(row.total_net)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-tibetan-red)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Per Stato')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="adm-rows">
+              <thead><tr><th>{tr('STATO')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
+              <tbody>
+                {byStatus.map((row: any) => (
+                  <tr key={row.status}>
+                    <td><span className={`comm-status comm-status-${row.status}`}>{statusLabel(row.status)}</span></td>
+                    <td className="num">{fmtNum(row.count)}</td>
+                    <td className="num admin-amount">{formatCurrency(row.total_gross)}</td>
+                    <td className="num admin-amount">{formatCurrency(row.total_net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* By Company */}
       {byCompany.length > 0 && (
-        <div className="admin-card">
-          <h3 className="admin-card-title">{tr('Per Azienda')}</h3>
-          <table className="admin-table">
-            <thead><tr><th>{tr('AZIENDA')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
-            <tbody>
-              {byCompany.map((row: any) => (
-                <tr key={row.company_id}><td><strong>{row.company_name}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-spice-route)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Per Azienda')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="adm-rows">
+              <thead><tr><th>{tr('AZIENDA')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
+              <tbody>
+                {byCompany.map((row: any) => (
+                  <tr key={row.company_id}><td><strong>{row.company_name}</strong>{bar(row.total_gross, maxOf(byCompany, 'total_gross'))}</td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* By Country */}
       {byCountry.length > 0 && (
-        <div className="admin-card">
-          <h3 className="admin-card-title">{tr('Per Nazione')}</h3>
-          <table className="admin-table">
-            <thead><tr><th>{tr('NAZIONE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
-            <tbody>
-              {byCountry.map((row: any) => (
-                <tr key={row.country}><td><strong>{row.country}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-sudan-brown)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Per Nazione')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="adm-rows">
+              <thead><tr><th>{tr('NAZIONE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('LORDO')}</th><th className="num">{tr('NETTO')}</th></tr></thead>
+              <tbody>
+                {byCountry.map((row: any) => (
+                  <tr key={row.country}><td><strong>{row.country}</strong>{bar(row.total_gross, maxOf(byCountry, 'total_gross'))}</td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total_gross)}</td><td className="num admin-amount">{formatCurrency(row.total_net)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* By Sub-Agent */}
       {bySubAgent.length > 0 && (
-        <div className="admin-card">
-          <h3 className="admin-card-title">{tr('Per Subagente')}</h3>
-          <table className="admin-table">
-            <thead><tr><th>{tr('SUBAGENTE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('PROVVIGIONI')}</th></tr></thead>
-            <tbody>
-              {bySubAgent.map((row: any) => (
-                <tr key={row.sub_agent_id}><td><strong>{row.sub_agent_name}</strong></td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total)}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pd-panel" style={accent('var(--pantone-aqua-splash)')}>
+          <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{tr('Per Subagente')}</h2></div>
+          <div className="adm-tablewrap">
+            <table className="adm-rows">
+              <thead><tr><th>{tr('SUBAGENTE')}</th><th className="num">{tr('FATTURE')}</th><th className="num">{tr('PROVVIGIONI')}</th></tr></thead>
+              <tbody>
+                {bySubAgent.map((row: any) => (
+                  <tr key={row.sub_agent_id}><td><strong>{row.sub_agent_name}</strong>{bar(row.total, maxOf(bySubAgent, 'total'))}</td><td className="num">{fmtNum(row.count)}</td><td className="num admin-amount">{formatCurrency(row.total)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

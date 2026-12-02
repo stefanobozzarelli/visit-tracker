@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company, User, TodoAttachment } from '../types';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/FormChrome.css';
 import '../styles/TodoForm.css';
 import { tr } from '../i18n';
 
@@ -263,24 +265,41 @@ export const TodoForm = () => {
 
   if (loadingData) {
     return (
-      <div className="todo-form-container">
-        <div className="todo-form-card">
-          <p>{tr('Caricamento...')}</p>
-        </div>
+      <div className="todo-form-container pd-page fc-page">
+        <div className="fc-loading">{tr('Caricamento...')}</div>
       </div>
     );
   }
 
   return (
-    <div className="todo-form-container">
-      <div className="todo-form-card">
-        <h2>{isEdit ? tr('Modifica attività') : tr('Crea nuova attività')}</h2>
+    <div className="todo-form-container pd-page fc-page">
+      <button type="button" className="pd-back" onClick={() => navigate(searchParams.get('returnTo') || '/tasks')}>
+        ← {tr('Indietro')}
+      </button>
+      <header className="pd-hero fc-hero">
+        <div className="fc-hero-main">
+          <span className="fc-hero-icon" aria-hidden>✓</span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Attività')}</span>
+              {visitReportId || visitId ? <span className="pd-chip pd-chip-soft">{tr('Incontro')}</span> : null}
+              {claimId && <span className="pd-chip pd-chip-soft">{tr('Reclamo')}</span>}
+              {companyVisitId && <span className="pd-chip pd-chip-soft">{tr('Incontro fornitore')}</span>}
+            </div>
+            <h1 className="pd-title">{isEdit ? tr('Modifica attività') : tr('Crea nuova attività')}</h1>
+            <p className="pd-subtitle">{title || tr('Cosa va fatto, da chi e entro quando')}</p>
+          </div>
+        </div>
+      </header>
 
-        {error && <div className="alert alert-error">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
+      {error && <div className="fc-alert fc-alert-error">{error}</div>}
+      {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
+          <div className="fc-stack">
+          <section className="pd-card fc-red">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Cosa fare')}</h3>
+          <div className="fc-field">
             <label htmlFor="title">{tr('Azione')} *</label>
             <input
               id="title"
@@ -292,7 +311,7 @@ export const TodoForm = () => {
             />
           </div>
 
-          <div className="form-group">
+          <div className="fc-field">
             <label htmlFor="description">{tr('Descrizione')}</label>
             <textarea
               id="description"
@@ -302,9 +321,12 @@ export const TodoForm = () => {
               rows={4}
             />
           </div>
+          </section>
 
-          <div className="form-row">
-            <div className="form-group">
+          <section className="pd-card fc-spice">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Collegamenti e assegnazione')}</h3>
+          <div className="fc-grid">
+            <div className="fc-field">
               <label htmlFor="clientId">{tr('Cliente')}</label>
               <select id="clientId" value={clientId} onChange={(e) => setClientId(e.target.value)}>
                 <option value="">{tr('Seleziona cliente...')}</option>
@@ -316,7 +338,7 @@ export const TodoForm = () => {
               </select>
             </div>
 
-            <div className="form-group">
+            <div className="fc-field">
               <label htmlFor="companyId">{tr('Fornitore')}</label>
               <select id="companyId" value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
                 <option value="">{tr('Seleziona fornitore...')}</option>
@@ -327,10 +349,7 @@ export const TodoForm = () => {
                 ))}
               </select>
             </div>
-          </div>
-
-          <div className="form-row">
-            <div className="form-group">
+            <div className="fc-field">
               <label htmlFor="assignedToUserId">{tr('Assegnata a')} *</label>
               <select id="assignedToUserId" value={assignedToUserId} onChange={(e) => setAssignedToUserId(e.target.value)} required>
                 <option value="">{tr('Seleziona utente...')}</option>
@@ -342,13 +361,17 @@ export const TodoForm = () => {
               </select>
             </div>
 
-            <div className="form-group">
+            <div className="fc-field">
               <label htmlFor="dueDate">{tr('Scadenza')}</label>
               <input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
+          </section>
 
-          <div className="form-group">
+          <section className="pd-card fc-sudan">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>★</span>{tr('Priorità e stato')}</h3>
+          <div className="fc-grid">
+          <div className="fc-field">
             <label>{tr('Priorità')}</label>
             <div className="priority-star-selector">
               {[1, 2, 3].map(n => (
@@ -367,7 +390,7 @@ export const TodoForm = () => {
             </div>
           </div>
 
-          <div className="form-group">
+          <div className="fc-field">
             <label htmlFor="category">{tr('Categoria')}</label>
             <select id="category" value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="work">{tr('Lavoro')}</option>
@@ -379,7 +402,7 @@ export const TodoForm = () => {
           </div>
 
           {isEdit && (
-            <div className="form-group">
+            <div className="fc-field">
               <label htmlFor="status">{tr('Stato')}</label>
               <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="todo">{tr('Da fare')}</option>
@@ -389,34 +412,37 @@ export const TodoForm = () => {
               </select>
             </div>
           )}
+          </div>
 
           {visitReportId && (
-            <div className="info-note">
+            <div className="fc-alert fc-alert-info">
               {tr('Questa attività è collegata a un report di incontro')}
             </div>
           )}
 
           {visitId && !visitReportId && (
-            <div className="info-note">
+            <div className="fc-alert fc-alert-info">
               {tr('Questa attività è collegata a un incontro')}
             </div>
           )}
 
           {claimId && (
-            <div className="info-note">
+            <div className="fc-alert fc-alert-info">
               {tr('Questa attività è collegata a un reclamo')}
             </div>
           )}
 
           {companyVisitId && (
-            <div className="info-note">
+            <div className="fc-alert fc-alert-info">
               {tr('Questa attività è collegata a un incontro con un fornitore')}
             </div>
           )}
 
+          </section>
+
           {/* Attachments section - available in both create and edit mode */}
-          <div className="attachments-section">
-            <label>{tr('Allegati')}</label>
+          <section className="pd-card fc-aqua tf-attachments">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⎘</span>{tr('Allegati')}</h3>
 
             {/* Drop zone */}
             <div
@@ -497,18 +523,18 @@ export const TodoForm = () => {
                 ))}
               </div>
             )}
+          </section>
           </div>
 
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? (isEdit ? tr('Salvataggio...') : tr('Creazione...')) : (isEdit ? tr('Salva modifiche') : tr('Crea attività'))}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => navigate(searchParams.get('returnTo') || '/tasks')} disabled={loading}>
+          <div className="fc-actions">
+            <button type="button" className="pd-btn" onClick={() => navigate(searchParams.get('returnTo') || '/tasks')} disabled={loading}>
               {tr('Annulla')}
+            </button>
+            <button type="submit" className="pd-btn pd-btn-primary" disabled={loading}>
+              {loading ? (isEdit ? tr('Salvataggio...') : tr('Creazione...')) : (isEdit ? tr('Salva modifiche') : tr('Crea attività'))}
             </button>
           </div>
         </form>
-      </div>
     </div>
   );
 };

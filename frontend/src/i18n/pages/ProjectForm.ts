@@ -133,6 +133,7 @@ export const en: Dict = {
   'Ottobre': 'October',
   'Novembre': 'November',
   'Dicembre': 'December',
+  "Progetto": "Project",
 };
 
 export const zh: Dict = {
@@ -268,4 +269,5 @@ export const zh: Dict = {
   'Ottobre': '10月',
   'Novembre': '11月',
   'Dicembre': '12月',
+  "Progetto": "项目",
 };

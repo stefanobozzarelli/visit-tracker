@@ -10,6 +10,7 @@ import { LeaveModal, LeaveDraft, ClosureModal, ClosureDraft, Modal, entryToDraft
 import { ListTab, ClosuresTab, HolidaysTab, AsiaRangeTab, GoogleTab, SettingsTab } from '../components/ferie/FerieTabs';
 import { EmployeesTab } from '../components/ferie/FerieEmployees';
 import { exportFerieExcel, exportFeriePdf } from '../utils/exportFerie';
+import '../styles/ProjectDetail.css';
 import '../styles/Ferie.css';
 
 type Tab = 'planner' | 'list' | 'employees' | 'closures' | 'holidays' | 'travel' | 'google' | 'settings';
@@ -189,10 +190,15 @@ export const Ferie: React.FC = () => {
 
   return (
     <div className="fe-page" ref={pageRef}>
-      <header className="fe-header">
-        <div>
-          <h1>{tr('Ferie Primula')}</h1>
-          <p className="fe-sub">
+      <header className="fe-header pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Ferie')}</span>
+            <span className="pd-chip">{year}</span>
+            {me.admin && <span className="pd-chip pd-chip-soft">{tr('Responsabile ferie')}</span>}
+          </div>
+          <h1 className="pd-title">{tr('Ferie Primula')}</h1>
+          <p className="fe-sub pd-subtitle">
             {me.admin ? tr('Responsabile ferie: puoi segnare e modificare le assenze di tutti') : tr('Segna le tue ferie e consulta quelle dei colleghi')}
           </p>
         </div>
@@ -206,7 +212,7 @@ export const Ferie: React.FC = () => {
         </div>
       </header>
 
-      <div className="fe-cards">
+      <div className="fe-cards pd-kpis">
         <div className="fe-stat">
           <div className="fe-stat-label">{tr('Assenti oggi')}</div>
           {absentToday.length ? (

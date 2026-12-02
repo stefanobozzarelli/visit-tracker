@@ -3,7 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company, Client } from '../types';
+import '../styles/ProjectDetail.css';
 import '../styles/ProjectForm.css';
+import '../styles/restyle/FormPages.css';
 import { tr } from '../i18n';
 
 const PROJECT_STATUSES = ['ATTIVO', 'COMPLETATO', 'SOSPESO', 'CANCELLATO'];
@@ -76,6 +78,15 @@ const toMonthInput = (d?: string, yearOnly?: boolean) => {
   if (!m) return '';
   return yearOnly ? `${m[1]}-` : `${m[1]}-${m[2]}`;
 };
+
+// Pantone accents (same as the project detail page)
+const P = '#6F303A';      // Tibetan Red
+const SPICE = '#AF6047';  // Spice Route
+const TIGER = '#937D64';  // Tiger's Eye
+const PALM = '#B0AF6A';   // Palm
+const SUDAN = '#A46F37';  // Sudan Brown
+const TEAL = '#2F6E72';   // Aqua Splash, dark
+const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
 const MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
@@ -225,14 +236,14 @@ export const ProjectForm: React.FC = () => {
   }, [form.client_id]);
 
   const architectOptions = useMemo(() => {
-    const all = clients.filter(c => c.role === 'architetto-designer').sort((a, b) => a.name.localeCompare(b.name));
+    const all = clients.filter(c => (c as Client & { role?: string }).role === 'architetto-designer').sort((a, b) => a.name.localeCompare(b.name));
     const linked = all.filter(c => linkedClientIds.includes(c.id));
     const others = all.filter(c => !linkedClientIds.includes(c.id));
     return { linked, others };
   }, [clients, linkedClientIds]);
 
   const developerOptions = useMemo(() => {
-    const all = clients.filter(c => c.role === 'developer').sort((a, b) => a.name.localeCompare(b.name));
+    const all = clients.filter(c => (c as Client & { role?: string }).role === 'developer').sort((a, b) => a.name.localeCompare(b.name));
     const linked = all.filter(c => linkedClientIds.includes(c.id));
     const others = all.filter(c => !linkedClientIds.includes(c.id));
     return { linked, others };
@@ -363,50 +374,49 @@ export const ProjectForm: React.FC = () => {
   );
 
   return (
-    <div className="pf-wrapper">
-      {/* Sticky header */}
-      <div className="pf-page-header">
-        <div className="pf-page-header-inner">
-          <div className="pf-page-header-left">
-            <h1>{isEdit ? tr('Modifica progetto') : tr('Nuovo progetto')}</h1>
-            <p>{isEdit ? tr('Aggiorna i dati di registrazione del progetto') : tr('Registra un nuovo progetto nel sistema')}</p>
+    <div className="pd-page fp-page pf-page">
+      <button type="button" className="pd-back" onClick={() => navigate(searchParams.get('returnTo') || '/projects')}>← {tr('Indietro')}</button>
+
+      <header className="pd-hero fp-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-soft">{tr('Progetto')}</span>
+            {isEdit && projectCode && <span className="pd-chip pd-chip-code">{projectCode}</span>}
           </div>
-          <div className="pf-page-header-actions">
-            <button type="button" className="pf-btn-secondary" onClick={() => navigate(searchParams.get('returnTo') || '/projects')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
-              {tr('Indietro')}
-            </button>
-            <button type="submit" form="project-form" className="pf-btn-primary" disabled={saving}>
-              {saving ? (
-                <><span className="pf-btn-spinner" /> {tr('Salvataggio...')}</>
-              ) : (
-                <>{isEdit ? tr('Aggiorna progetto') : tr('Salva progetto')}</>
-              )}
-            </button>
-          </div>
+          <h1 className="pd-title">{isEdit ? tr('Modifica progetto') : tr('Nuovo progetto')}</h1>
+          <p className="pd-subtitle">{isEdit ? tr('Aggiorna i dati di registrazione del progetto') : tr('Registra un nuovo progetto nel sistema')}</p>
         </div>
-      </div>
+        <div className="fp-hero-actions">
+          <button type="submit" form="project-form" className="pd-btn pd-btn-primary" disabled={saving}>
+            {saving ? (
+              <><span className="pf-btn-spinner" /> {tr('Salvataggio...')}</>
+            ) : (
+              <>{isEdit ? tr('Aggiorna progetto') : tr('Salva progetto')}</>
+            )}
+          </button>
+        </div>
+      </header>
 
       {error && (
-        <div className="pf-error-banner">
+        <div className="fp-alert fp-alert-error">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
           {error}
-          <button onClick={() => setError('')}>&times;</button>
+          <button type="button" className="pf-alert-close" onClick={() => setError('')}>&times;</button>
         </div>
       )}
 
-      <form id="project-form" onSubmit={handleSubmit} className="pf-form">
+      <form id="project-form" onSubmit={handleSubmit} className="pf-form fp-stack">
         {/* SECTION 1: Core identification */}
-        <div className="pf-card">
-          <div className="pf-card-header">
-            <div className="pf-card-icon">
+        <div className="pd-card" style={accent(P)}>
+          <h3 className="pd-card-title">
+            <span className="pd-card-icon" aria-hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <div>
-              <h2>{tr('Identificazione progetto')}</h2>
-              <span>{tr('Dati principali del progetto e parti coinvolte')}</span>
-            </div>
-          </div>
+            </span>
+            <span className="fp-card-head">
+              <span>{tr('Identificazione progetto')}</span>
+              <small>{tr('Dati principali del progetto e parti coinvolte')}</small>
+            </span>
+          </h3>
           <div className="pf-card-body">
             <div className="pf-grid pf-grid-3">
               <div className="pf-field pf-span-2">
@@ -428,19 +438,19 @@ export const ProjectForm: React.FC = () => {
                       onChange={e => setCodeDraft(e.target.value.toUpperCase())}
                       readOnly={!codeUnlocked}
                       placeholder={projectCode ? '' : tr('Assegnato quando c’è il fornitore')}
-                      style={{ flex: 1, fontWeight: 600, background: codeUnlocked ? undefined : '#f3f4f6' }}
+                      style={{ flex: 1, fontWeight: 600, background: codeUnlocked ? undefined : '#F7F4F0' }}
                     />
                     {!codeUnlocked && (
-                      <button type="button" className="pf-btn-secondary" onClick={unlockProjectCode}>{tr('Modifica')}</button>
+                      <button type="button" className="pd-btn pd-btn-sm" onClick={unlockProjectCode}>{tr('Modifica')}</button>
                     )}
                   </div>
                 ) : (
-                  <input value="" readOnly placeholder={tr('Generato al salvataggio (es. ABK-26-300)')} style={{ background: '#f3f4f6' }} />
+                  <input value="" readOnly placeholder={tr('Generato al salvataggio (es. ABK-26-300)')} style={{ background: '#F7F4F0' }} />
                 )}
               </div>
               <div className="pf-field">
                 <label>{tr('Progetto # (interno)')}</label>
-                <input value={isEdit ? projectNumber : ''} readOnly placeholder={tr('Automatico')} style={{ background: '#f3f4f6' }} />
+                <input value={isEdit ? projectNumber : ''} readOnly placeholder={tr('Automatico')} style={{ background: '#F7F4F0' }} />
               </div>
               <div className="pf-field">
                 <label>{tr('Codice registrazione azienda')}</label>
@@ -501,9 +511,9 @@ export const ProjectForm: React.FC = () => {
                           onClick={() => setCountryToDelete(c)}
                           style={{
                             padding: '0.3rem 0.6rem', borderRadius: 6, fontSize: '0.78rem', cursor: 'pointer',
-                            border: countryToDelete === c ? '1px solid #c62828' : '1px solid #d4d1cc',
-                            background: countryToDelete === c ? '#fce4ec' : 'white',
-                            color: countryToDelete === c ? '#c62828' : '#333',
+                            border: countryToDelete === c ? '1px solid #6F303A' : '1px solid #d4d1cc',
+                            background: countryToDelete === c ? 'rgba(111, 48, 58, 0.08)' : 'white',
+                            color: countryToDelete === c ? '#6F303A' : '#333',
                           }}
                         >{c}</button>
                       ))}
@@ -529,7 +539,7 @@ export const ProjectForm: React.FC = () => {
                           setCountryToDelete(null);
                           setIsDeletingCountry(false);
                         }}
-                        style={{ padding: '0.4rem 0.8rem', borderRadius: 8, border: 'none', background: countryToDelete ? '#c62828' : '#ccc', color: 'white', cursor: countryToDelete ? 'pointer' : 'not-allowed', fontSize: '0.8rem' }}
+                        style={{ padding: '0.4rem 0.8rem', borderRadius: 8, border: 'none', background: countryToDelete ? '#6F303A' : '#ccc', color: 'white', cursor: countryToDelete ? 'pointer' : 'not-allowed', fontSize: '0.8rem' }}
                       >{tr('Conferma eliminazione')}</button>
                       <button
                         type="button"
@@ -567,7 +577,7 @@ export const ProjectForm: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleChange('country', '')}
-                        style={{ padding: '0.45rem 0.6rem', borderRadius: 8, border: '1px solid #d4d1cc', background: 'white', cursor: 'pointer', fontSize: '0.8rem', color: '#c62828', flexShrink: 0 }}
+                        style={{ padding: '0.45rem 0.6rem', borderRadius: 8, border: '1px solid #d4d1cc', background: 'white', cursor: 'pointer', fontSize: '0.8rem', color: '#6F303A', flexShrink: 0 }}
                         title={tr('Svuota paese')}
                       >X</button>
                     )}
@@ -579,16 +589,16 @@ export const ProjectForm: React.FC = () => {
         </div>
 
         {/* SECTION 2: Status & Classification */}
-        <div className="pf-card">
-          <div className="pf-card-header">
-            <div className="pf-card-icon">
+        <div className="pd-card" style={accent(SPICE)}>
+          <h3 className="pd-card-title">
+            <span className="pd-card-icon" aria-hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-            </div>
-            <div>
-              <h2>{tr('Stato e classificazione')}</h2>
-              <span>{tr('Avanzamento, tipo e stato di registrazione del progetto')}</span>
-            </div>
-          </div>
+            </span>
+            <span className="fp-card-head">
+              <span>{tr('Stato e classificazione')}</span>
+              <small>{tr('Avanzamento, tipo e stato di registrazione del progetto')}</small>
+            </span>
+          </h3>
           <div className="pf-card-body">
             <div className="pf-grid pf-grid-3">
               <div className="pf-field">
@@ -636,16 +646,16 @@ export const ProjectForm: React.FC = () => {
         </div>
 
         {/* SECTION 3: Location, People & Products */}
-        <div className="pf-card">
-          <div className="pf-card-header">
-            <div className="pf-card-icon">
+        <div className="pd-card" style={accent(TIGER)}>
+          <h3 className="pd-card-title">
+            <span className="pd-card-icon" aria-hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div>
-              <h2>{tr('Dettagli e soggetti coinvolti')}</h2>
-              <span>{tr('Luogo, persone coinvolte e informazioni sul prodotto')}</span>
-            </div>
-          </div>
+            </span>
+            <span className="fp-card-head">
+              <span>{tr('Dettagli e soggetti coinvolti')}</span>
+              <small>{tr('Luogo, persone coinvolte e informazioni sul prodotto')}</small>
+            </span>
+          </h3>
           <div className="pf-card-body">
             <div className="pf-grid pf-grid-1">
               <div className="pf-field">
@@ -760,17 +770,17 @@ export const ProjectForm: React.FC = () => {
         </div>
 
         {/* SECTION 4: Financial & Timeline */}
-        <div className="pf-card-row">
-          <div className="pf-card pf-card-half">
-            <div className="pf-card-header">
-              <div className="pf-card-icon">
+        <div className="pd-grid">
+          <div className="pd-card" style={accent(PALM)}>
+            <h3 className="pd-card-title">
+              <span className="pd-card-icon" aria-hidden>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </div>
-              <div>
-                <h2>{tr('Dati economici')}</h2>
-                <span>{tr('Valore del progetto e importi spediti')}</span>
-              </div>
-            </div>
+              </span>
+              <span className="fp-card-head">
+                <span>{tr('Dati economici')}</span>
+                <small>{tr('Valore del progetto e importi spediti')}</small>
+              </span>
+            </h3>
             <div className="pf-card-body">
               <div className="pf-grid pf-grid-2">
                 <div className="pf-field">
@@ -808,16 +818,16 @@ export const ProjectForm: React.FC = () => {
             </div>
           </div>
 
-          <div className="pf-card pf-card-half">
-            <div className="pf-card-header">
-              <div className="pf-card-icon">
+          <div className="pd-card" style={accent(SUDAN)}>
+            <h3 className="pd-card-title">
+              <span className="pd-card-icon" aria-hidden>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              </div>
-              <div>
-                <h2>{tr('Tempistiche')}</h2>
-                <span>{tr('Mese/anno stimati per ordine e consegna')}</span>
-              </div>
-            </div>
+              </span>
+              <span className="fp-card-head">
+                <span>{tr('Tempistiche')}</span>
+                <small>{tr('Mese/anno stimati per ordine e consegna')}</small>
+              </span>
+            </h3>
             <div className="pf-card-body">
               <div className="pf-grid pf-grid-1">
                 <div className="pf-field">
@@ -841,16 +851,16 @@ export const ProjectForm: React.FC = () => {
         </div>
 
         {/* Notes */}
-        <div className="pf-card">
-          <div className="pf-card-header">
-            <div className="pf-card-icon">
+        <div className="pd-card" style={accent(TEAL)}>
+          <h3 className="pd-card-title">
+            <span className="pd-card-icon" aria-hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            </div>
-            <div>
-              <h2>{tr('Note')}</h2>
-              <span>{tr('Informazioni aggiuntive e osservazioni')}</span>
-            </div>
-          </div>
+            </span>
+            <span className="fp-card-head">
+              <span>{tr('Note')}</span>
+              <small>{tr('Informazioni aggiuntive e osservazioni')}</small>
+            </span>
+          </h3>
           <div className="pf-card-body">
             <div className="pf-field">
               <textarea value={form.note} onChange={e => handleChange('note', e.target.value)} placeholder={tr('Note aggiuntive, istruzioni particolari o osservazioni...')} rows={3} />
@@ -858,10 +868,10 @@ export const ProjectForm: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom actions (mobile) */}
-        <div className="pf-bottom-actions">
-          <button type="button" className="pf-btn-secondary" onClick={() => navigate(searchParams.get('returnTo') || '/projects')}>{tr('Annulla')}</button>
-          <button type="submit" className="pf-btn-primary" disabled={saving}>
+        {/* Bottom actions */}
+        <div className="fp-actions">
+          <button type="button" className="pd-btn" onClick={() => navigate(searchParams.get('returnTo') || '/projects')}>{tr('Annulla')}</button>
+          <button type="submit" className="pd-btn pd-btn-primary" disabled={saving}>
             {saving ? tr('Salvataggio...') : isEdit ? tr('Aggiorna progetto') : tr('Salva progetto')}
           </button>
         </div>
@@ -874,7 +884,7 @@ export const ProjectForm: React.FC = () => {
             <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
               {quickAddTarget === 'developer' ? tr('Aggiungi Developer in anagrafica') : tr('Aggiungi Architetto in anagrafica')}
             </h3>
-            {quickAddError && <div style={{ color: '#c62828', fontSize: '0.82rem', marginBottom: '0.75rem' }}>{quickAddError}</div>}
+            {quickAddError && <div style={{ color: '#6F303A', fontSize: '0.82rem', marginBottom: '0.75rem' }}>{quickAddError}</div>}
             <div style={{ marginBottom: '0.75rem' }}>
               <label style={{ fontSize: '0.8rem', display: 'block', marginBottom: '0.3rem' }}>{tr('Nome *')}</label>
               <input

@@ -64,6 +64,8 @@ export const en: Dict = {
   "Visualizza": "View",
   "Modifica": "Edit",
   "Elimina": "Delete",
+  "{n} aperte": "{n} open",
+  "{n} scadute": "{n} overdue",
 };
 
 export const zh: Dict = {
@@ -130,4 +132,6 @@ export const zh: Dict = {
   "Visualizza": "查看",
   "Modifica": "编辑",
   "Elimina": "删除",
+  "{n} aperte": "{n} 项未完成",
+  "{n} scadute": "{n} 项已逾期",
 };

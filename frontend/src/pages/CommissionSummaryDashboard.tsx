@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiService } from '../services/api';
 import '../styles/CommissionSummaryDashboard.css';
+import '../styles/restyle/Amministrazione.css';
 import { itNumberFormat } from '../utils/numberFormat';
 import { tr } from '../i18n';
 
@@ -106,10 +107,21 @@ export const CommissionSummaryDashboard: React.FC = () => {
     loadData();
   }, [startDate, endDate, status]);
 
-  const KPICard: React.FC<{ value: number; label: string }> = ({ value, label }) => (
-    <div className="summary-kpi-card">
-      <div className="summary-kpi-value">{formatCurrency(value)}</div>
-      <div className="summary-kpi-label">{label}</div>
+  const accent = (c: string) => ({ ['--pd-accent' as any]: c } as React.CSSProperties);
+  const PALETTE = ['var(--pantone-tibetan-red)', 'var(--pantone-spice-route)', 'var(--pantone-sudan-brown)', 'var(--pantone-tigers-eye)', 'var(--pantone-palm)', 'var(--pantone-aqua-splash)'];
+
+  const KPICard: React.FC<{ value: number; label: string; color: string }> = ({ value, label, color }) => (
+    <div className="pd-kpi" style={accent(color)}>
+      <span>{label}</span>
+      <strong>{formatCurrency(value)}</strong>
+    </div>
+  );
+
+  const MiniKPIs: React.FC<{ fatturato: number; gross: number; net: number }> = ({ fatturato, gross, net }) => (
+    <div className="adm-mini-kpis">
+      <div><span>{tr('Fatturato')}</span><strong>{formatCurrency(fatturato)}</strong></div>
+      <div><span>{tr('Provvigioni Lorde')}</span><strong>{formatCurrency(gross)}</strong></div>
+      <div><span>{tr('Provvigioni Nette')}</span><strong className={net < 0 ? 'neg' : ''}>{formatCurrency(net)}</strong></div>
     </div>
   );
 
@@ -119,34 +131,27 @@ export const CommissionSummaryDashboard: React.FC = () => {
   const totalProvvigioniNette = totalProvvigioniLorde - totalExpenses;
 
   return (
-    <div className="summary-container">
-      {/* Header with timestamp */}
-      <div className="summary-header">
-        <div className="summary-timestamp">
-          {tr('Generato il:')} <strong>{lastUpdated.toLocaleString('it-IT')}</strong>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="summary-filters">
-        <div className="filter-group">
-          <label>{tr('Data Inizio:')}</label>
+    <div className="admin-tab-content adm-own">
+      {/* Filters + timestamp */}
+      <div className="adm-filterbar">
+        <label className="adm-field">
+          <span>{tr('Data Inizio:')}</span>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
-        </div>
-        <div className="filter-group">
-          <label>{tr('Data Fine:')}</label>
+        </label>
+        <label className="adm-field">
+          <span>{tr('Data Fine:')}</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
-        </div>
-        <div className="filter-group">
-          <label>{tr('Stato:')}</label>
+        </label>
+        <label className="adm-field">
+          <span>{tr('Stato:')}</span>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{tr('Tutti gli stati')}</option>
             <option value="aggiunta">{tr('Aggiunta')}</option>
@@ -155,77 +160,76 @@ export const CommissionSummaryDashboard: React.FC = () => {
             <option value="pagata">{tr('Pagata')}</option>
             <option value="pagati_subagenti">{tr('Pagati Subagenti')}</option>
           </select>
+        </label>
+        <div className="adm-stamp">
+          {tr('Generato il:')} <strong>{lastUpdated.toLocaleString('it-IT')}</strong>
         </div>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
-      {loading && <div className="loading-message">{tr('Caricamento dati...')}</div>}
+      {error && <div className="adm-error">{error}</div>}
+      {loading && <div className="adm-empty">{tr('Caricamento dati...')}</div>}
 
       {!loading && commissionStats && invoiceStats && (
         <>
           {/* Totals Row */}
-          <h2 className="summary-section-title">{tr('Riepilogo Totale')}</h2>
-          <div className="summary-kpi-row">
-            <KPICard value={totalFatturato} label={tr('Fatturato Totale')} />
-            <KPICard value={totalProvvigioniLorde} label={tr('Provvigioni Lorde')} />
-            <KPICard value={totalProvvigioniNette} label={tr('Provvigioni Nette')} />
+          <h2 className="adm-section-title">{tr('Riepilogo Totale')}</h2>
+          <div className="pd-kpis adm-kpis-3">
+            <KPICard value={totalFatturato} label={tr('Fatturato Totale')} color="var(--pantone-tibetan-red)" />
+            <KPICard value={totalProvvigioniLorde} label={tr('Provvigioni Lorde')} color="var(--pantone-palm)" />
+            <KPICard value={totalProvvigioniNette} label={tr('Provvigioni Nette')} color="var(--pantone-sudan-brown)" />
           </div>
 
           {/* By Company */}
           {commissionStats.by_company && commissionStats.by_company.length > 0 && (
             <>
-              <h2 className="summary-section-title">{tr('Per Azienda')}</h2>
-              {commissionStats.by_company.map((company) => {
-                const companyFatturato =
-                  invoiceStats.revenue_by_company?.find(
-                    (c) => c.company_id === company.company_id
-                  )?.total || 0;
-                const companyExpense =
-                  expenseAllocation?.by_company?.find(
-                    (c) => c.company_id === company.company_id
-                  )?.allocated_expense || 0;
-                const companyNetCommission = company.total_gross - companyExpense;
+              <h2 className="adm-section-title">{tr('Per Azienda')}</h2>
+              <div className="adm-sum-grid">
+                {commissionStats.by_company.map((company, i) => {
+                  const companyFatturato =
+                    invoiceStats.revenue_by_company?.find(
+                      (c) => c.company_id === company.company_id
+                    )?.total || 0;
+                  const companyExpense =
+                    expenseAllocation?.by_company?.find(
+                      (c) => c.company_id === company.company_id
+                    )?.allocated_expense || 0;
+                  const companyNetCommission = company.total_gross - companyExpense;
 
-                return (
-                  <div key={company.company_id}>
-                    <h3 className="summary-section-subtitle">{company.company_name}</h3>
-                    <div className="summary-kpi-row">
-                      <KPICard value={companyFatturato} label={tr('Fatturato')} />
-                      <KPICard value={company.total_gross} label={tr('Provvigioni Lorde')} />
-                      <KPICard value={companyNetCommission} label={tr('Provvigioni Nette')} />
+                  return (
+                    <div key={company.company_id} className="pd-panel" style={accent(PALETTE[i % PALETTE.length])}>
+                      <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{company.company_name}</h2></div>
+                      <MiniKPIs fatturato={companyFatturato} gross={company.total_gross} net={companyNetCommission} />
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </>
           )}
 
           {/* By Country */}
           {commissionStats.by_country && commissionStats.by_country.length > 0 && (
             <>
-              <h2 className="summary-section-title">{tr('Per Nazione')}</h2>
-              {commissionStats.by_country.map((country) => {
-                const countryFatturato =
-                  invoiceStats.revenue_by_country?.find(
-                    (c) => c.country === country.country
-                  )?.total || 0;
-                const countryExpense =
-                  expenseAllocation?.by_country?.find(
-                    (c) => c.country === country.country
-                  )?.allocated_expense || 0;
-                const countryNetCommission = country.total_gross - countryExpense;
+              <h2 className="adm-section-title">{tr('Per Nazione')}</h2>
+              <div className="adm-sum-grid">
+                {commissionStats.by_country.map((country, i) => {
+                  const countryFatturato =
+                    invoiceStats.revenue_by_country?.find(
+                      (c) => c.country === country.country
+                    )?.total || 0;
+                  const countryExpense =
+                    expenseAllocation?.by_country?.find(
+                      (c) => c.country === country.country
+                    )?.allocated_expense || 0;
+                  const countryNetCommission = country.total_gross - countryExpense;
 
-                return (
-                  <div key={country.country}>
-                    <h3 className="summary-section-subtitle">{country.country}</h3>
-                    <div className="summary-kpi-row">
-                      <KPICard value={countryFatturato} label={tr('Fatturato')} />
-                      <KPICard value={country.total_gross} label={tr('Provvigioni Lorde')} />
-                      <KPICard value={countryNetCommission} label={tr('Provvigioni Nette')} />
+                  return (
+                    <div key={country.country} className="pd-panel" style={accent(PALETTE[(i + 3) % PALETTE.length])}>
+                      <div className="pd-panel-head"><h2 className="adm-head-title"><i className="adm-dot" />{country.country}</h2></div>
+                      <MiniKPIs fatturato={countryFatturato} gross={country.total_gross} net={countryNetCommission} />
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </>
           )}
         </>

@@ -44,6 +44,9 @@ export const en: Dict = {
   "Scarica l'ordine in Excel": "Download order as Excel",
   "Elimina ordine": "Delete Order",
   "Annulla": "Cancel",
+  "Ordine cliente": "Customer order",
+  "Testata e righe dell'ordine": "Order header and lines",
+  "Compila la testata, poi aggiungi le righe dopo il salvataggio": "Fill in the header, then add the lines after saving",
 };
 
 export const zh: Dict = {
@@ -90,4 +93,7 @@ export const zh: Dict = {
   "Scarica l'ordine in Excel": "以 Excel 下载订单",
   "Elimina ordine": "删除订单",
   "Annulla": "取消",
+  "Ordine cliente": "客户订单",
+  "Testata e righe dell'ordine": "订单抬头和明细",
+  "Compila la testata, poi aggiungi le righe dopo il salvataggio": "先填写抬头，保存后再添加明细",
 };

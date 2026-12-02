@@ -1,0 +1,89 @@
+/* ============================================================================
+   Form pages (Progetto, Offerta, Riga offerta, Opportunità, Ordine) —
+   same look as the Progetti detail page (pd-* classes from ProjectDetail.css).
+   Everything is scoped under .fp-page, the root of each form page.
+   ============================================================================ */
+
+.fp-page { max-width: 1100px; }
+
+/* Small hero: title + subtitle, optional actions on the right */
+.fp-page .fp-hero { align-items: center; padding: 1.2rem 1.6rem; }
+.fp-page .fp-hero .pd-title { font-size: 1.5rem; }
+.fp-hero-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.fp-page .pd-btn { gap: 0.4rem; transition: background 0.15s, border-color 0.15s; }
+.fp-page .pd-btn:hover:not(:disabled):not(.pd-btn-primary) { border-color: var(--pantone-temple-gray); background: #FCFAF8; }
+.fp-page .pd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.fp-page .fp-btn-danger { color: var(--pantone-tibetan-red); border-color: rgba(111, 48, 58, 0.35); background: rgba(111, 48, 58, 0.06); }
+.fp-page .fp-btn-danger:hover:not(:disabled) { background: rgba(111, 48, 58, 0.12) !important; border-color: var(--pantone-tibetan-red) !important; }
+
+/* Cards stacked one under the other */
+.fp-stack { display: flex; flex-direction: column; gap: 1rem; }
+.fp-page .pd-card { min-width: 0; }
+.fp-page .pd-grid { margin-bottom: 0; }
+.fp-page .pd-card-title { align-items: center; margin-bottom: 1rem; }
+.fp-card-head { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.fp-card-head small { font-size: 0.78rem; font-weight: 400; color: var(--color-text-tertiary); margin-top: 0.1rem; }
+.fp-card-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.fp-card-head-row .pd-card-title { margin-bottom: 0; }
+.fp-hint { font-size: 0.78rem; color: var(--color-text-tertiary); margin: 0; }
+.fp-subtitle {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin: 1.25rem 0 0.85rem; padding-top: 1rem; border-top: 1px dashed var(--color-border);
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pd-accent, var(--color-text-secondary));
+}
+.fp-item-row { padding: 0.9rem 1rem 0.3rem; margin-bottom: 0.75rem; border-radius: 12px; background: var(--color-bg-tertiary, #FAF8F5); border: 1px solid var(--color-border); }
+.fp-item-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.fp-item-row-head strong { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); }
+.fp-link-btn { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--pantone-spice-route); }
+.fp-link-btn:hover { text-decoration: underline; }
+
+/* Fields: labels like pd-field-label, rounded inputs, Tibetan Red focus */
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) > label {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  color: var(--color-text-tertiary); margin-bottom: 0.35rem;
+}
+.fp-page :is(.ofrf-form-group, .oppf-form-group, .testata-field) { gap: 0; min-width: 0; }
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) :is(input:not(:where([type="checkbox"], [type="radio"])), select, textarea) {
+  min-height: 40px; padding: 0.5rem 0.8rem; border: 1px solid var(--color-border); border-radius: 10px;
+  background: #fff; color: var(--color-text-primary); font-size: 0.9rem; font-family: inherit;
+  width: 100%; box-sizing: border-box; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) textarea { min-height: 84px; line-height: 1.5; resize: vertical; }
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) :is(input, select, textarea):hover:not(:disabled):not(:focus) { border-color: #C9C2BA; }
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) :is(input, select, textarea):focus {
+  outline: none; border-color: var(--pantone-tibetan-red); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+}
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) :is(input, select, textarea):is(:disabled, [readonly]) {
+  background: #F7F4F0; color: var(--color-text-secondary);
+}
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) input::placeholder,
+.fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) textarea::placeholder { color: #B5ADA5; }
+.fp-page .fp-total input { font-weight: 700; color: var(--pantone-tibetan-red) !important; }
+
+/* Alerts */
+.fp-alert { padding: 0.7rem 1rem; border-radius: 12px; margin-bottom: 1rem; font-size: 0.875rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+.fp-alert-error { background: rgba(111, 48, 58, 0.07); color: var(--pantone-tibetan-red); border: 1px solid rgba(111, 48, 58, 0.25); }
+.fp-alert-success { background: rgba(176, 175, 106, 0.2); color: #5F6230; border: 1px solid rgba(176, 175, 106, 0.5); }
+
+/* Bottom actions: Annulla / Salva */
+.fp-actions {
+  display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0.6rem;
+  margin-top: 1.25rem; padding: 0.9rem 1.1rem;
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-xs);
+}
+.fp-actions-spacer { flex: 1; }
+
+@media (max-width: 900px) {
+  .fp-page .pd-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .fp-page .fp-hero { flex-direction: column; align-items: stretch; }
+  .fp-page .fp-hero .pd-title { font-size: 1.3rem; }
+  .fp-hero-actions { width: 100%; }
+  .fp-hero-actions .pd-btn { flex: 1; }
+  .fp-page .pd-card { padding: 1rem; }
+  .fp-actions { flex-direction: column-reverse; align-items: stretch; padding: 0.8rem; }
+  .fp-actions .pd-btn { width: 100%; }
+  .fp-actions-spacer { display: none; }
+  .fp-page :is(.pf-field, .ofrf-form-group, .oppf-form-group, .testata-field) :is(input, select, textarea) { font-size: 16px; }
+}

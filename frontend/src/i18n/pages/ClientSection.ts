@@ -73,6 +73,7 @@ export const en: Dict = {
   '+ Nuovo progetto': '+ New project',
   '+ Nuovo incontro': '+ New meeting',
   'Tutte le aziende': 'All suppliers',
+  '{n} elementi': '{n} items',
 };
 
 export const zh: Dict = {
@@ -143,4 +144,5 @@ export const zh: Dict = {
   '+ Nuovo progetto': '+ 新建项目',
   '+ Nuovo incontro': '+ 新建会面',
   'Tutte le aziende': '所有供应商',
+  '{n} elementi': '{n} 项',
 };

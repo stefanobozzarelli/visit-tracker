@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Trips.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/ListChrome.css';
+import '../styles/restyle/Trips.css';
 import { useT, tr } from '../i18n';
 
 interface TripData {
@@ -167,43 +170,38 @@ export const Trips: React.FC = () => {
     .filter(t => t.endDate < todayStr)
     .sort((a, b) => b.endDate.localeCompare(a.endDate));
 
-  const renderTripCard = (trip: TripData) => {
+  const renderTripCard = (trip: TripData, past = false) => {
     const stats = countStats(trip);
     return (
-      <div key={trip.id} className="trip-card" onClick={() => navigate(`/trips/${trip.id}`)}>
-        <div className="trip-card-left">
-          <div className="trip-card-icon">✈</div>
-          <div className="trip-card-info">
-            <h3 className="trip-card-name">{trip.name}</h3>
-            <p className="trip-card-dates">{formatDateRange(trip.startDate, trip.endDate)}</p>
-            {trip.destination && <p className="trip-card-destination">{trip.destination}</p>}
-            {isAdmin && trip.user && (
-              <p className="trip-card-owner">👤 {trip.user.name}</p>
-            )}
+      <div
+        key={trip.id}
+        className={`lc-row trip-row${past ? ' trip-row-past' : ''}`}
+        role="button"
+        tabIndex={0}
+        onClick={() => navigate(`/trips/${trip.id}`)}
+        onKeyDown={e => { if (e.key === 'Enter') navigate(`/trips/${trip.id}`); }}
+      >
+        <div className="lc-row-main">
+          <div className="lc-row-top">
+            <span className="lc-row-code">{formatDateRange(trip.startDate, trip.endDate)}</span>
+            {past && <span className="pd-status"><i />{tr('Passato')}</span>}
           </div>
+          <div className="lc-row-title">{trip.name}</div>
+          {trip.destination && <div className="trip-row-dest">{trip.destination}</div>}
+          {isAdmin && trip.user && (
+            <div className="lc-row-sub">{trip.user.name}</div>
+          )}
         </div>
-        <div className="trip-card-right">
-          <div className="trip-card-stats">
-            <div className="trip-stat">
-              <div className="trip-stat-value">{trip.days.length}</div>
-              <div className="trip-stat-label">{tr('giorni')}</div>
-            </div>
-            <div className="trip-stat">
-              <div className="trip-stat-value">{stats.flights}</div>
-              <div className="trip-stat-label">{tr('voli')}</div>
-            </div>
-            <div className="trip-stat">
-              <div className="trip-stat-value">{stats.hotels}</div>
-              <div className="trip-stat-label">{tr('hotel')}</div>
-            </div>
-            <div className="trip-stat">
-              <div className="trip-stat-value">{stats.apts}</div>
-              <div className="trip-stat-label">{tr('appunt.')}</div>
-            </div>
-          </div>
-          <div className="trip-card-actions">
-            <button className="trip-action-btn" onClick={e => openEdit(e, trip)} title={tr('Modifica')}>✏</button>
-            <button className="trip-action-btn delete" onClick={e => handleDelete(e, trip.id)} title={tr('Elimina')}>🗑</button>
+        <dl className="lc-facts trip-row-facts">
+          <div><dt>{tr('giorni')}</dt><dd>{trip.days.length}</dd></div>
+          <div><dt>{tr('voli')}</dt><dd>{stats.flights}</dd></div>
+          <div><dt>{tr('hotel')}</dt><dd>{stats.hotels}</dd></div>
+          <div><dt>{tr('appunt.')}</dt><dd>{stats.apts}</dd></div>
+        </dl>
+        <div className="lc-row-side">
+          <div className="lc-row-actions">
+            <button className="pd-btn pd-btn-sm" onClick={e => openEdit(e, trip)} title={tr('Modifica')}>{tr('Modifica')}</button>
+            <button className="pd-btn pd-btn-sm trip-btn-del" onClick={e => handleDelete(e, trip.id)} title={tr('Elimina')}>{tr('Elimina')}</button>
           </div>
         </div>
       </div>
@@ -211,37 +209,43 @@ export const Trips: React.FC = () => {
   };
 
   return (
-    <div className="trips-page">
-      <div className="trips-header">
-        <div>
-          <h1 className="trips-title">✈ {t('menu.trips')}</h1>
-          <p className="trips-subtitle">
+    <div className="trips-page lc-page">
+      <div className="pd-hero lc-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{t('menu.trips')}</span>
+            {pastTrips.length > 0 && (
+              <span className="pd-chip">{tr(pastTrips.length === 1 ? '{n} passato' : '{n} passati', { n: pastTrips.length })}</span>
+            )}
+          </div>
+          <h1 className="pd-title">{t('menu.trips')}</h1>
+          <p className="pd-subtitle">
             {tr(upcomingTrips.length === 1 ? '{n} viaggio in programma' : '{n} viaggi in programma', { n: upcomingTrips.length })}
-            {pastTrips.length > 0 && ` · ${tr(pastTrips.length === 1 ? '{n} passato' : '{n} passati', { n: pastTrips.length })}`}
           </p>
         </div>
-        <button className="trip-btn-primary" onClick={openNew}>
-          {tr('+ Nuovo Viaggio')}
-        </button>
+        <div className="lc-hero-actions">
+          <button className="pd-btn pd-btn-primary" onClick={openNew}>
+            {tr('+ Nuovo Viaggio')}
+          </button>
+        </div>
       </div>
 
       {loading ? (
-        <div className="trips-loading">{tr('Caricamento...')}</div>
+        <div className="lc-empty">{tr('Caricamento...')}</div>
       ) : trips.length === 0 ? (
-        <div className="trips-empty">
-          <div className="trips-empty-icon">🌏</div>
-          <h3>{tr('Nessun viaggio')}</h3>
-          <p>{tr('Crea il tuo primo viaggio per iniziare')}</p>
-          <button className="trip-btn-primary" onClick={openNew}>{tr('+ Nuovo Viaggio')}</button>
+        <div className="lc-empty">
+          <strong>{tr('Nessun viaggio')}</strong>
+          <p style={{ margin: '0 0 1rem' }}>{tr('Crea il tuo primo viaggio per iniziare')}</p>
+          <button className="pd-btn pd-btn-primary" onClick={openNew}>{tr('+ Nuovo Viaggio')}</button>
         </div>
       ) : (
         <>
           {upcomingTrips.length > 0 ? (
-            <div className="trips-grid">
-              {upcomingTrips.map(renderTripCard)}
+            <div className="lc-rows">
+              {upcomingTrips.map(trip => renderTripCard(trip))}
             </div>
           ) : (
-            <div className="trips-empty-inline">{tr('Nessun viaggio in programma')}</div>
+            <div className="lc-empty">{tr('Nessun viaggio in programma')}</div>
           )}
 
           {pastTrips.length > 0 && (
@@ -255,8 +259,8 @@ export const Trips: React.FC = () => {
                 {tr('Viaggi passati ({n})', { n: pastTrips.length })}
               </button>
               {showPast && (
-                <div className="trips-grid trips-grid-past">
-                  {pastTrips.map(renderTripCard)}
+                <div className="lc-rows trips-grid-past">
+                  {pastTrips.map(trip => renderTripCard(trip, true))}
                 </div>
               )}
             </div>
@@ -267,7 +271,7 @@ export const Trips: React.FC = () => {
       {/* New / Edit Trip Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
+          <div className="modal-box trips-modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editingTrip ? tr('Modifica Viaggio') : tr('Nuovo Viaggio')}</h2>
             <div className="form-group">
               <label>{tr('Nome viaggio *')}</label>
@@ -309,8 +313,8 @@ export const Trips: React.FC = () => {
               <textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={tr('Note...')} />
             </div>
             <div className="modal-actions">
-              <button className="trip-btn-secondary" onClick={() => setShowModal(false)}>{tr('Annulla')}</button>
-              <button className="trip-btn-primary" onClick={handleSave}>
+              <button className="pd-btn" onClick={() => setShowModal(false)}>{tr('Annulla')}</button>
+              <button className="pd-btn pd-btn-primary" onClick={handleSave}>
                 {editingTrip ? tr('Salva') : tr('Crea Viaggio')}
               </button>
             </div>

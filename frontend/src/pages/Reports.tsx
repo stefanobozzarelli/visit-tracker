@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { downloadBlob } from '../utils/downloadBlob';
 import { openEmailWithPdf } from '../utils/openEmailWithPdf';
 import { useAuth } from '../context/AuthContext';
+import '../styles/ProjectDetail.css';
 import '../styles/Reports.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT, tr } from '../i18n';
@@ -589,7 +590,7 @@ export const Reports: React.FC = () => {
                 // Calcolo dello stato di consegna aggregato per la visita
                 const sectionReports = (v.reports || []).filter((r: any) => r.section !== '__metadata__');
                 let deliveryLabel = '-';
-                let deliveryColor = '#999';
+                let deliveryColor = '#937D64';
                 if (sectionReports.length > 0) {
                   const deliveredCount = sectionReports.filter((r: any) => r.delivered_at).length;
                   if (deliveredCount === 0) {
@@ -758,14 +759,20 @@ export const Reports: React.FC = () => {
 
   return (
     <div className="rpt-page">
-      <div className="rpt-header">
-        <h1>{t('page.reports')}</h1>
-        <p className="rpt-subtitle">{tr('Esporta i dati filtrati in PDF o Excel')}</p>
+      <div className="rpt-header pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{t('page.reports')}</span>
+            <span className="pd-chip">PDF · Excel</span>
+          </div>
+          <h1 className="pd-title">{t('page.reports')}</h1>
+          <p className="rpt-subtitle pd-subtitle">{tr('Esporta i dati filtrati in PDF o Excel')}</p>
+        </div>
       </div>
 
       {error && <div className="rpt-alert rpt-alert-error">{error}</div>}
       {successMsg && (
-        <div className="rpt-alert rpt-alert-error" style={{ background: '#e8f5e9', color: '#2e7d32', borderColor: '#a5d6a7' }}>
+        <div className="rpt-alert rpt-alert-ok">
           {successMsg}
         </div>
       )}
@@ -813,10 +820,9 @@ export const Reports: React.FC = () => {
           </button>
           {activeTab === 'visits' && (
             <button
-              className="rpt-btn"
+              className="rpt-btn rpt-btn-share"
               onClick={handleEmailExport}
               disabled={exporting || emailExporting || selectedIds.size === 0}
-              style={{ background: emailExporting ? '#999' : '#2E7D32', color: 'white' }}
               title={tr('Condividi PDF (apre il share sheet di sistema)')}
             >
               {emailExporting ? '⏳…' : '✉️ ' + tr('Condividi')}
@@ -824,10 +830,9 @@ export const Reports: React.FC = () => {
           )}
           {activeTab === 'visits' && (
             <button
-              className="rpt-btn"
+              className="rpt-btn rpt-btn-outlook"
               onClick={handleOutlookDraftMulti}
               disabled={exporting || emailExporting || outlookExporting || selectedIds.size === 0}
-              style={{ background: outlookExporting ? '#999' : '#6F303A', color: 'white' }}
               title={tr('Crea una bozza in Outlook con il PDF delle visite selezionate allegato')}
             >
               {outlookExporting ? '⏳…' : '📧 ' + tr('Bozza Outlook')}

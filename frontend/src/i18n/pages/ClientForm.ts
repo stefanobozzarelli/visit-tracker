@@ -56,6 +56,9 @@ export const en: Dict = {
   'Retro': 'Back',
   'Modifica': 'Edit',
   'Elimina': 'Delete',
+  "Anagrafica": "Details",
+  "Compila i dati e salva": "Fill in the details and save",
+  "Nessun contatto": "No contacts",
 };
 
 export const zh: Dict = {
@@ -114,4 +117,7 @@ export const zh: Dict = {
   'Retro': '背面',
   'Modifica': '编辑',
   'Elimina': '删除',
+  "Anagrafica": "基本资料",
+  "Compila i dati e salva": "填写信息并保存",
+  "Nessun contatto": "暂无联系人",
 };

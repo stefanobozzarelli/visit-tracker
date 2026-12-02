@@ -7,6 +7,8 @@ import { Client, Company } from '../types';
 import { encodeMetadata, VisitMetadata, decodeMetadata } from '../utils/visitMetadata';
 import { compressImages } from '../utils/compressImage';
 import '../styles/CrudPages.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/FormChrome.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
@@ -91,7 +93,7 @@ export const NewVisit: React.FC = () => {
   const [tasks, setTasks] = useState<{ title: string; companyId: string; dueDate: string; assignedToUserId: string; files: File[] }[]>([]);
 
   // Edit mode: track existing reports, orders, and deletions
-  const [existingReports, setExistingReports] = useState<{ id: string; companyId: string; section: string; content: string; status: string }[]>([]);
+  const [existingReports, setExistingReports] = useState<{ id: string; companyId: string; section: string; content: string; status: string; attachments?: any }[]>([]);
   const [existingOrders, setExistingOrders] = useState<any[]>([]);
   const [deletedReportIds, setDeletedReportIds] = useState<Set<string>>(new Set());
   const [originalVisitData, setOriginalVisitData] = useState<any>(null);
@@ -726,23 +728,38 @@ export const NewVisit: React.FC = () => {
     }
   };
 
-  if (isLoading) return <p>{tr('Caricamento...')}</p>;
+  if (isLoading) return <div className="pd-page fc-page vx-page"><div className="fc-loading">{tr('Caricamento...')}</div></div>;
 
   return (
-    <div className="crud-page vx-page">
-      <button type="button" onClick={() => navigate(prefillParams.returnTo || '/visits')} className="vx-back">
+    <div className="crud-page pd-page fc-page vx-page">
+      <button type="button" onClick={() => navigate(prefillParams.returnTo || '/visits')} className="pd-back">
         ← {prefillParams.trip ? tr('Torna al viaggio') : prefillParams.returnTo ? tr('Torna al cliente') : tr('Torna agli incontri con i clienti')}
       </button>
-      <div className="vx-head">
-        <h1>{isEditMode ? tr('Modifica incontro') : tr('Registra incontro')}</h1>
-      </div>
+      <header className="pd-hero fc-hero">
+        <div className="fc-hero-main">
+          <span className="fc-hero-icon" aria-hidden>⇄</span>
+          <div className="pd-hero-main">
+            <div className="pd-hero-chips">
+              <span className="pd-chip pd-chip-code">{tr('Incontro cliente')}</span>
+              {formData.reports.filter(r => r.companyId).length > 0 && (
+                <span className="pd-chip">{tr('{n} fornitori', { n: formData.reports.filter(r => r.companyId).length })}</span>
+              )}
+            </div>
+            <h1 className="pd-title">{isEditMode ? tr('Modifica incontro') : tr('Registra incontro')}</h1>
+            <p className="pd-subtitle">
+              {clients.find(c => c.id === formData.clientId)?.name || tr('Cliente, data e report per ogni fornitore')}
+            </p>
+          </div>
+        </div>
+      </header>
 
-      {error && <div className="error-message">{error}</div>}
-      {success && <div className="success-message">{success}</div>}
+      {error && <div className="fc-alert fc-alert-error">{error}</div>}
+      {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
       <div>
         <form onSubmit={handleSubmit}>
-          <div className="vx-card">
+          <section className="pd-card fc-red vx-box">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dati dell\'incontro')}</h3>
           <div className="form-group">
             <label>{tr('Cliente')} *</label>
             {!isEditMode && (
@@ -754,7 +771,7 @@ export const NewVisit: React.FC = () => {
                 style={{ marginBottom: '8px', width: '100%' }}
               />
             )}
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
+            <div className="fc-inline vx-pickrow">
               <select
                 value={formData.clientId}
                 onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
@@ -789,7 +806,7 @@ export const NewVisit: React.FC = () => {
             </div>
 
             {showNewClientForm && (
-              <div style={{ padding: '18px', backgroundColor: 'var(--color-bg-tertiary)', borderRadius: '12px', marginBottom: '10px' }}>
+              <div className="fc-subpanel">
                 <div className="form-group">
                   <label>{tr('Nome cliente')}</label>
                   <input
@@ -820,14 +837,14 @@ export const NewVisit: React.FC = () => {
                             setNewCountryInput('');
                           }
                         }}
-                        style={{ padding: '8px 16px', backgroundColor: '#6f303a', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                        className="pd-btn pd-btn-primary"
                       >
                         OK
                       </button>
                       <button
                         type="button"
                         onClick={() => { setIsAddingNewCountry(false); setNewCountryInput(''); }}
-                        style={{ padding: '8px 12px', backgroundColor: '#ccc', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                        className="pd-btn"
                       >
                         ✕
                       </button>
@@ -849,8 +866,8 @@ export const NewVisit: React.FC = () => {
                     </select>
                   )}
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button type="button" onClick={handleCreateClient} className="btn-primary" style={{ flex: 1 }}>
+                <div className="fc-actions-inline">
+                  <button type="button" onClick={handleCreateClient} className="pd-btn pd-btn-primary">
                     {tr('Crea cliente')}
                   </button>
                   <button
@@ -859,8 +876,7 @@ export const NewVisit: React.FC = () => {
                       setShowNewClientForm(false);
                       setNewClientData({ name: '', country: '' });
                     }}
-                    className="btn-secondary"
-                    style={{ flex: 1 }}
+                    className="pd-btn"
                   >
                     {tr('Annulla')}
                   </button>
@@ -976,15 +992,16 @@ export const NewVisit: React.FC = () => {
               </div>
             </div>
           </details>
-          </div>
+          </section>
 
-          <div className="vx-section">
+          <div className="vx-sec">
             <h2>{tr('Report per fornitore')}</h2>
             <span>{tr('Una scheda per ogni marchio di cui avete parlato')}</span>
           </div>
 
           {formData.reports.map((report, index) => (
-            <div key={index} className="vx-card vx-report">
+            <section key={index} className="pd-card fc-spice vx-box vx-report">
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>{index + 1}</span>{companies.find(c => c.id === report.companyId)?.name || tr('Fornitore {n}', { n: index + 1 })}</h3>
               <div className="form-group">
                 <label>{tr('Fornitore rappresentato')} *</label>
                 <div className="vx-rephead">
@@ -1017,7 +1034,7 @@ export const NewVisit: React.FC = () => {
                 </div>
 
                 {showNewCompanyForm && (
-                  <div style={{ padding: '18px', backgroundColor: 'var(--color-bg-tertiary)', borderRadius: '12px', marginTop: '12px' }}>
+                  <div className="fc-subpanel" style={{ marginTop: '12px' }}>
                     <div className="form-group">
                       <label>{tr('Nome fornitore')}</label>
                       <input
@@ -1045,8 +1062,8 @@ export const NewVisit: React.FC = () => {
                         onChange={(e) => setNewCompanyData({ ...newCompanyData, industry: e.target.value })}
                       />
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                      <button type="button" onClick={handleCreateCompany} className="btn-primary" style={{ flex: 1 }}>
+                    <div className="fc-actions-inline">
+                      <button type="button" onClick={handleCreateCompany} className="pd-btn pd-btn-primary">
                         {tr('Crea fornitore')}
                       </button>
                       <button
@@ -1055,8 +1072,7 @@ export const NewVisit: React.FC = () => {
                           setShowNewCompanyForm(false);
                           setNewCompanyData({ name: '', country: '', industry: '' });
                         }}
-                        className="btn-secondary"
-                        style={{ flex: 1 }}
+                        className="pd-btn"
                       >
                         {tr('Annulla')}
                       </button>
@@ -1119,18 +1135,18 @@ export const NewVisit: React.FC = () => {
                 {(reportAttachments[index] || []).length > 0 && (
                   <div className="cv-attachment-list">
                     {(reportAttachments[index] || []).map((file, fIdx) => (
-                      <div key={fIdx} className="cv-attachment-item" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem', backgroundColor: 'var(--color-bg-secondary)', borderRadius: '4px', marginBottom: '0.25rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div key={fIdx} className="cv-attachment-item vx-file">
+                        <div className="vx-file-info">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                           </svg>
-                          <span style={{ fontSize: '0.875rem' }}>{file.name}</span>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>{formatFileSize(file.size)}</span>
+                          <span className="vx-file-name">{file.name}</span>
+                          <span className="vx-file-size">{formatFileSize(file.size)}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveReportAttachment(index, fIdx)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '1rem' }}
+                          className="vx-x"
                         >
                           ×
                         </button>
@@ -1142,10 +1158,10 @@ export const NewVisit: React.FC = () => {
               {/* Existing attachments (edit mode) */}
               {isEditMode && existingReports[index]?.attachments?.length > 0 && (
                 <div style={{ marginTop: '0.5rem' }}>
-                  <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.8rem', color: '#666' }}>{tr('Allegati esistenti:')}</label>
+                  <label className="fc-label" style={{ marginBottom: '0.4rem' }}>{tr('Allegati esistenti:')}</label>
                   {existingReports[index].attachments.map((att: any) => (
-                    <div key={att.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.4rem 0.5rem', backgroundColor: 'var(--color-bg-secondary)', borderRadius: '4px', marginBottom: '0.25rem', fontSize: '0.85rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <div key={att.id} className="vx-file">
+                      <div className="vx-file-info">
                         <span>📎</span>
                         <a
                           href="#"
@@ -1153,11 +1169,11 @@ export const NewVisit: React.FC = () => {
                             e.preventDefault();
                             await openSignedLink(() => apiService.getReportAttachmentLink(editId!, existingReports[index].id, att.id, 'preview'));
                           }}
-                          style={{ color: 'var(--color-info)', textDecoration: 'underline' }}
+                          className="vx-file-link"
                         >
                           {att.original_filename || att.filename}
                         </a>
-                        <span style={{ color: '#999', fontSize: '0.75rem' }}>({(att.file_size / 1024 / 1024).toFixed(1)} MB)</span>
+                        <span className="vx-file-size">({(att.file_size / 1024 / 1024).toFixed(1)} MB)</span>
                       </div>
                       <button
                         type="button"
@@ -1168,7 +1184,7 @@ export const NewVisit: React.FC = () => {
                             setExistingReports(prev => prev.map((r, i) => i === index ? { ...r, attachments: r.attachments.filter((a: any) => a.id !== att.id) } : r));
                           } catch { alert(tr('Errore nell\'eliminazione dell\'allegato')); }
                         }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '1rem' }}
+                        className="vx-x"
                       >
                         🗑
                       </button>
@@ -1179,48 +1195,48 @@ export const NewVisit: React.FC = () => {
 
               {/* Tasks for this report (edit mode - read-only display) */}
               {isEditMode && existingReports[index]?.id && getTasksForReport(existingReports[index].id).length > 0 && (
-                  <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                    <strong style={{ fontSize: '0.875rem' }}>{tr('Attività ({n})', { n: getTasksForReport(existingReports[index].id).length })}</strong>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '0.5rem', fontSize: '0.875rem' }}>
+                  <div className="vx-block">
+                    <strong className="vx-block-title">{tr('Attività ({n})', { n: getTasksForReport(existingReports[index].id).length })}</strong>
+                    <div className="vx-table-wrap">
+                    <table className="vx-mini-table">
                       <thead>
-                        <tr style={{ borderBottom: '1px solid #e0e0e0', textAlign: 'left' }}>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Attività')}</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Assegnata a')}</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Scadenza')}</th>
-                          <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Stato')}</th>
+                        <tr>
+                          <th>{tr('Attività')}</th>
+                          <th>{tr('Assegnata a')}</th>
+                          <th>{tr('Scadenza')}</th>
+                          <th>{tr('Stato')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {getTasksForReport(existingReports[index].id).map((task: any) => (
-                          <tr key={task.id} style={{ borderBottom: '1px solid #f0f0f0', cursor: 'pointer',  }} onDoubleClick={() => handleTaskNavigate(task.id)}>
-                            <td style={{ padding: '0.5rem', color: 'var(--color-info)' }}>{task.title}</td>
-                            <td style={{ padding: '0.5rem' }}>{task.assigned_to_user?.name || ''}</td>
-                            <td style={{ padding: '0.5rem' }}>{task.due_date ? new Date(task.due_date).toLocaleDateString('it-IT') : ''}</td>
-                            <td style={{ padding: '0.5rem' }}>{task.status || 'todo'}</td>
+                          <tr key={task.id} onDoubleClick={() => handleTaskNavigate(task.id)}>
+                            <td className="vx-mini-link">{task.title}</td>
+                            <td>{task.assigned_to_user?.name || ''}</td>
+                            <td>{task.due_date ? new Date(task.due_date).toLocaleDateString('it-IT') : ''}</td>
+                            <td>{task.status || 'todo'}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
               )}
 
               {/* Orders for this report's supplier */}
               {report.companyId && (getOrdersForReport(report.companyId).length > 0 || getNewOrdersForReport(report.companyId).length > 0) && (
-                  <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
-                    <strong style={{ fontSize: '0.875rem' }}>{tr('Ordini ({n})', { n: getOrdersForReport(report.companyId).length + getNewOrdersForReport(report.companyId).length })}</strong>
-                    <div style={{ display: 'grid', gap: '0.75rem', marginTop: '0.5rem' }}>
+                  <div className="vx-block">
+                    <strong className="vx-block-title">{tr('Ordini ({n})', { n: getOrdersForReport(report.companyId).length + getNewOrdersForReport(report.companyId).length })}</strong>
+                    <div className="pd-list">
                       {getOrdersForReport(report.companyId).map((order: any) => (
                         <div
                           key={order.id}
-                          style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '6px', padding: '1rem', cursor: 'pointer', transition: 'box-shadow 0.2s' }}
+                          className="pd-row"
                           onClick={() => navigate(`/orders/${order.id}/edit`)}
-                          onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)')}
-                          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div>
+                          <div className="vx-order-row">
+                            <div style={{ minWidth: 0 }}>
                               <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '600' }}>{tr('Ordine #{id}', { id: order.id.substring(0, 8) })}</p>
-                              <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
+                              <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: 'var(--color-text-tertiary)' }}>
                                 {tr('Data')}: {new Date(order.order_date).toLocaleDateString('it-IT')} | {tr('Pagamento')}: {order.payment_method} | {tr('Stato')}: {order.status || 'draft'}
                               </p>
                             </div>
@@ -1228,7 +1244,7 @@ export const NewVisit: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleRemoveExistingOrder(order.id); }}
-                                style={{ background: 'var(--color-error)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.3rem 0.6rem', cursor: 'pointer', fontSize: '0.8rem' }}
+                                className="pd-btn pd-btn-sm fc-btn-danger"
                               >
                                 {tr('Elimina')}
                               </button>
@@ -1239,12 +1255,12 @@ export const NewVisit: React.FC = () => {
                       {getNewOrdersForReport(report.companyId).map((order, idx) => {
                         const globalIdx = newOrders.indexOf(order);
                         return (
-                          <div key={`new-${globalIdx}`} style={{ background: '#f9f9f9', border: '1px dashed #ddd', borderRadius: '6px', padding: '1rem' }}>
+                          <div key={`new-${globalIdx}`} className="fc-subpanel" style={{ margin: 0 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                              <span style={{ fontSize: '0.8rem', fontWeight: '600', color: '#999' }}>{tr('Nuovo ordine (non salvato)')}</span>
-                              <button type="button" onClick={() => handleRemoveNewOrder(globalIdx)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '1rem' }}>×</button>
+                              <span className="fc-label">{tr('Nuovo ordine (non salvato)')}</span>
+                              <button type="button" onClick={() => handleRemoveNewOrder(globalIdx)} className="vx-x">×</button>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                            <div className="fc-grid" style={{ gap: '0.75rem 1rem' }}>
                               <div className="form-group" style={{ marginBottom: 0 }}>
                                 <label>{tr('Data')} *</label>
                                 <input type="date" value={order.order_date} onChange={(e) => handleOrderChange(true, globalIdx, 'order_date', e.target.value)} required />
@@ -1297,7 +1313,7 @@ export const NewVisit: React.FC = () => {
                   </button>
                 </div>
               )}
-            </div>
+            </section>
           ))}
 
           <button
@@ -1308,23 +1324,21 @@ export const NewVisit: React.FC = () => {
             {tr('+ Aggiungi un altro fornitore')}
           </button>
 
-          <div className="vx-section">
-            <h2>{tr('Attività e allegati')}</h2>
-          </div>
-          <div className="vx-card">
+          <section className="pd-card fc-sudan vx-box">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✓</span>{tr('Attività e allegati')}</h3>
 
           {/* Inline tasks section */}
           {tasks.length > 0 && (
             <>
-              <h3 style={{ marginTop: 0, fontSize: '18px' }}>{tr('Nuove attività')}</h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-tertiary)', marginBottom: '0.75rem' }}>
+              <h4 className="vx-block-title" style={{ margin: 0 }}>{tr('Nuove attività')}</h4>
+              <p className="fc-card-sub" style={{ margin: '0.2rem 0 0.75rem' }}>
                 {isEditMode ? tr('Le attività verranno create al salvataggio.') : tr('Le attività verranno create alla registrazione dell\'incontro.')}
               </p>
             </>
           )}
           {tasks.map((task, idx) => (
-            <div key={idx} style={{ padding: '0.75rem', marginBottom: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-bg-tertiary)' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: '0.5rem', alignItems: 'end' }}>
+            <div key={idx} className="fc-subpanel vx-newtask">
+              <div className="vx-taskgrid">
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label>{tr('Attività')} *</label>
                   <input
@@ -1370,7 +1384,8 @@ export const NewVisit: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTasks(tasks.filter((_, i) => i !== idx))}
-                  style={{ padding: '0.5rem', background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '1.125rem' }}
+                  className="vx-x vx-taskx"
+                  title={tr('Rimuovi')}
                 >
                   ×
                 </button>
@@ -1378,7 +1393,7 @@ export const NewVisit: React.FC = () => {
               {/* Attachments for this task */}
               <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <label
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', fontSize: '0.8rem', color: 'var(--color-info)', padding: '4px 8px', border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-sm)' }}
+                  className="fc-btn-ghost vx-attach"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
@@ -1399,12 +1414,13 @@ export const NewVisit: React.FC = () => {
                   />
                 </label>
                 {(task.files || []).map((file, fIdx) => (
-                  <span key={fIdx} style={{ fontSize: '0.75rem', background: 'var(--color-bg-secondary, #f5f3ee)', padding: '2px 8px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span key={fIdx} className="pd-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     {file.name}
                     <button
                       type="button"
                       onClick={() => { const t = [...tasks]; t[idx].files = t[idx].files.filter((_, i) => i !== fIdx); setTasks(t); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: '0.75rem', padding: '0 2px' }}
+                      className="vx-x"
+                      style={{ fontSize: '0.75rem', padding: '0 2px' }}
                     >✕</button>
                   </span>
                 ))}
@@ -1429,16 +1445,16 @@ export const NewVisit: React.FC = () => {
             {isEditMode && existingDirectAttachments.length > 0 && (
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 0.75rem 0' }}>
                 {existingDirectAttachments.map((att: any) => (
-                  <li key={att.id} style={{ marginBottom: '0.4rem', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.6rem', border: '1px solid #e0e0e0', borderRadius: '4px', background: '#fafafa' }}>
+                  <li key={att.id} className="vx-file">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                     </svg>
-                    <span style={{ flex: 1 }}>{att.filename}</span>
-                    {att.file_size && <span style={{ fontSize: '0.75rem', color: '#999' }}>{formatFileSize(att.file_size)}</span>}
+                    <span className="vx-file-name" style={{ flex: 1 }}>{att.filename}</span>
+                    {att.file_size && <span className="vx-file-size">{formatFileSize(att.file_size)}</span>}
                     <button
                       type="button"
                       onClick={() => openDirectAttachment(att)}
-                      style={{ fontSize: '0.8rem', color: '#fff', background: 'var(--color-info)', border: 'none', padding: '2px 8px', borderRadius: '4px', cursor: 'pointer' }}
+                      className="pd-btn pd-btn-primary pd-btn-sm"
                     >
                       {tr('Apri')}
                     </button>
@@ -1446,7 +1462,8 @@ export const NewVisit: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteExistingDirectAttachment(att)}
                       disabled={deletingDirectAttId === att.id}
-                      style={{ fontSize: '0.8rem', color: '#fff', background: '#c0392b', border: 'none', padding: '2px 8px', borderRadius: '4px', cursor: deletingDirectAttId === att.id ? 'wait' : 'pointer' }}
+                      className="pd-btn pd-btn-sm fc-btn-danger"
+                      style={{ cursor: deletingDirectAttId === att.id ? 'wait' : 'pointer' }}
                       title={tr('Elimina allegato')}
                     >
                       {deletingDirectAttId === att.id ? '…' : '×'}
@@ -1504,35 +1521,35 @@ export const NewVisit: React.FC = () => {
             )}
           </div>
 
-          </div>
+          </section>
 
           {/* Visit-level Tasks (edit mode - tasks not linked to any report) */}
           {isEditMode && visitLevelTasks.length > 0 && (
-            <div style={{ marginTop: '1.5rem', marginBottom: '1rem' }}>
-              <h3>{tr('Attività dell\'incontro')}</h3>
-              <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '1.5rem' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+            <section className="pd-card fc-aqua vx-box">
+              <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>☰</span>{tr('Attività dell\'incontro')}</h3>
+              <div className="vx-table-wrap">
+                <table className="vx-mini-table">
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #e0e0e0', textAlign: 'left' }}>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Attività')}</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Assegnata a')}</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Scadenza')}</th>
-                      <th style={{ padding: '0.5rem', color: '#666', fontWeight: '600', textTransform: 'uppercase', fontSize: '0.75rem' }}>{tr('Stato')}</th>
+                    <tr>
+                      <th>{tr('Attività')}</th>
+                      <th>{tr('Assegnata a')}</th>
+                      <th>{tr('Scadenza')}</th>
+                      <th>{tr('Stato')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visitLevelTasks.map((task: any) => (
-                      <tr key={task.id} style={{ borderBottom: '1px solid #f0f0f0', cursor: 'pointer',  }} onDoubleClick={() => handleTaskNavigate(task.id)}>
-                        <td style={{ padding: '0.5rem', color: 'var(--color-info)' }}>{task.title}</td>
-                        <td style={{ padding: '0.5rem' }}>{task.assigned_to_user?.name || ''}</td>
-                        <td style={{ padding: '0.5rem' }}>{task.due_date ? new Date(task.due_date).toLocaleDateString('it-IT') : ''}</td>
-                        <td style={{ padding: '0.5rem' }}>{task.status || 'todo'}</td>
+                      <tr key={task.id} onDoubleClick={() => handleTaskNavigate(task.id)}>
+                        <td className="vx-mini-link">{task.title}</td>
+                        <td>{task.assigned_to_user?.name || ''}</td>
+                        <td>{task.due_date ? new Date(task.due_date).toLocaleDateString('it-IT') : ''}</td>
+                        <td>{task.status || 'todo'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </div>
+            </section>
           )}
 
           <div className="vx-actionbar">
@@ -1540,11 +1557,11 @@ export const NewVisit: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/visits')}
-                className="btn-secondary"
+                className="pd-btn"
               >
                 {tr('Annulla')}
               </button>
-              <button type="submit" disabled={isSubmitting} className="btn-primary">
+              <button type="submit" disabled={isSubmitting} className="pd-btn pd-btn-primary">
                 {isEditMode ? (isSubmitting ? tr('Salvataggio...') : tr('Salva modifiche')) : (isSubmitting ? tr('Registrazione...') : tr('Registra incontro'))}
               </button>
             </div>

@@ -19,6 +19,8 @@ export const en: Dict = {
   "Importo": "Amount",
   "Stato": "Status",
   "Nessun ordine trovato": "No orders found",
+  "Ordini": "Orders",
+  "Ordini a fornitori: importi, pagamenti e spedizioni": "Supplier orders: amounts, payments and shipments",
 };
 
 export const zh: Dict = {
@@ -40,4 +42,6 @@ export const zh: Dict = {
   "Importo": "金额",
   "Stato": "状态",
   "Nessun ordine trovato": "未找到订单",
+  "Ordini": "订单",
+  "Ordini a fornitori: importi, pagamenti e spedizioni": "供应商订单：金额、付款与发货",
 };

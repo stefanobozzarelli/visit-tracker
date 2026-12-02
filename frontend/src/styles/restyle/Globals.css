@@ -1,0 +1,11 @@
+/* Stili generici ancora usati da molte pagine (prima arrivavano da OrderForm.css/TodoForm.css).
+   :where() = specificità zero, così le regole delle singole pagine vincono sempre. */
+:where(.alert) { padding: 0.9rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-weight: 500; }
+:where(.alert-error) { background: #f8ecec; color: #6f303a; border: 1px solid #d9b3b9; }
+:where(.alert-success) { background: #f1f1e3; color: #5f6230; border: 1px solid #cfcea0; }
+:where(.dash-kpi-value.alert, .cd-info-value.alert) { padding: 0; margin: 0; border: 0; background: none; border-radius: 0; }
+:where(.loading) { display: flex; align-items: center; justify-content: center; min-height: 300px; color: #937d64; font-size: 1.05rem; }
+:where(.btn-back, .btn-cancel, .btn-export) { background: #fff; color: #3a2a2c; border: 1px solid #e4d9d2; padding: 0.6rem 1.1rem; border-radius: 10px; font-weight: 500; cursor: pointer; }
+:where(.btn-back, .btn-cancel, .btn-export):hover { border-color: #6f303a; color: #6f303a; }
+:where(.btn-cancel, .btn-export):disabled { opacity: 0.6; cursor: not-allowed; }
+:where(.input-disabled) { background: #f7f2ee; color: #555; cursor: not-allowed; }

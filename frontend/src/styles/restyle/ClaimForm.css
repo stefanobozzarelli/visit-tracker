@@ -1,0 +1,78 @@
+/* Claim form (/claims/new, /claims/:id/edit) — Progetti look.
+   Base layout from ProjectDetail.css + restyle/FormChrome.css; the movement and
+   task bits of Claims.css are refined here, scoped under .claim-form-page.fc-page. */
+.claim-form-page.fc-page { max-width: 980px; }
+
+/* Movements */
+.claim-form-page.fc-page .claim-movements-section { margin-top: 0; }
+.claim-form-page.fc-page .claim-movement-item {
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid #AF6047;
+  border-radius: 10px;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.claim-form-page.fc-page .claim-movement-item:hover { background: #fff; box-shadow: none; border-color: var(--pantone-temple-gray, #C7C4C1); border-left-color: #6F303A; }
+.claim-form-page.fc-page .claim-movement-header { gap: 0.5rem; flex-wrap: wrap; }
+.claim-form-page.fc-page .claim-movement-date { font-size: 0.82rem; font-weight: 700; }
+.claim-form-page.fc-page .claim-movement-action { font-size: 0.9rem; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.claim-form-page.fc-page .claim-movement-delete { color: #AF6047; font-family: inherit; font-weight: 600; }
+.claim-form-page.fc-page .claim-movement-edit { color: #8E4A36; }
+.claim-form-page.fc-page .claim-attachment-chip { border-radius: 999px; padding: 0.2rem 0.6rem; background: #fff; font-size: 0.75rem; }
+.claim-form-page.fc-page .claim-attachment-chip .download-btn { color: #2F6E72; }
+.claim-form-page.fc-page .claim-attachment-chip .delete-btn { color: #AF6047; }
+
+.claim-form-page.fc-page .claim-add-movement {
+  background: #FBF9F6;
+  border: 1.5px dashed var(--pantone-temple-gray, #C7C4C1);
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  margin-top: 0.75rem;
+}
+.claim-form-page.fc-page .claim-add-movement h4 {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  color: var(--color-text-tertiary); margin: 0 0 0.6rem;
+}
+.claim-form-page.fc-page .claim-add-movement-row { grid-template-columns: 170px minmax(0, 1fr) auto auto; gap: 0.5rem; align-items: stretch; }
+.claim-form-page.fc-page .claim-add-movement-row input,
+.claim-form-page.fc-page .claim-add-movement-row textarea {
+  min-height: 42px; padding: 0.55rem 0.75rem; border-radius: 10px; font-size: 0.9rem; min-width: 0;
+}
+.claim-form-page.fc-page .claim-add-movement-row input:focus,
+.claim-form-page.fc-page .claim-add-movement-row textarea:focus {
+  border-color: #6F303A; box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+}
+.claim-form-page.fc-page .claim-movement-add-btn {
+  background: #6F303A; border: 1px solid #6F303A; color: #fff; border-radius: 10px;
+  padding: 0 1rem; font-weight: 600; font-family: inherit; min-height: 42px; cursor: pointer;
+}
+.claim-form-page.fc-page .claim-movement-add-btn:hover:not(:disabled) { background: #5A2630; }
+.claim-form-page.fc-page .claim-movement-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.claim-form-page.fc-page .claim-add-movement-file-label {
+  border-radius: 999px; color: #8E4A36; border-color: var(--pantone-temple-gray, #C7C4C1); background: #fff;
+}
+.claim-form-page.fc-page .claim-add-movement-file-chip { border-radius: 999px; }
+
+/* Tasks */
+.claim-form-page.fc-page .claim-tasks-section { margin-top: 0; }
+.claim-form-page.fc-page .clf-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin-bottom: 0.75rem; }
+.claim-form-page.fc-page .clf-mini-table { width: 100%; min-width: 460px; border-collapse: separate; border-spacing: 0 6px; font-size: 0.88rem; }
+.claim-form-page.fc-page .clf-mini-table th {
+  text-align: left; padding: 0.25rem 0.75rem; background: transparent; border: 0;
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.claim-form-page.fc-page .clf-mini-table td {
+  padding: 0.6rem 0.75rem; background: #fff;
+  border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);
+}
+.claim-form-page.fc-page .clf-mini-table td:first-child { border-left: 4px solid #94CCCF; border-radius: 10px 0 0 10px; }
+.claim-form-page.fc-page .clf-mini-table td:last-child { border-right: 1px solid var(--color-border); border-radius: 0 10px 10px 0; }
+.claim-form-page.fc-page .clf-mini-table tbody tr:hover td { background: #FCFAF8; }
+.claim-form-page.fc-page .clf-mini-link { color: #8E4A36; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .claim-form-page.fc-page .claim-add-movement-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .claim-form-page.fc-page .claim-add-movement-row input,
+  .claim-form-page.fc-page .claim-add-movement-row textarea { grid-column: 1 / -1; }
+}

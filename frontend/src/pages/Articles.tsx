@@ -3,6 +3,7 @@ import { LIFECYCLE_OPTIONS, LifecycleBadge } from '../utils/articleLifecycle';
 import { apiService } from '../services/api';
 import '../styles/Revenue.css';
 import '../styles/Articles.css';
+import '../styles/restyle/Articles.css';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { tr } from '../i18n';
 
@@ -52,7 +53,7 @@ export const ArticlesTab: React.FC = () => {
   const revenueShare = summary && summary.revenue ? summary.matched_revenue / summary.revenue : null;
 
   return (
-    <div className="revenue-tab-content">
+    <div className="revenue-tab-content art-page">
       <div className="revenue-filters">
         <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
           <option value="">{tr('Tutte le Aziende')}</option>

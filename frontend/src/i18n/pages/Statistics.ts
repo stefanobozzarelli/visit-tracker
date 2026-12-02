@@ -24,6 +24,7 @@ export const en: Dict = {
   'File': 'Files',
   'Accessi': 'Logins',
   'Ultimo accesso': 'Last login',
+  'Dettaglio per utente': 'Breakdown by user',
 };
 
 export const zh: Dict = {
@@ -50,4 +51,5 @@ export const zh: Dict = {
   'File': '文件',
   'Accessi': '登录次数',
   'Ultimo accesso': '最后登录',
+  'Dettaglio per utente': '按用户明细',
 };

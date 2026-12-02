@@ -52,6 +52,8 @@ export const en: Dict = {
   "Note": "Notes",
   "Ultimo movimento: {date}": "Last activity: {date}",
   "Posizione tra il prezzo minimo e il massimo trovati": "Position between the lowest and highest price found",
+  "{n} schede clienti": "{n} client cards",
+  "Fatture dal {date}": "Invoices from {date}",
 };
 
 export const zh: Dict = {
@@ -106,4 +108,6 @@ export const zh: Dict = {
   "Note": "备注",
   "Ultimo movimento: {date}": "最近记录：{date}",
   "Posizione tra il prezzo minimo e il massimo trovati": "在找到的最低价与最高价之间的位置",
+  "{n} schede clienti": "{n} 张客户卡",
+  "Fatture dal {date}": "发票自 {date} 起",
 };

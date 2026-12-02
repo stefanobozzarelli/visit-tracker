@@ -5,19 +5,21 @@ import { apiService } from '../services/api';
 import { Opportunity, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Opportunities.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Opportunities.css';
 import { itNumberFormat } from '../utils/numberFormat';
 import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 type OppStatus = 'open' | 'in_progress' | 'qualified' | 'negotiation' | 'closed_won' | 'closed_lost';
 
-const STATUS_CONFIG: Record<OppStatus, { label: string; color: string }> = {
-  open:        { label: 'Open',        color: '#A46F37' },
-  in_progress: { label: 'In Progress', color: '#6F303A' },
-  qualified:   { label: 'Qualified',   color: '#7B68AE' },
-  negotiation: { label: 'Negotiation', color: '#C07832' },
-  closed_won:  { label: 'Closed Won',  color: '#7A7E3A' },
-  closed_lost: { label: 'Closed Lost', color: '#AF6047' },
+const STATUS_CONFIG: Record<OppStatus, { label: string; color: string; tone: string }> = {
+  open:        { label: 'Open',        color: '#A46F37', tone: 't-brown' },
+  in_progress: { label: 'In Progress', color: '#6F303A', tone: 't-red' },
+  qualified:   { label: 'Qualified',   color: '#94CCCF', tone: 't-teal' },
+  negotiation: { label: 'Negotiation', color: '#937D64', tone: 't-gray' },
+  closed_won:  { label: 'Closed Won',  color: '#B0AF6A', tone: 't-olive' },
+  closed_lost: { label: 'Closed Lost', color: '#AF6047', tone: 't-spice' },
 };
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -194,292 +196,200 @@ export const Opportunities: React.FC = () => {
     }
   };
 
-  // ---- Status style helper ----
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case 'open': return { background: 'rgba(164, 111, 55, 0.08)', color: '#A46F37', borderColor: 'rgba(164, 111, 55, 0.2)' };
-      case 'in_progress': return { background: 'rgba(111, 48, 58, 0.08)', color: '#6F303A', borderColor: 'rgba(111, 48, 58, 0.2)' };
-      case 'qualified': return { background: 'rgba(123, 104, 174, 0.08)', color: '#7B68AE', borderColor: 'rgba(123, 104, 174, 0.2)' };
-      case 'negotiation': return { background: 'rgba(192, 120, 50, 0.08)', color: '#C07832', borderColor: 'rgba(192, 120, 50, 0.2)' };
-      case 'closed_won': return { background: 'rgba(122, 126, 58, 0.08)', color: '#7A7E3A', borderColor: 'rgba(122, 126, 58, 0.2)' };
-      case 'closed_lost': return { background: 'rgba(175, 96, 71, 0.08)', color: '#AF6047', borderColor: 'rgba(175, 96, 71, 0.2)' };
-      default: return { background: 'rgba(142, 142, 147, 0.08)', color: '#636366', borderColor: 'rgba(142, 142, 147, 0.2)' };
-    }
-  };
-
   // ---- Render ----
   if (loading) {
-    return <div className="opp-page"><div className="opp-loading">{tr('Caricamento opportunità...')}</div></div>;
+    return <div className="opp-page rsl-opps"><div className="rsl-loading">{tr('Caricamento opportunità...')}</div></div>;
   }
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+
   return (
-    <div className="opp-page">
+    <div className="opp-page rsl-opps">
       {/* Header */}
-      <div className="opp-header">
-        <div className="opp-header-left">
-          <h1>{t('page.opportunities')}</h1>
-          <p className="opp-header-subtitle">{tr('Segui e gestisci le opportunità di vendita lungo la pipeline')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{opportunities.length !== 1 ? tr('{n} opportunità', { n: opportunities.length }) : tr('1 opportunità')}</span>
+          </div>
+          <h1 className="pd-title">{t('page.opportunities')}</h1>
+          <p className="pd-subtitle">{tr('Segui e gestisci le opportunità di vendita lungo la pipeline')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="opp-btn-new" onClick={() => navigate('/opportunities/new')}>
+        <div className="rsl-hero-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/opportunities/new')}>
             {tr('+ Nuova opportunità')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="opp-alert opp-alert-error">{error}</div>}
-      {success && <div className="opp-alert opp-alert-success">{success}</div>}
+      {error && <div className="rsl-alert rsl-alert-error">{error}</div>}
+      {success && <div className="rsl-alert rsl-alert-success">{success}</div>}
 
       {/* KPI row */}
-      <div className="opp-kpi-row">
-        <div className="opp-kpi kpi-open">
-          <div className="opp-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.open}</div>
-            <div className="opp-kpi-label">{tr('Aperte')}</div>
-          </div>
-        </div>
-        <div className="opp-kpi kpi-in-progress">
-          <div className="opp-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.inProgress}</div>
-            <div className="opp-kpi-label">{tr('In corso')}</div>
-          </div>
-        </div>
-        <div className="opp-kpi kpi-qualified">
-          <div className="opp-kpi-icon purple">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.qualified}</div>
-            <div className="opp-kpi-label">{tr('Qualificate')}</div>
-          </div>
-        </div>
-        <div className="opp-kpi kpi-negotiation">
-          <div className="opp-kpi-icon amber">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.negotiation}</div>
-            <div className="opp-kpi-label">{tr('In trattativa')}</div>
-          </div>
-        </div>
-        <div className="opp-kpi kpi-closed-won">
-          <div className="opp-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.closedWon}</div>
-            <div className="opp-kpi-label">{tr('Vinte')}</div>
-          </div>
-        </div>
-        <div className="opp-kpi kpi-closed-lost">
-          <div className="opp-kpi-icon red">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-          </div>
-          <div className="opp-kpi-body">
-            <div className="opp-kpi-value">{kpis.closedLost}</div>
-            <div className="opp-kpi-label">{tr('Perse')}</div>
-          </div>
-        </div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.open.color)}><span>{tr('Aperte')}</span><strong>{kpis.open}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.in_progress.color)}><span>{tr('In corso')}</span><strong>{kpis.inProgress}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.qualified.color)}><span>{tr('Qualificate')}</span><strong>{kpis.qualified}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.negotiation.color)}><span>{tr('In trattativa')}</span><strong>{kpis.negotiation}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.closed_won.color)}><span>{tr('Vinte')}</span><strong>{kpis.closedWon}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.closed_lost.color)}><span>{tr('Perse')}</span><strong>{kpis.closedLost}</strong></div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="opp-toolbar">
-        <div className="opp-filters-row">
-          <select
-            className={`opp-filter-select${clientId ? ' active' : ''}`}
-            value={clientId}
-            onChange={e => setClientId(e.target.value)}
+      <div className="rsl-filters">
+        <select
+          className={clientId ? 'active' : ''}
+          value={clientId}
+          onChange={e => setClientId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i clienti')}</option>
+          {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={companyId ? 'active' : ''}
+          value={companyId}
+          onChange={e => setCompanyId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i fornitori')}</option>
+          {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={statusFilter ? 'active' : ''}
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+        >
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="open">{tr('Aperta')}</option>
+          <option value="in_progress">{tr('In corso')}</option>
+          <option value="qualified">{tr('Qualificata')}</option>
+          <option value="negotiation">{tr('In trattativa')}</option>
+          <option value="closed_won">{tr('Chiusa vinta')}</option>
+          <option value="closed_lost">{tr('Chiusa persa')}</option>
+        </select>
+        {(clientId || companyId || statusFilter) && (
+          <button
+            type="button"
+            className="pd-btn pd-btn-sm"
+            onClick={() => {
+              setClientId('');
+              setCompanyId('');
+              setStatusFilter('');
+            }}
           >
-            <option value="">{tr('Tutti i clienti')}</option>
-            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            {tr('Azzera filtri')}
+          </button>
+        )}
+      </div>
 
-          <select
-            className={`opp-filter-select${companyId ? ' active' : ''}`}
-            value={companyId}
-            onChange={e => setCompanyId(e.target.value)}
-          >
-            <option value="">{tr('Tutti i fornitori')}</option>
-            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-
-          <select
-            className={`opp-filter-select${statusFilter ? ' active' : ''}`}
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutti gli stati')}</option>
-            <option value="open">{tr('Aperta')}</option>
-            <option value="in_progress">{tr('In corso')}</option>
-            <option value="qualified">{tr('Qualificata')}</option>
-            <option value="negotiation">{tr('In trattativa')}</option>
-            <option value="closed_won">{tr('Chiusa vinta')}</option>
-            <option value="closed_lost">{tr('Chiusa persa')}</option>
-          </select>
-
-          {(clientId || companyId || statusFilter) && (
-            <button
-              type="button"
-              className="opp-reset-btn"
-              onClick={() => {
-                setClientId('');
-                setCompanyId('');
-                setStatusFilter('');
-              }}
-            >
-              {tr('Azzera filtri')}
-            </button>
-          )}
+      {/* List */}
+      {opportunities.length > 0 && (
+        <div className="rsl-count">
+          {opportunities.length !== 1 ? tr('{n} opportunità', { n: opportunities.length }) : tr('1 opportunità')}
         </div>
-      </div>
+      )}
 
-      {/* Table */}
-      <div className="opp-table-wrap">
-        {opportunities.length > 0 && (
-          <div className="opp-result-count">
-            {opportunities.length !== 1 ? tr('{n} opportunità', { n: opportunities.length }) : tr('1 opportunità')}
-          </div>
-        )}
+      {opportunities.length === 0 ? (
+        <div className="rsl-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <strong>{tr('Nessuna opportunità trovata')}</strong>
+          <div>{tr('Prova a cambiare i filtri o crea una nuova opportunità')}</div>
+        </div>
+      ) : (
+        <div className="rsl-cards">
+          {opportunities.map(opp => {
+            const advanceCount = opp.advances?.length || 0;
+            const cfg = STATUS_CONFIG[opp.status as OppStatus];
+            const expanded = expandedId === opp.id;
 
-        {opportunities.length === 0 ? (
-          <div className="opp-empty">
-            <div className="opp-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            </div>
-            <div className="opp-empty-text">{tr('Nessuna opportunità trovata')}</div>
-            <div className="opp-empty-hint">{tr('Prova a cambiare i filtri o crea una nuova opportunità')}</div>
-          </div>
-        ) : (
-          <div className="opp-table-scroll">
-            <table className="opp-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '18%' }}>{tr('Titolo')}</th>
-                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
-                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
-                  <th style={{ width: '10%' }}>{tr('Valore')}</th>
-                  <th style={{ width: '9%' }}>{tr('Data chiusura')}</th>
-                  <th style={{ width: '10%' }}>{tr('Stato')}</th>
-                  <th style={{ width: '5%' }}>{tr('Avanz.')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {opportunities.map(opp => {
-                  const advanceCount = opp.advances?.length || 0;
-                  const statusStyle = getStatusStyle(opp.status);
-
-                  return (
-                    <React.Fragment key={opp.id}>
-                    <tr id={`opp-${opp.id}`} className={highlightId === opp.id ? 'highlighted' : ''} onClick={() => setExpandedId(expandedId === opp.id ? null : opp.id)} onDoubleClick={() => navigate(`/opportunities/${opp.id}`)} style={{ cursor: 'pointer' }}>
-                      <td>
-                        <div className="opp-client-name">
-                          <span style={{ marginRight: '0.4rem', fontSize: '0.7rem', color: '#888' }}>{expandedId === opp.id ? '▼' : '▶'}</span>
-                          {opp.title || opp.name}
-                        </div>
-                      </td>
-                      <td>{opp.client?.name || getClientName(opp.client_id)}</td>
-                      <td style={{ color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-medium)' as any, fontSize: '0.813rem' }}>
-                        {opp.company?.name || getCompanyName(opp.company_id)}
-                      </td>
-                      <td style={{ fontWeight: 600, fontSize: '0.8rem' }}>{formatCurrency(opp.estimated_value, opp.currency)}</td>
-                      <td>{opp.expected_close_date ? formatDate(opp.expected_close_date) : '-'}</td>
-                      <td>
-                        <select
-                          value={opp.status}
-                          onChange={e => { e.stopPropagation(); handleStatusChange(opp.id, e.target.value); }}
-                          onClick={e => e.stopPropagation()}
-                          style={{
-                            padding: '0.25rem 0.5rem', borderRadius: '9999px', fontSize: '0.688rem',
-                            fontWeight: 600, border: '1px solid transparent', cursor: 'pointer',
-                            fontFamily: 'inherit', appearance: 'none', WebkitAppearance: 'none',
-                            backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'10\' height=\'6\' viewBox=\'0 0 10 6\' fill=\'none\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M1 1l4 4 4-4\' stroke=\'%23999\' stroke-width=\'1.5\' stroke-linecap=\'round\'/%3E%3C/svg%3E")',
-                            backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.4rem center',
-                            paddingRight: '1.5rem',
-                            ...statusStyle,
-                          }}
-                        >
-                          <option value="open">{tr('Aperta')}</option>
-                          <option value="in_progress">{tr('In corso')}</option>
-                          <option value="qualified">{tr('Qualificata')}</option>
-                          <option value="negotiation">{tr('In trattativa')}</option>
-                          <option value="closed_won">{tr('Chiusa vinta')}</option>
-                          <option value="closed_lost">{tr('Chiusa persa')}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <span className="opp-advance-count">{advanceCount}</span>
-                      </td>
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="opp-actions">
-                          <button className="opp-action-btn primary" onClick={() => navigate(`/opportunities/${opp.id}`)}>
-                            {tr('Vedi')}
-                          </button>
-                          <button className="opp-action-btn" onClick={() => navigate(`/opportunities/${opp.id}/edit`)}>
-                            {tr('Modifica')}
-                          </button>
-                          {canDelete(opp) && (
-                            <button className="opp-action-btn danger" onClick={() => handleDelete(opp.id)}>
-                              {tr('Elimina')}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                    {expandedId === opp.id && (
-                      <tr>
-                        <td colSpan={8} style={{ padding: '0.75rem 1rem', background: '#fafaf5', borderBottom: '2px solid #e8e5da' }}>
-                          {opp.advances && opp.advances.length > 0 ? (
-                            <div>
-                              <strong style={{ fontSize: '0.8rem', color: '#555' }}>{tr('Avanzamenti ({n})', { n: opp.advances.length })}</strong>
-                              <div style={{ marginTop: '0.4rem' }}>
-                                {[...opp.advances].sort((a, b) => new Date(b.date || b.created_at).getTime() - new Date(a.date || a.created_at).getTime()).map(adv => (
-                                  <div key={adv.id} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.4rem 0', borderBottom: '1px solid #eee', fontSize: '0.82rem' }}>
-                                    <span style={{ fontWeight: 600, whiteSpace: 'nowrap', color: '#666' }}>{adv.date ? formatDate(adv.date) : formatDate(adv.created_at)}</span>
-                                    <span style={{ color: '#888', whiteSpace: 'nowrap' }}>{adv.created_by_user?.name || '-'}</span>
-                                    <span style={{ flex: 1, color: '#333' }}>{adv.description}</span>
-                                    {adv.attachments && adv.attachments.length > 0 && (
-                                      <span style={{ color: '#888', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>📎 {adv.attachments.length}</span>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ) : (
-                            <span style={{ fontSize: '0.82rem', color: '#888' }}>{tr('Nessun avanzamento')}</span>
-                          )}
-                        </td>
-                      </tr>
+            return (
+              <div
+                key={opp.id}
+                id={`opp-${opp.id}`}
+                className={`rsl-card${highlightId === opp.id ? ' highlighted' : ''}`}
+                style={{ '--rsl-stripe': cfg?.color || '#C7C4C1' } as React.CSSProperties}
+                role="button"
+                tabIndex={0}
+                aria-expanded={expanded}
+                onClick={() => setExpandedId(expanded ? null : opp.id)}
+                onDoubleClick={() => navigate(`/opportunities/${opp.id}`)}
+                onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(`/opportunities/${opp.id}`); }}
+              >
+                <div className="rsl-card-main">
+                  <div className="rsl-card-top">
+                    <select
+                      className={`rsl-status ${cfg?.tone || 't-gray'}`}
+                      value={opp.status}
+                      onChange={e => { e.stopPropagation(); handleStatusChange(opp.id, e.target.value); }}
+                      onClick={e => e.stopPropagation()}
+                      onDoubleClick={e => e.stopPropagation()}
+                    >
+                      <option value="open">{tr('Aperta')}</option>
+                      <option value="in_progress">{tr('In corso')}</option>
+                      <option value="qualified">{tr('Qualificata')}</option>
+                      <option value="negotiation">{tr('In trattativa')}</option>
+                      <option value="closed_won">{tr('Chiusa vinta')}</option>
+                      <option value="closed_lost">{tr('Chiusa persa')}</option>
+                    </select>
+                  </div>
+                  <div className="rsl-card-title">
+                    <span className="rsl-caret" aria-hidden>{expanded ? '▾' : '▸'}</span>
+                    {opp.title || (opp as any).name}
+                  </div>
+                </div>
+                <dl className="rsl-card-facts">
+                  <div><dt>{tr('Cliente')}</dt><dd>{opp.client?.name || getClientName(opp.client_id)}</dd></div>
+                  <div><dt>{tr('Fornitore')}</dt><dd>{opp.company?.name || getCompanyName(opp.company_id)}</dd></div>
+                  <div><dt>{tr('Data chiusura')}</dt><dd>{opp.expected_close_date ? formatDate(opp.expected_close_date) : '-'}</dd></div>
+                  <div><dt>{tr('Avanzamenti')}</dt><dd>{advanceCount}</dd></div>
+                </dl>
+                <div className="rsl-card-bottom">
+                  <div className="rsl-card-values">
+                    <div><span>{tr('Valore')}</span><strong>{formatCurrency(opp.estimated_value, opp.currency)}</strong></div>
+                  </div>
+                  <div className="rsl-actions" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                    <button className="rsl-btn primary" onClick={() => navigate(`/opportunities/${opp.id}`)}>
+                      {tr('Vedi')}
+                    </button>
+                    <button className="rsl-btn" onClick={() => navigate(`/opportunities/${opp.id}/edit`)}>
+                      {tr('Modifica')}
+                    </button>
+                    {canDelete(opp) && (
+                      <button className="rsl-btn delete" onClick={() => handleDelete(opp.id)}>
+                        {tr('Elimina')}
+                      </button>
                     )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                  </div>
+                </div>
+                {expanded && (
+                  <div className="rsl-card-extra" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                    {opp.advances && opp.advances.length > 0 ? (
+                      <>
+                        <div className="rsl-extra-title">{tr('Avanzamenti ({n})', { n: opp.advances.length })}</div>
+                        <div className="rsl-extra-list">
+                          {[...opp.advances].sort((a, b) => new Date(b.date || b.created_at).getTime() - new Date(a.date || a.created_at).getTime()).map(adv => (
+                            <div key={adv.id} className="rsl-extra-row">
+                              <span className="rsl-extra-date">{adv.date ? formatDate(adv.date) : formatDate(adv.created_at)}</span>
+                              <span className="rsl-extra-who">{adv.created_by_user?.name || '-'}</span>
+                              <span className="rsl-extra-text">{adv.description}</span>
+                              {adv.attachments && adv.attachments.length > 0 && (
+                                <span className="rsl-extra-who">📎 {adv.attachments.length}</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="rsl-extra-who">{tr('Nessun avanzamento')}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

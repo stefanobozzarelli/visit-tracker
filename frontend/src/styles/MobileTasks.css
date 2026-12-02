@@ -10,9 +10,9 @@
   --mt-text-secondary: #8e8e93;
   --mt-border: #e5e5ea;
   --mt-blue: #6f303a;
-  --mt-red: #ff3b30;
+  --mt-red: #AF6047;
   --mt-orange: #ff9500;
-  --mt-green: #34c759;
+  --mt-green: #8A8A45;
   --mt-yellow: #ffcc00;
   --mt-purple: #af52de;
   --mt-gray: #8e8e93;
@@ -308,7 +308,7 @@
 .mt-status-pill.todo .mt-status-dot { background: #ff9500; }
 .mt-status-pill.in_progress .mt-status-dot { background: #6f303a; }
 .mt-status-pill.waiting .mt-status-dot { background: #8e8e93; }
-.mt-status-pill.completed .mt-status-dot { background: #34c759; }
+.mt-status-pill.completed .mt-status-dot { background: #8A8A45; }
 
 /* ---- Category badge ---- */
 .mt-cat-badge {

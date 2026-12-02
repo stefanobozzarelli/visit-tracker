@@ -163,9 +163,9 @@ export const CommissionInvoices: React.FC = () => {
     : commissions.filter(c => c.commission_status !== 'pagati_subagenti');
 
   return (
-    <div className="admin-tab-content">
+    <div className="admin-tab-content adm-own">
       {/* Filters */}
-      <div className="admin-filters">
+      <div className="adm-filterbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
           <option value="">{tr('Tutte le Aziende')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -180,19 +180,16 @@ export const CommissionInvoices: React.FC = () => {
         </select>
         <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)} />
         <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)} />
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9375rem', color: '#666258' }}>
+        <label>
           <input type="checkbox" checked={showPaidSub} onChange={e => setShowPaidSub(e.target.checked)} />
           {tr('Mostra pagati subagenti')}
         </label>
       </div>
 
-      <div className="admin-action-row">
-        <span className="admin-count">{tr(filteredCommissions.length === 1 ? '{n} provvigione' : '{n} provvigioni', { n: filteredCommissions.length })}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` (${tr('{n} nascosti', { n: commissions.length - filteredCommissions.length })})` : ''}</span>
+      <div className="adm-toolbar">
+        <span className="adm-count">{tr(filteredCommissions.length === 1 ? '{n} provvigione' : '{n} provvigioni', { n: filteredCommissions.length })}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` (${tr('{n} nascosti', { n: commissions.length - filteredCommissions.length })})` : ''}</span>
         <button
-          className="admin-btn admin-btn-secondary"
+          className="pd-btn pd-btn-sm"
           onClick={handleRecalculateAll}
           disabled={recalculating}
         >
@@ -202,12 +199,13 @@ export const CommissionInvoices: React.FC = () => {
 
       {/* Table */}
       {loading ? (
-        <div className="admin-empty">{tr('Caricamento provvigioni...')}</div>
+        <div className="adm-empty">{tr('Caricamento provvigioni...')}</div>
       ) : filteredCommissions.length === 0 ? (
-        <div className="admin-empty">{tr('Nessuna provvigione trovata')}</div>
+        <div className="adm-empty">{tr('Nessuna provvigione trovata')}</div>
       ) : (
-        <div className="admin-card">
-          <table className="admin-table">
+        <div className="pd-panel" style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
+          <div className="adm-tablewrap">
+          <table className="adm-rows">
             <thead>
               <tr>
                 <th>{tr('FATTURA #')}</th>
@@ -232,10 +230,10 @@ export const CommissionInvoices: React.FC = () => {
                       className={`clickable-row ${isExpanded ? 'expanded-row' : ''}`}
                       onClick={() => handleExpand(comm.invoice_id)}
                     >
-                      <td><strong>{inv.invoice_number || tr('N/D')}</strong></td>
+                      <td style={{ whiteSpace: 'nowrap' }}><strong>{inv.invoice_number || tr('N/D')}</strong></td>
                       <td>{inv.company?.name || '-'}</td>
                       <td>{inv.client?.name || '-'}</td>
-                      <td>{formatDate(inv.invoice_date)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{formatDate(inv.invoice_date)}</td>
                       <td className="num admin-amount">{formatCurrency(inv.total_amount || 0)}</td>
                       <td className="num">{formatPercent(comm.commission_rate_percent)}</td>
                       <td className="num admin-amount">{formatCurrency(comm.gross_commission)}</td>
@@ -250,7 +248,7 @@ export const CommissionInvoices: React.FC = () => {
                         </select>
                       </td>
                       <td onClick={e => e.stopPropagation()}>
-                        <div style={{ display: 'flex', gap: '0.375rem' }}>
+                        <div className="adm-icons">
                           <button className="admin-btn-icon" title={tr('Override')} onClick={() => openOverrideModal(comm)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                           </button>
@@ -261,7 +259,7 @@ export const CommissionInvoices: React.FC = () => {
                       </td>
                     </tr>
                     {isExpanded && expandedDetail && (
-                      <tr>
+                      <tr className="adm-detail-row">
                         <td colSpan={10} style={{ padding: 0 }}>
                           <div className="admin-sub-table-wrap">
                             <div style={{ marginBottom: '0.75rem' }}>
@@ -312,6 +310,7 @@ export const CommissionInvoices: React.FC = () => {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -335,8 +334,8 @@ export const CommissionInvoices: React.FC = () => {
               </div>
             </div>
             <div className="admin-modal-actions">
-              <button className="admin-btn admin-btn-secondary" onClick={() => setShowOverride(false)}>{tr('Annulla')}</button>
-              <button className="admin-btn admin-btn-primary" onClick={handleOverrideSave} disabled={savingOverride}>
+              <button className="pd-btn" onClick={() => setShowOverride(false)}>{tr('Annulla')}</button>
+              <button className="pd-btn pd-btn-primary" onClick={handleOverrideSave} disabled={savingOverride}>
                 {savingOverride ? tr('Salvataggio...') : tr('Salva Override')}
               </button>
             </div>

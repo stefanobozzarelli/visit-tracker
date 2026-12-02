@@ -5,15 +5,17 @@ import { apiService } from '../services/api';
 import { Client, Company, Showroom, ShowroomStatus } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Showrooms.css';
+import '../styles/ProjectDetail.css';
+import '../styles/restyle/Showrooms.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
-const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string }> = {
-  open:    { label: 'In attività', color: '#7A7E3A' },
-  closed:  { label: 'Chiuso',  color: '#8B7D6E' },
-  opening: { label: 'In apertura', color: '#A46F37' },
-  none:    { label: 'Nessuno', color: '#b0b0b0' },
+const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string; tone: string }> = {
+  open:    { label: 'In attività', color: '#B0AF6A', tone: 't-olive' },
+  closed:  { label: 'Chiuso',  color: '#937D64', tone: 't-gray' },
+  opening: { label: 'In apertura', color: '#A46F37', tone: 't-brown' },
+  none:    { label: 'Nessuno', color: '#C7C4C1', tone: '' },
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -186,257 +188,171 @@ export const Showrooms: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="sr-page"><div className="sr-loading">{tr('Caricamento showroom...')}</div></div>;
+    return <div className="sr-page rsl-showrooms"><div className="rsl-loading">{tr('Caricamento showroom...')}</div></div>;
   }
 
+  const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
+
   return (
-    <div className="sr-page">
+    <div className="sr-page rsl-showrooms">
       {/* Header */}
-      <div className="sr-header">
-        <div className="sr-header-left">
-          <h1>{t('page.showrooms')}</h1>
-          <p className="sr-header-subtitle">{tr('Gestisci gli showroom')}</p>
+      <header className="pd-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('{n} showroom', { n: filteredShowrooms.length })}</span>
+          </div>
+          <h1 className="pd-title">{t('page.showrooms')}</h1>
+          <p className="pd-subtitle">{tr('Gestisci gli showroom')}</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button
-            onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            PDF
-          </button>
-          <button
-            onClick={() => handleExport('excel')}
-            disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Excel
-          </button>
-          <button className="sr-btn-new" style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} onClick={() => navigate('/showrooms/map')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.25rem', verticalAlign: 'middle' }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div className="rsl-hero-actions">
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
+          <button className="pd-btn pd-btn-sm" onClick={() => navigate('/showrooms/map')}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             {tr('Vista mappa')}
           </button>
-          <button className="sr-btn-new" onClick={() => navigate('/showrooms/new')}>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/showrooms/new')}>
             {tr('+ Nuovo showroom')}
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Alerts */}
-      {error && <div className="sr-alert sr-alert-error">{error}</div>}
-      {success && <div className="sr-alert sr-alert-success">{success}</div>}
+      {error && <div className="rsl-alert rsl-alert-error">{error}</div>}
+      {success && <div className="rsl-alert rsl-alert-success">{success}</div>}
 
       {/* KPI row */}
-      <div className="sr-kpi-row">
-        <div className="sr-kpi kpi-total">
-          <div className="sr-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          </div>
-          <div className="sr-kpi-body">
-            <div className="sr-kpi-value">{fmtNum(kpis.total)}</div>
-            <div className="sr-kpi-label">{tr('Totale')}</div>
-          </div>
-        </div>
-        <div className="sr-kpi kpi-open">
-          <div className="sr-kpi-icon green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div className="sr-kpi-body">
-            <div className="sr-kpi-value">{kpis.open}</div>
-            <div className="sr-kpi-label">{tr('In attività')}</div>
-          </div>
-        </div>
-        <div className="sr-kpi kpi-closed">
-          <div className="sr-kpi-icon gray">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
-          </div>
-          <div className="sr-kpi-body">
-            <div className="sr-kpi-value">{kpis.closed}</div>
-            <div className="sr-kpi-label">{tr('Chiuso')}</div>
-          </div>
-        </div>
-        <div className="sr-kpi kpi-opening">
-          <div className="sr-kpi-icon orange">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          </div>
-          <div className="sr-kpi-body">
-            <div className="sr-kpi-value">{kpis.opening}</div>
-            <div className="sr-kpi-label">{tr('In apertura')}</div>
-          </div>
-        </div>
-        <div className="sr-kpi kpi-sqm">
-          <div className="sr-kpi-icon blue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
-          </div>
-          <div className="sr-kpi-body">
-            <div className="sr-kpi-value">{fmtNum(kpis.totalSqm)}</div>
-            <div className="sr-kpi-label">{tr('Mq totali')}</div>
-          </div>
-        </div>
+      <div className="pd-kpis">
+        <div className="pd-kpi" style={accent('#6F303A')}><span>{tr('Totale')}</span><strong>{fmtNum(kpis.total)}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.open.color)}><span>{tr('In attività')}</span><strong>{kpis.open}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.closed.color)}><span>{tr('Chiuso')}</span><strong>{kpis.closed}</strong></div>
+        <div className="pd-kpi" style={accent(STATUS_CONFIG.opening.color)}><span>{tr('In apertura')}</span><strong>{kpis.opening}</strong></div>
+        <div className="pd-kpi" style={accent('#94CCCF')}><span>{tr('Mq totali')}</span><strong>{fmtNum(kpis.totalSqm)}</strong></div>
       </div>
 
       {/* Filter toolbar */}
-      <div className="sr-toolbar">
-        <div className="sr-filters-row">
-          <select
-            className={`sr-filter-select${clientId ? ' active' : ''}`}
-            value={clientId}
-            onChange={e => setClientId(e.target.value)}
+      <div className="rsl-filters">
+        <input
+          type="text"
+          placeholder={tr('Cerca città...')}
+          value={citySearch}
+          onChange={e => setCitySearch(e.target.value)}
+        />
+        <select
+          className={clientId ? 'active' : ''}
+          value={clientId}
+          onChange={e => setClientId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i clienti')}</option>
+          {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={companyId ? 'active' : ''}
+          value={companyId}
+          onChange={e => setCompanyId(e.target.value)}
+        >
+          <option value="">{tr('Tutti i fornitori')}</option>
+          {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select
+          className={statusFilter ? 'active' : ''}
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+        >
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="open">{tr('In attività')}</option>
+          <option value="closed">{tr('Chiuso')}</option>
+          <option value="opening">{tr('In apertura')}</option>
+          <option value="none">{tr('Nessuno')}</option>
+        </select>
+        <select
+          className={areaFilter ? 'active' : ''}
+          value={areaFilter}
+          onChange={e => setAreaFilter(e.target.value)}
+        >
+          <option value="">{tr('Tutte le aree')}</option>
+          {areas.map(a => <option key={a} value={a}>{a}</option>)}
+        </select>
+        {(clientId || companyId || statusFilter || areaFilter || citySearch) && (
+          <button
+            type="button"
+            className="pd-btn pd-btn-sm"
+            onClick={() => {
+              setClientId('');
+              setCompanyId('');
+              setStatusFilter('');
+              setAreaFilter('');
+              setCitySearch('');
+            }}
           >
-            <option value="">{tr('Tutti i clienti')}</option>
-            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            {tr('Azzera filtri')}
+          </button>
+        )}
+      </div>
 
-          <select
-            className={`sr-filter-select${companyId ? ' active' : ''}`}
-            value={companyId}
-            onChange={e => setCompanyId(e.target.value)}
-          >
-            <option value="">{tr('Tutti i fornitori')}</option>
-            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+      {/* List */}
+      {filteredShowrooms.length > 0 && (
+        <div className="rsl-count">{tr('{n} showroom', { n: filteredShowrooms.length })}</div>
+      )}
 
-          <select
-            className={`sr-filter-select${statusFilter ? ' active' : ''}`}
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutti gli stati')}</option>
-            <option value="open">{tr('In attività')}</option>
-            <option value="closed">{tr('Chiuso')}</option>
-            <option value="opening">{tr('In apertura')}</option>
-            <option value="none">{tr('Nessuno')}</option>
-          </select>
-
-          <select
-            className={`sr-filter-select${areaFilter ? ' active' : ''}`}
-            value={areaFilter}
-            onChange={e => setAreaFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutte le aree')}</option>
-            {areas.map(a => <option key={a} value={a}>{a}</option>)}
-          </select>
-
-          <input
-            type="text"
-            className="sr-filter-input"
-            placeholder={tr('Cerca città...')}
-            value={citySearch}
-            onChange={e => setCitySearch(e.target.value)}
-          />
-
-          {(clientId || companyId || statusFilter || areaFilter || citySearch) && (
-            <button
-              type="button"
-              className="sr-reset-btn"
-              onClick={() => {
-                setClientId('');
-                setCompanyId('');
-                setStatusFilter('');
-                setAreaFilter('');
-                setCitySearch('');
-              }}
-            >
-              {tr('Azzera filtri')}
-            </button>
-          )}
+      {filteredShowrooms.length === 0 ? (
+        <div className="rsl-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <strong>{tr('Nessuno showroom trovato')}</strong>
+          <div>{tr('Prova a modificare i filtri o crea un nuovo showroom')}</div>
         </div>
-      </div>
-
-      {/* Table */}
-      <div className="sr-table-wrap">
-        {filteredShowrooms.length > 0 && (
-          <div className="sr-result-count">
-            {tr('{n} showroom', { n: filteredShowrooms.length })}
-          </div>
-        )}
-
-        {filteredShowrooms.length === 0 ? (
-          <div className="sr-empty">
-            <div className="sr-empty-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            </div>
-            <div className="sr-empty-text">{tr('Nessuno showroom trovato')}</div>
-            <div className="sr-empty-hint">{tr('Prova a modificare i filtri o crea un nuovo showroom')}</div>
-          </div>
-        ) : (
-          <div className="sr-table-scroll">
-            <table className="sr-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '15%' }}>{tr('Nome')}</th>
-                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
-                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
-                  <th style={{ width: '8%' }}>{tr('Stato')}</th>
-                  <th style={{ width: '8%' }}>{tr('Tipo')}</th>
-                  <th style={{ width: '6%' }}>{tr('Mq')}</th>
-                  <th style={{ width: '15%' }}>{tr('Città / Area')}</th>
-                  <th style={{ width: '6%' }}>{tr('Foto')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredShowrooms.map(sr => {
-                  const photoCount = (sr.albums || []).reduce((sum, a) => sum + (a.photos?.length || 0), 0);
-                  const isHighlighted = highlightClientId && sr.client_id === highlightClientId;
-                  return (
-                    <tr
-                      key={sr.id}
-                      className={isHighlighted ? 'sr-row-highlight' : ''}
-                      onDoubleClick={() => navigate(`/showrooms/${sr.id}`)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <td>
-                        <div className="sr-name">{sr.name}</div>
-                      </td>
-                      <td>{sr.client?.name || getClientName(sr.client_id)}</td>
-                      <td>{sr.company?.name || (sr.company_id ? getCompanyName(sr.company_id) : '-')}</td>
-                      <td>
-                        <span className={`sr-status-pill status-${sr.status}`}>
-                          <span className="sr-status-dot" />
-                          {STATUS_CONFIG[sr.status] ? tr(STATUS_CONFIG[sr.status].label) : sr.status}
-                        </span>
-                      </td>
-                      <td style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                        {sr.type ? (TYPE_LABELS[sr.type] ? tr(TYPE_LABELS[sr.type]) : sr.type) : '-'}
-                      </td>
-                      <td>{sr.sqm ?? '-'}</td>
-                      <td style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                        {[sr.city, sr.area].filter(Boolean).join(' / ') || '-'}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>{photoCount || '-'}</td>
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="sr-actions">
-                          <button
-                            className="sr-action-btn primary"
-                            onClick={() => navigate(`/showrooms/${sr.id}`)}
-                          >
-                            {tr('Visualizza')}
-                          </button>
-                          <button
-                            className="sr-action-btn"
-                            onClick={() => navigate(`/showrooms/${sr.id}/edit`)}
-                          >
-                            {tr('Modifica')}
-                          </button>
-                          {isAdmin && (
-                            <button
-                              className="sr-action-btn danger"
-                              onClick={() => handleDelete(sr.id)}
-                            >
-                              {tr('Elimina')}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="rsl-cards">
+          {filteredShowrooms.map(sr => {
+            const photoCount = (sr.albums || []).reduce((sum, a) => sum + (a.photos?.length || 0), 0);
+            const isHighlighted = highlightClientId && sr.client_id === highlightClientId;
+            const cfg = STATUS_CONFIG[sr.status];
+            return (
+              <div
+                key={sr.id}
+                className={`rsl-card${isHighlighted ? ' highlighted' : ''}`}
+                style={{ '--rsl-stripe': cfg?.color || '#C7C4C1' } as React.CSSProperties}
+                role="button"
+                tabIndex={0}
+                onDoubleClick={() => navigate(`/showrooms/${sr.id}`)}
+                onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) navigate(`/showrooms/${sr.id}`); }}
+              >
+                <div className="rsl-card-main">
+                  <div className="rsl-card-top">
+                    <span className={`rsl-status ${cfg?.tone || 't-gray'}`}><i />{cfg ? tr(cfg.label) : sr.status}</span>
+                    {sr.type && <span className="rsl-chip">{TYPE_LABELS[sr.type] ? tr(TYPE_LABELS[sr.type]) : sr.type}</span>}
+                  </div>
+                  <div className="rsl-card-title">{sr.name}</div>
+                  <div className="rsl-card-sub">{[sr.city, sr.area].filter(Boolean).join(' / ') || '-'}</div>
+                </div>
+                <dl className="rsl-card-facts" style={{ '--rsl-facts': 3 } as React.CSSProperties}>
+                  <div><dt>{tr('Cliente')}</dt><dd>{sr.client?.name || getClientName(sr.client_id)}</dd></div>
+                  <div><dt>{tr('Fornitore')}</dt><dd>{sr.company?.name || (sr.company_id ? getCompanyName(sr.company_id) : '-')}</dd></div>
+                  <div><dt>{tr('Foto')}</dt><dd>{photoCount || '-'}</dd></div>
+                </dl>
+                <div className="rsl-card-bottom">
+                  <div className="rsl-card-values">
+                    <div><span>{tr('Mq')}</span><strong>{sr.sqm ?? '-'}</strong></div>
+                  </div>
+                  <div className="rsl-actions" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+                    <button className="rsl-btn primary" onClick={() => navigate(`/showrooms/${sr.id}`)}>
+                      {tr('Visualizza')}
+                    </button>
+                    <button className="rsl-btn" onClick={() => navigate(`/showrooms/${sr.id}/edit`)}>
+                      {tr('Modifica')}
+                    </button>
+                    {isAdmin && (
+                      <button className="rsl-btn delete" onClick={() => handleDelete(sr.id)}>
+                        {tr('Elimina')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

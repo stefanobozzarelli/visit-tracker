@@ -55,6 +55,15 @@ export const en: Dict = {
   "Salva modifiche": "Save Changes",
   "Crea attività": "Create Task",
   "Annulla": "Cancel",
+  "Indietro": "Back",
+  "Attività": "Tasks",
+  "Incontro": "Meeting",
+  "Reclamo": "Claim",
+  "Incontro fornitore": "Supplier meeting",
+  "Cosa va fatto, da chi e entro quando": "What needs doing, by whom and by when",
+  "Cosa fare": "What to do",
+  "Collegamenti e assegnazione": "Links and assignee",
+  "Priorità e stato": "Priority and status",
 };
 
 export const zh: Dict = {
@@ -112,4 +121,13 @@ export const zh: Dict = {
   "Salva modifiche": "保存更改",
   "Crea attività": "创建任务",
   "Annulla": "取消",
+  "Indietro": "返回",
+  "Attività": "任务",
+  "Incontro": "会面",
+  "Reclamo": "投诉",
+  "Incontro fornitore": "供应商会面",
+  "Cosa va fatto, da chi e entro quando": "要做什么、由谁做、何时完成",
+  "Cosa fare": "待办内容",
+  "Collegamenti e assegnazione": "关联与指派",
+  "Priorità e stato": "优先级与状态",
 };

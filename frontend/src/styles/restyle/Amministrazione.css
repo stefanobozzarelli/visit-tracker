@@ -1,0 +1,250 @@
+/* ============================================================================
+   Amministrazione (fatturato + provvigioni) — the look of the Progetti section.
+   Every rule is scoped under .adm-rs (page shell) or .adm-own (content of the
+   tabs owned by this area), so Articoli / Listini / scheda subagente keep theirs.
+   ============================================================================ */
+
+.adm-rs {
+  --adm-red: var(--pantone-tibetan-red, #6F303A);
+  --adm-red-hover: #5A2630;
+  --adm-spice: var(--pantone-spice-route, #AF6047);
+  --adm-sudan: var(--pantone-sudan-brown, #A46F37);
+  --adm-tiger: var(--pantone-tigers-eye, #937D64);
+  --adm-palm: var(--pantone-palm, #B0AF6A);
+  --adm-palm-dark: #5F6230;
+  --adm-aqua: var(--pantone-aqua-splash, #94CCCF);
+  --adm-teal: #2F6E72;
+  /* old variables used by the inner tabs (buttons, links) */
+  --color-info: var(--adm-red);
+}
+
+/* ---------- Hero ---------- */
+.adm-rs .adm-hero { align-items: center; }
+.adm-rs .adm-hero .pd-title { font-size: 2rem; }
+
+/* ---------- Tabs ---------- */
+.adm-rs .adm-tabs {
+  display: flex; flex-wrap: wrap; gap: 0.35rem;
+  padding: 0.35rem; margin-bottom: 0.75rem;
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.adm-rs .adm-tab {
+  padding: 0.55rem 1.1rem; border: none; border-radius: 10px; background: transparent;
+  font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--color-text-secondary);
+  cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap;
+}
+.adm-rs .adm-tab:hover { background: rgba(147, 125, 100, 0.12); color: var(--color-text-primary); }
+.adm-rs .adm-tab.active { background: var(--adm-red); color: #fff; }
+.adm-rs .adm-tabs-sub { background: transparent; border: none; box-shadow: none; padding: 0; margin-bottom: 1rem; }
+.adm-rs .adm-tabs-sub .adm-tab {
+  background: #fff; border: 1px solid var(--color-border); border-radius: 999px;
+  padding: 0.42rem 0.95rem; font-size: 0.85rem;
+}
+.adm-rs .adm-tabs-sub .adm-tab:hover { border-color: var(--adm-tiger); background: #fff; }
+.adm-rs .adm-tabs-sub .adm-tab.active { background: rgba(111, 48, 58, 0.1); border-color: var(--adm-red); color: var(--adm-red); }
+
+/* ---------- Content column ---------- */
+.adm-own { display: flex; flex-direction: column; gap: 1rem; }
+.adm-own > * { margin-top: 0; margin-bottom: 0; }
+.adm-own .pd-kpis, .adm-own .pd-panel { margin-bottom: 0; }
+.adm-own .pd-panel h2 { color: var(--color-text-primary); }
+.adm-own .pd-panel-head { margin-bottom: 0.6rem; }
+.adm-own .pd-kpi strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.adm-own .adm-dot {
+  width: 10px; height: 10px; border-radius: 3px; display: inline-block;
+  background: var(--pd-accent, var(--adm-tiger)); margin-right: 0.45rem; flex: 0 0 auto;
+}
+.adm-own .adm-head-title { display: flex; align-items: center; }
+
+/* ---------- Filters box ---------- */
+.adm-own .adm-filterbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+  padding: 0.85rem 1rem; background: #fff; border: 1px solid var(--color-border);
+  border-radius: 14px; box-shadow: var(--shadow-xs);
+}
+.adm-own .adm-filterbar :is(select, input[type="date"], input[type="text"]) {
+  padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 10px;
+  background: #fff; color: var(--color-text-primary); font-size: 0.875rem; min-width: 150px; min-height: 38px;
+}
+.adm-own .adm-filterbar label { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; color: var(--color-text-secondary); cursor: pointer; }
+.adm-own .adm-filterbar .adm-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.adm-own .adm-filterbar .adm-field > span {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.adm-own .adm-filterbar .adm-spacer { flex: 1 1 auto; }
+.adm-own input[type="checkbox"] { accent-color: var(--adm-red); }
+
+/* ---------- Toolbar (count + action) ---------- */
+.adm-own .adm-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.adm-own .adm-count { font-size: 0.875rem; color: var(--color-text-tertiary); }
+
+/* ---------- Tables as row boxes ---------- */
+.adm-own .adm-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -0.25rem; padding: 0 0.25rem; }
+#root .adm-own table.adm-rows {
+  width: 100%; border-collapse: separate !important; border-spacing: 0 6px !important; background: transparent !important;
+}
+#root .adm-own table.adm-rows > thead, #root .adm-own table.adm-rows > thead > tr { background: transparent !important; }
+#root .adm-own table.adm-rows > thead > tr > th {
+  background: transparent !important; border: none !important; padding: 0.35rem 0.65rem;
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  color: var(--color-text-tertiary); text-align: left; white-space: nowrap;
+}
+#root .adm-own table.adm-rows > tbody > tr > td {
+  background: #fff; padding: 0.65rem 0.65rem; font-size: 0.86rem; color: var(--color-text-primary); vertical-align: middle;
+  border-top: 1px solid var(--color-border) !important; border-bottom: 1px solid var(--color-border) !important;
+  border-left: none !important; border-right: none !important;
+}
+#root .adm-own table.adm-rows > tbody > tr > td:first-child {
+  border-left: 5px solid var(--pd-accent, var(--adm-aqua)) !important; border-radius: 12px 0 0 12px;
+}
+#root .adm-own table.adm-rows > tbody > tr > td:last-child {
+  border-right: 1px solid var(--color-border) !important; border-radius: 0 12px 12px 0;
+}
+#root .adm-own table.adm-rows > tbody > tr > td:only-child { border-radius: 12px; }
+#root .adm-own table.adm-rows > tbody > tr:is(.clickable-row, .invoice-row) { cursor: pointer; }
+#root .adm-own table.adm-rows > tbody > tr:is(.clickable-row, .invoice-row):hover > td { background: #FCFAF8; border-color: var(--adm-tiger) !important; }
+#root .adm-own table.adm-rows > tbody > tr:is(.clickable-row, .invoice-row):hover > td:first-child,
+#root .adm-own table.adm-rows > tbody > tr:is(.expanded-row, .expanded) > td:first-child { border-left-color: var(--adm-red) !important; }
+#root .adm-own table.adm-rows > tbody > tr:is(.expanded-row, .expanded) > td { background: #FBF7F3; }
+#root .adm-own table.adm-rows :is(th, td).num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#root .adm-own table.adm-rows tfoot td { padding: 0.6rem 0.8rem; border: none; }
+/* Detail row under an expanded row: one soft box, no stripe of its own */
+#root .adm-own table.adm-rows > tbody > tr.adm-detail-row > td {
+  background: #FBF7F3; border-left: 5px solid var(--adm-red) !important; border-radius: 12px; padding: 0 !important;
+}
+#root .adm-own table.adm-rows > tbody > tr.adm-detail-row > td > .admin-sub-table-wrap,
+#root .adm-own table.adm-rows > tbody > tr.adm-detail-row > td > .invoice-detail { background: transparent; padding: 1rem 1.1rem; }
+
+/* Nested tables (sub-agent rates, line items): plain, not row boxes */
+#root .adm-own table.adm-rows :is(.admin-sub-table, .line-items-table) { border-collapse: collapse !important; border-spacing: 0 !important; background: #fff; border-radius: 10px; overflow: hidden; }
+#root .adm-own table.adm-rows :is(.admin-sub-table, .line-items-table) :is(th, td) {
+  border: none !important; border-radius: 0 !important; border-bottom: 1px solid var(--color-border) !important;
+  background: transparent; padding: 0.5rem 0.65rem !important; font-size: 0.82rem;
+}
+#root .adm-own table.adm-rows :is(.admin-sub-table, .line-items-table) th {
+  background: rgba(147, 125, 100, 0.1) !important; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary);
+}
+#root .adm-own .admin-sub-table :is(th, td).num { text-align: right; }
+
+/* ---------- Bars (light charts inside tables) ---------- */
+.adm-own .adm-bar { display: block; height: 6px; border-radius: 999px; background: rgba(147, 125, 100, 0.14); margin-top: 0.35rem; overflow: hidden; min-width: 80px; }
+.adm-own .adm-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--pd-accent, var(--adm-red)); }
+
+/* ---------- Status pills ---------- */
+.adm-own .comm-status, .adm-own .invoice-status {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+}
+.adm-own .comm-status::before, .adm-own .invoice-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.adm-own .comm-status-aggiunta, .adm-own .status-pending { background: rgba(164, 111, 55, 0.16); color: #8A5A2B; }
+.adm-own .comm-status-controllata, .adm-own .status-processing { background: rgba(148, 204, 207, 0.35); color: var(--adm-teal); }
+.adm-own .comm-status-fatturata { background: rgba(175, 96, 71, 0.14); color: #8E4A36; }
+.adm-own .comm-status-pagata, .adm-own .status-processed { background: rgba(176, 175, 106, 0.25); color: var(--adm-palm-dark); }
+.adm-own .comm-status-pagati_subagenti { background: rgba(176, 175, 106, 0.42); color: #4A4C24; }
+.adm-own .status-error { background: rgba(111, 48, 58, 0.12); color: var(--adm-red); }
+.adm-own .admin-status-select { border-radius: 999px; padding: 0.3rem 0.65rem; border: 1px solid var(--color-border); background: #fff; font-size: 0.78rem; }
+
+/* ---------- Icon buttons ---------- */
+.adm-own :is(.admin-btn-icon, .btn-icon) {
+  width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--color-border); border-radius: 9px; background: #fff; color: var(--color-text-secondary); cursor: pointer;
+}
+.adm-own :is(.admin-btn-icon, .btn-icon):hover { border-color: var(--adm-red); color: var(--adm-red); background: #fff; }
+.adm-own :is(.admin-btn-icon.danger, .btn-icon-danger):hover { border-color: var(--adm-spice); color: var(--adm-spice); }
+.adm-own .adm-icons { display: flex; gap: 0.375rem; align-items: center; }
+
+/* ---------- Inline forms ---------- */
+.adm-own .adm-form {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem;
+  padding: 1rem 1.1rem; background: #fff; border: 1px solid var(--color-border);
+  border-top: 4px solid var(--pd-accent, var(--adm-red)); border-radius: 14px; box-shadow: var(--shadow-xs); margin: 0;
+}
+.adm-own .adm-form .admin-form-group { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 160px; min-width: 0; }
+.adm-own :is(.adm-form, .admin-modal) .admin-form-group label {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.adm-own :is(.adm-form, .admin-modal) .admin-form-group :is(input, select, textarea) {
+  padding: 0.55rem 0.75rem; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; font: inherit; font-size: 0.875rem; width: 100%; box-sizing: border-box;
+}
+.adm-own .adm-form-actions { display: flex; gap: 0.5rem; align-items: flex-end; }
+
+/* Modal */
+.adm-own .admin-modal { border-radius: 18px; border-top: 5px solid var(--adm-red); }
+.adm-own .admin-modal h3 { font-size: 1.15rem; font-weight: 700; }
+
+/* Empty / loading */
+.adm-own .adm-empty {
+  text-align: center; padding: 2.25rem 1rem; color: var(--color-text-tertiary);
+  background: #fff; border: 1px dashed var(--color-border); border-radius: 14px;
+}
+
+/* ---------- Revenue: upload panel ---------- */
+.adm-own .upload-controls { margin-top: 0.25rem; }
+.adm-own .upload-selectors select { border-radius: 10px; }
+.adm-own .upload-zone { border-radius: 14px; border-color: rgba(147, 125, 100, 0.45); background: #FBF8F5; }
+.adm-own .upload-zone.dragging { border-color: var(--adm-red); background: rgba(111, 48, 58, 0.05); }
+.adm-own .upload-link { color: var(--adm-red); }
+.adm-own .upload-icon { color: var(--adm-spice); }
+.adm-own .suggestion-btn { border-radius: 10px; }
+.adm-own .suggestion-btn-primary { background: var(--adm-red); border-color: var(--adm-red); color: #fff; }
+.adm-own .suggestion-btn-primary:hover { background: var(--adm-red-hover); }
+.adm-own .invoice-cell-primary { font-weight: 700; }
+.adm-own .invoice-cell-secondary { font-size: 0.78rem; color: var(--color-text-tertiary); }
+.adm-own .invoice-amount { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.adm-own .client-to-confirm { color: #8A5A2B; background: rgba(164, 111, 55, 0.14); padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.adm-own .pd-panel.adm-focus { border-left-color: var(--adm-red); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.1); }
+.adm-own .article-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: #8E4A36; }
+
+/* ---------- Revenue: assistant ---------- */
+.adm-own.assistant-tab .assistant-messages {
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-xs);
+  border-left: 4px solid var(--adm-aqua);
+}
+.adm-own .example-chip { border-radius: 999px; background: #fff; border: 1px solid var(--color-border); }
+.adm-own .example-chip:hover { border-color: var(--adm-red); color: var(--adm-red); background: rgba(111, 48, 58, 0.04); }
+.adm-own .chat-message.user .message-content { background: rgba(111, 48, 58, 0.08); }
+.adm-own .chat-message.assistant .message-content { background: rgba(148, 204, 207, 0.22); }
+.adm-own .chat-message .message-avatar { background: var(--adm-red); color: #fff; }
+.adm-own .chat-message.assistant .message-avatar { background: var(--adm-teal); }
+.adm-own .assistant-input-bar input { border-radius: 12px; }
+.adm-own .send-btn { background: var(--adm-red); border-radius: 12px; }
+.adm-own .send-btn:hover { background: var(--adm-red-hover); }
+
+/* ---------- Summary dashboard ---------- */
+.adm-own .adm-stamp { font-size: 0.82rem; color: var(--color-text-tertiary); margin-left: auto; }
+.adm-own .adm-sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.adm-own .adm-sum-grid .pd-panel { margin: 0; }
+.adm-own .adm-mini-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.adm-own .adm-mini-kpis > div { background: #FBF8F5; border: 1px solid var(--color-border); border-radius: 10px; padding: 0.55rem 0.7rem; min-width: 0; }
+.adm-own .adm-mini-kpis span { display: block; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary); }
+.adm-own .adm-mini-kpis strong { display: block; font-size: 0.98rem; margin-top: 0.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.adm-own .adm-mini-kpis strong.neg { color: var(--adm-spice); }
+.adm-own .adm-section-title { font-size: 1.05rem; font-weight: 700; margin: 0.4rem 0 0; color: var(--color-text-primary); display: flex; align-items: center; gap: 0.5rem; }
+.adm-own .adm-error { padding: 0.75rem 1rem; border-radius: 12px; background: rgba(111, 48, 58, 0.08); color: var(--adm-red); }
+.adm-own .pd-kpis.adm-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .adm-own .adm-sum-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .adm-rs .adm-hero .pd-title { font-size: 1.45rem; }
+  .adm-rs .adm-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .adm-rs .adm-tab { flex: 0 0 auto; }
+  .adm-own .adm-filterbar { flex-direction: column; align-items: stretch; }
+  .adm-own .adm-filterbar :is(select, input[type="date"], input[type="text"]) { width: 100%; min-width: 0; box-sizing: border-box; }
+  .adm-own .pd-kpis, .adm-own .pd-kpis.adm-kpis-3 { grid-template-columns: 1fr 1fr; }
+  .adm-own .pd-kpi strong { font-size: 1.05rem; }
+  .adm-own .adm-mini-kpis { grid-template-columns: 1fr; }
+  .adm-own .adm-form { flex-direction: column; align-items: stretch; }
+  .adm-own .adm-form .admin-form-group { flex: 1 1 auto; }
+  .adm-own .pd-panel { padding: 0.9rem 0.85rem 1rem; }
+  .adm-own .upload-selectors { flex-direction: column; align-items: stretch; }
+  .adm-own .upload-selectors select { width: 100%; }
+}
+
+/* Commission invoices: ten columns, keep them inside the box on desktop */
+.adm-own .admin-status-select { max-width: 128px; }
+#root .adm-own table.adm-rows .adm-icons :is(.admin-btn-icon, .btn-icon) { width: 30px; height: 30px; }
+.adm-own .invoice-cell-primary { white-space: nowrap; }

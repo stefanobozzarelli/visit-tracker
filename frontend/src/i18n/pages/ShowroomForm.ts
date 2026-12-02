@@ -45,6 +45,10 @@ export const en: Dict = {
   'Aggiorna showroom': 'Update Showroom',
   'Crea showroom': 'Create Showroom',
   'Annulla': 'Cancel',
+  "Showroom": "Showroom",
+  "Cliente, posizione e caratteristiche dello showroom": "Client, location and features of the showroom",
+  "Informazioni di base": "Basic information",
+  "Posizione": "Location",
 };
 
 export const zh: Dict = {
@@ -92,4 +96,8 @@ export const zh: Dict = {
   'Aggiorna showroom': '更新展厅',
   'Crea showroom': '创建展厅',
   'Annulla': '取消',
+  "Showroom": "展厅",
+  "Cliente, posizione e caratteristiche dello showroom": "展厅的客户、位置和特点",
+  "Informazioni di base": "基本信息",
+  "Posizione": "位置",
 };

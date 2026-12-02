@@ -5,6 +5,7 @@ import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
 import { TodoItem, Client, Company, User } from '../types';
 import { MobileTaskForm } from './MobileTaskForm';
 import '../styles/MobileTasks.css';
+import '../styles/restyle/MobileTasks.css';
 import { tr } from '../i18n';
 
 // ---- Status helpers ----
@@ -322,22 +323,19 @@ export const MobileTasks: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="mt-loading">{tr('Caricamento attività...')}</div>;
+    return <div className="mtx mt-loading">{tr('Caricamento attività...')}</div>;
   }
 
   // If not logged in, show inline login
   if (!user) {
     return (
-      <div className="mt-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <form onSubmit={handleLogin} style={{ width: '100%', maxWidth: '320px', padding: '2rem' }}>
-          <h1 style={{ fontSize: '1.5rem', textAlign: 'center', marginBottom: '1.5rem', color: '#333' }}>{tr('TradeFlow Attività')}</h1>
-          {loginError && <p style={{ color: '#c00', fontSize: '0.85rem', textAlign: 'center', marginBottom: '1rem' }}>{loginError}</p>}
-          <input type="email" placeholder="Email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} required
-            style={{ width: '100%', padding: '0.75rem', marginBottom: '0.75rem', border: '1px solid #ddd', borderRadius: '8px', fontSize: '1rem', boxSizing: 'border-box' }} />
-          <input type="password" placeholder="Password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} required
-            style={{ width: '100%', padding: '0.75rem', marginBottom: '1rem', border: '1px solid #ddd', borderRadius: '8px', fontSize: '1rem', boxSizing: 'border-box' }} />
-          <button type="submit" disabled={loginLoading}
-            style={{ width: '100%', padding: '0.75rem', background: '#6F303A', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' }}>
+      <div className="mt-page mtx mtx-login-page">
+        <form onSubmit={handleLogin} className="mtx-login">
+          <h1 className="mtx-login-title">{tr('TradeFlow Attività')}</h1>
+          {loginError && <p className="mtx-login-error">{loginError}</p>}
+          <input className="mtx-input" type="email" placeholder="Email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} required />
+          <input className="mtx-input" type="password" placeholder="Password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} required />
+          <button type="submit" className="mtx-login-btn" disabled={loginLoading}>
             {loginLoading ? tr('Accesso in corso...') : tr('Accedi')}
           </button>
         </form>
@@ -346,11 +344,17 @@ export const MobileTasks: React.FC = () => {
   }
 
   return (
-    <div className="mt-page">
+    <div className="mt-page mtx">
       {/* Top bar */}
       <div className="mt-topbar">
         <div className="mt-topbar-left">
-          <span className="mt-topbar-title">{isAdmin ? tr('Attività') : tr('Le mie attività')}</span>
+          <div>
+            <span className="mt-topbar-title">{isAdmin ? tr('Attività') : tr('Le mie attività')}</span>
+            <span className="mtx-topbar-sub">
+              {visibleTodos.length !== 1 ? tr('{n} attività', { n: visibleTodos.length }) : tr('1 attività')}
+              {overdueCount > 0 && <> · <b>{tr('{n} scadute', { n: overdueCount })}</b></>}
+            </span>
+          </div>
         </div>
         <div className="mt-topbar-right">
           <span
@@ -368,23 +372,24 @@ export const MobileTasks: React.FC = () => {
       {success && <div className="mt-alert success">{success}</div>}
 
       {/* Search + Assignee */}
-      <div style={{ padding: '0 1rem', display: 'flex', gap: '0.5rem' }}>
+      <div className="mtx-toolbar">
+        <div className="mtx-search-row">
         <input
           type="text"
+          className="mtx-input mtx-search"
           placeholder={tr('Cerca attività...')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          style={{ flex: 1, padding: '0.5rem 0.75rem', border: '1px solid var(--mt-border)', borderRadius: '8px', fontSize: '0.9rem', background: 'var(--mt-card)', outline: 'none' }}
         />
         <select
+          className={`mtx-input mtx-select${assigneeFilter ? ' set' : ''}`}
           value={assigneeFilter}
           onChange={e => setAssigneeFilter(e.target.value)}
-          style={{ padding: '0.5rem', border: '1px solid var(--mt-border)', borderRadius: '8px', fontSize: '0.85rem', background: 'var(--mt-card)', color: assigneeFilter ? 'var(--mt-text)' : 'var(--mt-text-secondary)', maxWidth: '140px' }}
         >
           <option value="">{tr('Tutti gli assegnatari')}</option>
           {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
-      </div>
+        </div>
 
       {/* Filters */}
       <div className="mt-filters">
@@ -436,6 +441,7 @@ export const MobileTasks: React.FC = () => {
           ))}
         </div>
       </div>
+      </div>
 
       {/* Task list */}
       <div
@@ -451,10 +457,6 @@ export const MobileTasks: React.FC = () => {
             {pullY > 60 ? tr('Rilascia per aggiornare') : tr('Trascina per aggiornare')}
           </div>
         )}
-
-        <div className="mt-task-count">
-          {visibleTodos.length !== 1 ? tr('{n} attività', { n: visibleTodos.length }) : tr('1 attività')}
-        </div>
 
         {visibleTodos.length === 0 ? (
           <div className="mt-empty">
@@ -481,7 +483,7 @@ export const MobileTasks: React.FC = () => {
             return (
               <div
                 key={todo.id}
-                className={`mt-card${isExpanded ? ' expanded' : ''}${overdueRow ? ' overdue' : ''}`}
+                className={`mt-card mtx-st-${status}${isExpanded ? ' expanded' : ''}${overdueRow ? ' overdue' : ''}`}
                 onClick={() => setExpandedId(isExpanded ? null : todo.id)}
               >
                 <div className="mt-card-header">
@@ -573,7 +575,7 @@ export const MobileTasks: React.FC = () => {
                       {[1, 2, 3].map((n) => (
                         <span
                           key={n}
-                          style={{ color: n <= (todo.priority || 1) ? '#ffcc00' : '#d1d1d6' }}
+                          className={`mt-star${n <= (todo.priority || 1) ? ' filled' : ''}`}
                         >
                           {n <= (todo.priority || 1) ? '\u2605' : '\u2606'}
                         </span>

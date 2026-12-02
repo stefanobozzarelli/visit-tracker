@@ -25,7 +25,12 @@ export const Login: React.FC = () => {
   return (
     <div className="auth-container">
       <div className="auth-card">
+        <div className="auth-brand">
+          <span className="auth-brand-mark" aria-hidden>T</span>
+          <span className="auth-brand-name">TradeFlow</span>
+        </div>
         <h2>{tr('Accesso')}</h2>
+        <p className="auth-subtitle">{tr('Accedi con le credenziali del tuo account')}</p>
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -48,7 +53,7 @@ export const Login: React.FC = () => {
               required
             />
           </div>
-          <button type="submit" disabled={isLoading}>
+          <button type="submit" className="auth-submit" disabled={isLoading}>
             {isLoading ? tr('Accesso in corso...') : tr('Accedi')}
           </button>
         </form>

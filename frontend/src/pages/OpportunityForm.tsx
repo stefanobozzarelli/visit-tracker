@@ -2,8 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Opportunity, Client, Company } from '../types';
+import '../styles/ProjectDetail.css';
 import '../styles/OpportunityForm.css';
+import '../styles/restyle/FormPages.css';
 import { tr } from '../i18n';
+
+const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
 export const OpportunityForm: React.FC = () => {
   const navigate = useNavigate();
@@ -167,21 +171,23 @@ export const OpportunityForm: React.FC = () => {
   };
 
   return (
-    <div className="oppf-page">
-      <div className="oppf-header">
-        <h1>{isEditMode ? tr('Modifica opportunità') : tr('Nuova opportunità')}</h1>
-        <button className="oppf-back" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {tr('Indietro')}
-        </button>
-      </div>
+    <div className="pd-page fp-page oppf-page">
+      <button className="pd-back" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')}>← {tr('Indietro')}</button>
 
-      {error && <div className="oppf-alert oppf-alert-error">{error}</div>}
-      {success && <div className="oppf-alert oppf-alert-success">{success}</div>}
+      <header className="pd-hero fp-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips"><span className="pd-chip pd-chip-soft">{tr('Opportunità')}</span></div>
+          <h1 className="pd-title">{isEditMode ? tr('Modifica opportunità') : tr('Nuova opportunità')}</h1>
+          <p className="pd-subtitle">{tr('Cliente, fornitore, stato e valore stimato')}</p>
+        </div>
+      </header>
 
-      {/* Form card */}
-      <div className="oppf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli opportunità')}</h2>
+      {error && <div className="fp-alert fp-alert-error">{error}</div>}
+      {success && <div className="fp-alert fp-alert-success">{success}</div>}
+
+      <div className="fp-stack">
+      <section className="pd-card" style={accent('#6F303A')}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli opportunità')}</h3>
 
         <div className="oppf-form-group" style={{ marginBottom: '0.75rem' }}>
           <label>{tr('Titolo *')}</label>
@@ -205,6 +211,10 @@ export const OpportunityForm: React.FC = () => {
           </div>
         </div>
 
+      </section>
+
+      <section className="pd-card" style={accent('#AF6047')}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>▲</span>{tr('Stato e valore')}</h3>
         <div className="oppf-form-row">
           <div className="oppf-form-group">
             <label>{tr('Stato')}</label>
@@ -234,13 +244,16 @@ export const OpportunityForm: React.FC = () => {
           </div>
         </div>
 
+      </section>
+
+      <section className="pd-card" style={accent('#937D64')}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Descrizione e collegamenti')}</h3>
         {formData.visit_id && (
           <>
-            <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>{tr('Collegamenti')}</h3>
             <div className="oppf-form-group" style={{ marginBottom: '0.75rem' }}>
               <label>{tr('Incontro collegato')}</label>
-              <div style={{ fontSize: '0.875rem', padding: '0.5rem 0' }}>
-                <Link to={`/visits/${formData.visit_id}`} style={{ color: 'var(--color-info)', textDecoration: 'none' }}>
+              <div style={{ fontSize: '0.875rem', padding: '0.25rem 0' }}>
+                <Link to={`/visits/${formData.visit_id}`} style={{ color: '#8E4A36', fontWeight: 600, textDecoration: 'none' }}>
                   {tr('Vedi incontro #{id}...', { id: formData.visit_id.substring(0, 8) })}
                 </Link>
               </div>
@@ -248,19 +261,20 @@ export const OpportunityForm: React.FC = () => {
           </>
         )}
 
-        <div className="oppf-form-group" style={{ marginTop: '0.5rem' }}>
+        <div className="oppf-form-group">
           <label>{tr('Descrizione')}</label>
           <textarea name="description" value={formData.description} onChange={handleChange} placeholder={tr('Altri dettagli su questa opportunità...')} disabled={isLoading} rows={4} />
         </div>
+      </section>
       </div>
 
       {/* Actions */}
-      <div className="oppf-form-actions">
-        <button className="oppf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna opportunità') : tr('Crea opportunità')}
-        </button>
-        <button className="oppf-btn-cancel" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')} disabled={isLoading}>
+      <div className="fp-actions">
+        <button className="pd-btn" onClick={() => navigate(isEditMode && id ? `/opportunities/${id}` : '/opportunities')} disabled={isLoading}>
           {tr('Annulla')}
+        </button>
+        <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={isLoading}>
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna opportunità') : tr('Crea opportunità')}
         </button>
       </div>
     </div>

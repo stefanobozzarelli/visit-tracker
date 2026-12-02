@@ -106,3 +106,61 @@
 .auth-card a:hover {
   text-decoration: underline;
 }
+
+/* ===================== Login — look of the Progetti section (scoped) ===================== */
+.auth-container {
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(148, 204, 207, 0.45) 0%, rgba(148, 204, 207, 0) 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(175, 96, 71, 0.14) 0%, rgba(175, 96, 71, 0) 60%),
+    linear-gradient(135deg, #FBF9F6 0%, #F3EEE7 100%);
+}
+.auth-container .auth-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 420px;
+  padding: 2.2rem 2.2rem 1.8rem 2.5rem;
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+}
+.auth-container .auth-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, var(--pantone-tibetan-red, #6F303A), var(--pantone-spice-route, #AF6047) 50%, var(--pantone-sudan-brown, #A46F37));
+}
+.auth-container .auth-brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.4rem; }
+.auth-container .auth-brand-mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem; color: #fff;
+  background: linear-gradient(135deg, var(--pantone-tibetan-red, #6F303A), var(--pantone-spice-route, #AF6047));
+}
+.auth-container .auth-brand-name { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; color: var(--color-text-primary); }
+.auth-container .auth-card h2 { text-align: left; margin: 0; font-size: 1.6rem; font-weight: 700; }
+.auth-container .auth-subtitle { text-align: left; margin: 0.35rem 0 1.5rem; font-size: 0.9rem; color: var(--color-text-secondary); }
+
+.auth-container .form-group { margin-bottom: 1.1rem; }
+.auth-container .form-group label {
+  margin-bottom: 0.35rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+  font-weight: 600; color: var(--color-text-tertiary);
+}
+.auth-container .form-group input { padding: 0.7rem 0.85rem; border-radius: 10px; font-size: 0.95rem; box-sizing: border-box; }
+.auth-container .form-group input:focus {
+  border-color: var(--pantone-tibetan-red, #6F303A); box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12);
+}
+.auth-container .auth-card .auth-submit {
+  margin-top: 0.4rem; padding: 0.75rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+  background: var(--pantone-tibetan-red, #6F303A);
+}
+.auth-container .auth-card .auth-submit:hover:not(:disabled) { background: #5A2630; }
+.auth-container .error-message {
+  background: rgba(175, 96, 71, 0.08); color: #8E4A36; border: 1px solid rgba(175, 96, 71, 0.25);
+  border-left: 4px solid var(--pantone-spice-route, #AF6047); border-radius: 10px; font-size: 0.85rem;
+}
+.auth-container .auth-card .auth-footer {
+  margin: 1.4rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-border);
+  font-size: 0.82rem; color: var(--color-text-tertiary);
+}
+@media (max-width: 560px) {
+  .auth-container .auth-card { padding: 1.8rem 1.3rem 1.5rem 1.6rem; }
+}

@@ -8,7 +8,9 @@ import { ExclusivesPanel } from '../components/ExclusivesPanel';
 import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
+import '../styles/ProjectDetail.css';
 import '../styles/ClientDetail.css';
+import '../styles/restyle/ClientSection.css';
 
 /**
  * One section of the client card ("Quotazioni", "Progetti", "Situazione viaggi",
@@ -37,13 +39,20 @@ const MEETING: Record<string, string> = { in_person: 'Di persona', call: 'Telefo
 
 export const canViewRevenue = (user: any) => user?.role === 'master_admin' || (user?.role === 'admin' && !!user?.can_view_revenue);
 
+// Accent colour of each section (Pantone palette), used for hero/panel borders
+export const SECTION_ACCENT: Record<string, string> = {
+  quotazioni: '#6F303A', esclusive: '#AF6047', progetti: '#A46F37', viaggi: '#94CCCF',
+  campioni: '#B0AF6A', documenti: '#937D64', fatture: '#6F303A',
+  clienti: '#AF6047', condizioni: '#6F303A', offerte: '#A46F37', listino: '#B0AF6A', eliminazioni: '#937D64',
+};
+
 const Row: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; onClick?: () => void }> = ({ title, sub, right, onClick }) => (
-  <div className="cd-list-item" onClick={onClick} style={onClick ? undefined : { cursor: 'default' }}>
-    <div className="cd-list-main">
-      <div className="cd-list-title">{title}</div>
-      {sub && <div className="cd-list-sub">{sub}</div>}
+  <div className={`pd-row cs-row${onClick ? '' : ' pd-row-static'}`} onClick={onClick}>
+    <div className="cs-row-main">
+      <strong>{title}</strong>
+      {sub && <small>{sub}</small>}
     </div>
-    {right}
+    {right && <span className="pd-row-amount">{right}</span>}
   </div>
 );
 
@@ -145,16 +154,16 @@ export const ClientSection: React.FC = () => {
     } catch (e: any) { setError(e?.response?.data?.error || e.message); }
   };
 
-  if (!meta) return <div className="cd-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
+  if (!meta) return <div className="pd-page cs-page"><div className="cd-loading">{tr('Sezione non trovata')}</div></div>;
 
   const companyName = (cid?: string) => companies.find(c => c.id === cid)?.name || '';
 
   const renderOffers = () => (
-    <div className="cd-list">{shown.map(o => (
+    <div className="pd-list">{shown.map(o => (
       <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
         title={<>{o.company?.name || companyName(o.company_id) || tr('Azienda')} · {fmtDate(o.offer_date)}</>}
         sub={<>{OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status || tr('Bozza')} · {tr('{n} righe', { n: o.items?.length || 0 })}{o.project?.project_name ? ` · ${tr('Progetto {name}', { name: o.project.project_name })}` : ''}{o.valid_until ? ` · ${tr('valida fino al {date}', { date: fmtDate(o.valid_until) })}` : ''}</>}
-        right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
+        right={fmtMoney(o.total_amount, o.currency)} />
     ))}</div>
   );
 
@@ -192,18 +201,19 @@ export const ClientSection: React.FC = () => {
         const closed = shown.filter(p => !OPEN_PROJECT.includes(p.status));
         const list = (ps: any[]) => ps.map(p => (
           <Row key={p.id} onClick={() => navigate(`/projects/${p.id}`)}
+            right={<span className="pd-row-go">›</span>}
             title={<>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</>}
             sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}{p._role ? ` · ${tr('{role}, fatturato a {client}', { role: tr(p._role), client: p.client?.name || tr('altro cliente') })}` : ''}</>} />
         ));
         return <>
           <h4 className="cs-subhead">{tr('Progetti aperti')} ({open.length})</h4>
-          {open.length ? <div className="cd-list">{list(open)}</div> : <div className="cd-empty">{tr('Nessun progetto aperto.')}</div>}
+          {open.length ? <div className="pd-list">{list(open)}</div> : <div className="cd-empty">{tr('Nessun progetto aperto.')}</div>}
           <h4 className="cs-subhead">{tr('Progetti conclusi')} ({closed.length})</h4>
-          {closed.length ? <div className="cd-list">{list(closed)}</div> : <div className="cd-empty">{tr('Nessun progetto concluso.')}</div>}
+          {closed.length ? <div className="pd-list">{list(closed)}</div> : <div className="cd-empty">{tr('Nessun progetto concluso.')}</div>}
         </>;
       }
       case 'viaggi':
-        return <div className="cd-list">{shown.map(v => {
+        return <div className="pd-list">{shown.map(v => {
           const reports = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION);
           const names = [...new Set(reports.map((r: any) => r.company?.name || companyName(r.company_id)).filter(Boolean))];
           const meta = decodeMetadata(v.reports || []);
@@ -211,6 +221,7 @@ export const ClientSection: React.FC = () => {
           const place = meta?.location || v.trip?.destination || '';
           return (
             <Row key={v.id} onClick={() => navigate(`/visits/${v.id}`)}
+              right={<span className="pd-row-go">›</span>}
               title={<>{fmtDate(v.visit_date)} · {tr(MEETING[v.meeting_type] || 'Incontro')}{place ? ` · ${place}` : ''}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
               sub={<>
                 {v.trip ? <><button className="cs-inline-link" onClick={e => { e.stopPropagation(); navigate(`/trips/${v.trip.id}`); }}>{tr('Viaggio:')} {v.trip.name}</button> · </> : `${tr('Fuori viaggio')} · `}
@@ -219,20 +230,20 @@ export const ClientSection: React.FC = () => {
           );
         })}</div>;
       case 'documenti':
-        return <div className="cd-list">{shown.map(d => (
+        return <div className="pd-list">{shown.map(d => (
           <Row key={`${d.source}-${d.id}`}
             onClick={() => navigate(d.source === 'project' ? `/projects/${d.parent_id}` : d.source === 'offer' ? `/offers/${d.parent_id}` : `/visits/${d.parent_id}`)}
             title={d.filename}
             sub={<>{DOC_SOURCE[d.source] ? tr(DOC_SOURCE[d.source]) : d.source}{d.parent_label ? ` ${d.source === 'project' ? d.parent_label : fmtDate(d.parent_label)}` : ''}{d.company_name ? ` · ${d.company_name}` : ''} · {tr('caricato il {date}', { date: fmtDate(d.created_at) })}{d.uploaded_by ? ` ${tr('da {name}', { name: d.uploaded_by })}` : ''}</>}
-            right={<span className="cd-link">{tr('Apri ›')}</span>} />
+            right={<span className="pd-row-go">{tr('Apri ›')}</span>} />
         ))}</div>;
       case 'fatture':
-        return <div className="cd-list">{shown.map(inv => (
+        return <div className="pd-list">{shown.map(inv => (
           <React.Fragment key={inv.id}>
             <Row onClick={() => toggleInvoice(inv)}
               title={<>{tr('N.')} {inv.invoice_number || '-'} · {fmtDate(inv.invoice_date)}</>}
               sub={<>{inv.company?.name || companyName(inv.company_id)}{inv.original_filename ? ` · ${inv.original_filename}` : ''}</>}
-              right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(inv.total_amount, inv.currency)}</strong>} />
+              right={<>{fmtMoney(inv.total_amount, inv.currency)}<span className="pd-row-go">{openInvoice?.id === inv.id ? '▾' : '▸'}</span></>} />
             {openInvoice?.id === inv.id && (
               <div className="cs-lines">
                 {openInvoice.items.length === 0 ? <div className="cd-empty">{tr('Nessuna riga.')}</div> : (
@@ -256,25 +267,36 @@ export const ClientSection: React.FC = () => {
     return null;
   };
 
+  const accent = SECTION_ACCENT[section || ''] || '#937D64';
+  const count = section === 'campioni' || section === 'esclusive' || loading ? null : shown.length;
+
   return (
-    <div className="cd-page">
-      <div className="cd-header">
-        <button className="cd-back" onClick={() => navigate(`/clients/${id}`)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {client?.name || tr('Scheda cliente')}
-        </button>
-        <h1>{tr(meta.title)}</h1>
-        <div className="cd-header-meta">
-          <span className="cd-header-country">{client?.name}{meta.sub ? ` · ${tr(meta.sub)}` : ''}</span>
-          {section === 'progetti' && <button className="cd-link" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}/progetti`)}>{tr('+ Nuovo progetto')}</button>}
-          {section === 'viaggi' && client && <button className="cd-link" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}/viaggi`)}>{tr('+ Nuovo incontro')}</button>}
+    <div className="pd-page cs-page" style={{ '--pd-accent': accent } as React.CSSProperties}>
+      <button className="pd-back" onClick={() => navigate(`/clients/${id}`)}>← {client?.name || tr('Scheda cliente')}</button>
+
+      <header className="pd-hero cs-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips">
+            <span className="pd-chip pd-chip-code">{tr('Scheda cliente')}</span>
+            {client?.name && <span className="pd-chip">{client.name}</span>}
+            {count != null && <span className="pd-chip pd-chip-soft">{tr('{n} elementi', { n: count })}</span>}
+          </div>
+          <h1 className="pd-title">{tr(meta.title)}</h1>
+          {meta.sub && <p className="pd-subtitle">{tr(meta.sub)}</p>}
         </div>
-      </div>
+        {(section === 'progetti' || (section === 'viaggi' && client)) && (
+          <div className="cdx-hero-actions">
+            {section === 'progetti' && <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}/progetti`)}>{tr('+ Nuovo progetto')}</button>}
+            {section === 'viaggi' && client && <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}/viaggi`)}>{tr('+ Nuovo incontro')}</button>}
+          </div>
+        )}
+      </header>
 
       {error && <div className="cd-alert cd-alert-error">{error}</div>}
 
       {companies.length > 1 && (
-        <div className="cs-filter">
+        <div className="cs-filter cs-filterbox">
+          <span className="cs-filter-label">{tr('Azienda')}</span>
           <button className={`cs-chip${!companyFilter ? ' active' : ''}`} onClick={() => setCompanyFilter('')}>{tr('Tutte le aziende')}</button>
           {companies.map(c => (
             <button key={c.id} className={`cs-chip${companyFilter === c.id ? ' active' : ''}`} onClick={() => setCompanyFilter(c.id)}>{c.name}</button>
@@ -282,7 +304,7 @@ export const ClientSection: React.FC = () => {
         </div>
       )}
 
-      {section === 'campioni' || section === 'esclusive' ? renderList() : <div className="cd-card">{renderList()}</div>}
+      {section === 'esclusive' ? <div className="cs-plain">{renderList()}</div> : <section className="pd-panel cs-panel">{renderList()}</section>}
     </div>
   );
 };

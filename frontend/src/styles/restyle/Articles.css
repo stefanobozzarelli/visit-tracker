@@ -1,0 +1,69 @@
+/* ===================== Articoli (Amministrazione › Fatturato) — Pantone 2027, same look as Progetti ===================== */
+#root .art-page { gap: 1rem; }
+
+/* Filters in a white rounded box */
+#root .art-page > .revenue-filters {
+  background: #fff; border: 1px solid var(--color-border); border-radius: 14px;
+  padding: 0.85rem 1rem; box-shadow: var(--shadow-xs);
+}
+#root .art-page > .revenue-filters :is(select, input) { border-radius: 10px; }
+
+/* KPI tiles like pd-kpi: label small, value bold, left accent */
+#root .art-page .stats-kpi-row { gap: 0.8rem; }
+#root .art-page .stats-kpi-card {
+  display: flex; flex-direction: column; text-align: left;
+  padding: 0.9rem 1rem 0.9rem 1.2rem; box-shadow: var(--shadow-xs);
+}
+#root .art-page .stats-kpi-card .stats-kpi-label { order: 1; font-size: 0.7rem; letter-spacing: 0.06em; line-height: 1.35; }
+#root .art-page .stats-kpi-card .stats-kpi-value { order: 2; font-size: 1.35rem; margin: 0.25rem 0 0; }
+#root .art-page .stats-kpi-card .art-kpi-sub { order: 3; font-size: 0.72rem; color: var(--color-text-tertiary); margin-top: 0.1rem; }
+
+/* View switch as a segmented control */
+#root .art-page .art-view-switch {
+  align-self: flex-start; max-width: 100%;
+  gap: 0.3rem; padding: 0.35rem; background: #fff; border: 1px solid var(--color-border);
+  border-radius: 14px; box-shadow: var(--shadow-xs);
+}
+#root .art-page .art-view-switch .admin-btn {
+  border: none; border-radius: 10px; padding: 0.5rem 0.9rem; font-weight: 500; box-shadow: none;
+  background: transparent; color: var(--color-text-secondary);
+}
+#root .art-page .art-view-switch .admin-btn:hover { background: #F7F3EE; color: var(--color-text-primary); }
+#root .art-page .art-view-switch .admin-btn-primary,
+#root .art-page .art-view-switch .admin-btn-primary:hover { background: var(--pantone-tibetan-red); color: #fff; font-weight: 600; }
+
+/* Toolbar and tables */
+#root .art-page .art-toolbar { padding-bottom: 0.85rem; border-bottom: 1px solid var(--color-border); }
+#root .art-page :is(.art-search, .art-toolbar select, .art-status select, .upload-selectors select) { border-radius: 10px; }
+#root .art-page .revenue-table th { background: #F7F3EE; }
+#root .art-page .revenue-table th:first-child { border-top-left-radius: 10px; }
+#root .art-page .revenue-table th:last-child { border-top-right-radius: 10px; }
+#root .art-page .revenue-table tbody tr.invoice-row:hover td { background: #FCFAF8; }
+#root .art-page .revenue-table tbody tr.invoice-row.expanded td { background: rgba(111, 48, 58, 0.05); }
+#root .art-page .revenue-table tbody tr.invoice-row.expanded td:first-child { box-shadow: inset 4px 0 0 var(--pantone-tibetan-red); }
+#root .art-page .article-code { color: #8E4A36; font-weight: 600; }
+
+/* Article detail */
+#root .art-page .art-detail h4 { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; }
+#root .art-page .art-detail h4::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--pantone-spice-route); }
+#root .art-page .art-detail-kpis > div {
+  background: #fff; border: 1px solid var(--color-border); border-left: 4px solid var(--pantone-tigers-eye);
+  border-radius: 10px; padding: 0.45rem 0.7rem;
+}
+#root .art-page .art-detail-kpis > div:nth-child(2) { border-left-color: var(--pantone-tibetan-red); }
+#root .art-page .art-detail-kpis > div:nth-child(3) { border-left-color: var(--pantone-sudan-brown); }
+#root .art-page .art-detail-kpis > div:nth-child(5) { border-left-color: var(--pantone-palm); }
+#root .art-page .art-price-cards > div { border-radius: 12px; background: #fff; border-top: 3px solid var(--pantone-aqua-splash); }
+
+/* Eliminations form */
+#root .art-page .card-section-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+#root .art-page .card-section-title::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--pantone-tibetan-red); }
+#root .art-page textarea:focus { outline: none; border-color: var(--pantone-tibetan-red) !important; box-shadow: 0 0 0 3px rgba(111, 48, 58, 0.12); }
+
+@media (max-width: 600px) {
+  #root .art-page > .revenue-filters { padding: 0.75rem; }
+  #root .art-page > .revenue-filters :is(select, input) { width: 100%; min-width: 0; box-sizing: border-box; }
+  #root .art-page .art-view-switch { align-self: stretch; }
+  #root .art-page .art-view-switch .admin-btn { flex: 1 1 auto; }
+  #root .art-page .stats-kpi-card .stats-kpi-value { font-size: 1.15rem; }
+}

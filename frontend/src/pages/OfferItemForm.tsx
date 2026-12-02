@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { OfferItem } from '../types';
+import '../styles/ProjectDetail.css';
 import '../styles/OfferForm.css';
+import '../styles/restyle/FormPages.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ArticlePicker } from '../components/ArticlePicker';
 import { tr } from '../i18n';
@@ -205,20 +207,23 @@ export const OfferItemForm: React.FC = () => {
   };
 
   return (
-    <div className="ofrf-page">
-      <div className="ofrf-header">
-        <h1>{isEditMode ? tr('Modifica riga') : tr('Nuova riga')}</h1>
-        <button className="ofrf-back" onClick={() => navigate(`/offers/${offerId}`)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          {tr('Torna all\'offerta')}
-        </button>
-      </div>
+    <div className="pd-page fp-page ofrf-page">
+      <button className="pd-back" onClick={() => navigate(`/offers/${offerId}`)}>← {tr('Torna all\'offerta')}</button>
 
-      {error && <div className="ofrf-alert ofrf-alert-error">{error}</div>}
-      {success && <div className="ofrf-alert ofrf-alert-success">{success}</div>}
+      <header className="pd-hero fp-hero">
+        <div className="pd-hero-main">
+          <div className="pd-hero-chips"><span className="pd-chip pd-chip-soft">{tr('Riga offerta')}</span></div>
+          <h1 className="pd-title">{isEditMode ? tr('Modifica riga') : tr('Nuova riga')}</h1>
+          <p className="pd-subtitle">{tr('Articolo, prezzo, quantità e consegna della riga')}</p>
+        </div>
+      </header>
 
-      <div className="ofrf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli riga')}</h2>
+      {error && <div className="fp-alert fp-alert-error">{error}</div>}
+      {success && <div className="fp-alert fp-alert-success">{success}</div>}
+
+      <div className="fp-stack">
+      <section className="pd-card" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli riga')}</h3>
 
         <ArticlePicker companyId={companyId} selected={article} onPick={pickArticle} disabled={isLoading} />
 
@@ -254,6 +259,10 @@ export const OfferItemForm: React.FC = () => {
           </div>
         </div>
 
+      </section>
+
+      <section className="pd-card" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>■</span>{tr('Prezzo e quantità')}</h3>
         {/* Row 3: Prezzo Unitario, Quantita, Total */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
@@ -264,14 +273,13 @@ export const OfferItemForm: React.FC = () => {
             <label>{tr('Quantità')}</label>
             <input type="number" name="quantita" value={formData.quantita} onChange={handleChange} disabled={isLoading} />
           </div>
-          <div className="ofrf-form-group">
+          <div className="ofrf-form-group fp-total">
             <label>{tr('Totale')}</label>
             <input
               type="text"
               value={fmtNum(formData.total_amount, { minimumFractionDigits: 2 })}
               readOnly
               disabled
-              style={{ background: 'var(--color-bg-secondary)', fontWeight: 600 }}
             />
           </div>
         </div>
@@ -306,6 +314,10 @@ export const OfferItemForm: React.FC = () => {
           </div>
         )}
 
+      </section>
+
+      <section className="pd-card" style={{ '--pd-accent': '#937D64' } as React.CSSProperties}>
+        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>▲</span>{tr('Consegna e note')}</h3>
         {/* Row 5: Consegna Prevista */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
@@ -317,19 +329,20 @@ export const OfferItemForm: React.FC = () => {
         </div>
 
         {/* Row 7: Note */}
-        <div className="ofrf-form-group ofrf-form-full" style={{ marginTop: '0.75rem' }}>
+        <div className="ofrf-form-group ofrf-form-full">
           <label>{tr('Note')}</label>
           <textarea name="note" value={formData.note} onChange={handleChange} placeholder={tr('Note su questa riga...')} disabled={isLoading} rows={3} />
         </div>
+      </section>
       </div>
 
       {/* Actions */}
-      <div className="ofrf-form-actions">
-        <button className="ofrf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna riga') : tr('Aggiungi riga')}
-        </button>
-        <button className="ofrf-btn-cancel" onClick={() => navigate(`/offers/${offerId}`)} disabled={isLoading}>
+      <div className="fp-actions">
+        <button className="pd-btn" onClick={() => navigate(`/offers/${offerId}`)} disabled={isLoading}>
           {tr('Annulla')}
+        </button>
+        <button className="pd-btn pd-btn-primary" onClick={handleSave} disabled={isLoading}>
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna riga') : tr('Aggiungi riga')}
         </button>
       </div>
     </div>

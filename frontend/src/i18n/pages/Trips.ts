@@ -32,6 +32,7 @@ export const en: Dict = {
   'Annulla': 'Cancel',
   'Salva': 'Save',
   'Crea Viaggio': 'Create Trip',
+  "Passato": "Past",
 };
 
 export const zh: Dict = {
@@ -66,4 +67,5 @@ export const zh: Dict = {
   'Annulla': '取消',
   'Salva': '保存',
   'Crea Viaggio': '创建行程',
+  "Passato": "已结束",
 };
