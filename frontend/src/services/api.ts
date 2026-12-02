@@ -2256,6 +2256,22 @@ class ApiService {
     const response = await this.api.delete<ApiResponse<any>>(`/terms/conditions/${id}`);
     return response.data;
   }
+  async uploadGeneralConditionFile(id: string, file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    const response = await this.api.post<ApiResponse<any>>(`/terms/conditions/${id}/attachments`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  }
+  async getGeneralConditionFileUrl(id: string, fileId: string): Promise<string | undefined> {
+    const response = await this.api.get<ApiResponse<any>>(`/terms/conditions/${id}/attachments/${fileId}/download`);
+    return response.data?.data?.url;
+  }
+  async deleteGeneralConditionFile(id: string, fileId: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/terms/conditions/${id}/attachments/${fileId}`);
+    return response.data;
+  }
 
   /** Change history: of one record, or of everything linked to a client */
   async getChanges(params: { entity_type?: string; entity_id?: string; client_id?: string; limit?: number }) {
