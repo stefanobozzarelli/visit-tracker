@@ -126,3 +126,30 @@
   .cd-info-row { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
   .cd-form-grid { grid-template-columns: 1fr; }
 }
+
+/* Client card hub: companies + section rows (revisione Roberta) */
+.cd-hub { margin-bottom: 1rem; }
+.cd-hub-label { font-size: 0.688rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.5rem; }
+.cd-hub-companies { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.cd-hub-company { padding: 0.3rem 0.7rem; border-radius: var(--radius-full, 999px); border: 1px solid var(--color-border); background: var(--color-bg-primary, #fff); color: var(--color-info); font-size: 0.8rem; font-weight: var(--font-weight-semibold); font-family: inherit; cursor: pointer; }
+.cd-hub-company:hover { border-color: var(--color-info); }
+.cd-hub-none { font-size: 0.8rem; color: var(--color-text-tertiary); margin-bottom: 0.9rem; }
+.cd-hub-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.cd-hub-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.65rem 0.25rem; border: none; border-top: 1px solid var(--color-border); background: none; text-align: left; font-family: inherit; cursor: pointer; color: var(--color-text-primary); }
+.cd-hub-row:hover { background: var(--color-bg-tertiary); }
+.cd-hub-row strong { display: block; font-size: 0.875rem; font-weight: var(--font-weight-semibold); }
+.cd-hub-row small { display: block; font-size: 0.72rem; color: var(--color-text-tertiary); }
+.cd-hub-arrow { color: var(--color-text-tertiary); font-size: 1.1rem; }
+@media (max-width: 700px) { .cd-hub-rows { grid-template-columns: 1fr; } }
+
+/* Client section page */
+.cs-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.cs-chip { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-white); color: var(--color-text-secondary); font-size: 0.78rem; font-family: inherit; cursor: pointer; }
+.cs-chip.active { background: var(--color-info); border-color: var(--color-info); color: #fff; }
+.cs-subhead { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+.cs-subhead:first-child { margin-top: 0; }
+.cs-lines { overflow-x: auto; padding: 0.25rem 0 0.75rem; }
+.cs-lines table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.cs-lines th, .cs-lines td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
+.cs-lines th { color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); }
+.cs-lines .num { text-align: right; }

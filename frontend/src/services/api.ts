@@ -1860,6 +1860,28 @@ class ApiService {
     return response.data;
   }
 
+  // ---- Samples (Campioni) ----
+  async getSamples(filters: { client_id?: string; project_id?: string; company_id?: string }) {
+    const response = await this.api.get<ApiResponse<any>>('/samples', { params: filters });
+    return response.data;
+  }
+  async createSample(data: Record<string, any>) {
+    const response = await this.api.post<ApiResponse<any>>('/samples', data);
+    return response.data;
+  }
+  async updateSample(id: string, data: Record<string, any>) {
+    const response = await this.api.put<ApiResponse<any>>(`/samples/${id}`, data);
+    return response.data;
+  }
+  async deleteSample(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/samples/${id}`);
+    return response.data;
+  }
+  async getClientDocuments(clientId: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/clients/${clientId}/documents`);
+    return response.data;
+  }
+
   // ---- Project Movements ----
   async getProjectMovements(projectId: string) {
     const response = await this.api.get<ApiResponse<any>>(`/projects/${projectId}/movements`);

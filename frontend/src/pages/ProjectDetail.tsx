@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Project } from '../types';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
+import { SamplesPanel } from '../components/SamplesPanel';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 const formatMonthYear = (d?: string, note?: string) => {
@@ -375,6 +376,9 @@ export const ProjectDetail: React.FC = () => {
           <p style={{ color: '#888', fontSize: '0.875rem' }}>No offers linked to this project.</p>
         )}
       </div>
+
+      {/* Samples section */}
+      {id && <SamplesPanel projectId={id} />}
 
       {/* Attachments section */}
       <div style={{ marginBottom: '2rem' }}>

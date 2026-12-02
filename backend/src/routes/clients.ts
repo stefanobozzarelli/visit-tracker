@@ -604,4 +604,53 @@ router.delete('/:clientId/contacts/:contactId/business-card', async (req: Reques
   }
 });
 
+// All files attached to this client's visits, reports, projects and offers,
+// newest first, each with the record it belongs to (opened from there).
+router.get('/:id/documents', async (req: Request, res: Response) => {
+  try {
+    const rows = await AppDataSource.query(`
+      SELECT * FROM (
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'visit' AS source,
+               v.id::text AS parent_id, NULL::text AS company_id, NULL::text AS company_name,
+               to_char(v.visit_date, 'YYYY-MM-DD') AS parent_label, u.name AS uploaded_by
+          FROM visit_direct_attachments a
+          JOIN visits v ON v.id = a.visit_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE v.client_id::text = $1
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'report' AS source,
+               v.id::text, c.id::text, c.name,
+               to_char(v.visit_date, 'YYYY-MM-DD'), u.name
+          FROM visit_attachments a
+          JOIN visit_reports r ON r.id = a.visit_report_id
+          JOIN visits v ON v.id = r.visit_id
+          LEFT JOIN companies c ON c.id = r.company_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE v.client_id::text = $1
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'project' AS source,
+               p.id::text, c.id::text, c.name,
+               COALESCE(p.project_code, p.project_name), u.name
+          FROM project_attachments a
+          JOIN projects p ON p.id = a.project_id
+          LEFT JOIN companies c ON c.id = p.supplier_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE p.client_id::text = $1
+        UNION ALL
+        SELECT a.id::text, a.filename, a.file_size, a.created_at, 'offer' AS source,
+               o.id::text, c.id::text, c.name,
+               to_char(o.offer_date, 'YYYY-MM-DD'), u.name
+          FROM offer_attachments a
+          JOIN offers o ON o.id = a.offer_id
+          LEFT JOIN companies c ON c.id = o.company_id
+          LEFT JOIN users u ON u.id = a.uploaded_by_user_id
+         WHERE o.client_id::text = $1
+      ) d
+      ORDER BY created_at DESC`, [req.params.id]);
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
 export default router;

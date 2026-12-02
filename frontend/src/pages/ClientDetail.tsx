@@ -5,6 +5,7 @@ import { apiService } from '../services/api';
 import { Client, ClientContact, Visit, TodoItem, Company, Project, Claim, Showroom } from '../types';
 import { METADATA_SECTION } from '../utils/visitMetadata';
 import { ClientReferrals } from '../components/ClientReferrals';
+import { CLIENT_SECTIONS, canViewRevenue } from './ClientSection';
 import '../styles/ClientDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -142,6 +143,15 @@ export const ClientDetail: React.FC = () => {
     return [...ids].map(cid => getCompanyName(cid)).filter(n => n !== '-');
   }, [client, visits, id, companies, isAdmin, userAreaCompanyIds]);
 
+  // Companies the client works with, with ids, for the clickable chips at the top
+  const companyChips = useMemo(() => {
+    let cc: any[] = (client as any)?.clientCompanies || [];
+    if (!isAdmin && userAreaCompanyIds.length > 0) cc = cc.filter((c: any) => userAreaCompanyIds.includes(c.company_id));
+    return cc.map((c: any) => ({ id: c.company_id as string, name: (c.company?.name || getCompanyName(c.company_id)) as string }))
+      .filter(c => c.name && c.name !== '-')
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [client, companies, isAdmin, userAreaCompanyIds]);
+
   // ---- Contact handlers ----
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,6 +251,32 @@ export const ClientDetail: React.FC = () => {
           <div className="cd-notes-text">{client.notes}</div>
         </div>
       )}
+
+      {/* Client card: companies + one row per section */}
+      <div className="cd-card cd-hub">
+        <div className="cd-hub-label">Aziende con cui collabora</div>
+        {companyChips.length > 0 ? (
+          <div className="cd-hub-companies">
+            {companyChips.map(c => (
+              <button key={c.id} className="cd-hub-company" onClick={() => navigate(`/companies/${c.id}`)}>{c.name} ›</button>
+            ))}
+          </div>
+        ) : (
+          <div className="cd-hub-none">Nessuna azienda collegata. <button className="cd-link" onClick={() => navigate(`/contacts/${id}/edit`)}>Collega aziende</button></div>
+        )}
+        <div className="cd-hub-rows">
+          {CLIENT_SECTIONS.filter(s => s.key !== 'fatture' || canViewRevenue(user)).map(s => (
+            <button key={s.key} className="cd-hub-row" onClick={() => navigate(`/clients/${id}/${s.key}`)}>
+              <span><strong>{s.title}</strong><small>{s.sub}</small></span>
+              <span className="cd-hub-arrow">›</span>
+            </button>
+          ))}
+          <button className="cd-hub-row" onClick={() => navigate(`/prezzi-clienti/${id}`)}>
+            <span><strong>Fatturato</strong><small>Prodotti, prezzi e volumi per anno</small></span>
+            <span className="cd-hub-arrow">›</span>
+          </button>
+        </div>
+      </div>
 
       {/* Sections */}
       <div className="cd-right-col">

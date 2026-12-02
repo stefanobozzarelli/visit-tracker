@@ -1,0 +1,35 @@
+/* Campioni panel (project page and client card) */
+.smp-panel { margin-bottom: 2rem; }
+.smp-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.smp-head h2 { margin: 0; }
+.smp-btn { padding: 0.4rem 0.8rem; border: 1px solid var(--color-border); background: var(--color-white); color: var(--color-text-primary); border-radius: var(--radius-md, 4px); cursor: pointer; font-size: 0.85rem; font-family: inherit; white-space: nowrap; }
+.smp-primary { background: var(--color-info); border-color: var(--color-info); color: #fff; }
+.smp-primary:disabled { opacity: 0.6; cursor: default; }
+.smp-danger { color: var(--color-error); }
+.smp-error { padding: 0.5rem 0.75rem; border-radius: var(--radius-md, 4px); margin-bottom: 0.75rem; font-size: 0.813rem; background: #F6EBE6; color: var(--color-error); }
+.smp-empty { color: var(--color-text-tertiary); font-size: 0.875rem; }
+.smp-list { display: grid; gap: 0.5rem; }
+.smp-row { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 8px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.smp-main { flex: 1; min-width: 0; cursor: pointer; }
+.smp-title { font-weight: 600; font-size: 0.9rem; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.smp-muted { color: var(--color-text-tertiary); font-weight: 400; }
+.smp-sub { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.2rem; font-size: 0.75rem; color: var(--color-text-secondary); }
+.smp-notes { margin-top: 0.3rem; font-size: 0.8rem; color: var(--color-text-secondary); white-space: pre-wrap; }
+.smp-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+.smp-badge { display: inline-flex; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+.smp-badge.req { background: rgba(196,140,40,0.12); color: #8a6214; }
+.smp-badge.sent { background: rgba(122,126,58,0.14); color: var(--color-success); }
+.smp-link { background: none; border: none; color: var(--color-info); font-size: 0.75rem; font-weight: 600; cursor: pointer; padding: 0; font-family: inherit; }
+.smp-link:hover { text-decoration: underline; }
+.smp-form { background: var(--color-white); border: 1px solid var(--color-border-strong, var(--color-border)); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
+.smp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.75rem; }
+.smp-grid label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.72rem; font-weight: 600; color: var(--color-text-secondary); }
+.smp-grid input, .smp-grid select, .smp-grid textarea { padding: 0.45rem 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-size: 0.85rem; font-family: inherit; font-weight: 400; color: var(--color-text-primary); background: var(--color-white); width: 100%; box-sizing: border-box; }
+.smp-wide { grid-column: 1 / -1; }
+.smp-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; align-items: center; }
+.smp-spacer { flex: 1; }
+@media (max-width: 700px) {
+  .smp-grid { grid-template-columns: 1fr 1fr; }
+  .smp-row { flex-direction: column; }
+  .smp-side { flex-direction: row; align-items: center; flex-wrap: wrap; }
+}
