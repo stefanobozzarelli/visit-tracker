@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { METADATA_SECTION, decodeMetadata } from '../utils/visitMetadata';
 import { SamplesPanel } from '../components/SamplesPanel';
+import { ExclusivesPanel } from '../components/ExclusivesPanel';
+import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
 import { fmtNum } from '../utils/numberFormat';
 import '../styles/ClientDetail.css';
 
@@ -12,7 +14,8 @@ import '../styles/ClientDetail.css';
  * "Campioni", "Documenti", "Fatture"), with a filter by supplier.
  */
 export const CLIENT_SECTIONS: { key: string; title: string; sub: string }[] = [
-  { key: 'quotazioni', title: 'Quotazioni', sub: 'Offerte inviate al cliente' },
+  { key: 'quotazioni', title: 'Quotazioni', sub: 'Individuali e condizioni generali' },
+  { key: 'esclusive', title: 'Esclusive', sub: 'Rapporto con ogni azienda e serie concesse' },
   { key: 'progetti', title: 'Progetti', sub: 'Progetti aperti e conclusi' },
   { key: 'viaggi', title: 'Situazione viaggi', sub: 'Incontri e report' },
   { key: 'campioni', title: 'Campioni', sub: 'Richieste e invii' },
@@ -134,6 +137,15 @@ export const ClientSection: React.FC = () => {
 
   const companyName = (cid?: string) => companies.find(c => c.id === cid)?.name || '';
 
+  const renderOffers = () => (
+    <div className="cd-list">{shown.map(o => (
+      <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
+        title={<>{o.company?.name || companyName(o.company_id) || 'Azienda'} · {fmtDate(o.offer_date)}</>}
+        sub={<>{OFFER_STATUS[o.status] || o.status || 'Bozza'} · {o.items?.length || 0} righe{o.project?.project_name ? ` · Progetto ${o.project.project_name}` : ''}{o.valid_until ? ` · valida fino al ${fmtDate(o.valid_until)}` : ''}</>}
+        right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
+    ))}</div>
+  );
+
   const renderList = () => {
     if (section === 'campioni') {
       return (
@@ -145,18 +157,24 @@ export const ClientSection: React.FC = () => {
         />
       );
     }
+    if (section === 'esclusive') {
+      return <ExclusivesPanel clientId={id!} companies={companies} companyFilter={companyFilter || undefined} />;
+    }
+    if (section === 'quotazioni') {
+      const condIds = companyFilter ? [companyFilter] : companies.map(c => c.id);
+      return <>
+        <GeneralConditionsPanel companyIds={condIds} clientId={id!} />
+        <div className="ex-sub"><h4>Offerte individuali ({shown.length})</h4></div>
+        {loading ? <div className="cd-empty">Caricamento…</div> : !shown.length ? <div className="cd-empty">Nessuna offerta{companyFilter ? ' per questa azienda' : ''}.</div> : renderOffers()}
+      </>;
+    }
     if (loading) return <div className="cd-empty">Caricamento…</div>;
     if (section === 'fatture' && !canViewRevenue(user)) return <div className="cd-empty">Le fatture sono visibili solo a chi ha accesso al fatturato.</div>;
     if (!shown.length) return <div className="cd-empty">Nessun elemento{companyFilter ? ' per questa azienda' : ''}.</div>;
 
     switch (section) {
       case 'quotazioni':
-        return <div className="cd-list">{shown.map(o => (
-          <Row key={o.id} onClick={() => navigate(`/offers/${o.id}`)}
-            title={<>{o.company?.name || companyName(o.company_id) || 'Azienda'} · {fmtDate(o.offer_date)}</>}
-            sub={<>{OFFER_STATUS[o.status] || o.status || 'Bozza'} · {o.items?.length || 0} righe{o.project?.project_name ? ` · Progetto ${o.project.project_name}` : ''}{o.valid_until ? ` · valida fino al ${fmtDate(o.valid_until)}` : ''}</>}
-            right={<strong style={{ fontSize: '0.85rem' }}>{fmtMoney(o.total_amount, o.currency)}</strong>} />
-        ))}</div>;
+        return renderOffers();
       case 'progetti': {
         const open = shown.filter(p => OPEN_PROJECT.includes(p.status));
         const closed = shown.filter(p => !OPEN_PROJECT.includes(p.status));
@@ -248,7 +266,7 @@ export const ClientSection: React.FC = () => {
         </div>
       )}
 
-      {section === 'campioni' ? renderList() : <div className="cd-card">{renderList()}</div>}
+      {section === 'campioni' || section === 'esclusive' ? renderList() : <div className="cd-card">{renderList()}</div>}
     </div>
   );
 };

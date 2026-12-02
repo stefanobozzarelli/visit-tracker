@@ -2120,6 +2120,52 @@ class ApiService {
     return response.data;
   }
 
+  // ---- Commercial terms: exclusives, exclusive series, general conditions ----
+  async getClientTerms(clientId: string) {
+    const response = await this.api.get<ApiResponse<{ terms: any[]; series: any[] }>>(`/terms/clients/${clientId}`);
+    return response.data;
+  }
+  async saveClientTerms(clientId: string, companyId: string, data: Record<string, any>) {
+    const response = await this.api.put<ApiResponse<any>>(`/terms/clients/${clientId}/companies/${companyId}`, data);
+    return response.data;
+  }
+  async createExclusiveSeries(clientId: string, data: Record<string, any>) {
+    const response = await this.api.post<ApiResponse<any>>(`/terms/clients/${clientId}/series`, data);
+    return response.data;
+  }
+  async updateExclusiveSeries(id: string, data: Record<string, any>) {
+    const response = await this.api.put<ApiResponse<any>>(`/terms/series/${id}`, data);
+    return response.data;
+  }
+  async deleteExclusiveSeries(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/terms/series/${id}`);
+    return response.data;
+  }
+  async getCompanyTerms(companyId: string) {
+    const response = await this.api.get<ApiResponse<{ terms: any[]; series: any[] }>>(`/terms/companies/${companyId}`);
+    return response.data;
+  }
+  async getGeneralConditions(companyIds: string[]) {
+    const response = await this.api.get<ApiResponse<any[]>>('/terms/conditions', { params: { company_id: companyIds.join(',') } });
+    return response.data;
+  }
+  async getGeneralCondition(id: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/terms/conditions/${id}`);
+    return response.data;
+  }
+  async createGeneralCondition(data: Record<string, any>) {
+    const response = await this.api.post<ApiResponse<any>>('/terms/conditions', data);
+    return response.data;
+  }
+  async updateGeneralCondition(id: string, data: Record<string, any>) {
+    const response = await this.api.put<ApiResponse<any>>(`/terms/conditions/${id}`, data);
+    return response.data;
+  }
+  async deleteGeneralCondition(id: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/terms/conditions/${id}`);
+    return response.data;
+  }
+
   /** Change history: of one record, or of everything linked to a client */
   async getChanges(params: { entity_type?: string; entity_id?: string; client_id?: string; limit?: number }) {
     const response = await this.api.get<ApiResponse<any[]>>('/changes', { params });

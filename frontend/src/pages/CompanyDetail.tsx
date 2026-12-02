@@ -7,6 +7,8 @@ import { METADATA_SECTION } from '../utils/visitMetadata';
 import { fmtEur, fmtNum } from '../utils/numberFormat';
 import '../styles/ClientDetail.css';
 import '../styles/CompanyDetail.css';
+import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
+import { CompanyExclusives } from '../components/CompanyExclusives';
 
 const formatDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('it-IT') : '-');
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
@@ -307,6 +309,16 @@ export const CompanyDetail: React.FC = () => {
             )}
           </div>
         )}
+
+        {/* General conditions (e.g. Cersaie 2027), shown in every client of this supplier */}
+        {id && (
+          <div className="cd-card">
+            <GeneralConditionsPanel companyIds={[id]} editable title="Condizioni generali" />
+          </div>
+        )}
+
+        {/* Exclusives granted to clients */}
+        {id && <CompanyExclusives companyId={id} />}
 
         {/* Clients */}
         <div className="cd-card">

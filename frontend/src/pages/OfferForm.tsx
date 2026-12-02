@@ -94,6 +94,17 @@ export const OfferForm: React.FC = () => {
           }));
         }
         if (companyVisitIdFromUrl) setFormData(prev => ({ ...prev, company_visit_id: companyVisitIdFromUrl }));
+        // Start from a supplier's general conditions (e.g. Cersaie 2027): copied into the notes
+        const conditionsIdFromUrl = searchParams.get('conditionsId');
+        if (conditionsIdFromUrl && !isEditMode) {
+          try {
+            const g = await apiService.getGeneralCondition(conditionsIdFromUrl);
+            if (g.success && g.data) {
+              const text = `Condizioni generali ${g.data.title}${g.data.content ? `:\n${g.data.content}` : ''}`;
+              setFormData(prev => ({ ...prev, company_id: prev.company_id || g.data.company_id, notes: !prev.notes ? text : prev.notes.includes(text) ? prev.notes : `${prev.notes}\n\n${text}` }));
+            }
+          } catch { /* conditions not available: start from an empty offer */ }
+        }
 
         // Edit mode: load existing offer
         if (isEditMode && id) {

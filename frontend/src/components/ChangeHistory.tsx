@@ -15,12 +15,13 @@ const ENTITY: Record<string, string> = {
   clients: 'cliente', visits: 'incontro', projects: 'progetto', offers: 'offerta', samples: 'campione',
   trips: 'viaggio', orders: 'ordine', claims: 'reclamo', opportunities: 'opportunità', invoices: 'fattura',
   articles: 'articolo', 'customer-prices': 'prezzi cliente', companies: 'azienda', todos: 'attività',
-  showrooms: 'showroom', 'company-visits': 'incontro azienda',
+  showrooms: 'showroom', 'company-visits': 'incontro azienda', terms: 'condizioni commerciali',
 };
 const SUB: Record<string, string> = {
   reports: 'un report', attachments: 'un allegato', upload: 'un allegato', contacts: 'un contatto', items: 'una riga',
   movements: 'un movimento', advances: 'un avanzamento', delivery: 'la consegna del report', referrals: 'una segnalazione',
   albums: 'un album', photos: 'una foto', notes: 'una nota', 'business-card': 'un biglietto da visita',
+  companies: "l'esclusiva con un'azienda", series: 'una serie in esclusiva', conditions: 'le condizioni generali',
 };
 const FIELD: Record<string, string> = {
   status: 'stato', notes: 'note', note: 'note', name: 'nome', visit_date: 'data', meeting_type: 'tipo incontro',
@@ -30,6 +31,8 @@ const FIELD: Record<string, string> = {
   startDate: 'data inizio', endDate: 'data fine', destination: 'destinazione', days: 'programma', hotels: 'hotel',
   project_name: 'nome progetto', offer_date: 'data offerta', valid_until: 'validità', items: 'righe', file: 'file',
   email: 'email', phone: 'telefono', address: 'indirizzo', country: 'nazione', city: 'città',
+  exclusivity: 'esclusiva', territory: 'territorio', valid_from: 'valida dal', valid_to: 'valida fino al',
+  series: 'serie', decision: 'decisione', title: 'titolo',
 };
 const ENTITY_LINK: Record<string, string> = { visits: '/visits/', projects: '/projects/', offers: '/offers/', trips: '/trips/' };
 
