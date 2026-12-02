@@ -16,7 +16,7 @@ const API_BASE_URL = config.API_BASE_URL;
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 const formatCurrency = (v?: number) => v != null ? itNumberFormat({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v) : '-';
 
-const STATUS_DOT: Record<string, string> = { ATTIVO: '#7A7E3A', COMPLETATO: '#3C6B94', SOSPESO: '#A46F37', CANCELLATO: '#6F303A' };
+const STATUS_DOT: Record<string, string> = { ATTIVO: '#7A7E3A', COMPLETATO: '#3F8A8F', SOSPESO: '#A46F37', CANCELLATO: '#6F303A' };
 
 export const Projects: React.FC = () => {
   const { t } = useT();
@@ -323,7 +323,7 @@ export const Projects: React.FC = () => {
           <div><div className="projects-kpi-value">{kpis.active}</div><div className="projects-kpi-label">{tr('Attivi')}</div></div>
         </div>
         <div className="projects-kpi-card">
-          <div className="projects-kpi-icon" style={{ color: '#3C6B94' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div className="projects-kpi-icon" style={{ color: '#6F303A' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
           <div><div className="projects-kpi-value">{kpis.completed}</div><div className="projects-kpi-label">{tr('Completati')}</div></div>
         </div>
         <div className="projects-kpi-card">
@@ -463,58 +463,48 @@ export const Projects: React.FC = () => {
         {filteredProjects.length === 0 ? (
           <div className="projects-empty">{tr('Nessun progetto trovato')}</div>
         ) : (
-          <table className="projects-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{tr('Codice')}</th>
-                <th>{tr('Progetto')}</th>
-                <th>{tr('Fornitore')}</th>
-                <th>{tr('Cliente')}</th>
-                <th>{tr('Paese')}</th>
-                <th>{tr('Stato')}</th>
-                <th>{tr('Sviluppo')}</th>
-                <th>{tr('Tipo')}</th>
-                <th>{tr('Valore')}</th>
-                <th>{tr('Spedito')}</th>
-                <th>{tr('Azioni')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredProjects.map(p => (
-                <tr key={p.id} id={`project-${p.id}`} className={highlightId === p.id ? 'highlighted' : ''} onDoubleClick={() => navigate(`/projects/${p.id}`)} style={{ cursor: 'pointer' }}>
-                  <td>{p.project_number}</td>
-                  <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{p.project_code || '-'}</td>
-                  <td>
-                    <div className="project-name-cell">{p.project_name || '-'}</div>
-                    {p.registration_date && <div style={{ fontSize: '0.75rem', color: '#888' }}>{formatDate(p.registration_date)}</div>}
-                  </td>
-                  <td>{p.supplier?.name || '-'}</td>
-                  <td>{p.client?.name || '-'}</td>
-                  <td>{p.country || '-'}</td>
-                  <td>
+          <div className="projects-cards">
+            {filteredProjects.map(p => (
+              <div key={p.id} id={`project-${p.id}`} className={`projects-card${highlightId === p.id ? ' highlighted' : ''}`}
+                role="button" tabIndex={0}
+                onClick={() => navigate(`/projects/${p.id}`)}
+                onKeyDown={e => { if (e.key === 'Enter') navigate(`/projects/${p.id}`); }}>
+                <div className="projects-card-main">
+                  <div className="projects-card-top">
+                    <div className="projects-card-ids">
+                      <span className="projects-card-code">{p.project_code || `#${p.project_number}`}</span>
+                      {p.project_code && <span className="projects-card-num">#{p.project_number}</span>}
+                    </div>
                     <span className={`project-status ${p.status}`}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[p.status] || '#888', display: 'inline-block' }} />
                       {tr(p.status)}
                     </span>
-                  </td>
-                  <td><span className="project-dev-badge">{p.project_development ? tr(p.project_development) : '-'}</span></td>
-                  <td>{p.project_type || '-'}</td>
-                  <td><span className="project-value">{formatCurrency(p.project_value)}</span></td>
-                  <td><span className="project-value shipped">{formatCurrency(p.total_value_shipped)}</span></td>
-                  <td onClick={e => e.stopPropagation()}>
-                    <div className="projects-actions">
-                      <button className="projects-btn primary" onClick={() => navigate(`/projects/${p.id}`)}>{tr('Vedi')}</button>
-                      <button className="projects-btn" onClick={() => navigate(`/projects/${p.id}/edit`)}>{tr('Modifica')}</button>
-                      {(user?.role === 'admin' || user?.role === 'master_admin') && (
-                        <button className="projects-btn delete" onClick={() => { setDeleteConfirm(p); setDeleteChecked(false); }}>{tr('Elimina')}</button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    {p.project_development && <span className="project-dev-badge">{tr(p.project_development)}</span>}
+                  </div>
+                  <div className="projects-card-title">{p.project_name || '-'}</div>
+                  {p.registration_date && <div className="projects-card-date">{tr('Registrato il {date}', { date: formatDate(p.registration_date) })}</div>}
+                </div>
+                <dl className="projects-card-facts">
+                  <div><dt>{tr('Fornitore')}</dt><dd>{p.supplier?.name || '-'}</dd></div>
+                  <div><dt>{tr('Cliente')}</dt><dd>{p.client?.name || '-'}</dd></div>
+                  <div><dt>{tr('Paese')}</dt><dd>{p.country || '-'}</dd></div>
+                  <div><dt>{tr('Tipo')}</dt><dd>{p.project_type || '-'}</dd></div>
+                </dl>
+                <div className="projects-card-bottom">
+                  <div className="projects-card-values">
+                    <div><span>{tr('Valore')}</span><strong className="project-value">{formatCurrency(p.project_value)}</strong></div>
+                    <div><span>{tr('Spedito')}</span><strong className="project-value shipped">{formatCurrency(p.total_value_shipped)}</strong></div>
+                  </div>
+                  <div className="projects-actions" onClick={e => e.stopPropagation()}>
+                    <button className="projects-btn" onClick={() => navigate(`/projects/${p.id}/edit`)}>{tr('Modifica')}</button>
+                    {(user?.role === 'admin' || user?.role === 'master_admin') && (
+                      <button className="projects-btn delete" onClick={() => { setDeleteConfirm(p); setDeleteChecked(false); }}>{tr('Elimina')}</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
 

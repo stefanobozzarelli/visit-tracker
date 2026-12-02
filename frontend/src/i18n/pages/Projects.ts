@@ -72,6 +72,7 @@ export const en: Dict = {
   'SPEDITO PARZIALMENTE': 'PARTIALLY SHIPPED',
   'SPEDITO': 'SHIPPED',
   'CONSEGNATO': 'DELIVERED',
+  'Registrato il {date}': 'Registered on {date}',
 };
 
 export const zh: Dict = {
@@ -146,4 +147,5 @@ export const zh: Dict = {
   'SPEDITO PARZIALMENTE': '部分发货',
   'SPEDITO': '已发货',
   'CONSEGNATO': '已交付',
+  'Registrato il {date}': '登记于 {date}',
 };
