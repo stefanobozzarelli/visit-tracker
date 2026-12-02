@@ -457,6 +457,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
       promo_name: item.promo_name || '',
       project_id: item.project_id || '',
       offer_id: item.offer_id || '',
+      is_down_payment: !!item.is_down_payment,
     });
   };
 
@@ -475,6 +476,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
         promo_name: editData.price_type === 'promozionale' ? (editData.promo_name || null) : null,
         project_id: editData.project_id || null,
         offer_id: editData.offer_id || null,
+        is_down_payment: !!editData.is_down_payment,
       } as any);
       setEditingItemId(null);
       setLineError('');
@@ -629,7 +631,13 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                 <tr key={item.id} className="editing-row">
                   <td>{item.line_number}</td>
                   <td><input value={editData.article_code} onChange={e => setEditData({...editData, article_code: e.target.value})} style={{width:'80px'}} /></td>
-                  <td><input value={editData.description} onChange={e => setEditData({...editData, description: e.target.value})} style={{width:'100%'}} /></td>
+                  <td>
+                    <input value={editData.description} onChange={e => setEditData({...editData, description: e.target.value})} style={{width:'100%'}} />
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', marginTop: 4 }} title="Pagamento anticipato già fatto dal cliente: la riga resta sulla fattura ma non conta nel totale">
+                      <input type="checkbox" checked={!!editData.is_down_payment} onChange={e => setEditData({ ...editData, is_down_payment: e.target.checked })} />
+                      Acconto (escluso dal totale)
+                    </label>
+                  </td>
                   <td><input type="number" value={editData.quantity} onChange={e => setEditData({...editData, quantity: e.target.value})} style={{width:'70px'}} step="0.01" /></td>
                   <td><input value={editData.unit} onChange={e => setEditData({...editData, unit: e.target.value})} style={{width:'50px'}} /></td>
                   <td><input type="number" value={editData.unit_price} onChange={e => setEditData({...editData, unit_price: e.target.value})} style={{width:'80px'}} step="0.01" /></td>
@@ -666,7 +674,7 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                   </td>
                 </tr>
               ) : (
-                <tr key={item.id}>
+                <tr key={item.id} style={item.is_down_payment ? { color: 'var(--color-text-tertiary)' } : undefined}>
                   <td>{item.line_number}</td>
                   <td className="article-code">
                     {item.article_code || '–'}
@@ -681,7 +689,12 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                       <span className="li-match li-match-missing" title="Il codice non è in nessun listino caricato di questa azienda: collegalo in Articoli › Codici non trovati">non a listino</span>
                     )}
                   </td>
-                  <td>{item.description}</td>
+                  <td>
+                    {item.description}
+                    {item.is_down_payment && (
+                      <span className="li-match" style={{ marginLeft: 6 }} title="Pagamento anticipato già fatto dal cliente: non conta nel totale della fattura, nel fatturato e nelle provvigioni">acconto · escluso dal totale</span>
+                    )}
+                  </td>
                   <td className="num">{fmtNum(item.quantity, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   <td>{item.unit}</td>
                   <td className="num">{formatCurrency(item.unit_price)}</td>

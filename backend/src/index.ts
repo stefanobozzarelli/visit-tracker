@@ -189,6 +189,12 @@ runPreMigrations().then(() => AppDataSource.initialize())
       // Invoice lines processed before price lists existed: link them once, in the background
       setTimeout(async () => {
         try {
+          // Down payment lines read before they were recognised: out of the invoice totals
+          const { InvoiceService } = require('./services/InvoiceService');
+          const fixed = await new InvoiceService().fixDownPaymentLines();
+          if (fixed) console.log(`Down payments: ${fixed} invoices recalculated without the down payment line`);
+        } catch (e) { console.log('Down payment note:', (e as Error).message); }
+        try {
           const companies = await AppDataSource.query(`
             SELECT DISTINCT inv.company_id FROM invoice_line_items li
             JOIN invoices inv ON inv.id::text = li.invoice_id::text

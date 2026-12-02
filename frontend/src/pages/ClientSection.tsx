@@ -228,7 +228,7 @@ export const ClientSection: React.FC = () => {
                     <thead><tr><th>Codice</th><th>Descrizione</th><th className="num">Q.tà</th><th>U.M.</th><th className="num">Prezzo netto</th><th className="num">Totale</th></tr></thead>
                     <tbody>{openInvoice.items.map((it: any) => (
                       <tr key={it.id}>
-                        <td>{it.article_code || '-'}</td><td>{it.description || '-'}</td>
+                        <td>{it.article_code || '-'}</td><td>{it.description || '-'}{it.is_down_payment ? <span className="smp-muted"> · acconto, escluso dal totale</span> : null}</td>
                         <td className="num">{it.quantity != null ? fmtNum(Number(it.quantity)) : '-'}</td><td>{it.unit || ''}</td>
                         <td className="num">{it.unit_price != null ? fmtNum(Number(it.unit_price), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
                         <td className="num">{it.line_total != null ? fmtNum(Number(it.line_total), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>

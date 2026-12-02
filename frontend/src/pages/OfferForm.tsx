@@ -3,6 +3,20 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Offer, Client, Company, Visit, Project } from '../types';
 import '../styles/OfferForm.css';
+import { ArticlePicker } from '../components/ArticlePicker';
+import { fmtNum } from '../utils/numberFormat';
+
+/** A line typed in the new-offer form, saved as an offer item when the offer is created. */
+type DraftItem = {
+  key: number; article: any | null; articolo: string; serie: string; finitura: string; formato: string;
+  spessore_mm: string; unita_misura: string; prezzo_unitario: string; quantita: string; tipo_offerta: 'retail' | 'progetto';
+};
+let draftKey = 0;
+const emptyItem = (): DraftItem => ({
+  key: ++draftKey, article: null, articolo: '', serie: '', finitura: '', formato: '', spessore_mm: '',
+  unita_misura: '', prezzo_unitario: '', quantita: '1', tipo_offerta: 'retail',
+});
+const isFilled = (i: DraftItem) => !!(i.article || i.articolo.trim() || i.serie.trim() || Number(i.prezzo_unitario));
 
 export const OfferForm: React.FC = () => {
   const navigate = useNavigate();
@@ -32,6 +46,24 @@ export const OfferForm: React.FC = () => {
   });
 
   const [offer, setOffer] = useState<Offer | null>(null);
+  // Article lines of a new offer: shown from the start, searched in the chosen supplier's price list
+  const [items, setItems] = useState<DraftItem[]>(() => [emptyItem()]);
+  const setItem = (key: number, patch: Partial<DraftItem>) => setItems(list => list.map(i => (i.key === key ? { ...i, ...patch } : i)));
+  const pickArticle = (key: number, a: any | null) => setItems(list => list.map(i => {
+    if (i.key !== key) return i;
+    if (!a) return { ...i, article: null };
+    const extra = a.extra || {};
+    const pick = (...keys: string[]) => { for (const k of keys) { const v = extra[k]; if (v != null && String(v).trim()) return String(v); } return ''; };
+    return {
+      ...i, article: a,
+      articolo: i.articolo || [a.code, a.description].filter(Boolean).join(' · '),
+      serie: i.serie || pick('collezione', 'collection', 'serie', 'series'),
+      finitura: i.finitura || pick('finitura', 'finish'),
+      formato: i.formato || pick('formato', 'size', 'format'),
+      spessore_mm: i.spessore_mm || pick('spessore', 'thickness').replace(/[^0-9.,]/g, '').replace(',', '.'),
+      unita_misura: i.unita_misura || a.unit || '',
+    };
+  }));
 
   // UI
   const [isLoading, setIsLoading] = useState(false);
@@ -189,7 +221,19 @@ export const OfferForm: React.FC = () => {
       } else {
         const response = await apiService.createOffer(offerData);
         if (response.success && response.data) {
-          navigate(`/offers/${response.data.id}`);
+          const newId = response.data.id;
+          const lines = items.filter(isFilled);
+          for (const i of lines) {
+            const qty = Number(i.quantita || 0), price = Number(i.prezzo_unitario || 0);
+            // A line that cannot be saved is simply missing from the offer, where it can be added again
+            await apiService.addOfferItem(newId, {
+              serie: i.serie || undefined, articolo: i.articolo || undefined, finitura: i.finitura || undefined,
+              formato: i.formato || undefined, spessore_mm: i.spessore_mm ? Number(i.spessore_mm) : undefined,
+              unita_misura: i.unita_misura || undefined, prezzo_unitario: price, quantita: qty, total_amount: price * qty,
+              tipo_offerta: i.tipo_offerta, promozionale: false, article_id: i.article?.id || '',
+            }).catch(() => null);
+          }
+          navigate(`/offers/${newId}`);
         } else {
           setError(response.error || 'Error creating offer');
         }
@@ -316,6 +360,58 @@ export const OfferForm: React.FC = () => {
           <textarea name="notes" value={formData.notes} onChange={handleChange} placeholder="Additional notes..." disabled={isLoading} rows={3} />
         </div>
       </div>
+
+      {!isEditMode && (
+        <div className="ofrf-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>Articoli</h2>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-tertiary)' }}>
+              {formData.company_id ? 'Cerca nel listino del fornitore scelto, oppure scrivi l\'articolo a mano.' : 'Scegli il fornitore per cercare nel suo listino; puoi anche scrivere l\'articolo a mano.'}
+            </span>
+          </div>
+          {items.map((i, n) => (
+            <div key={i.key} style={{ borderTop: n ? '1px solid var(--color-border)' : 'none', paddingTop: n ? '1rem' : 0, marginTop: n ? '0.25rem' : 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <strong style={{ fontSize: '0.85rem' }}>Riga {n + 1}</strong>
+                {items.length > 1 && (
+                  <button type="button" onClick={() => setItems(list => list.filter(x => x.key !== i.key))} disabled={isLoading}
+                    style={{ background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '0.8rem' }}>Togli riga</button>
+                )}
+              </div>
+              <ArticlePicker companyId={formData.company_id || null} selected={i.article} onPick={a => pickArticle(i.key, a)} disabled={isLoading} />
+              <div className="ofrf-form-grid">
+                <div className="ofrf-form-group"><label>Serie</label><input value={i.serie} onChange={e => setItem(i.key, { serie: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Articolo</label><input value={i.articolo} onChange={e => setItem(i.key, { articolo: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Finitura</label><input value={i.finitura} onChange={e => setItem(i.key, { finitura: e.target.value })} disabled={isLoading} /></div>
+              </div>
+              <div className="ofrf-form-grid">
+                <div className="ofrf-form-group"><label>Formato</label><input value={i.formato} onChange={e => setItem(i.key, { formato: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Spessore MM</label><input type="number" value={i.spessore_mm} onChange={e => setItem(i.key, { spessore_mm: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Tipo</label>
+                  <select value={i.tipo_offerta} onChange={e => setItem(i.key, { tipo_offerta: e.target.value as any })} disabled={isLoading}>
+                    <option value="retail">Retail</option>
+                    <option value="progetto">Progetto</option>
+                  </select>
+                </div>
+              </div>
+              <div className="ofrf-form-grid">
+                <div className="ofrf-form-group"><label>Prezzo unitario</label><input type="number" step="0.01" value={i.prezzo_unitario} onChange={e => setItem(i.key, { prezzo_unitario: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Quantità {i.unita_misura ? `(${i.unita_misura})` : ''}</label><input type="number" value={i.quantita} onChange={e => setItem(i.key, { quantita: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>Totale</label>
+                  <input type="text" readOnly disabled value={fmtNum((Number(i.prezzo_unitario) || 0) * (Number(i.quantita) || 0), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    style={{ background: 'var(--color-bg-secondary)', fontWeight: 600 }} />
+                </div>
+              </div>
+            </div>
+          ))}
+          <button type="button" className="ofrf-btn-cancel" onClick={() => setItems(list => [...list, emptyItem()])} disabled={isLoading} style={{ marginTop: '0.25rem' }}>
+            + Aggiungi articolo
+          </button>
+          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: '0.5rem' }}>
+            Le righe vuote non vengono salvate. Promozioni, consegna e note della riga si aggiungono dall'offerta dopo il salvataggio.
+          </div>
+        </div>
+      )}
 
       {/* Actions */}
       <div className="ofrf-form-actions">

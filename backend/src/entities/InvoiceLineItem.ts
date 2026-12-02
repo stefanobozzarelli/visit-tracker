@@ -63,6 +63,11 @@ export class InvoiceLineItem {
   @Column({ type: 'uuid', nullable: true })
   offer_id: string | null;
 
+  // Down payment already paid by the client (e.g. "DOWNPAYMENT" on Antoniolupi
+  // invoices): shown on the invoice, but not counted in its total or in the sales
+  @Column({ type: 'boolean', default: false })
+  is_down_payment: boolean;
+
   @CreateDateColumn()
   created_at: Date;
 
