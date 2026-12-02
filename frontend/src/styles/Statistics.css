@@ -9,7 +9,7 @@
 .stats-apply-btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; background: var(--color-info); color: white; transition: all 0.15s; margin-left: auto; }
 .stats-apply-btn:hover { opacity: 0.9; }
 
-.stats-error { padding: 0.75rem 1rem; border-radius: 8px; margin: 1rem 0; font-size: 0.875rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.stats-error { padding: 0.75rem 1rem; border-radius: 8px; margin: 1rem 0; font-size: 0.875rem; background: #fef2f2; color: #8E3A3F; border: 1px solid #fecaca; }
 
 .stats-summary { padding: 0.75rem 0; font-size: 0.875rem; color: var(--color-text-secondary); }
 
@@ -26,9 +26,9 @@
 .stats-role-badge { display: inline-block; margin-left: 0.5rem; padding: 0.125rem 0.5rem; font-size: 0.6875rem; font-weight: 500; border-radius: 9999px; background: var(--color-bg-secondary); color: var(--color-text-secondary); vertical-align: middle; }
 
 .stats-completion-badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; color: white; }
-.stats-completion-green { background: #4A7653; }
-.stats-completion-yellow { background: #B09840; }
-.stats-completion-red { background: #9B3B3B; }
+.stats-completion-green { background: #5F6330; }
+.stats-completion-yellow { background: #A46F37; }
+.stats-completion-red { background: #6F303A; }
 
 @media (max-width: 768px) {
   .stats-filters { flex-direction: column; }

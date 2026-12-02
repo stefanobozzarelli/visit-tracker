@@ -129,7 +129,7 @@
   outline: none;
   border-color: var(--color-info);
   background: var(--color-white);
-  box-shadow: 0 0 0 4px rgba(74, 96, 120, 0.12);
+  box-shadow: 0 0 0 4px rgba(60, 107, 148, 0.12);
 }
 .vx-page .form-group input:disabled,
 .vx-page .form-group select:disabled {
@@ -183,13 +183,13 @@
 .vx-seg button svg { width: 18px; height: 18px; flex: none; }
 .vx-seg button[aria-pressed=true] {
   border-color: var(--color-info);
-  background: rgba(74, 96, 120, 0.09);
+  background: rgba(60, 107, 148, 0.09);
   color: var(--color-info);
   font-weight: 600;
 }
-.vx-seg button[data-tone=green][aria-pressed=true] { border-color: var(--color-success); color: var(--color-success); background: rgba(91, 138, 101, 0.11); }
-.vx-seg button[data-tone=gold][aria-pressed=true] { border-color: var(--color-warning); color: #8a7630; background: rgba(176, 152, 64, 0.12); }
-.vx-seg button[data-tone=red][aria-pressed=true] { border-color: var(--color-error); color: var(--color-error); background: rgba(158, 90, 82, 0.1); }
+.vx-seg button[data-tone=green][aria-pressed=true] { border-color: var(--color-success); color: var(--color-success); background: rgba(122, 126, 58, 0.11); }
+.vx-seg button[data-tone=gold][aria-pressed=true] { border-color: var(--color-warning); color: #87592a; background: rgba(164, 111, 55, 0.12); }
+.vx-seg button[data-tone=red][aria-pressed=true] { border-color: var(--color-error); color: var(--color-error); background: rgba(175, 96, 71, 0.1); }
 
 /* ---------- checkboxes as chips (supplier internal participants) ---------- */
 .vx-page .cv-participants-checkboxes {
@@ -216,7 +216,7 @@
 .vx-page .cv-participant-checkbox input { width: 18px; height: 18px; accent-color: var(--color-info); margin: 0; }
 .vx-page .cv-participant-checkbox:has(input:checked) {
   border-color: var(--color-info);
-  background: rgba(74, 96, 120, 0.09);
+  background: rgba(60, 107, 148, 0.09);
   color: var(--color-info) !important;
 }
 
@@ -286,7 +286,7 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.vx-ghost:hover { border-color: var(--color-info); background: rgba(74, 96, 120, 0.07); }
+.vx-ghost:hover { border-color: var(--color-info); background: rgba(60, 107, 148, 0.07); }
 .vx-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .vx-link-danger {
@@ -313,7 +313,7 @@
   cursor: pointer;
   margin-bottom: 1.25rem;
 }
-.vx-add:hover { border-color: var(--color-info); background: rgba(74, 96, 120, 0.06); }
+.vx-add:hover { border-color: var(--color-info); background: rgba(60, 107, 148, 0.06); }
 
 .vx-btn {
   display: inline-flex;
@@ -355,7 +355,7 @@
 .vx-page .cv-attachment-dropzone:hover,
 .vx-page .cv-attachment-dropzone.drag-over {
   border-color: var(--color-info) !important;
-  background: rgba(74, 96, 120, 0.05) !important;
+  background: rgba(60, 107, 148, 0.05) !important;
 }
 .vx-page .cv-attachment-dropzone svg { color: var(--color-info); width: 24px; height: 24px; }
 .vx-page .cv-attachments-section > label {

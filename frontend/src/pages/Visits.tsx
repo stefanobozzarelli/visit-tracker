@@ -555,7 +555,7 @@ export const Visits: React.FC = () => {
               >
                 {selectedCompanyIds.length > 0 && (
                   <div
-                    style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', color: '#dc2626', cursor: 'pointer', borderBottom: '1px solid var(--color-border, #eee)' }}
+                    style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', color: '#AF6047', cursor: 'pointer', borderBottom: '1px solid var(--color-border, #eee)' }}
                     onClick={() => setSelectedCompanyIds([])}
                   >
                     Clear selection

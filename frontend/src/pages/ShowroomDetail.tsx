@@ -13,9 +13,9 @@ const formatFileSize = (bytes: number) => {
 };
 
 const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string }> = {
-  open:    { label: 'Open',    color: '#5B8A65' },
-  closed:  { label: 'Closed',  color: '#8A7F72' },
-  opening: { label: 'Opening', color: '#B09840' },
+  open:    { label: 'Open',    color: '#7A7E3A' },
+  closed:  { label: 'Closed',  color: '#8B7D6E' },
+  opening: { label: 'Opening', color: '#A46F37' },
   none:    { label: 'None',    color: '#b0b0b0' },
 };
 

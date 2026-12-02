@@ -362,14 +362,14 @@ export const Clients: React.FC = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#AF6047', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             PDF
           </button>
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            style={{ padding: '0.5rem 0.75rem', background: '#16a34a', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '0.5rem 0.75rem', background: '#7A7E3A', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}
           >
             Excel
           </button>
@@ -487,7 +487,7 @@ export const Clients: React.FC = () => {
                   type="checkbox"
                   checked={formData.has_showroom}
                   onChange={e => setFormData({ ...formData, has_showroom: e.target.checked })}
-                  style={{ width: '18px', height: '18px', accentColor: '#4A6078' }}
+                  style={{ width: '18px', height: '18px', accentColor: '#3C6B94' }}
                 />
                 <span>Has Showroom</span>
               </label>
@@ -512,11 +512,11 @@ export const Clients: React.FC = () => {
                       display: 'flex', alignItems: 'center', gap: '0.5rem',
                       padding: '0.5rem 0.75rem', borderRadius: '8px', fontSize: '0.875rem',
                       fontWeight: isSelected ? 600 : 400,
-                      border: isSelected ? '1.5px solid rgba(74, 96, 120, 0.4)' : '1.5px solid transparent',
-                      background: isSelected ? 'rgba(74, 96, 120, 0.08)' : 'var(--color-white)',
+                      border: isSelected ? '1.5px solid rgba(60, 107, 148, 0.4)' : '1.5px solid transparent',
+                      background: isSelected ? 'rgba(60, 107, 148, 0.08)' : 'var(--color-white)',
                       color: isSelected ? 'var(--color-info)' : 'var(--color-text-secondary)',
                       cursor: 'pointer', userSelect: 'none', transition: 'all 0.15s ease',
-                      boxShadow: isSelected ? '0 1px 3px rgba(74, 96, 120, 0.1)' : 'none',
+                      boxShadow: isSelected ? '0 1px 3px rgba(60, 107, 148, 0.1)' : 'none',
                     }}>
                       <input
                         type="checkbox"
@@ -528,7 +528,7 @@ export const Clients: React.FC = () => {
                             setSelectedCompanyIds(prev => prev.filter(id => id !== company.id));
                           }
                         }}
-                        style={{ margin: 0, width: '16px', height: '16px', accentColor: '#4A6078', flexShrink: 0 }}
+                        style={{ margin: 0, width: '16px', height: '16px', accentColor: '#3C6B94', flexShrink: 0 }}
                       />
                       {company.name}
                     </label>

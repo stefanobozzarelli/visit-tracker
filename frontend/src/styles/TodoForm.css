@@ -124,7 +124,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #3D5068;
+  background-color: #2F5878;
 }
 
 .btn-secondary {
@@ -148,7 +148,7 @@
 .priority-star {
   font-size: 1.5rem;
   cursor: pointer;
-  color: #d0ccc4;
+  color: #d0cdc8;
   transition: color 0.15s ease, transform 0.1s ease;
   user-select: none;
   line-height: 1;
@@ -199,7 +199,7 @@
 
 .attachment-dropzone:hover {
   border-color: var(--color-info);
-  background: #f0f4f8;
+  background: #eef6f7;
 }
 
 .attachment-dropzone.drag-over {

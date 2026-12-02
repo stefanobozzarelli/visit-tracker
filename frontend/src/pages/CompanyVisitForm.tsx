@@ -12,10 +12,10 @@ const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  todo: { label: 'To Do', color: '#947E35' },
-  in_progress: { label: 'In Progress', color: '#4A6078' },
+  todo: { label: 'To Do', color: '#87592A' },
+  in_progress: { label: 'In Progress', color: '#3C6B94' },
   waiting: { label: 'Waiting', color: '#6e6e73' },
-  done: { label: 'Completed', color: '#4A7653' },
+  done: { label: 'Completed', color: '#5F6330' },
 };
 
 const CVTaskStatusPill: React.FC<{

@@ -13,10 +13,10 @@ import { fmtNum } from '../utils/numberFormat';
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'To Do',       dot: '#B09840' },
-  in_progress: { label: 'In Progress', dot: '#4A6078' },
+  todo:        { label: 'To Do',       dot: '#A46F37' },
+  in_progress: { label: 'In Progress', dot: '#3C6B94' },
   waiting:     { label: 'Waiting',     dot: '#6e6e73' },
-  completed:   { label: 'Completed',   dot: '#4A7653' },
+  completed:   { label: 'Completed',   dot: '#5F6330' },
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -75,8 +75,8 @@ const TaskTable: React.FC<{ tasks: TodoItem[]; onNavigate: (taskId: string) => v
 
 type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
 const VISIT_STATUS_CONFIG: Record<VisitStatus, { label: string; color: string }> = {
-  scheduled:  { label: 'Scheduled',  color: '#947E35' },
-  completed:  { label: 'Completed',  color: '#4A7653' },
+  scheduled:  { label: 'Scheduled',  color: '#87592A' },
+  completed:  { label: 'Completed',  color: '#5F6330' },
   cancelled:  { label: 'Cancelled',  color: '#6e6e73' },
 };
 
@@ -371,7 +371,7 @@ export const VisitDetail: React.FC = () => {
               {visit.client?.country && <div style={{ fontSize: '15px', color: 'var(--color-text-secondary)' }}>{visit.client.country}</div>}
             </div>
           </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${statusConf.color === '#947E35' ? '148, 126, 53' : statusConf.color === '#4A7653' ? '74, 118, 83' : '110, 110, 115'}, 0.1)`, color: statusConf.color, fontSize: '0.813rem', fontWeight: 600 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', padding: '0.3rem 0.75rem', borderRadius: '9999px', background: `rgba(${statusConf.color === '#87592A' ? '148, 126, 53' : statusConf.color === '#5F6330' ? '74, 118, 83' : '110, 110, 115'}, 0.1)`, color: statusConf.color, fontSize: '0.813rem', fontWeight: 600 }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusConf.color }} />
             {statusConf.label}
           </span>
@@ -447,9 +447,9 @@ export const VisitDetail: React.FC = () => {
                                 padding: '0.25rem 0.75rem',
                                 borderRadius: '4px',
                                 fontSize: '0.875rem',
-                                backgroundColor: 'rgba(74, 96, 120, 0.12)',
-                                color: '#3D5068',
-                                border: '1px solid rgba(74, 96, 120, 0.3)',
+                                backgroundColor: 'rgba(60, 107, 148, 0.12)',
+                                color: '#2F5878',
+                                border: '1px solid rgba(60, 107, 148, 0.3)',
                                 cursor: deliveryLoading === report.id ? 'wait' : 'pointer',
                                 whiteSpace: 'nowrap',
                               }}
@@ -468,7 +468,7 @@ export const VisitDetail: React.FC = () => {
                                 borderRadius: '4px',
                                 fontSize: '0.875rem',
                                 backgroundColor: 'rgba(212, 175, 55, 0.12)',
-                                color: '#997b1a',
+                                color: '#87592a',
                                 border: '1px dashed rgba(212, 175, 55, 0.4)',
                                 cursor: deliveryLoading === report.id ? 'wait' : 'pointer',
                                 whiteSpace: 'nowrap',

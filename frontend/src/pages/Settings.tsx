@@ -653,7 +653,7 @@ const ClientPermissionsTab: React.FC = () => {
                   <span key={c.id} style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                     padding: '0.25rem 0.375rem 0.25rem 0.625rem', borderRadius: '9999px', fontSize: '0.75rem',
-                    background: 'rgba(74, 96, 120, 0.08)', color: '#4A6078', border: '1px solid rgba(74, 96, 120, 0.15)',
+                    background: 'rgba(60, 107, 148, 0.08)', color: '#3C6B94', border: '1px solid rgba(60, 107, 148, 0.15)',
                   }}>
                     {c.name} ({c.country})
                     <button
@@ -674,12 +674,12 @@ const ClientPermissionsTab: React.FC = () => {
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         width: '16px', height: '16px', borderRadius: '50%', border: 'none',
-                        background: 'rgba(158, 90, 82, 0.12)', color: '#9E5A52', fontSize: '0.625rem',
+                        background: 'rgba(175, 96, 71, 0.12)', color: '#AF6047', fontSize: '0.625rem',
                         cursor: 'pointer', padding: 0, lineHeight: 1, fontWeight: 700,
                         transition: 'all 0.15s ease',
                       }}
-                      onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(158, 90, 82, 0.25)'; }}
-                      onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(158, 90, 82, 0.12)'; }}
+                      onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(175, 96, 71, 0.25)'; }}
+                      onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(175, 96, 71, 0.12)'; }}
                       title={`Deny access to ${c.name}`}
                     >
                       ✕
@@ -692,7 +692,7 @@ const ClientPermissionsTab: React.FC = () => {
 
           {deniedClients.length > 0 && (
             <div style={{ marginTop: '1.25rem' }}>
-              <h4 style={{ fontSize: '0.875rem', marginBottom: '0.5rem', color: '#9E5A52' }}>
+              <h4 style={{ fontSize: '0.875rem', marginBottom: '0.5rem', color: '#AF6047' }}>
                 Denied Clients: {deniedClients.length}
                 <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-tertiary)', marginLeft: '0.5rem' }}>
                   (click + to restore access)
@@ -703,7 +703,7 @@ const ClientPermissionsTab: React.FC = () => {
                   <span key={o.id} style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                     padding: '0.25rem 0.375rem 0.25rem 0.625rem', borderRadius: '9999px', fontSize: '0.75rem',
-                    background: 'rgba(158, 90, 82, 0.08)', color: '#9E5A52', border: '1px solid rgba(158, 90, 82, 0.15)',
+                    background: 'rgba(175, 96, 71, 0.08)', color: '#AF6047', border: '1px solid rgba(175, 96, 71, 0.15)',
                     textDecoration: 'line-through',
                   }}>
                     {o.client?.name || o.client_id?.substring(0, 8)}
@@ -724,11 +724,11 @@ const ClientPermissionsTab: React.FC = () => {
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         width: '16px', height: '16px', borderRadius: '50%', border: 'none',
-                        background: 'rgba(91, 138, 101, 0.15)', color: '#4A7653', fontSize: '0.75rem',
+                        background: 'rgba(122, 126, 58, 0.15)', color: '#5F6330', fontSize: '0.75rem',
                         cursor: 'pointer', padding: 0, lineHeight: 1, fontWeight: 700,
                       }}
-                      onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(91, 138, 101, 0.3)'; }}
-                      onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(91, 138, 101, 0.15)'; }}
+                      onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(122, 126, 58, 0.3)'; }}
+                      onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(122, 126, 58, 0.15)'; }}
                       title="Restore access"
                     >
                       +

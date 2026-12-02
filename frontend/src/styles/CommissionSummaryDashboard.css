@@ -1,7 +1,7 @@
 .summary-container {
   max-width: 100%;
   padding: 2rem;
-  background: var(--color-bg-primary, #F0EDE8);
+  background: var(--color-bg-primary, #EFEDEA);
 }
 
 .summary-header {
@@ -11,7 +11,7 @@
 
 .summary-timestamp {
   font-size: 0.9rem;
-  color: var(--color-text-secondary, #6B6560);
+  color: var(--color-text-secondary, #6E6358);
   font-style: italic;
 }
 
@@ -21,7 +21,7 @@
   gap: 1.5rem;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border, #DDD8D0);
+  border-bottom: 1px solid var(--color-border, #DAD7D3);
   flex-wrap: wrap;
 }
 
@@ -34,7 +34,7 @@
 .filter-group label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-text-secondary, #6B6560);
+  color: var(--color-text-secondary, #6E6358);
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
@@ -42,19 +42,19 @@
 .filter-group input,
 .filter-group select {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border, #DDD8D0);
+  border: 1px solid var(--color-border, #DAD7D3);
   border-radius: 6px;
   font-size: 0.9rem;
   font-family: inherit;
   background: white;
-  color: var(--color-text-primary, #2C2926);
+  color: var(--color-text-primary, #2A2724);
 }
 
 .filter-group input:focus,
 .filter-group select:focus {
   outline: none;
-  border-color: var(--color-info, #4A6078);
-  box-shadow: 0 0 0 3px rgba(74, 96, 120, 0.1);
+  border-color: var(--color-info, #3C6B94);
+  box-shadow: 0 0 0 3px rgba(60, 107, 148, 0.1);
 }
 
 /* Messages */
@@ -71,7 +71,7 @@
 .loading-message {
   padding: 2rem;
   text-align: center;
-  color: var(--color-text-secondary, #6B6560);
+  color: var(--color-text-secondary, #6E6358);
   font-size: 1rem;
 }
 
@@ -86,7 +86,7 @@
 
 .summary-kpi-card {
   background: white;
-  border: 3px solid var(--color-info, #4A6078);
+  border: 3px solid var(--color-info, #3C6B94);
   border-radius: 12px;
   padding: 1.75rem 1.5rem;
   text-align: center;
@@ -102,7 +102,7 @@
 .summary-kpi-value {
   font-size: 2.2rem;
   font-weight: 700;
-  color: var(--color-text-primary, #2C2926);
+  color: var(--color-text-primary, #2A2724);
   margin-bottom: 0.75rem;
   word-break: break-word;
   line-height: 1.2;
@@ -112,7 +112,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--color-text-secondary, #6B6560);
+  color: var(--color-text-secondary, #6E6358);
   letter-spacing: 0.5px;
   line-height: 1.4;
 }
@@ -121,10 +121,10 @@
 .summary-section-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-info, #4A6078);
+  color: var(--color-info, #3C6B94);
   margin-top: 2.5rem;
   margin-bottom: 1.25rem;
-  border-bottom: 2px solid var(--color-border, #DDD8D0);
+  border-bottom: 2px solid var(--color-border, #DAD7D3);
   padding-bottom: 0.75rem;
   page-break-inside: avoid;
 }
@@ -132,7 +132,7 @@
 .summary-section-subtitle {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-text-primary, #2C2926);
+  color: var(--color-text-primary, #2A2724);
   margin-bottom: 0.75rem;
   margin-top: 1.5rem;
   page-break-inside: avoid;

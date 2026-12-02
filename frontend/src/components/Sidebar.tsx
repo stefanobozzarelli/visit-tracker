@@ -168,7 +168,15 @@ export const Sidebar: React.FC = () => {
         <div className="sidebar-header">
           <Link to={leaveOnly ? '/ferie' : '/dashboard'} className="sidebar-logo" onClick={closeSidebar}>
             <div className="sidebar-logo-icon">TF</div>
-            {!collapsed && <span className="sidebar-logo-text">TradeFlow</span>}
+            {!collapsed && (
+              <span className="sidebar-brand">
+                <span className="sidebar-logo-text">TradeFlow</span>
+                <span className="sidebar-pantone" title="Pantone 14-4812 TCX · Aqua Splash, colore 2027">
+                  <span className="sidebar-pantone-name">Aqua Splash 2027</span>
+                  <span className="sidebar-pantone-sub">Pantone® Color</span>
+                </span>
+              </span>
+            )}
           </Link>
           <button className="sidebar-collapse-btn" onClick={toggleCollapse} title={collapsed ? 'Espandi' : 'Nascondi'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

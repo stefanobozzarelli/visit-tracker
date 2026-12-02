@@ -349,7 +349,7 @@ export const ClientForm: React.FC = () => {
                 type="checkbox"
                 checked={formData.has_showroom}
                 onChange={e => setFormData({ ...formData, has_showroom: e.target.checked })}
-                style={{ width: '18px', height: '18px', accentColor: '#4A6078' }}
+                style={{ width: '18px', height: '18px', accentColor: '#3C6B94' }}
               />
               <span>Has Showroom</span>
             </label>

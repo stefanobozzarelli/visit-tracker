@@ -9,8 +9,8 @@
   margin-bottom: 1.5rem;
 }
 .projects-kpi-card {
-  background: #F0EDE8;
-  border: 1px solid #e0dcd5;
+  background: #EFEDEA;
+  border: 1px solid #dfdcd8;
   border-radius: 12px;
   padding: 1.2rem 1.5rem;
   display: flex;
@@ -21,15 +21,15 @@
   width: 40px; height: 40px;
   display: flex; align-items: center; justify-content: center;
   border-radius: 10px;
-  background: rgba(74,96,120,0.08);
-  color: #4A6078;
+  background: rgba(60,107,148,0.08);
+  color: #3C6B94;
 }
 .projects-kpi-value { font-size: 1.8rem; font-weight: 700; color: #1a1a1a; line-height: 1; }
 .projects-kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-top: 2px; }
 
 /* Filters bar */
 .projects-filters {
-  background: #F0EDE8;
+  background: #EFEDEA;
   border-radius: 12px;
   padding: 1rem 1.5rem;
   margin-bottom: 1.5rem;
@@ -41,7 +41,7 @@
 .projects-filters input,
 .projects-filters select {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d5d0c8;
+  border: 1px solid #d4d1cc;
   border-radius: 8px;
   font-size: 0.85rem;
   background: white;
@@ -61,14 +61,14 @@
   border-radius: 20px;
   font-size: 0.78rem;
   cursor: pointer;
-  border: 1px solid #d5d0c8;
+  border: 1px solid #d4d1cc;
   background: white;
   transition: all 0.2s;
 }
 .projects-badge.active {
-  background: #4A6078;
+  background: #3C6B94;
   color: white;
-  border-color: #4A6078;
+  border-color: #3C6B94;
 }
 
 /* NLP Search row */
@@ -81,39 +81,39 @@
 .projects-nlp-row input {
   flex: 1;
   padding: 0.6rem 1rem;
-  border: 1px solid #d5d0c8;
+  border: 1px solid #d4d1cc;
   border-radius: 8px;
   font-size: 0.85rem;
-  background: #F0EDE8;
+  background: #EFEDEA;
 }
 .projects-nlp-row input:focus {
   outline: none;
-  border-color: #4A6078;
-  box-shadow: 0 0 0 3px rgba(74,96,120,0.1);
+  border-color: #3C6B94;
+  box-shadow: 0 0 0 3px rgba(60,107,148,0.1);
 }
 .projects-nlp-row button {
   padding: 0.6rem 1.2rem;
-  border: 1px solid #d5d0c8;
+  border: 1px solid #d4d1cc;
   border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
-  background: #4A6078;
+  background: #3C6B94;
   color: white;
   white-space: nowrap;
 }
-.projects-nlp-row button:hover { background: #3d5068; }
+.projects-nlp-row button:hover { background: #2f5878; }
 .projects-nlp-row button:disabled { opacity: 0.5; cursor: not-allowed; }
 .projects-nlp-clear {
   background: #fff !important;
   color: #666 !important;
-  border: 1px solid #d5d0c8 !important;
+  border: 1px solid #d4d1cc !important;
 }
-.projects-nlp-clear:hover { background: #f5f0ea !important; }
+.projects-nlp-clear:hover { background: #f5f3f0 !important; }
 
 /* Table */
 .projects-table-wrapper {
-  background: #F0EDE8;
+  background: #EFEDEA;
   border-radius: 12px;
   overflow-x: auto;
   overflow-y: visible;
@@ -123,7 +123,7 @@
   padding: 0.75rem 1.5rem;
   font-size: 0.85rem;
   color: #666;
-  border-bottom: 1px solid #e0dcd5;
+  border-bottom: 1px solid #dfdcd8;
 }
 .projects-table {
   width: 100%;
@@ -137,7 +137,7 @@
   letter-spacing: 0.5px;
   color: #888;
   font-weight: 600;
-  border-bottom: 1px solid #e0dcd5;
+  border-bottom: 1px solid #dfdcd8;
   white-space: nowrap;
 }
 .projects-table td {
@@ -146,7 +146,7 @@
   border-bottom: 1px solid #eae6e0;
   vertical-align: top;
 }
-.projects-table tbody tr:hover { background: rgba(74,96,120,0.04); }
+.projects-table tbody tr:hover { background: rgba(60,107,148,0.04); }
 .projects-table tbody tr { cursor: pointer; }
 
 /* Project name cell */
@@ -174,7 +174,7 @@
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
   border-radius: 8px;
-  background: #f5f0ea;
+  background: #f5f3f0;
   color: #555;
   white-space: nowrap;
 }
@@ -187,21 +187,21 @@
 .projects-actions { display: flex; gap: 0.4rem; }
 .projects-btn {
   padding: 0.3rem 0.7rem;
-  border: 1px solid #d5d0c8;
+  border: 1px solid #d4d1cc;
   border-radius: 6px;
   background: white;
   font-size: 0.78rem;
   cursor: pointer;
   white-space: nowrap;
 }
-.projects-btn:hover { background: #f5f0ea; }
+.projects-btn:hover { background: #f5f3f0; }
 .projects-btn.delete { color: #c62828; border-color: #c62828; }
 .projects-btn.delete:hover { background: #fce4ec; }
 
 /* New project button */
 .projects-new-btn {
   padding: 0.6rem 1.2rem;
-  background: #4A6078;
+  background: #3C6B94;
   color: white;
   border: none;
   border-radius: 8px;
@@ -209,7 +209,7 @@
   font-weight: 500;
   cursor: pointer;
 }
-.projects-new-btn:hover { background: #3d5068; }
+.projects-new-btn:hover { background: #2f5878; }
 
 /* Header */
 .projects-header {
@@ -284,13 +284,13 @@
 .projects-delete-actions button {
   padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
 }
-.projects-delete-actions .cancel { background: #f5f0ea; border: 1px solid #d5d0c8; }
+.projects-delete-actions .cancel { background: #f5f3f0; border: 1px solid #d4d1cc; }
 .projects-delete-actions .confirm { background: #c62828; color: white; border: none; }
 .projects-delete-actions .confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Highlight animation */
 @keyframes highlight-fade {
-  0% { background-color: rgba(74, 96, 120, 0.2); }
+  0% { background-color: rgba(60, 107, 148, 0.2); }
   100% { background-color: transparent; }
 }
 

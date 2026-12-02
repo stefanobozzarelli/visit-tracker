@@ -43,9 +43,9 @@ export const Statistics: React.FC = () => {
 
   // Completion rate color
   const rateColor = (rate: number) => {
-    if (rate >= 70) return '#4A7653';
-    if (rate >= 40) return '#B09840';
-    return '#9B3B3B';
+    if (rate >= 70) return '#5F6330';
+    if (rate >= 40) return '#A46F37';
+    return '#6F303A';
   };
 
   return (

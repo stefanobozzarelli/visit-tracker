@@ -592,13 +592,13 @@ export const Reports: React.FC = () => {
                   const deliveredCount = sectionReports.filter((r: any) => r.delivered_at).length;
                   if (deliveredCount === 0) {
                     deliveryLabel = 'Ready';
-                    deliveryColor = '#4A7653';
+                    deliveryColor = '#5F6330';
                   } else if (deliveredCount === sectionReports.length) {
                     deliveryLabel = 'Fully Delivered';
-                    deliveryColor = '#3D5068';
+                    deliveryColor = '#2F5878';
                   } else {
                     deliveryLabel = `Partially (${deliveredCount}/${sectionReports.length})`;
-                    deliveryColor = '#997b1a';
+                    deliveryColor = '#87592a';
                   }
                 }
                 return (
@@ -796,7 +796,7 @@ export const Reports: React.FC = () => {
         <span>
           {data.length} record{data.length !== 1 ? 's' : ''} found
           {activeTab === 'visits' && data.length > 0 && (
-            <span style={{ marginLeft: '0.75rem', color: selectedIds.size < data.length ? '#dc2626' : '#4a7653', fontWeight: 600 }}>
+            <span style={{ marginLeft: '0.75rem', color: selectedIds.size < data.length ? '#AF6047' : '#5f6330', fontWeight: 600 }}>
               · {selectedIds.size} selezionat{selectedIds.size === 1 ? 'a' : 'e'}
             </span>
           )}

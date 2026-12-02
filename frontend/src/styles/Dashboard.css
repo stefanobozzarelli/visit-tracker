@@ -53,7 +53,7 @@
 }
 
 .dash-btn-primary:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 /* ---- KPI Summary Row ---- */
@@ -92,11 +92,11 @@
   flex-shrink: 0;
 }
 
-.dash-kpi-icon.blue   { background: rgba(74, 96, 120, 0.08); color: #4A6078; }
-.dash-kpi-icon.red    { background: rgba(158, 90, 82, 0.08); color: #9E5A52; }
-.dash-kpi-icon.orange { background: rgba(176, 152, 64, 0.08); color: #B09840; }
-.dash-kpi-icon.green  { background: rgba(91, 138, 101, 0.08); color: #5B8A65; }
-.dash-kpi-icon.gray   { background: rgba(168, 162, 158, 0.08); color: #A8A29E; }
+.dash-kpi-icon.blue   { background: rgba(60, 107, 148, 0.08); color: #3C6B94; }
+.dash-kpi-icon.red    { background: rgba(175, 96, 71, 0.08); color: #AF6047; }
+.dash-kpi-icon.orange { background: rgba(164, 111, 55, 0.08); color: #A46F37; }
+.dash-kpi-icon.green  { background: rgba(122, 126, 58, 0.08); color: #7A7E3A; }
+.dash-kpi-icon.gray   { background: rgba(168, 162, 158, 0.08); color: #A8A39D; }
 
 .dash-kpi-body {
   min-width: 0;
@@ -144,8 +144,8 @@
   border-color: var(--color-border-strong);
 }
 
-.dash-task-kpi-card.today  { border-left: 3px solid #B09840; }
-.dash-task-kpi-card.overdue { border-left: 3px solid #9E5A52; }
+.dash-task-kpi-card.today  { border-left: 3px solid #A46F37; }
+.dash-task-kpi-card.overdue { border-left: 3px solid #AF6047; }
 
 .dash-task-kpi-header {
   display: flex;
@@ -164,8 +164,8 @@
   flex-shrink: 0;
 }
 
-.dash-task-kpi-icon.today   { background: rgba(176, 152, 64, 0.1);  color: #B09840; }
-.dash-task-kpi-icon.overdue { background: rgba(158, 90, 82, 0.1);   color: #9E5A52; }
+.dash-task-kpi-icon.today   { background: rgba(164, 111, 55, 0.1);  color: #A46F37; }
+.dash-task-kpi-icon.overdue { background: rgba(175, 96, 71, 0.1);   color: #AF6047; }
 
 .dash-task-kpi-count {
   font-size: 1.75rem;
@@ -173,8 +173,8 @@
   line-height: 1;
 }
 
-.dash-task-kpi-count.today   { color: #B09840; }
-.dash-task-kpi-count.overdue { color: #9E5A52; }
+.dash-task-kpi-count.today   { color: #A46F37; }
+.dash-task-kpi-count.overdue { color: #AF6047; }
 
 .dash-task-kpi-label {
   font-size: 0.688rem;
@@ -229,8 +229,8 @@
   margin-top: 5px;
 }
 
-.dash-task-kpi-dot.today   { background: #B09840; }
-.dash-task-kpi-dot.overdue { background: #9E5A52; }
+.dash-task-kpi-dot.today   { background: #A46F37; }
+.dash-task-kpi-dot.overdue { background: #AF6047; }
 
 .dash-task-kpi-body {
   flex: 1;
@@ -261,13 +261,13 @@
 }
 
 .dash-task-kpi-meta-tag.client {
-  background: rgba(74, 96, 120, 0.08);
-  color: #4A6078;
+  background: rgba(60, 107, 148, 0.08);
+  color: #3C6B94;
 }
 
 .dash-task-kpi-meta-tag.company {
-  background: rgba(91, 138, 101, 0.08);
-  color: #5B8A65;
+  background: rgba(122, 126, 58, 0.08);
+  color: #7A7E3A;
 }
 
 .dash-task-kpi-assignee {
@@ -279,7 +279,7 @@
 
 .dash-task-kpi-date {
   font-size: 0.72rem;
-  color: #9E5A52;
+  color: #AF6047;
   white-space: nowrap;
   font-weight: var(--font-weight-medium);
 }
@@ -304,24 +304,24 @@
   font-family: inherit;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  border: 1px solid #4A6078;
+  border: 1px solid #3C6B94;
   background: transparent;
-  color: #4A6078;
+  color: #3C6B94;
   transition: background 0.15s, color 0.15s;
 }
 
 .dash-add-btn:hover {
-  background: #4A6078;
+  background: #3C6B94;
   color: #fff;
 }
 
 .dash-add-btn.supplier {
-  border-color: #5B8A65;
-  color: #5B8A65;
+  border-color: #7A7E3A;
+  color: #7A7E3A;
 }
 
 .dash-add-btn.supplier:hover {
-  background: #5B8A65;
+  background: #7A7E3A;
   color: #fff;
 }
 
@@ -354,8 +354,8 @@
   flex-shrink: 0;
 }
 
-.dash-today-dot.client   { background: #4A6078; }
-.dash-today-dot.supplier { background: #5B8A65; }
+.dash-today-dot.client   { background: #3C6B94; }
+.dash-today-dot.supplier { background: #7A7E3A; }
 
 .dash-empty-small {
   font-size: 0.78rem;
@@ -401,7 +401,7 @@
   min-width: 20px;
   height: 20px;
   border-radius: 10px;
-  background: rgba(158, 90, 82, 0.1);
+  background: rgba(175, 96, 71, 0.1);
   color: var(--color-error);
   font-size: 0.688rem;
   font-weight: var(--font-weight-bold);
@@ -478,18 +478,18 @@
 }
 
 .dash-priority-icon.missing_report {
-  background: rgba(176, 152, 64, 0.08);
-  color: #B09840;
+  background: rgba(164, 111, 55, 0.08);
+  color: #A46F37;
 }
 
 .dash-priority-icon.overdue_task {
-  background: rgba(158, 90, 82, 0.08);
-  color: #9E5A52;
+  background: rgba(175, 96, 71, 0.08);
+  color: #AF6047;
 }
 
 .dash-priority-icon.open_followup {
-  background: rgba(74, 96, 120, 0.08);
-  color: #4A6078;
+  background: rgba(60, 107, 148, 0.08);
+  color: #3C6B94;
 }
 
 .dash-priority-content {
@@ -530,15 +530,15 @@
 }
 
 .dash-priority-tag.missing_report {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border: 1px solid rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border: 1px solid rgba(164, 111, 55, 0.2);
 }
 
 .dash-priority-tag.overdue_task {
-  background: rgba(158, 90, 82, 0.06);
+  background: rgba(175, 96, 71, 0.06);
   color: var(--color-error);
-  border: 1px solid rgba(158, 90, 82, 0.2);
+  border: 1px solid rgba(175, 96, 71, 0.2);
 }
 
 .dash-priority-date {
@@ -667,15 +667,15 @@
 }
 
 .dash-report-badge.ready {
-  background: rgba(91, 138, 101, 0.08);
-  color: #4A7653;
-  border: 1px solid rgba(91, 138, 101, 0.2);
+  background: rgba(122, 126, 58, 0.08);
+  color: #5F6330;
+  border: 1px solid rgba(122, 126, 58, 0.2);
 }
 
 .dash-report-badge.missing {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border: 1px solid rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border: 1px solid rgba(164, 111, 55, 0.2);
 }
 
 .dash-visit-date {
@@ -729,11 +729,11 @@
   justify-content: center;
   padding: 0.15rem 0.375rem;
   border-radius: var(--radius-full);
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
   font-size: 0.625rem;
   font-weight: var(--font-weight-bold);
-  border: 1px solid rgba(176, 152, 64, 0.2);
+  border: 1px solid rgba(164, 111, 55, 0.2);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -771,18 +771,18 @@
 }
 
 .dash-activity-icon.visit {
-  background: rgba(74, 96, 120, 0.08);
-  color: #4A6078;
+  background: rgba(60, 107, 148, 0.08);
+  color: #3C6B94;
 }
 
 .dash-activity-icon.task {
-  background: rgba(176, 152, 64, 0.08);
-  color: #B09840;
+  background: rgba(164, 111, 55, 0.08);
+  color: #A46F37;
 }
 
 .dash-activity-icon.done {
-  background: rgba(91, 138, 101, 0.08);
-  color: #5B8A65;
+  background: rgba(122, 126, 58, 0.08);
+  color: #7A7E3A;
 }
 
 .dash-activity-content {

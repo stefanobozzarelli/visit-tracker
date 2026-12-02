@@ -46,7 +46,7 @@
 }
 
 .visits-btn-new:hover {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 /* ---- Alerts ---- */
@@ -62,15 +62,15 @@
 }
 
 .visits-alert-error {
-  background: #F5EDEB;
+  background: #F6EBE6;
   color: var(--color-error);
-  border: 1px solid rgba(158, 90, 82, 0.2);
+  border: 1px solid rgba(175, 96, 71, 0.2);
 }
 
 .visits-alert-success {
-  background: #ECF2ED;
+  background: #F2F2E3;
   color: var(--color-success);
-  border: 1px solid rgba(91, 138, 101, 0.2);
+  border: 1px solid rgba(122, 126, 58, 0.2);
 }
 
 /* ---- KPI Summary ---- */
@@ -109,11 +109,11 @@
   flex-shrink: 0;
 }
 
-.visits-kpi-icon.blue   { background: rgba(74, 96, 120, 0.08); color: #4A6078; }
-.visits-kpi-icon.red    { background: rgba(158, 90, 82, 0.08); color: #9E5A52; }
-.visits-kpi-icon.orange { background: rgba(176, 152, 64, 0.08); color: #B09840; }
-.visits-kpi-icon.green  { background: rgba(91, 138, 101, 0.08); color: #5B8A65; }
-.visits-kpi-icon.gray   { background: rgba(168, 162, 158, 0.08); color: #A8A29E; }
+.visits-kpi-icon.blue   { background: rgba(60, 107, 148, 0.08); color: #3C6B94; }
+.visits-kpi-icon.red    { background: rgba(175, 96, 71, 0.08); color: #AF6047; }
+.visits-kpi-icon.orange { background: rgba(164, 111, 55, 0.08); color: #A46F37; }
+.visits-kpi-icon.green  { background: rgba(122, 126, 58, 0.08); color: #7A7E3A; }
+.visits-kpi-icon.gray   { background: rgba(168, 162, 158, 0.08); color: #A8A39D; }
 
 .visits-kpi-body {
   min-width: 0;
@@ -176,7 +176,7 @@
 .visits-search-input:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .visits-filter-select {
@@ -197,13 +197,13 @@
 .visits-filter-select:focus {
   outline: none;
   border-color: var(--color-info);
-  box-shadow: 0 0 0 2px rgba(74, 96, 120, 0.08);
+  box-shadow: 0 0 0 2px rgba(60, 107, 148, 0.08);
 }
 
 .visits-filter-select.active {
   border-color: var(--color-info);
   color: var(--color-info);
-  background: rgba(74, 96, 120, 0.04);
+  background: rgba(60, 107, 148, 0.04);
 }
 
 .visits-filter-divider {
@@ -245,39 +245,39 @@
 }
 
 .visits-chip.active {
-  background: rgba(74, 96, 120, 0.08);
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.08);
+  border-color: rgba(60, 107, 148, 0.3);
   color: var(--color-info);
 }
 
 .visits-chip.active.chip-green {
-  background: rgba(91, 138, 101, 0.06);
-  border-color: rgba(91, 138, 101, 0.25);
-  color: #4A7653;
+  background: rgba(122, 126, 58, 0.06);
+  border-color: rgba(122, 126, 58, 0.25);
+  color: #5F6330;
 }
 
 .visits-chip.active.chip-orange {
-  background: rgba(176, 152, 64, 0.06);
-  border-color: rgba(176, 152, 64, 0.25);
-  color: #947E35;
+  background: rgba(164, 111, 55, 0.06);
+  border-color: rgba(164, 111, 55, 0.25);
+  color: #87592A;
 }
 
 .visits-chip.active.chip-red {
-  background: rgba(158, 90, 82, 0.06);
-  border-color: rgba(158, 90, 82, 0.25);
+  background: rgba(175, 96, 71, 0.06);
+  border-color: rgba(175, 96, 71, 0.25);
   color: var(--color-error);
 }
 
 .visits-chip.active.chip-yellow {
   background: rgba(212, 175, 55, 0.08);
   border-color: rgba(212, 175, 55, 0.3);
-  color: #997b1a;
+  color: #87592a;
 }
 
 .visits-chip.active.chip-blue {
-  background: rgba(74, 96, 120, 0.08);
-  border-color: rgba(74, 96, 120, 0.3);
-  color: #3D5068;
+  background: rgba(60, 107, 148, 0.08);
+  border-color: rgba(60, 107, 148, 0.3);
+  color: #2F5878;
 }
 
 .visits-chip-dot {
@@ -418,11 +418,11 @@
 
 /* Row states */
 .visits-table tr.row-needs-attention {
-  background: rgba(176, 152, 64, 0.02);
+  background: rgba(164, 111, 55, 0.02);
 }
 
 .visits-table tr.row-needs-attention:hover {
-  background: rgba(176, 152, 64, 0.04);
+  background: rgba(164, 111, 55, 0.04);
 }
 
 /* Visit context cell — Client + Company + metadata */
@@ -518,35 +518,35 @@
 }
 
 .visit-report-pill.report-ready {
-  background: rgba(91, 138, 101, 0.08);
-  color: #4A7653;
-  border-color: rgba(91, 138, 101, 0.2);
+  background: rgba(122, 126, 58, 0.08);
+  color: #5F6330;
+  border-color: rgba(122, 126, 58, 0.2);
 }
 
 .visit-report-pill.report-missing {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border-color: rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border-color: rgba(164, 111, 55, 0.2);
 }
 
 .visit-report-pill.report-partial {
   background: rgba(212, 175, 55, 0.1);
-  color: #997b1a;
+  color: #87592a;
   border-color: rgba(212, 175, 55, 0.3);
 }
 
 .visit-report-pill.report-delivered {
-  background: rgba(74, 96, 120, 0.1);
-  color: #3D5068;
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.1);
+  color: #2F5878;
+  border-color: rgba(60, 107, 148, 0.3);
 }
 
 .visit-report-pill.report-partial .visit-report-count {
-  background: #997b1a;
+  background: #87592a;
 }
 
 .visit-report-pill.report-delivered .visit-report-count {
-  background: #3D5068;
+  background: #2F5878;
 }
 
 .visit-report-count {
@@ -565,7 +565,7 @@
 }
 
 .visit-report-pill.report-ready .visit-report-count {
-  background: #4A7653;
+  background: #5F6330;
 }
 
 /* Follow-up status pill */
@@ -587,24 +587,24 @@
 }
 
 .visit-followup-pill.followup-needed {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border-color: rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border-color: rgba(164, 111, 55, 0.2);
 }
 
 .visit-followup-pill.followup-open {
-  background: rgba(74, 96, 120, 0.08);
+  background: rgba(60, 107, 148, 0.08);
   color: var(--color-info);
-  border-color: rgba(74, 96, 120, 0.2);
+  border-color: rgba(60, 107, 148, 0.2);
 }
 
 .visit-followup-pill.clickable { cursor: pointer; transition: all 0.15s ease; }
 .visit-followup-pill.clickable:hover { filter: brightness(0.92); }
 
 .visit-followup-pill.followup-completed {
-  background: rgba(91, 138, 101, 0.08);
-  color: #4A7653;
-  border-color: rgba(91, 138, 101, 0.2);
+  background: rgba(122, 126, 58, 0.08);
+  color: #5F6330;
+  border-color: rgba(122, 126, 58, 0.2);
 }
 
 /* Actions cell */
@@ -636,12 +636,12 @@
 
 .visit-action-btn.primary {
   color: var(--color-info);
-  border-color: rgba(74, 96, 120, 0.2);
+  border-color: rgba(60, 107, 148, 0.2);
 }
 
 .visit-action-btn.primary:hover {
-  background: rgba(74, 96, 120, 0.04);
-  border-color: rgba(74, 96, 120, 0.3);
+  background: rgba(60, 107, 148, 0.04);
+  border-color: rgba(60, 107, 148, 0.3);
 }
 
 /* More menu */
@@ -709,7 +709,7 @@
 }
 
 .visit-more-item.danger:hover {
-  background: rgba(158, 90, 82, 0.05);
+  background: rgba(175, 96, 71, 0.05);
 }
 
 .visit-more-divider {
@@ -740,15 +740,15 @@
 }
 
 .visit-status-pill.visit-status-scheduled {
-  background: rgba(176, 152, 64, 0.08);
-  color: #947E35;
-  border-color: rgba(176, 152, 64, 0.2);
+  background: rgba(164, 111, 55, 0.08);
+  color: #87592A;
+  border-color: rgba(164, 111, 55, 0.2);
 }
 
 .visit-status-pill.visit-status-completed {
-  background: rgba(91, 138, 101, 0.08);
-  color: #4A7653;
-  border-color: rgba(91, 138, 101, 0.2);
+  background: rgba(122, 126, 58, 0.08);
+  color: #5F6330;
+  border-color: rgba(122, 126, 58, 0.2);
 }
 
 .visit-status-pill.visit-status-cancelled {
@@ -868,7 +868,7 @@
 
 /* Highlight animation */
 @keyframes highlight-fade {
-  0% { background-color: rgba(74, 96, 120, 0.2); }
+  0% { background-color: rgba(60, 107, 148, 0.2); }
   100% { background-color: transparent; }
 }
 

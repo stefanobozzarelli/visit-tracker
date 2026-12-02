@@ -58,11 +58,11 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
   useEffect(() => { loadData(); }, [subAgentId, startDate, endDate]);
 
   const statusColors: Record<string, string> = {
-    aggiunta: '#8C877C',
-    controllata: '#4A6078',
+    aggiunta: '#8B7D6E',
+    controllata: '#3C6B94',
     fatturata: '#A9793D',
-    pagata: '#5F8A63',
-    pagati_sub: '#5C7A68',
+    pagata: '#7A7E3A',
+    pagati_sub: '#7A7E3A',
   };
 
   const totalExpenses = useMemo(() =>
@@ -131,7 +131,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
         <button onClick={onBack} className="btn-secondary" style={{ padding: '0.5rem 1rem' }}>← Indietro</button>
         <div>
           <h2 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 700, color: '#22211D' }}>Scheda {subAgentName}</h2>
-          <p style={{ margin: 0, color: '#8C877C', fontSize: '1rem' }}>Provvigioni, spese e riepilogo</p>
+          <p style={{ margin: 0, color: '#8B7D6E', fontSize: '1rem' }}>Provvigioni, spese e riepilogo</p>
         </div>
       </div>
 
@@ -139,28 +139,28 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
           <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22211D' }}>{totals.count || 0}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8C877C', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fatture</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fatture</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#4A6078' }}>{fmtCur(totals.total_amount)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8C877C', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Totale Provvigioni</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#3C6B94' }}>{fmtCur(totals.total_amount)}</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Totale Provvigioni</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#A9574D' }}>{fmtCur(allocatedExpenses)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8C877C', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Spese Allocate</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#AF6047' }}>{fmtCur(allocatedExpenses)}</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Spese Allocate</div>
         </div>
         <div className="admin-card" style={{ padding: '1.25rem' }}>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#4A6078' }}>{fmtCur(saldoTotale)}</div>
-          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8C877C', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Saldo Totale</div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#3C6B94' }}>{fmtCur(saldoTotale)}</div>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#8B7D6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Saldo Totale</div>
         </div>
       </div>
 
       {/* Date filters */}
       <div className="admin-card" style={{ padding: '1rem', marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
         <label style={{ fontWeight: 600, color: '#666258' }}>Periodo:</label>
-        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E7E2D8', borderRadius: '6px' }} />
-        <span style={{ color: '#8C877C' }}>—</span>
-        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E7E2D8', borderRadius: '6px' }} />
+        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }} />
+        <span style={{ color: '#8B7D6E' }}>—</span>
+        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }} />
         {(startDate || endDate) && (
           <button onClick={() => { setStartDate(''); setEndDate(''); }} className="btn-secondary" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem' }}>
             Cancella filtro
@@ -175,10 +175,10 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder="Cerca fattura, azienda, cliente..."
-          style={{ flex: '1 1 200px', padding: '0.5rem', border: '1px solid #E7E2D8', borderRadius: '6px' }}
+          style={{ flex: '1 1 200px', padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }}
         />
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-          style={{ padding: '0.5rem', border: '1px solid #E7E2D8', borderRadius: '6px' }}>
+          style={{ padding: '0.5rem', border: '1px solid #E3E0DC', borderRadius: '6px' }}>
           <option value="">Tutti gli stati</option>
           <option value="aggiunta">Aggiunta</option>
           <option value="controllata">Controllata</option>
@@ -201,7 +201,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
               <div key={status} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <span style={{
                   padding: '0.25rem 0.75rem', borderRadius: '12px', fontSize: '0.8125rem', fontWeight: 600,
-                  backgroundColor: (statusColors[status] || '#8C877C') + '15', color: statusColors[status] || '#8C877C',
+                  backgroundColor: (statusColors[status] || '#8B7D6E') + '15', color: statusColors[status] || '#8B7D6E',
                 }}>
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </span>
@@ -217,9 +217,9 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
       <div className="admin-card" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
         <h3 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>Provvigioni ({filteredCommissions.length}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` / ${commissions.length}` : ''})</h3>
         {loading ? (
-          <p style={{ color: '#8C877C' }}>Caricamento...</p>
+          <p style={{ color: '#8B7D6E' }}>Caricamento...</p>
         ) : filteredCommissions.length === 0 ? (
-          <p style={{ color: '#8C877C' }}>Nessuna provvigione trovata per questo periodo.</p>
+          <p style={{ color: '#8B7D6E' }}>Nessuna provvigione trovata per questo periodo.</p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="admin-table">
@@ -247,15 +247,15 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
                       <td>{inv?.client?.name || '–'}</td>
                       <td>{fmtDate(inv?.invoice_date)}</td>
                       <td>{fmtPct(sac.rate_percent)}</td>
-                      <td style={{ fontSize: '0.875rem', color: '#8C877C' }}>
+                      <td style={{ fontSize: '0.875rem', color: '#8B7D6E' }}>
                         {sac.calc_on === 'residual' ? 'Residuo' : 'Lordo'}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtCur(sac.amount)}</td>
-                      <td style={{ textAlign: 'right', fontSize: '0.875rem', color: '#8C877C' }}>{fmtCur(sac.allocated_expense || 0)}</td>
+                      <td style={{ textAlign: 'right', fontSize: '0.875rem', color: '#8B7D6E' }}>{fmtCur(sac.allocated_expense || 0)}</td>
                       <td>
                         <span style={{
                           padding: '0.2rem 0.6rem', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 600,
-                          backgroundColor: (statusColors[status] || '#8C877C') + '15', color: statusColors[status] || '#8C877C',
+                          backgroundColor: (statusColors[status] || '#8B7D6E') + '15', color: statusColors[status] || '#8B7D6E',
                         }}>
                           {status.charAt(0).toUpperCase() + status.slice(1)}
                         </span>
@@ -265,7 +265,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ fontWeight: 700, borderTop: '2px solid #E7E2D8' }}>
+                <tr style={{ fontWeight: 700, borderTop: '2px solid #E3E0DC' }}>
                   <td colSpan={6}>Totale</td>
                   <td style={{ textAlign: 'right' }}>{fmtCur(totals.total_amount)}</td>
                   <td style={{ textAlign: 'right' }}>{fmtCur(totals.total_allocated_expense || 0)}</td>
@@ -323,7 +323,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
         )}
 
         {expenses.length === 0 ? (
-          <p style={{ color: '#8C877C' }}>Nessuna spesa registrata.</p>
+          <p style={{ color: '#8B7D6E' }}>Nessuna spesa registrata.</p>
         ) : (
           <table className="admin-table">
             <thead>
@@ -341,7 +341,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
                   <td>{fmtDate(exp.expense_date)}</td>
                   <td style={{ textTransform: 'capitalize' }}>{exp.expense_type}</td>
                   <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtCur(exp.amount)}</td>
-                  <td style={{ color: '#8C877C', fontSize: '0.875rem' }}>{exp.notes || '–'}</td>
+                  <td style={{ color: '#8B7D6E', fontSize: '0.875rem' }}>{exp.notes || '–'}</td>
                   <td>
                     <button onClick={() => handleDeleteExpense(exp.id)} className="btn-danger-text" style={{ padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}>
                       Elimina
@@ -351,7 +351,7 @@ export const SubAgentDetail: React.FC<SubAgentDetailProps> = ({ subAgentId, subA
               ))}
             </tbody>
             <tfoot>
-              <tr style={{ fontWeight: 700, borderTop: '2px solid #E7E2D8' }}>
+              <tr style={{ fontWeight: 700, borderTop: '2px solid #E3E0DC' }}>
                 <td colSpan={2}>Totale Spese</td>
                 <td style={{ textAlign: 'right' }}>{fmtCur(totalExpenses)}</td>
                 <td colSpan={2}></td>
