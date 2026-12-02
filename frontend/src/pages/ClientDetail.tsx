@@ -218,7 +218,6 @@ export const ClientDetail: React.FC = () => {
             <span className={`cd-role-badge role-${role === 'architetto-designer' ? 'architect' : role === 'developer' ? 'developer' : 'client'}`}>
               {roleLabels[role] || 'Client'}
             </span>
-            <button className="cd-back" style={{ margin: 0 }} onClick={() => navigate(`/prezzi-clienti/${id}`)}>Prezzi clienti ›</button>
           </div>
         </div>
       </div>
@@ -273,7 +272,7 @@ export const ClientDetail: React.FC = () => {
             </button>
           ))}
           <button className="cd-hub-row" onClick={() => navigate(`/prezzi-clienti/${id}`)}>
-            <span><strong>Fatturato</strong><small>Prodotti, prezzi e volumi per anno</small></span>
+            <span><strong>Prezzi clienti</strong><small>Prezzi, acquistato, listini e volumi per anno</small></span>
             <span className="cd-hub-arrow">›</span>
           </button>
         </div>
@@ -283,37 +282,6 @@ export const ClientDetail: React.FC = () => {
 
       {/* Sections */}
       <div className="cd-right-col">
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>Recent Visits</h3>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}`)}>+ Create</button>
-                <button className="cd-link" onClick={() => navigate('/visits')}>View all</button>
-              </div>
-            </div>
-            {clientVisits.length === 0 ? (
-              <div className="cd-empty">No visits recorded</div>
-            ) : (
-              <div className="cd-list">
-                {clientVisits.map(v => {
-                  const visitor = v.visited_by_user?.name || '-';
-                  const reportCount = (v.reports || []).filter(r => r.section !== METADATA_SECTION).length;
-                  return (
-                    <div key={v.id} className="cd-list-item" onClick={() => navigate(`/visits/${v.id}?highlight=${v.id}`)}>
-                      <div className="cd-list-main">
-                        <div className="cd-list-title">{formatDate(v.visit_date)}</div>
-                        <div className="cd-list-sub">by {visitor}</div>
-                      </div>
-                      <span className={`cd-report-badge ${reportCount > 0 ? 'ready' : 'missing'}`}>
-                        {reportCount > 0 ? `${reportCount} report${reportCount > 1 ? 's' : ''}` : 'No report'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
           <div className="cd-card">
             <div className="cd-card-header">
               <h3>Tasks ({openTodos.length})</h3>
@@ -331,33 +299,6 @@ export const ClientDetail: React.FC = () => {
                     <div className="cd-list-main">
                       <div className="cd-list-title">{t.title}</div>
                       {t.due_date && <div className="cd-list-sub">Due: {formatDate(t.due_date)}</div>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>Projects ({clientProjects.length})</h3>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}`)}>+ Create</button>
-                <button className="cd-link" onClick={() => navigate('/projects')}>View all</button>
-              </div>
-            </div>
-            {clientProjects.length === 0 ? (
-              <div className="cd-empty">No projects yet</div>
-            ) : (
-              <div className="cd-list">
-                {clientProjects.map(p => (
-                  <div key={p.id} className="cd-list-item" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
-                    <div className="cd-list-main">
-                      <div className="cd-list-title">{p.project_name || `Project #${p.project_number}`}</div>
-                      <div className="cd-list-sub">
-                        {p.status}
-                        {(p as any).developer_client && <span style={{ marginLeft: 8, color: 'var(--color-info)' }}>Dev: {(p as any).developer_client.name}</span>}
-                      </div>
                     </div>
                   </div>
                 ))}
@@ -555,49 +496,7 @@ export const ClientDetail: React.FC = () => {
             </div>
           )}
 
-          {developerProjects.length > 0 && (
-            <div className="cd-card">
-              <div className="cd-card-header">
-                <h3>Progetti fatturati al cliente principale — Developer ({developerProjects.length})</h3>
-                <button className="cd-link" onClick={() => navigate('/projects')}>View all</button>
-              </div>
-              <div className="cd-list">
-                {developerProjects.map(p => (
-                  <div key={p.id} className="cd-list-item" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
-                    <div className="cd-list-main">
-                      <div className="cd-list-title">{p.project_name || `Project #${(p as any).project_number}`}</div>
-                      <div className="cd-list-sub">
-                        {(p as any).client?.name && <span>Cliente: {(p as any).client.name}</span>}
-                        {p.status && <span style={{ marginLeft: 8 }}>{p.status}</span>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {architectProjects.length > 0 && (
-            <div className="cd-card">
-              <div className="cd-card-header">
-                <h3>Progetti fatturati al cliente principale — Architetto ({architectProjects.length})</h3>
-                <button className="cd-link" onClick={() => navigate('/projects')}>View all</button>
-              </div>
-              <div className="cd-list">
-                {architectProjects.map(p => (
-                  <div key={p.id} className="cd-list-item" onClick={() => navigate(`/projects?highlight=${p.id}`)}>
-                    <div className="cd-list-main">
-                      <div className="cd-list-title">{p.project_name || `Project #${(p as any).project_number}`}</div>
-                      <div className="cd-list-sub">
-                        {(p as any).client?.name && <span>Cliente: {(p as any).client.name}</span>}
-                        {p.status && <span style={{ marginLeft: 8 }}>{p.status}</span>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
       {/* Contacts Modal */}

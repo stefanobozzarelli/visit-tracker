@@ -82,6 +82,17 @@ export const ClientSection: React.FC = () => {
           const list = Array.isArray(r.data) ? r.data : [];
           if (alive) setProjects(list);
           data = list;
+          if (section === 'progetti') {
+            // Also the projects where the client is the developer or the architect (invoiced to another client)
+            const [dev, arch] = await Promise.all([
+              apiService.getProjects({ developer_client_id: id }).catch(() => ({ data: [] } as any)),
+              apiService.getProjects({ architect_client_id: id }).catch(() => ({ data: [] } as any)),
+            ]);
+            const seen = new Set(list.map((p: any) => p.id));
+            const extra = (rows: any, role: string) => (Array.isArray(rows?.data) ? rows.data : [])
+              .filter((p: any) => !seen.has(p.id) && seen.add(p.id)).map((p: any) => ({ ...p, _role: role }));
+            data = [...list, ...extra(dev, 'Sviluppatore'), ...extra(arch, 'Architetto')];
+          }
         } else if (section === 'viaggi') {
           const r = await apiService.getVisits({ client_id: id });
           data = (r.data || []).filter((v: any) => v.client_id === id)
@@ -181,7 +192,7 @@ export const ClientSection: React.FC = () => {
         const list = (ps: any[]) => ps.map(p => (
           <Row key={p.id} onClick={() => navigate(`/projects/${p.id}`)}
             title={<>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || `Progetto #${p.project_number}`}</>}
-            sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}</>} />
+            sub={<>{p.supplier?.name || companyName(p.supplier_id)} · {p.status}{p.project_development ? ` · ${p.project_development}` : ''}{p._role ? ` · ${p._role}, fatturato a ${p.client?.name || 'altro cliente'}` : ''}</>} />
         ));
         return <>
           <h4 className="cs-subhead">Aperti ({open.length})</h4>
@@ -252,7 +263,11 @@ export const ClientSection: React.FC = () => {
           {client?.name || 'Scheda cliente'}
         </button>
         <h1>{meta.title}</h1>
-        <div className="cd-header-meta"><span className="cd-header-country">{client?.name}{meta.sub ? ` · ${meta.sub}` : ''}</span></div>
+        <div className="cd-header-meta">
+          <span className="cd-header-country">{client?.name}{meta.sub ? ` · ${meta.sub}` : ''}</span>
+          {section === 'progetti' && <button className="cd-link" onClick={() => navigate(`/projects/new?clientId=${id}&returnTo=/clients/${id}/progetti`)}>+ Nuovo progetto</button>}
+          {section === 'viaggi' && client && <button className="cd-link" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}/viaggi`)}>+ Nuovo incontro</button>}
+        </div>
       </div>
 
       {error && <div className="cd-alert cd-alert-error">{error}</div>}

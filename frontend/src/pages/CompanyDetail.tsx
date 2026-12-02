@@ -513,35 +513,6 @@ export const CompanyDetail: React.FC = () => {
         </div>
 
         {/* Price lists */}
-        {canViewRevenue && (
-          <div className="cd-card">
-            <div className="cd-card-header">
-              <h3>Listini ({priceLists.length})</h3>
-              <button className="cd-link" onClick={() => navigate('/amministrazione/fatturato')}>Gestisci</button>
-            </div>
-            {priceLists.length === 0 ? (
-              <div className="cd-empty">Nessun listino caricato</div>
-            ) : (
-              <div className="cd-list">
-                {[...priceLists]
-                  .sort((a, b) => new Date(b.valid_from || b.created_at).getTime() - new Date(a.valid_from || a.created_at).getTime())
-                  .slice(0, 5)
-                  .map(p => (
-                    <div key={p.id} className="cd-list-item sd-static">
-                      <div className="cd-list-main">
-                        <div className="cd-list-title">{p.name}</div>
-                        <div className="cd-list-sub">
-                          {isGroup && p.company_id !== id && `${companyName(p.company_id)} · `}
-                          {p.valid_from ? `valido dal ${formatDate(p.valid_from)}` : `caricato il ${formatDate(p.created_at)}`}
-                        </div>
-                      </div>
-                      <span className="cd-report-badge ready">{fmtNum(p.article_count)} articoli</span>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

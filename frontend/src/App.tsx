@@ -19,7 +19,6 @@ import { Visits } from './pages/Visits';
 import { NewVisit } from './pages/NewVisit';
 import { VisitDetail } from './pages/VisitDetail';
 import { ReportDetail } from './pages/ReportDetail';
-import { ExportPdf } from './pages/ExportPdf';
 import { Reports } from './pages/Reports';
 import { Tasks } from './pages/Tasks';
 import { Settings } from './pages/Settings';
@@ -122,7 +121,6 @@ const AppContent: React.FC = () => {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/statistics" element={<Statistics />} />
-          <Route path="/reports/legacy" element={<ExportPdf />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/revenue" element={<Navigate to="/amministrazione/fatturato" replace />} />
