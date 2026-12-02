@@ -229,7 +229,7 @@ export const Companies: React.FC = () => {
       {/* Header */}
       <div className="co-header">
         <div className="co-header-left">
-          <h1>Companies</h1>
+          <h1>Fornitori</h1>
           <p className="co-header-subtitle">Represented brands and company registry</p>
         </div>
         {isAdmin && (

@@ -281,7 +281,7 @@ export const Dashboard: React.FC = () => {
       {/* Header */}
       <div className="dash-header">
         <div className="dash-header-left">
-          <h1>Welcome back, {user?.name?.split(' ')[0]}</h1>
+          <h1>Bentornato, {user?.name?.split(' ')[0]}</h1>
           <p className="dash-header-subtitle">Here's what needs your attention today</p>
         </div>
         <button className="dash-btn-primary" onClick={() => navigate('/visits/new')}>

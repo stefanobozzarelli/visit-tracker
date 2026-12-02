@@ -71,7 +71,7 @@ export const Settings: React.FC = () => {
   if (!isOnline) {
     return (
       <div className="settings-page">
-        <h1>Settings</h1>
+        <h1>Impostazioni</h1>
         <p className="settings-offline-msg">
           Settings are not available offline. Please connect to the internet.
         </p>
@@ -81,7 +81,7 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings-page">
-      <h1>Settings</h1>
+      <h1>Impostazioni</h1>
 
       <div className="settings-tabs">
         {isAdminLevel && (

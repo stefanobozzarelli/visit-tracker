@@ -10,14 +10,14 @@ import { fmtNum } from '../utils/numberFormat';
 type TabKey = 'visits' | 'clients' | 'showrooms' | 'projects' | 'claims' | 'orders' | 'company-visits' | 'tasks';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'visits', label: 'Client Meetings' },
-  { key: 'clients', label: 'Clients' },
+  { key: 'visits', label: 'Incontri clienti' },
+  { key: 'clients', label: 'Clienti' },
   { key: 'showrooms', label: 'Showrooms' },
-  { key: 'projects', label: 'Projects' },
-  { key: 'claims', label: 'Claims' },
-  { key: 'orders', label: 'Orders' },
-  { key: 'company-visits', label: 'Supplier Meetings' },
-  { key: 'tasks', label: 'Tasks' },
+  { key: 'projects', label: 'Progetti' },
+  { key: 'claims', label: 'Reclami' },
+  { key: 'orders', label: 'Ordini' },
+  { key: 'company-visits', label: 'Incontri fornitori' },
+  { key: 'tasks', label: 'Attività' },
 ];
 
 const formatDate = (d: string) => {
@@ -757,7 +757,7 @@ export const Reports: React.FC = () => {
   return (
     <div className="rpt-page">
       <div className="rpt-header">
-        <h1>Reports</h1>
+        <h1>Report</h1>
         <p className="rpt-subtitle">Export filtered data as PDF or Excel</p>
       </div>
 

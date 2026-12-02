@@ -215,7 +215,7 @@ export const Opportunities: React.FC = () => {
       {/* Header */}
       <div className="opp-header">
         <div className="opp-header-left">
-          <h1>Opportunities</h1>
+          <h1>Opportunità</h1>
           <p className="opp-header-subtitle">Track and manage sales opportunities through the pipeline</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

@@ -244,7 +244,7 @@ export const Offers: React.FC = () => {
       {/* Header */}
       <div className="off-header">
         <div className="off-header-left">
-          <h1>Offers</h1>
+          <h1>Offerte</h1>
           <p className="off-header-subtitle">Track and manage client offers and proposals</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

@@ -275,7 +275,7 @@ export const Projects: React.FC = () => {
       {/* Header */}
       <div className="projects-header">
         <div>
-          <h1>Projects</h1>
+          <h1>Progetti</h1>
           <p>Manage and track project registrations</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

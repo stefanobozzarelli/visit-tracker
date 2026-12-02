@@ -444,7 +444,7 @@ export const Visits: React.FC = () => {
       {/* Header */}
       <div className="visits-header">
         <div className="visits-header-left">
-          <h1>Client Meetings</h1>
+          <h1>Incontri clienti</h1>
           <p className="visits-header-subtitle">Track client meetings, reports, and follow-up activity</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

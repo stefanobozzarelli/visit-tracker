@@ -375,7 +375,7 @@ export const Tasks: React.FC = () => {
       {/* Header */}
       <div className="tasks-header">
         <div className="tasks-header-left">
-          <h1>{isAdmin ? 'Tasks' : 'My Tasks'}</h1>
+          <h1>{isAdmin ? 'Attività' : 'Le mie attività'}</h1>
           <p className="tasks-header-subtitle">Track follow-ups, reminders and team actions</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

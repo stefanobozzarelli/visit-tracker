@@ -189,7 +189,7 @@ export const Claims: React.FC = () => {
       {/* Header */}
       <div className="claims-header">
         <div className="claims-header-left">
-          <h1>Claims</h1>
+          <h1>Reclami</h1>
           <p className="claims-header-subtitle">Track and manage client claims and resolutions</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
