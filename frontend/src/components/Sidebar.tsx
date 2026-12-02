@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { forceAppUpdate } from '../services/appUpdate';
 import '../styles/Sidebar.css';
+import { quoteOfTheDay } from '../utils/dailyQuote';
 
 const DEFAULT_MENU_ORDER = [
   'dashboard',
@@ -46,6 +47,12 @@ const MENU_ITEMS: Record<MenuItemKey, { path: string; label: string; icon: strin
 export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  // Phrase of the day: re-checked every minute, so it changes at midnight with the app open
+  const [quote, setQuote] = useState(() => quoteOfTheDay());
+  useEffect(() => {
+    const t = setInterval(() => setQuote(q => { const n = quoteOfTheDay(); return n.text === q.text ? q : n; }), 60000);
+    return () => clearInterval(t);
+  }, []);
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem('sidebar-collapsed') === 'true';
   });
@@ -187,6 +194,14 @@ export const Sidebar: React.FC = () => {
             </svg>
           </button>
         </div>
+
+        {/* Quote of the day */}
+        {!collapsed && (
+          <div className="sidebar-quote" title="Frase del giorno">
+            <div className="sidebar-quote-text">“{quote.text}”</div>
+            <div className="sidebar-quote-author">{quote.author}</div>
+          </div>
+        )}
 
         {/* Navigation */}
         <nav className="sidebar-nav">

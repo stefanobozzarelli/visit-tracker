@@ -43,7 +43,8 @@ const num = (v: any) => (v === null || v === undefined ? 0 : Number(v));
 const numOrNull = (v: any) => (v === null || v === undefined ? null : Number(v));
 
 function salesWhere(f: SalesFilters, params: any[], alias = 'inv'): string {
-  const w: string[] = [`${alias}.status = 'processed'`];
+  // Down payment lines (already paid by the client) are not sales of an article
+  const w: string[] = [`${alias}.status = 'processed'`, `li.is_down_payment = false`];
   if (f.company_id) { params.push(f.company_id); w.push(`${alias}.company_id::text = $${params.length}`); }
   if (f.company_ids?.length) { params.push(f.company_ids); w.push(`${alias}.company_id::text = ANY($${params.length}::text[])`); }
   if (f.client_id) { params.push(f.client_id); w.push(`${alias}.client_id::text = $${params.length}`); }

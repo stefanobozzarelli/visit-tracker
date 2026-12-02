@@ -85,7 +85,7 @@ export class CustomerPriceService {
   /** Invoice lines from INVOICE_START grouped by client + supplier + article. */
   private async invoicePurchases(f: { client_id?: string; company_id?: string; words?: string[]; limit?: number; scope?: Scope }): Promise<InvoicePurchase[]> {
     const params: any[] = [INVOICE_START];
-    const where = [`inv.invoice_date >= $1`, `inv.client_id IS NOT NULL`, `inv.status = 'processed'`];
+    const where = [`inv.invoice_date >= $1`, `inv.client_id IS NOT NULL`, `inv.status = 'processed'`, `li.is_down_payment = false`];
     where.push(...scopeSql(f.scope, params, 'inv.client_id', 'inv.company_id'));
     if (f.client_id) { params.push(f.client_id); where.push(`inv.client_id::text = $${params.length}`); }
     if (f.company_id) { params.push(f.company_id); where.push(`inv.company_id::text = $${params.length}`); }

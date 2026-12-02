@@ -40,6 +40,17 @@ const fmtDay = (d: any) => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
 };
 
+/** Lines for a down payment / advance already paid by the client (same words as DOWN_PAYMENT_SQL). */
+const DOWN_PAYMENT_RE = /\b(down\s*-?\s*payments?|acconto|acconti|anticipo|advance\s+payment|pre-?payment)\b/i;
+export const DOWN_PAYMENT_SQL = `'\\m(down\\s*-?\\s*payments?|acconto|acconti|anticipo|advance\\s+payment|pre-?payment)\\M'`;
+export function isDownPaymentText(...texts: (string | null | undefined)[]): boolean {
+  return texts.some(t => !!t && DOWN_PAYMENT_RE.test(String(t)));
+}
+/** Invoice total: the goods, without the down payments already paid by the client. */
+function goodsTotal(items: { line_total: any; is_down_payment?: boolean }[]): number {
+  return items.filter(i => !i.is_down_payment).reduce((sum, i) => sum + Number(i.line_total || 0), 0);
+}
+
 const PRICE_TYPES = ['retail', 'progetto', 'promozionale', 'da_verificare'];
 /** Only editable line fields; empty references become null, unknown price types are refused. */
 function cleanLine(data: any): Partial<InvoiceLineItem> {
@@ -47,6 +58,7 @@ function cleanLine(data: any): Partial<InvoiceLineItem> {
   for (const k of ['project_id', 'offer_id', 'price_type', 'promo_name']) {
     if (rest[k] === '') rest[k] = null;
   }
+  if (rest.is_down_payment !== undefined) rest.is_down_payment = !!rest.is_down_payment;
   if (rest.price_type && !PRICE_TYPES.includes(rest.price_type)) throw new Error('Tipo di prezzo non valido');
   if (rest.price_type && rest.price_type !== 'progetto' && rest.project_id === undefined) rest.project_id = null;
   if (rest.price_type && rest.price_type !== 'promozionale' && rest.promo_name === undefined) rest.promo_name = null;
@@ -167,6 +179,7 @@ Extract and return ONLY valid JSON with this structure:
       "unit_price": number,
       "discount_percent": number or null,
       "line_total": number,
+      "is_down_payment": boolean,
       "raw_text": "original line text from PDF"
     }
   ]
@@ -181,6 +194,7 @@ RULES:
 - For compound discounts like "50+10", calculate the effective single percentage
 - If you cannot determine a field, use null
 - All monetary amounts must be numbers (not strings)
+- A line for a down payment / advance already paid by the customer ("DOWNPAYMENT", "down payment", "acconto", "anticipo") is a line item with "is_down_payment": true and its amount as printed (usually negative); every other line has "is_down_payment": false
 
 CRITICAL — how to identify quantity and unit_price:
 - READ THE COLUMN HEADERS in the PDF carefully. The column labeled "Quantity" or "Quantità" or "Qta" contains the quantity. The column labeled "Price" or "Prezzo" contains the unit price.
@@ -235,6 +249,7 @@ CRITICAL — how to identify quantity and unit_price:
             discount_percent: item.discount_percent ? Number(item.discount_percent) : null,
             line_total: Number(item.line_total) || 0,
             raw_text: item.raw_text || null,
+            is_down_payment: item.is_down_payment === true || isDownPaymentText(item.description, item.article_code, item.raw_text),
           });
         });
         await this.lineItemRepo.save(lineItems);
@@ -247,9 +262,10 @@ CRITICAL — how to identify quantity and unit_price:
           console.warn(`[INVOICE] ⚠️ Article match failed for ${invoice.id}:`, (matchErr as Error).message);
         }
 
-        // Recalculate total if not provided
-        if (!parsed.total_amount) {
-          invoice.total_amount = lineItems.reduce((sum: number, item: any) => sum + Number(item.line_total), 0);
+        // Recalculate total if not provided. With a down payment line the printed total is
+        // what is still to be paid: the invoice is worth the goods, down payment excluded
+        if (!parsed.total_amount || lineItems.some((i: any) => i.is_down_payment)) {
+          invoice.total_amount = goodsTotal(lineItems);
         }
       }
 
@@ -438,6 +454,7 @@ CRITICAL — how to identify quantity and unit_price:
       .leftJoin('inv.client', 'cl')
       .where(where, params)
       .andWhere('li.article_code IS NOT NULL')
+      .andWhere('li.is_down_payment = false')
       .groupBy('li.article_code')
       .addGroupBy('li.description')
       .addGroupBy('li.unit')
@@ -453,6 +470,7 @@ CRITICAL — how to identify quantity and unit_price:
       .innerJoin('li.invoice', 'inv')
       .leftJoin('inv.client', 'cl')
       .where(where, params)
+      .andWhere('li.is_down_payment = false')
       .groupBy('li.unit')
       .orderBy('total_revenue', 'DESC')
       .getRawMany();
@@ -581,6 +599,9 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
     const item = await this.lineItemRepo.findOne({ where: { id: itemId, invoice_id: invoiceId } });
     if (!item) return null;
     Object.assign(item, cleanLine(data));
+    if (data.is_down_payment === undefined && (data.description !== undefined || data.article_code !== undefined)) {
+      item.is_down_payment = item.is_down_payment || isDownPaymentText(item.description, item.article_code);
+    }
     if (data.quantity !== undefined || data.unit_price !== undefined) {
       item.line_total = Number(item.quantity) * Number(item.unit_price);
     }
@@ -600,6 +621,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
       invoice_id: invoiceId,
       line_number: (Number(maxLine?.max) || 0) + 1,
       line_total: Number(data.quantity || 0) * Number(data.unit_price || 0),
+      is_down_payment: data.is_down_payment !== undefined ? !!data.is_down_payment : isDownPaymentText(data.description, data.article_code),
     } as any);
     const saved = await this.lineItemRepo.save(item) as any as InvoiceLineItem;
     await this.recalcInvoiceTotal(invoiceId);
@@ -716,7 +738,7 @@ Return ONLY valid JSON:
 
   private async recalcInvoiceTotal(invoiceId: string): Promise<void> {
     const items = await this.lineItemRepo.find({ where: { invoice_id: invoiceId } });
-    const total = items.reduce((sum, item) => sum + Number(item.line_total), 0);
+    const total = goodsTotal(items);
     await this.invoiceRepo.update(invoiceId, { total_amount: total });
     // Recalculate commission
     try {
@@ -724,5 +746,22 @@ Return ONLY valid JSON:
       const commService = new CommissionService();
       await commService.calculateInvoiceCommission(invoiceId);
     } catch (e) { /* ignore */ }
+  }
+
+  /**
+   * Down payment lines of invoices read before they were recognised: mark them
+   * and recalculate those invoices' totals and commissions. Runs at startup.
+   */
+  async fixDownPaymentLines(): Promise<number> {
+    const res: any = await AppDataSource.query(
+      `UPDATE invoice_line_items SET is_down_payment = true
+        WHERE is_down_payment = false
+          AND (description ~* ${DOWN_PAYMENT_SQL} OR COALESCE(article_code, '') ~* ${DOWN_PAYMENT_SQL} OR COALESCE(raw_text, '') ~* ${DOWN_PAYMENT_SQL})
+        RETURNING invoice_id::text AS invoice_id`);
+    // An UPDATE answers [rows, count] on Postgres
+    const rows: any[] = Array.isArray(res?.[0]) ? res[0] : res;
+    const ids = [...new Set(rows.map(r => r.invoice_id))];
+    for (const id of ids) await this.recalcInvoiceTotal(id);
+    return ids.length;
   }
 }
