@@ -93,6 +93,8 @@ export const en: Dict = {
   'Fonte': 'Source',
   'Fattura n. {n}': 'Invoice no. {n}',
   'Apri il progetto': 'Open the project',
+  'Calcolato dalle fatture collegate': 'Calculated from the linked invoices',
+  'Inserito a mano': 'Entered by hand',
 };
 
 export const zh: Dict = {
@@ -188,4 +190,6 @@ export const zh: Dict = {
   'Fonte': '来源',
   'Fattura n. {n}': '发票号 {n}',
   'Apri il progetto': '打开项目',
+  'Calcolato dalle fatture collegate': '根据关联发票计算',
+  'Inserito a mano': '手动输入',
 };

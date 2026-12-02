@@ -4,6 +4,7 @@ import { Invoice, InvoiceStatus } from '../entities/Invoice';
 import { InvoiceLineItem } from '../entities/InvoiceLineItem';
 import { Client } from '../entities/Client';
 import { S3Service } from './S3Service';
+import { ProjectService } from './ProjectService';
 import { ArticleService } from './ArticleService';
 import { v4 as uuidv4 } from 'uuid';
 import { createHash } from 'crypto';
@@ -285,6 +286,9 @@ CRITICAL — how to identify quantity and unit_price:
         }
       }
 
+      // Lines of an article offered to this client at a project/promo price: link them to that offer
+      await this.linkProjectOffers([invoice.id]).catch(e => console.warn(`[INVOICE] ⚠️ Offer link failed for ${invoice.id}:`, (e as Error).message));
+
       // Auto-calculate commission
       try {
         const { CommissionService } = require('./CommissionService');
@@ -356,8 +360,12 @@ CRITICAL — how to identify quantity and unit_price:
     // Delete from S3
     try { if (invoice.s3_key) await this.s3Service.deleteFile(invoice.s3_key); } catch (e) { /* ignore S3 errors */ }
 
+    const projects: any[] = await AppDataSource.query(
+      `SELECT DISTINCT project_id::text AS id FROM invoice_line_items WHERE invoice_id::text = $1 AND project_id IS NOT NULL`, [id]);
+
     // Delete record (cascade deletes line items)
     await this.invoiceRepo.remove(invoice);
+    await new ProjectService().recalcShipped(projects.map(p => p.id)).catch(() => {});
   }
 
   async reprocessInvoice(id: string): Promise<Invoice> {
@@ -607,6 +615,7 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
   async updateLineItem(invoiceId: string, itemId: string, data: Partial<InvoiceLineItem>): Promise<InvoiceLineItem | null> {
     const item = await this.lineItemRepo.findOne({ where: { id: itemId, invoice_id: invoiceId } });
     if (!item) return null;
+    const oldProject = item.project_id;
     Object.assign(item, cleanLine(data));
     if (data.is_down_payment === undefined && (data.description !== undefined || data.article_code !== undefined)) {
       item.is_down_payment = item.is_down_payment || isDownPaymentText(item.description, item.article_code);
@@ -617,7 +626,11 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
     await this.lineItemRepo.save(item);
     await this.recalcInvoiceTotal(invoiceId);
     await this.rematchArticles(invoiceId);
-    return this.lineItemRepo.findOne({ where: { id: itemId } });
+    // A link chosen (or removed) by hand is kept; otherwise look for the project offer
+    if (!('offer_id' in (data || {}))) await this.linkProjectOffers([invoiceId]).catch(() => {});
+    const saved = await this.lineItemRepo.findOne({ where: { id: itemId } });
+    await new ProjectService().recalcShipped([oldProject, saved?.project_id]).catch(() => {});
+    return saved;
   }
 
   async addLineItem(invoiceId: string, data: Partial<InvoiceLineItem>): Promise<InvoiceLineItem> {
@@ -635,12 +648,17 @@ Se non hai abbastanza dati per rispondere, dillo chiaramente.`
     const saved = await this.lineItemRepo.save(item) as any as InvoiceLineItem;
     await this.recalcInvoiceTotal(invoiceId);
     await this.rematchArticles(invoiceId);
-    return (await this.lineItemRepo.findOne({ where: { id: saved.id } })) || saved;
+    if (!data?.offer_id) await this.linkProjectOffers([invoiceId]).catch(() => {});
+    const fresh = (await this.lineItemRepo.findOne({ where: { id: saved.id } })) || saved;
+    await new ProjectService().recalcShipped([fresh.project_id]).catch(() => {});
+    return fresh;
   }
 
   async deleteLineItem(invoiceId: string, itemId: string): Promise<void> {
+    const item = await this.lineItemRepo.findOne({ where: { id: itemId, invoice_id: invoiceId } });
     await this.lineItemRepo.delete({ id: itemId, invoice_id: invoiceId });
     await this.recalcInvoiceTotal(invoiceId);
+    await new ProjectService().recalcShipped([item?.project_id]).catch(() => {});
   }
 
   /**
@@ -719,6 +737,7 @@ Return ONLY valid JSON:
 
   async updateInvoiceClient(invoiceId: string, clientId: string | null): Promise<void> {
     await this.invoiceRepo.update(invoiceId, { client_id: clientId as any, suggested_client_id: null as any });
+    await this.linkProjectOffers([invoiceId]).catch(() => {});
     // Recalculate commission (rates can depend on client and country)
     try {
       const { CommissionService } = require('./CommissionService');
@@ -741,6 +760,48 @@ Return ONLY valid JSON:
       const commService = new CommissionService();
       await commService.calculateInvoiceCommission(invoiceId);
     } catch (e) { /* ignore */ }
+  }
+
+  /**
+   * Links invoice lines to the project (or promotional) offer of the same client and article,
+   * when there is exactly one such offer: the line takes the offer, its project and, if the line
+   * has no type of its own, the offer's price type. Lines already linked to an offer are left alone.
+   * Returns how many lines were linked.
+   */
+  async linkProjectOffers(invoiceIds?: string[]): Promise<number> {
+    const params: any[] = [];
+    let scope = '';
+    if (invoiceIds) {
+      if (!invoiceIds.length) return 0;
+      params.push(invoiceIds);
+      scope = `AND li.invoice_id::text = ANY($1::text[])`;
+    }
+    const rows: any[] = await AppDataSource.query(
+      `WITH cand AS (
+         SELECT li.id AS line_id, oi.offer_id::text AS offer_id,
+                COALESCE(oi.project_id::text, o.project_id::text) AS project_id,
+                CASE WHEN oi.promozionale THEN 'promozionale' ELSE oi.tipo_offerta END AS ptype
+           FROM invoice_line_items li
+           JOIN invoices inv ON inv.id = li.invoice_id
+           JOIN offer_items oi ON oi.article_id = li.article_id
+           JOIN offers o ON o.id = oi.offer_id AND o.client_id::text = inv.client_id::text
+          WHERE li.offer_id IS NULL AND li.article_id IS NOT NULL AND li.is_down_payment = false
+            AND inv.client_id IS NOT NULL AND o.status::text <> 'rejected'
+            AND (oi.promozionale OR oi.tipo_offerta IN ('progetto', 'promozionale'))
+            ${scope}),
+       one AS (
+         SELECT line_id, MIN(offer_id) AS offer_id, MIN(project_id) AS project_id, MIN(ptype) AS ptype
+           FROM cand GROUP BY line_id HAVING COUNT(DISTINCT offer_id) = 1)
+       UPDATE invoice_line_items li
+          SET offer_id = one.offer_id::uuid,
+              project_id = COALESCE(li.project_id, one.project_id::uuid),
+              price_type = COALESCE(li.price_type, one.ptype)
+         FROM one
+        WHERE li.id = one.line_id
+        RETURNING li.project_id::text AS project_id`, params);
+    const updated = Array.isArray(rows[0]) ? rows[0] : rows;
+    if (updated.length) await new ProjectService().recalcShipped(updated.map((r: any) => r.project_id));
+    return updated.length;
   }
 
   private async rematchArticles(invoiceId: string): Promise<void> {

@@ -177,6 +177,10 @@ export const CustomerPriceCard: React.FC = () => {
         project_name: (i.project_id && i.project_id !== o.project_id ? null : o.project?.project_name) || i.progetto_nome || null,
         project_code: (!i.project_id || i.project_id === o.project_id) ? (o.project?.project_code || null) : null,
         supplier_price: i.article?.list_price != null && Number(i.article.list_price) > 0 ? Number(i.article.list_price) : null,
+        // Invoices linked to this offer (same article, when the offer line has one)
+        invoiced: (card?.invoice_purchases || []).flatMap(g => (g.history || [])
+          .filter((h: any) => h.offer_id === o.id && (!i.article_id || g.article_key === i.article_id))
+          .map((h: any) => ({ id: h.invoice_id, number: h.invoice_number, date: h.date }))),
       }))))
     .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || '')), [card, appOffers]);
   const pendingCount = retailList.filter(r => r.list.pending).length;
@@ -470,7 +474,7 @@ export const CustomerPriceCard: React.FC = () => {
               </thead>
               <tbody>
                 {rows.map(r => (
-                  <tr key={r.id}>
+                  <tr key={r.id} className={r.invoiced?.length ? 'cp-row-invoiced' : undefined}>
                     <td className="nowrap">{fmtDate(r.date)}</td>
                     <td className="nowrap">{r.article_code || '—'}</td>
                     <td className="cp-strong">{r.article || '—'}</td>
@@ -484,7 +488,17 @@ export const CustomerPriceCard: React.FC = () => {
                     <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}</td>
                     <td className="num">{discountOf(r.price, r.supplier_price)}</td>
                     <td className="nowrap">{r.offer_id
-                      ? <button className="cp-linkbtn" title={tr('Apri l\'offerta')} onClick={() => navigate(`/offers/${r.offer_id}`)}>{tr('Offerta')}</button>
+                      ? <>
+                          <button className="cp-linkbtn" title={tr('Apri l\'offerta')} onClick={() => navigate(`/offers/${r.offer_id}`)}>{tr('Offerta')}</button>
+                          {r.invoiced?.length > 0 && (
+                            <div className="cp-invoiced">✓ {tr('fatturata')}{' '}
+                              {r.invoiced.slice(0, 3).map((f: any, k: number) => (
+                                <span key={f.id || k}>{k > 0 && ', '}<InvoiceLink id={f.id}>{f.number ? tr('n. {n}', { n: f.number }) : fmtDate(f.date)}</InvoiceLink></span>
+                              ))}
+                              {r.invoiced.length > 3 && ` +${r.invoiced.length - 3}`}
+                            </div>
+                          )}
+                        </>
                       : <InvoiceLink id={r.invoice_id}>{r.invoice_number ? tr('n. {n}', { n: r.invoice_number }) : '—'}</InvoiceLink>}</td>
                   </tr>
                 ))}

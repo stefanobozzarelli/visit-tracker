@@ -71,7 +71,7 @@ interface InvoicePurchase {
   quantities: Record<string, number>;
   invoices: number;
   history: { date: string | null; price: number | null; quantity: number; invoice_number: string | null; invoice_id: string | null;
-    project_id?: string | null; project_name?: string | null; project_code?: string | null }[];
+    project_id?: string | null; project_name?: string | null; project_code?: string | null; offer_id?: string | null }[];
   list_price: number | null; // current supplier list price of the article (Articoli › Listini)
   list_name: string | null;
   price_type: string | null; // retail / progetto / promozionale / da_verificare, chosen on the invoice line
@@ -121,7 +121,7 @@ export class CustomerPriceService {
               li.unit, li.quantity, li.unit_price, li.line_total, inv.invoice_date, inv.invoice_number, inv.id::text AS invoice_id,
               COALESCE(a.list_price, li.list_price) AS list_price, pl.name AS list_name,
               COALESCE(li.price_type, inv.price_type, 'da_verificare') AS price_type, li.promo_name,
-              li.project_id::text AS project_id, pr.project_name, pr.project_code, pr.project_number
+              li.project_id::text AS project_id, li.offer_id::text AS offer_id, pr.project_name, pr.project_code, pr.project_number
          FROM invoice_line_items li
          JOIN invoices inv ON inv.id = li.invoice_id
          JOIN clients cl ON cl.id::text = inv.client_id::text
@@ -160,7 +160,7 @@ export class CustomerPriceService {
       g.invoices++;
       if (g.history.length < 200) g.history.push({ date, price, quantity: qty, invoice_number: r.invoice_number, invoice_id: r.invoice_id,
         project_id: r.project_id || null, project_name: r.project_name || null,
-        project_code: r.project_code || (r.project_number ? `#${r.project_number}` : null) });
+        project_code: r.project_code || (r.project_number ? `#${r.project_number}` : null), offer_id: r.offer_id || null });
     }
     return [...groups.values()];
   }

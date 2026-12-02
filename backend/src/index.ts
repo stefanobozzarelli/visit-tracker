@@ -211,6 +211,16 @@ runPreMigrations().then(() => AppDataSource.initialize())
           for (let i = 0; i < ids.length; i += 200) await articleService.matchLineItems({ invoiceIds: ids.slice(i, i + 200) });
           if (ids.length) console.log(`Article matching: re-checked ${ids.length} invoices with codes not found`);
         } catch (e) { console.log('Article matching note:', (e as Error).message); }
+        try {
+          // Invoice lines of articles offered at a project price: link them to the offer and the project,
+          // then the "shipped" value of every project with invoice lines comes from the invoices
+          const { InvoiceService } = require('./services/InvoiceService');
+          const linked = await new InvoiceService().linkProjectOffers();
+          if (linked) console.log(`Project offers: ${linked} invoice lines linked to their offer`);
+          const projects = await AppDataSource.query(`SELECT DISTINCT project_id::text AS id FROM invoice_line_items WHERE project_id IS NOT NULL`);
+          const { ProjectService } = require('./services/ProjectService');
+          await new ProjectService().recalcShipped(projects.map((p: any) => p.id));
+        } catch (e) { console.log('Project offers note:', (e as Error).message); }
       }, 5000);
       // Company project codes (PREFIX-YY-NNN): prefixes for all companies, codes for older projects
       try {
