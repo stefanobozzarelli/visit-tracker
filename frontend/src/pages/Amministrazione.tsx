@@ -11,7 +11,7 @@ import { PriceListsTab } from './PriceLists';
 import { ArticlesTab } from './Articles';
 import '../styles/Revenue.css';
 import '../styles/Amministrazione.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 type TopTab = 'fatturato' | 'provvigioni';
 type RevenueSubTab = 'invoices' | 'statistics' | 'articles' | 'pricelists' | 'assistant';
@@ -56,7 +56,7 @@ export const Amministrazione: React.FC = () => {
       <div className="admin-header">
         <div>
           <h1 className="admin-title">{t('menu.admin.amministrazione')}</h1>
-          <p className="admin-subtitle">Gestisci fatturato, provvigioni e subagenti</p>
+          <p className="admin-subtitle">{tr('Gestisci fatturato, provvigioni e subagenti')}</p>
         </div>
       </div>
 
@@ -66,13 +66,13 @@ export const Amministrazione: React.FC = () => {
           className={`admin-top-tab ${topTab === 'fatturato' ? 'active' : ''}`}
           onClick={() => handleTopTabChange('fatturato')}
         >
-          Fatturato
+          {tr('Fatturato')}
         </button>
         <button
           className={`admin-top-tab ${topTab === 'provvigioni' ? 'active' : ''}`}
           onClick={() => handleTopTabChange('provvigioni')}
         >
-          Provvigioni
+          {tr('Provvigioni')}
         </button>
       </div>
 
@@ -92,7 +92,7 @@ export const Amministrazione: React.FC = () => {
                 className={`revenue-tab ${revenueSubTab === tab.key ? 'active' : ''}`}
                 onClick={() => setRevenueSubTab(tab.key)}
               >
-                {tab.label}
+                {tr(tab.label)}
               </button>
             ))}
           </div>
@@ -120,7 +120,7 @@ export const Amministrazione: React.FC = () => {
                 className={`admin-sub-tab ${commissionSubTab === tab.key ? 'active' : ''}`}
                 onClick={() => setCommissionSubTab(tab.key)}
               >
-                {tab.label}
+                {tr(tab.label)}
               </button>
             ))}
           </div>

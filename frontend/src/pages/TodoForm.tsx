@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company, User, TodoAttachment } from '../types';
 import '../styles/TodoForm.css';
+import { tr } from '../i18n';
 
 export const TodoForm = () => {
   const navigate = useNavigate();
@@ -138,10 +139,10 @@ export const TodoForm = () => {
         if (attRes.success && attRes.data) {
           setAttachments(attRes.data);
         }
-        setSuccess('File caricato con successo');
+        setSuccess(tr('File caricato con successo'));
         setTimeout(() => setSuccess(''), 3000);
       } catch {
-        setError('Errore durante il caricamento del file');
+        setError(tr('Errore durante il caricamento del file'));
       } finally {
         setUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -160,12 +161,12 @@ export const TodoForm = () => {
 
   const handleDeleteAttachment = async (attachmentId: string, filename: string) => {
     if (!editId) return;
-    if (!window.confirm(`Eliminare "${filename}"?`)) return;
+    if (!window.confirm(tr('Eliminare "{name}"?', { name: filename }))) return;
     try {
       await apiService.deleteTodoAttachment(editId, attachmentId);
       setAttachments(prev => prev.filter(a => a.id !== attachmentId));
     } catch {
-      setError('Errore durante la cancellazione');
+      setError(tr('Errore durante la cancellazione'));
     }
   };
 
@@ -177,7 +178,7 @@ export const TodoForm = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Errore durante il download');
+      setError(tr('Errore durante il download'));
     }
   };
 
@@ -193,7 +194,7 @@ export const TodoForm = () => {
     setSuccess('');
 
     if (!title || !assignedToUserId) {
-      setError('Fill in all required fields');
+      setError(tr('Compila tutti i campi obbligatori'));
       return;
     }
 
@@ -215,7 +216,7 @@ export const TodoForm = () => {
           category,
         });
         if (response.success) {
-          setSuccess('Task updated successfully');
+          setSuccess(tr('Attività aggiornata con successo'));
           setTimeout(navigateAfterSave, 1000);
         }
       } else {
@@ -237,7 +238,7 @@ export const TodoForm = () => {
         if (response.success && response.data?.id) {
           // Upload pending files to the newly created task
           if (pendingFiles.length > 0) {
-            setSuccess('Task creato, caricamento allegati...');
+            setSuccess(tr('Attività creata, caricamento allegati...'));
             for (const file of pendingFiles) {
               try {
                 await apiService.uploadTodoAttachment(response.data.id, file);
@@ -246,15 +247,15 @@ export const TodoForm = () => {
               }
             }
           }
-          setSuccess('Task created successfully');
+          setSuccess(tr('Attività creata con successo'));
           setTimeout(navigateAfterSave, 1000);
         } else if (response.success) {
-          setSuccess('Task created successfully');
+          setSuccess(tr('Attività creata con successo'));
           setTimeout(navigateAfterSave, 1000);
         }
       }
     } catch {
-      setError(isEdit ? 'Error updating task' : 'Error creating task');
+      setError(isEdit ? tr("Errore nell'aggiornamento dell'attività") : tr("Errore nella creazione dell'attività"));
     } finally {
       setLoading(false);
     }
@@ -264,7 +265,7 @@ export const TodoForm = () => {
     return (
       <div className="todo-form-container">
         <div className="todo-form-card">
-          <p>Loading...</p>
+          <p>{tr('Caricamento...')}</p>
         </div>
       </div>
     );
@@ -273,18 +274,18 @@ export const TodoForm = () => {
   return (
     <div className="todo-form-container">
       <div className="todo-form-card">
-        <h2>{isEdit ? 'Edit Task' : 'Create New Task'}</h2>
+        <h2>{isEdit ? tr('Modifica attività') : tr('Crea nuova attività')}</h2>
 
         {error && <div className="alert alert-error">{error}</div>}
         {success && <div className="alert alert-success">{success}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="title">Action *</label>
+            <label htmlFor="title">{tr('Azione')} *</label>
             <input
               id="title"
               type="text"
-              placeholder="Describe the action..."
+              placeholder={tr("Descrivi l'azione...")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -292,10 +293,10 @@ export const TodoForm = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">Description</label>
+            <label htmlFor="description">{tr('Descrizione')}</label>
             <textarea
               id="description"
-              placeholder="Add more details..."
+              placeholder={tr('Aggiungi altri dettagli...')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
@@ -304,9 +305,9 @@ export const TodoForm = () => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="clientId">Client</label>
+              <label htmlFor="clientId">{tr('Cliente')}</label>
               <select id="clientId" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-                <option value="">Select client...</option>
+                <option value="">{tr('Seleziona cliente...')}</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>
                     {client.name}
@@ -316,9 +317,9 @@ export const TodoForm = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="companyId">Company</label>
+              <label htmlFor="companyId">{tr('Fornitore')}</label>
               <select id="companyId" value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
-                <option value="">Select company...</option>
+                <option value="">{tr('Seleziona fornitore...')}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
                     {company.name}
@@ -330,9 +331,9 @@ export const TodoForm = () => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="assignedToUserId">Assigned To *</label>
+              <label htmlFor="assignedToUserId">{tr('Assegnata a')} *</label>
               <select id="assignedToUserId" value={assignedToUserId} onChange={(e) => setAssignedToUserId(e.target.value)} required>
-                <option value="">Select user...</option>
+                <option value="">{tr('Seleziona utente...')}</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -342,80 +343,80 @@ export const TodoForm = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="dueDate">Due Date</label>
+              <label htmlFor="dueDate">{tr('Scadenza')}</label>
               <input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
 
           <div className="form-group">
-            <label>Priority</label>
+            <label>{tr('Priorità')}</label>
             <div className="priority-star-selector">
               {[1, 2, 3].map(n => (
                 <span
                   key={n}
                   className={`priority-star${n <= priority ? ' active' : ''}`}
                   onClick={() => setPriority(n)}
-                  title={n === 1 ? 'Low' : n === 2 ? 'Medium' : 'High'}
+                  title={n === 1 ? tr('Bassa') : n === 2 ? tr('Media') : tr('Alta')}
                 >
                   {n <= priority ? '\u2605' : '\u2606'}
                 </span>
               ))}
               <span className="priority-label">
-                {priority === 3 ? 'High' : priority === 2 ? 'Medium' : 'Low'}
+                {priority === 3 ? tr('Alta') : priority === 2 ? tr('Media') : tr('Bassa')}
               </span>
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="category">Category</label>
+            <label htmlFor="category">{tr('Categoria')}</label>
             <select id="category" value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="work">Work</option>
-              <option value="personal">Personal</option>
+              <option value="work">{tr('Lavoro')}</option>
+              <option value="personal">{tr('Personale')}</option>
               {(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli')) && (
-                <option value="architectural_lines">Architectural Lines</option>
+                <option value="architectural_lines">{tr('Linee architettoniche')}</option>
               )}
             </select>
           </div>
 
           {isEdit && (
             <div className="form-group">
-              <label htmlFor="status">Status</label>
+              <label htmlFor="status">{tr('Stato')}</label>
               <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="waiting">Waiting</option>
-                <option value="done">Completed</option>
+                <option value="todo">{tr('Da fare')}</option>
+                <option value="in_progress">{tr('In corso')}</option>
+                <option value="waiting">{tr('In attesa')}</option>
+                <option value="done">{tr('Completata')}</option>
               </select>
             </div>
           )}
 
           {visitReportId && (
             <div className="info-note">
-              This task is linked to a visit report
+              {tr('Questa attività è collegata a un report di incontro')}
             </div>
           )}
 
           {visitId && !visitReportId && (
             <div className="info-note">
-              This task is linked to a visit
+              {tr('Questa attività è collegata a un incontro')}
             </div>
           )}
 
           {claimId && (
             <div className="info-note">
-              This task is linked to a claim
+              {tr('Questa attività è collegata a un reclamo')}
             </div>
           )}
 
           {companyVisitId && (
             <div className="info-note">
-              This task is linked to a company meeting
+              {tr('Questa attività è collegata a un incontro con un fornitore')}
             </div>
           )}
 
           {/* Attachments section - available in both create and edit mode */}
           <div className="attachments-section">
-            <label>Allegati</label>
+            <label>{tr('Allegati')}</label>
 
             {/* Drop zone */}
             <div
@@ -433,13 +434,13 @@ export const TodoForm = () => {
                 onChange={(e) => handleFileSelect(e.target.files)}
               />
               {uploading ? (
-                <span>Caricamento in corso...</span>
+                <span>{tr('Caricamento file in corso...')}</span>
               ) : (
                 <span>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '8px' }}>
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                   </svg>
-                  Trascina file qui o clicca per caricare
+                  {tr('Trascina file qui o clicca per caricare')}
                 </span>
               )}
             </div>
@@ -455,13 +456,13 @@ export const TodoForm = () => {
                       </svg>
                       <span className="attachment-name">{file.name}</span>
                       <span className="attachment-size">{formatFileSize(file.size)}</span>
-                      <span className="attachment-pending-badge">Da caricare</span>
+                      <span className="attachment-pending-badge">{tr('Da caricare')}</span>
                     </div>
                     <button
                       type="button"
                       className="attachment-delete"
                       onClick={() => handleRemovePendingFile(idx)}
-                      title="Rimuovi"
+                      title={tr('Rimuovi')}
                     >
                       ✕
                     </button>
@@ -479,7 +480,7 @@ export const TodoForm = () => {
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                       </svg>
-                      <span className="attachment-name" onClick={() => handleDownloadAttachment(att.id)} title="Clicca per scaricare">
+                      <span className="attachment-name" onClick={() => handleDownloadAttachment(att.id)} title={tr('Clicca per scaricare')}>
                         {att.filename}
                       </span>
                       <span className="attachment-size">{formatFileSize(att.file_size)}</span>
@@ -488,7 +489,7 @@ export const TodoForm = () => {
                       type="button"
                       className="attachment-delete"
                       onClick={() => handleDeleteAttachment(att.id, att.filename)}
-                      title="Elimina"
+                      title={tr('Elimina')}
                     >
                       ✕
                     </button>
@@ -500,10 +501,10 @@ export const TodoForm = () => {
 
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save Changes' : 'Create Task')}
+              {loading ? (isEdit ? tr('Salvataggio...') : tr('Creazione...')) : (isEdit ? tr('Salva modifiche') : tr('Crea attività'))}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => navigate(searchParams.get('returnTo') || '/tasks')} disabled={loading}>
-              Cancel
+              {tr('Annulla')}
             </button>
           </div>
         </form>

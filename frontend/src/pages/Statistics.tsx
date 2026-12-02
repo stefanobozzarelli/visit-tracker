@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/Statistics.css';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 export const Statistics: React.FC = () => {
   const { t } = useT();
@@ -24,9 +24,9 @@ export const Statistics: React.FC = () => {
     try {
       const res = await apiService.getStatistics({ startDate, endDate });
       if (res.success) setData(res.data || []);
-      else setError(res.error || 'Error loading statistics');
+      else setError(res.error || tr('Errore nel caricamento delle statistiche'));
     } catch (e: any) {
-      const msg = e?.response?.data?.error || e?.message || 'Error loading statistics';
+      const msg = e?.response?.data?.error || e?.message || tr('Errore nel caricamento delle statistiche');
       setError(msg);
     }
     setLoading(false);
@@ -54,48 +54,48 @@ export const Statistics: React.FC = () => {
     <div className="stats-page">
       <div className="stats-header">
         <h1>{t('page.statistics')}</h1>
-        <p className="stats-subtitle">Per-user activity statistics</p>
+        <p className="stats-subtitle">{tr('Statistiche di attività per utente')}</p>
       </div>
 
       <div className="stats-filters">
         <div className="stats-filter-group">
-          <label>Start Date</label>
+          <label>{tr('Data inizio')}</label>
           <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} />
         </div>
         <div className="stats-filter-group">
-          <label>End Date</label>
+          <label>{tr('Data fine')}</label>
           <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} />
         </div>
-        <button className="stats-apply-btn" onClick={loadData}>Apply Filters</button>
+        <button className="stats-apply-btn" onClick={loadData}>{tr('Applica filtri')}</button>
       </div>
 
       {error && <div className="stats-error">{error}</div>}
 
-      <div className="stats-summary">{data.length} users</div>
+      <div className="stats-summary">{tr('{n} utenti', { n: data.length })}</div>
 
       {loading ? (
-        <p style={{ textAlign: 'center', padding: '2rem' }}>Loading...</p>
+        <p style={{ textAlign: 'center', padding: '2rem' }}>{tr('Caricamento...')}</p>
       ) : (
         <div className="stats-table-wrap">
           <table className="stats-table">
             <thead>
               <tr>
-                <th className="stats-col-name">User</th>
-                <th className="stats-col-num">Client Meetings</th>
-                <th className="stats-col-num">Reports</th>
-                <th className="stats-col-num">Tasks Created</th>
-                <th className="stats-col-num">Tasks Assigned</th>
-                <th className="stats-col-num">Completion %</th>
-                <th className="stats-col-num">Offers</th>
-                <th className="stats-col-num">Offer Value</th>
-                <th className="stats-col-num">Orders</th>
-                <th className="stats-col-num">Order Value</th>
-                <th className="stats-col-num">Claims</th>
-                <th className="stats-col-num">Company Visits</th>
-                <th className="stats-col-num">Showrooms</th>
-                <th className="stats-col-num">Files</th>
-                <th className="stats-col-num">Logins</th>
-                <th>Last Login</th>
+                <th className="stats-col-name">{tr('Utente')}</th>
+                <th className="stats-col-num">{tr('Incontri clienti')}</th>
+                <th className="stats-col-num">{tr('Report')}</th>
+                <th className="stats-col-num">{tr('Attività create')}</th>
+                <th className="stats-col-num">{tr('Attività assegnate')}</th>
+                <th className="stats-col-num">{tr('Completamento %')}</th>
+                <th className="stats-col-num">{tr('Offerte')}</th>
+                <th className="stats-col-num">{tr('Valore offerte')}</th>
+                <th className="stats-col-num">{tr('Ordini')}</th>
+                <th className="stats-col-num">{tr('Valore ordini')}</th>
+                <th className="stats-col-num">{tr('Reclami')}</th>
+                <th className="stats-col-num">{tr('Visite aziende')}</th>
+                <th className="stats-col-num">{tr('Showroom')}</th>
+                <th className="stats-col-num">{tr('File')}</th>
+                <th className="stats-col-num">{tr('Accessi')}</th>
+                <th>{tr('Ultimo accesso')}</th>
               </tr>
             </thead>
             <tbody>

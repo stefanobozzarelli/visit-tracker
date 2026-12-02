@@ -5,7 +5,7 @@ import { apiService } from '../services/api';
 import { Claim, Client, Company } from '../types';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Claims.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ---- Status helpers ----
 type ClaimStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -92,7 +92,7 @@ export const Claims: React.FC = () => {
       } catch {}
       await loadClaims();
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -111,19 +111,19 @@ export const Claims: React.FC = () => {
         setClaims(data);
       }
     } catch {
-      setError('Error loading claims');
+      setError(tr('Errore nel caricamento dei reclami'));
     }
   };
 
   // ---- Actions ----
   const handleDelete = async (claimId: string) => {
-    if (!window.confirm('Delete this claim?')) return;
+    if (!window.confirm(tr('Eliminare questo reclamo?'))) return;
     try {
       await apiService.deleteClaim(claimId);
-      setSuccess('Claim deleted');
+      setSuccess(tr('Reclamo eliminato'));
       loadClaims();
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Error deleting claim');
+      setError(err?.response?.data?.error || tr("Errore nell'eliminazione del reclamo"));
     }
   };
 
@@ -132,7 +132,7 @@ export const Claims: React.FC = () => {
       await apiService.updateClaim(claimId, { status: newStatus });
       setClaims(prev => prev.map(c => c.id === claimId ? { ...c, status: newStatus } : c));
     } catch {
-      setError('Error updating status');
+      setError(tr("Errore nell'aggiornamento dello stato"));
     }
   };
 
@@ -183,7 +183,7 @@ export const Claims: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="claims-page"><div className="claims-loading">Loading claims...</div></div>;
+    return <div className="claims-page"><div className="claims-loading">{tr('Caricamento reclami...')}</div></div>;
   }
 
   return (
@@ -192,7 +192,7 @@ export const Claims: React.FC = () => {
       <div className="claims-header">
         <div className="claims-header-left">
           <h1>{t('page.claims')}</h1>
-          <p className="claims-header-subtitle">Track and manage client claims and resolutions</p>
+          <p className="claims-header-subtitle">{tr('Gestisci i reclami dei clienti e la loro risoluzione')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <button
@@ -210,7 +210,7 @@ export const Claims: React.FC = () => {
             Excel
           </button>
           <button className="claims-btn-new" onClick={() => navigate('/claims/new')}>
-            + New Claim
+            + {tr('Nuovo reclamo')}
           </button>
         </div>
       </div>
@@ -227,7 +227,7 @@ export const Claims: React.FC = () => {
           </div>
           <div className="claims-kpi-body">
             <div className="claims-kpi-value">{kpis.open}</div>
-            <div className="claims-kpi-label">Open</div>
+            <div className="claims-kpi-label">{tr('Aperti')}</div>
           </div>
         </div>
         <div className="claims-kpi kpi-in-progress">
@@ -236,7 +236,7 @@ export const Claims: React.FC = () => {
           </div>
           <div className="claims-kpi-body">
             <div className="claims-kpi-value">{kpis.inProgress}</div>
-            <div className="claims-kpi-label">In Progress</div>
+            <div className="claims-kpi-label">{tr('In corso')}</div>
           </div>
         </div>
         <div className="claims-kpi kpi-resolved">
@@ -245,7 +245,7 @@ export const Claims: React.FC = () => {
           </div>
           <div className="claims-kpi-body">
             <div className="claims-kpi-value">{kpis.resolved}</div>
-            <div className="claims-kpi-label">Resolved</div>
+            <div className="claims-kpi-label">{tr('Risolti')}</div>
           </div>
         </div>
         <div className="claims-kpi kpi-closed">
@@ -254,7 +254,7 @@ export const Claims: React.FC = () => {
           </div>
           <div className="claims-kpi-body">
             <div className="claims-kpi-value">{kpis.closed}</div>
-            <div className="claims-kpi-label">Closed</div>
+            <div className="claims-kpi-label">{tr('Chiusi')}</div>
           </div>
         </div>
       </div>
@@ -267,7 +267,7 @@ export const Claims: React.FC = () => {
             value={clientId}
             onChange={e => setClientId(e.target.value)}
           >
-            <option value="">All Clients</option>
+            <option value="">{tr('Tutti i clienti')}</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -276,7 +276,7 @@ export const Claims: React.FC = () => {
             value={companyId}
             onChange={e => setCompanyId(e.target.value)}
           >
-            <option value="">All Companies</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
 
@@ -285,11 +285,11 @@ export const Claims: React.FC = () => {
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in_progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="closed">Closed</option>
+            <option value="">{tr('Tutti gli stati')}</option>
+            <option value="open">{tr('Aperto')}</option>
+            <option value="in_progress">{tr('In corso')}</option>
+            <option value="resolved">{tr('Risolto')}</option>
+            <option value="closed">{tr('Chiuso')}</option>
           </select>
 
           {(clientId || companyId || statusFilter) && (
@@ -302,7 +302,7 @@ export const Claims: React.FC = () => {
                 setStatusFilter('');
               }}
             >
-              Reset Filters
+              {tr('Azzera filtri')}
             </button>
           )}
         </div>
@@ -312,7 +312,7 @@ export const Claims: React.FC = () => {
       <div className="claims-table-wrap">
         {claims.length > 0 && (
           <div className="claims-result-count">
-            {claims.length} claim{claims.length !== 1 ? 's' : ''}
+            {claims.length !== 1 ? tr('{n} reclami', { n: claims.length }) : tr('1 reclamo')}
           </div>
         )}
 
@@ -321,21 +321,21 @@ export const Claims: React.FC = () => {
             <div className="claims-empty-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
             </div>
-            <div className="claims-empty-text">No claims found</div>
-            <div className="claims-empty-hint">Try adjusting your filters or create a new claim</div>
+            <div className="claims-empty-text">{tr('Nessun reclamo trovato')}</div>
+            <div className="claims-empty-hint">{tr('Prova a modificare i filtri o crea un nuovo reclamo')}</div>
           </div>
         ) : (
           <div className="claims-table-scroll">
             <table className="claims-table">
               <thead>
                 <tr>
-                  <th style={{ width: '12%' }}>Client</th>
-                  <th style={{ width: '12%' }}>Company (Supplier)</th>
-                  <th style={{ width: '8%' }}>Date</th>
-                  <th>Comments</th>
-                  <th style={{ width: '10%' }}>Status</th>
-                  <th style={{ width: '6%' }}>Mov.</th>
-                  <th style={{ width: '1%' }}>Actions</th>
+                  <th style={{ width: '12%' }}>{tr('Cliente')}</th>
+                  <th style={{ width: '12%' }}>{tr('Fornitore')}</th>
+                  <th style={{ width: '8%' }}>{tr('Data')}</th>
+                  <th>{tr('Commenti')}</th>
+                  <th style={{ width: '10%' }}>{tr('Stato')}</th>
+                  <th style={{ width: '6%' }}>{tr('Mov.')}</th>
+                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -377,10 +377,10 @@ export const Claims: React.FC = () => {
                                { background: 'rgba(142, 142, 147, 0.08)', color: '#636366', borderColor: 'rgba(142, 142, 147, 0.2)' }),
                           }}
                         >
-                          <option value="open">Open</option>
-                          <option value="in_progress">In Progress</option>
-                          <option value="resolved">Resolved</option>
-                          <option value="closed">Closed</option>
+                          <option value="open">{tr('Aperto')}</option>
+                          <option value="in_progress">{tr('In corso')}</option>
+                          <option value="resolved">{tr('Risolto')}</option>
+                          <option value="closed">{tr('Chiuso')}</option>
                         </select>
                       </td>
                       <td>
@@ -394,20 +394,20 @@ export const Claims: React.FC = () => {
                             className="claim-action-btn primary"
                             onClick={() => navigate(`/claims/${claim.id}`)}
                           >
-                            View
+                            {tr('Visualizza')}
                           </button>
                           <button
                             className="claim-action-btn"
                             onClick={() => navigate(`/claims/${claim.id}/edit`)}
                           >
-                            Edit
+                            {tr('Modifica')}
                           </button>
                           {canDeleteClaim(claim) && (
                             <button
                               className="claim-action-btn danger"
                               onClick={() => handleDelete(claim.id)}
                             >
-                              Delete
+                              {tr('Elimina')}
                             </button>
                           )}
                         </div>

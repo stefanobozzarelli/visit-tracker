@@ -8,6 +8,7 @@ import { fmtEur, fmtNum } from '../utils/numberFormat';
 import '../styles/ClientDetail.css';
 import '../styles/CompanyDetail.css';
 import { COMPANY_SECTIONS } from './CompanySection';
+import { tr } from '../i18n';
 
 const formatDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('it-IT') : '-');
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
@@ -156,7 +157,7 @@ export const CompanyDetail: React.FC = () => {
     for (let i = 11; i >= 0; i--) {
       const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
       const key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
-      out.push({ key, label: `${MONTHS[m.getMonth()]}${m.getMonth() === 0 ? ` ${String(m.getFullYear()).slice(2)}` : ''}`, total: totals.get(key) || 0 });
+      out.push({ key, label: `${tr(MONTHS[m.getMonth()])}${m.getMonth() === 0 ? ` ${String(m.getFullYear()).slice(2)}` : ''}`, total: totals.get(key) || 0 });
     }
     return out;
   }, [stats]);
@@ -172,8 +173,8 @@ export const CompanyDetail: React.FC = () => {
     .reduce((s: number, r: any) => s + (Number(r.total) || 0), 0);
   const trend = lastYearSamePeriod > 0 ? ((thisYear - lastYearSamePeriod) / lastYearSamePeriod) * 100 : null;
 
-  if (loading) return <div className="cd-page"><div className="cd-loading">Caricamento...</div></div>;
-  if (!company) return <div className="cd-page"><div className="cd-loading">Fornitore non trovato</div></div>;
+  if (loading) return <div className="cd-page"><div className="cd-loading">{tr('Caricamento...')}</div></div>;
+  if (!company) return <div className="cd-page"><div className="cd-loading">{tr('Fornitore non trovato')}</div></div>;
 
   const back = `/companies/${id}`;
   const hasRevenue = canViewRevenue && stats && (stats.invoice_count > 0 || (commAll?.count || 0) > 0);
@@ -187,17 +188,17 @@ export const CompanyDetail: React.FC = () => {
         <div className="cd-header-left">
           <button className="cd-back" onClick={() => navigate('/companies')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            Torna ai fornitori
+            {tr('Torna ai fornitori')}
           </button>
           <h1>{company.name}</h1>
           <div className="cd-header-meta">
             {(company.country || company.industry) && (
               <span className="cd-header-country">{[company.country, company.industry].filter(Boolean).join(' · ')}</span>
             )}
-            <span className="cd-role-badge role-client">{isGroup ? 'Gruppo' : 'Fornitore'}</span>
+            <span className="cd-role-badge role-client">{isGroup ? tr('Gruppo') : tr('Fornitore')}</span>
             {company.rapporto && <span className="cd-role-badge role-architect">{company.rapporto}</span>}
             {parentGroups.map(g => (
-              <button key={g.id} className="sd-chip" onClick={() => navigate(`/companies/${g.id}`)}>Fa parte di {g.name}</button>
+              <button key={g.id} className="sd-chip" onClick={() => navigate(`/companies/${g.id}`)}>{tr('Fa parte di {name}', { name: g.name })}</button>
             ))}
           </div>
         </div>
@@ -205,7 +206,7 @@ export const CompanyDetail: React.FC = () => {
 
       {isGroup && (
         <div className="cd-notes-card">
-          <div className="cd-notes-label">Aziende del gruppo · i dati qui sotto sono la somma di tutte</div>
+          <div className="cd-notes-label">{tr('Aziende del gruppo · i dati qui sotto sono la somma di tutte')}</div>
           <div className="sd-chips">
             {members.map(m => (
               <button key={m.id} className="sd-chip" onClick={() => navigate(`/companies/${m.id}`)}>{m.name}</button>
@@ -218,39 +219,39 @@ export const CompanyDetail: React.FC = () => {
       <div className={`cd-info-row${canViewRevenue ? ' sd-info-row' : ''}`}>
         {canViewRevenue && (
           <div className="cd-info-card">
-            <div className="cd-info-label">Fatturato {year}</div>
+            <div className="cd-info-label">{tr('Fatturato {year}', { year })}</div>
             <div className="cd-info-value sd-big">{fmtEur(thisYear, { maximumFractionDigits: 0 })}</div>
             {trend !== null && (
               <div className={`sd-trend ${trend >= 0 ? 'up' : 'down'}`}>
-                {trend >= 0 ? '▲' : '▼'} {fmtNum(Math.abs(trend), { maximumFractionDigits: 0 })}% sullo stesso periodo {year - 1}
+                {trend >= 0 ? '▲' : '▼'} {fmtNum(Math.abs(trend), { maximumFractionDigits: 0 })}% {tr('sullo stesso periodo {year}', { year: year - 1 })}
               </div>
             )}
           </div>
         )}
         {canViewRevenue && (
           <div className="cd-info-card">
-            <div className="cd-info-label">Provvigioni {year}</div>
+            <div className="cd-info-label">{tr('Provvigioni {year}', { year })}</div>
             <div className="cd-info-value sd-big">{fmtEur(commYear?.total_gross || 0, { maximumFractionDigits: 0 })}</div>
             {(commYear?.total_net || 0) !== (commYear?.total_gross || 0) && (
-              <div className="sd-trend">netto {fmtEur(commYear?.total_net || 0, { maximumFractionDigits: 0 })}</div>
+              <div className="sd-trend">{tr('netto')} {fmtEur(commYear?.total_net || 0, { maximumFractionDigits: 0 })}</div>
             )}
           </div>
         )}
         <div className="cd-info-card">
-          <div className="cd-info-label">Clienti seguiti</div>
+          <div className="cd-info-label">{tr('Clienti seguiti')}</div>
           <div className="cd-info-value sd-big">{fmtNum(followedClients.length)}</div>
         </div>
         <div className="cd-info-card">
-          <div className="cd-info-label">Ultimo incontro</div>
-          <div className="cd-info-value">{lastMeeting ? formatDate(lastMeeting.date) : 'Mai'}</div>
-          {nextMeeting && <div className="sd-trend">prossimo {formatDate(nextMeeting.date)}</div>}
+          <div className="cd-info-label">{tr('Ultimo incontro')}</div>
+          <div className="cd-info-value">{lastMeeting ? formatDate(lastMeeting.date) : tr('Mai')}</div>
+          {nextMeeting && <div className="sd-trend">{tr('prossimo {date}', { date: formatDate(nextMeeting.date) })}</div>}
         </div>
         <div className="cd-info-card">
-          <div className="cd-info-label">Ultima visita cliente</div>
-          <div className="cd-info-value">{supplierVisits[0] ? formatDate(supplierVisits[0].v.visit_date) : 'Mai'}</div>
+          <div className="cd-info-label">{tr('Ultima visita cliente')}</div>
+          <div className="cd-info-value">{supplierVisits[0] ? formatDate(supplierVisits[0].v.visit_date) : tr('Mai')}</div>
         </div>
         <div className="cd-info-card">
-          <div className="cd-info-label">Task aperti</div>
+          <div className="cd-info-label">{tr('Attività aperte')}</div>
           <div className={`cd-info-value sd-big${openTodos.length > 0 ? ' alert' : ''}`}>{openTodos.length}</div>
         </div>
       </div>
@@ -260,7 +261,7 @@ export const CompanyDetail: React.FC = () => {
         <div className="cd-hub-rows">
           {COMPANY_SECTIONS.filter(s => !s.revenue || canViewRevenue).map(s => (
             <button key={s.key} className="cd-hub-row" onClick={() => navigate(`/companies/${id}/${s.key}`)}>
-              <span><strong>{s.title}</strong><small>{s.sub}</small></span>
+              <span><strong>{tr(s.title)}</strong><small>{tr(s.sub)}</small></span>
               <span className="cd-hub-arrow">›</span>
             </button>
           ))}
@@ -272,23 +273,23 @@ export const CompanyDetail: React.FC = () => {
         {canViewRevenue && (
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Fatturato e provvigioni</h3>
+              <h3>{tr('Fatturato e provvigioni')}</h3>
               <div style={{ display: 'flex', gap: '1rem' }}>
-                <button className="cd-link" onClick={() => navigate('/amministrazione/fatturato')}>Fatturato</button>
-                <button className="cd-link" onClick={() => navigate('/amministrazione/provvigioni')}>Provvigioni</button>
+                <button className="cd-link" onClick={() => navigate('/amministrazione/fatturato')}>{tr('Fatturato')}</button>
+                <button className="cd-link" onClick={() => navigate('/amministrazione/provvigioni')}>{tr('Provvigioni')}</button>
               </div>
             </div>
             {!hasRevenue ? (
-              <div className="cd-empty">Nessuna fattura caricata per questo fornitore</div>
+              <div className="cd-empty">{tr('Nessuna fattura caricata per questo fornitore')}</div>
             ) : (
               <>
                 <div className="sd-kpis">
-                  <div><span>Fatturato totale</span><strong>{fmtEur(stats.grand_total, { maximumFractionDigits: 0 })}</strong></div>
-                  <div><span>Fatturato {year - 1}</span><strong>{fmtEur(lastYear, { maximumFractionDigits: 0 })}</strong></div>
-                  <div><span>Fatture</span><strong>{fmtNum(stats.invoice_count)}</strong></div>
-                  <div><span>Provvigioni totali</span><strong>{fmtEur(commAll?.total_gross || 0, { maximumFractionDigits: 0 })}</strong></div>
+                  <div><span>{tr('Fatturato totale')}</span><strong>{fmtEur(stats.grand_total, { maximumFractionDigits: 0 })}</strong></div>
+                  <div><span>{tr('Fatturato {year}', { year: year - 1 })}</span><strong>{fmtEur(lastYear, { maximumFractionDigits: 0 })}</strong></div>
+                  <div><span>{tr('Fatture')}</span><strong>{fmtNum(stats.invoice_count)}</strong></div>
+                  <div><span>{tr('Provvigioni totali')}</span><strong>{fmtEur(commAll?.total_gross || 0, { maximumFractionDigits: 0 })}</strong></div>
                 </div>
-                <div className="sd-chart-label">Ultimi 12 mesi</div>
+                <div className="sd-chart-label">{tr('Ultimi 12 mesi')}</div>
                 <div className="sd-bars">
                   {months.map(m => (
                     <div key={m.key} className="sd-bar-col" title={`${m.label}: ${fmtEur(m.total)}`}>
@@ -299,15 +300,15 @@ export const CompanyDetail: React.FC = () => {
                 </div>
                 {isGroup && byCompany.length > 0 && (
                   <>
-                    <div className="sd-chart-label">Per azienda del gruppo</div>
+                    <div className="sd-chart-label">{tr('Per azienda del gruppo')}</div>
                     <div className="cd-list">
                       {byCompany.map((r: any) => (
                         <div key={r.company_id} className="cd-list-item" onClick={() => navigate(`/companies/${r.company_id}`)}>
                           <div className="cd-list-main">
                             <div className="cd-list-title">{r.company_name || companyName(r.company_id)}</div>
                             <div className="cd-list-sub">
-                              {fmtNum(r.count)} fatture
-                              {commByCompany.get(r.company_id) && ` · provvigioni ${fmtEur(commByCompany.get(r.company_id).total_gross, { maximumFractionDigits: 0 })}`}
+                              {tr('{n} fatture', { n: fmtNum(r.count) })}
+                              {commByCompany.get(r.company_id) && ` · ${tr('provvigioni {amount}', { amount: fmtEur(commByCompany.get(r.company_id).total_gross, { maximumFractionDigits: 0 }) })}`}
                             </div>
                           </div>
                           <span className="sd-amount">{fmtEur(r.total, { maximumFractionDigits: 0 })}</span>
@@ -324,13 +325,13 @@ export const CompanyDetail: React.FC = () => {
         {/* Clients */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Clienti seguiti ({followedClients.length})</h3>
+            <h3>{tr('Clienti seguiti')} ({followedClients.length})</h3>
             {followedClients.length > 8 && (
-              <button className="cd-link" onClick={() => setShowAllClients(s => !s)}>{showAllClients ? 'Mostra meno' : 'Mostra tutti'}</button>
+              <button className="cd-link" onClick={() => setShowAllClients(s => !s)}>{showAllClients ? tr('Mostra meno') : tr('Mostra tutti')}</button>
             )}
           </div>
           {followedClients.length === 0 ? (
-            <div className="cd-empty">Nessun cliente collegato a questo fornitore</div>
+            <div className="cd-empty">{tr('Nessun cliente collegato a questo fornitore')}</div>
           ) : (
             <div className="cd-list">
               {(showAllClients ? followedClients : followedClients.slice(0, 8)).map(c => (
@@ -339,7 +340,7 @@ export const CompanyDetail: React.FC = () => {
                     <div className="cd-list-title">{c.name}</div>
                     <div className="cd-list-sub">
                       {[c.city, c.country].filter(Boolean).join(', ') || '-'}
-                      {c.lastVisit && ` · ultima visita ${formatDate(c.lastVisit)}`}
+                      {c.lastVisit && ` · ${tr('ultima visita {date}', { date: formatDate(c.lastVisit) })}`}
                     </div>
                   </div>
                   {canViewRevenue && c.revenue > 0 && <span className="sd-amount">{fmtEur(c.revenue, { maximumFractionDigits: 0 })}</span>}
@@ -352,27 +353,27 @@ export const CompanyDetail: React.FC = () => {
         {/* Supplier meetings */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Incontri con il fornitore ({meetings.length})</h3>
+            <h3>{tr('Incontri con il fornitore')} ({meetings.length})</h3>
             <div style={{ display: 'flex', gap: '1rem' }}>
-              <button className="cd-link" onClick={() => navigate(`/company-visits/new?companyId=${id}&returnTo=${back}`)}>+ Crea</button>
-              <button className="cd-link" onClick={() => navigate('/company-visits')}>Vedi tutti</button>
+              <button className="cd-link" onClick={() => navigate(`/company-visits/new?companyId=${id}&returnTo=${back}`)}>{tr('+ Crea')}</button>
+              <button className="cd-link" onClick={() => navigate('/company-visits')}>{tr('Vedi tutti')}</button>
             </div>
           </div>
           {sortedMeetings.length === 0 ? (
-            <div className="cd-empty">Nessun incontro registrato</div>
+            <div className="cd-empty">{tr('Nessun incontro registrato')}</div>
           ) : (
             <div className="cd-list">
               {sortedMeetings.slice(0, 5).map(m => (
                 <div key={m.id} className="cd-list-item" onClick={() => navigate(`/company-visits/${m.id}`)}>
                   <div className="cd-list-main">
-                    <div className="cd-list-title">{formatDate(m.date)} · {m.subject || 'Incontro'}</div>
+                    <div className="cd-list-title">{formatDate(m.date)} · {m.subject || tr('Incontro')}</div>
                     <div className="cd-list-sub">
                       {isGroup && m.company_id !== id && `${companyName(m.company_id)} · `}
                       {m.created_by_user?.name || ''}
                     </div>
                   </div>
                   <span className={`cd-report-badge ${m.report ? 'ready' : 'missing'}`}>
-                    {m.report ? 'Report' : MEETING_STATUS[m.status] || m.status}
+                    {m.report ? tr('Report') : MEETING_STATUS[m.status] ? tr(MEETING_STATUS[m.status]) : m.status}
                   </span>
                 </div>
               ))}
@@ -383,11 +384,11 @@ export const CompanyDetail: React.FC = () => {
         {/* Client visits with a report for this supplier */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Visite ai clienti ({supplierVisits.length})</h3>
-            <button className="cd-link" onClick={() => navigate('/visits')}>Vedi tutte</button>
+            <h3>{tr('Visite ai clienti')} ({supplierVisits.length})</h3>
+            <button className="cd-link" onClick={() => navigate('/visits')}>{tr('Vedi tutte')}</button>
           </div>
           {supplierVisits.length === 0 ? (
-            <div className="cd-empty">Nessuna visita con report per questo fornitore</div>
+            <div className="cd-empty">{tr('Nessuna visita con report per questo fornitore')}</div>
           ) : (
             <div className="cd-list">
               {supplierVisits.slice(0, 6).map(({ v, reps }) => (
@@ -395,11 +396,11 @@ export const CompanyDetail: React.FC = () => {
                   <div className="cd-list-main">
                     <div className="cd-list-title">{formatDate(v.visit_date)} · {v.client?.name || '-'}</div>
                     <div className="cd-list-sub">
-                      {v.visited_by_user?.name ? `di ${v.visited_by_user.name}` : ''}
+                      {v.visited_by_user?.name ? tr('di {name}', { name: v.visited_by_user.name }) : ''}
                       {isGroup && ` · ${[...new Set(reps.map(r => companyName(r.company_id)))].filter(Boolean).join(', ')}`}
                     </div>
                   </div>
-                  <span className="cd-report-badge ready">{reps.length} report</span>
+                  <span className="cd-report-badge ready">{tr('{n} report', { n: reps.length })}</span>
                 </div>
               ))}
             </div>
@@ -409,14 +410,14 @@ export const CompanyDetail: React.FC = () => {
         {/* Tasks */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Task aperti ({openTodos.length})</h3>
+            <h3>{tr('Attività aperte')} ({openTodos.length})</h3>
             <div style={{ display: 'flex', gap: '1rem' }}>
-              <button className="cd-link" onClick={() => navigate(`/todos/new?companyId=${id}&returnTo=${back}`)}>+ Crea</button>
-              <button className="cd-link" onClick={() => navigate('/tasks')}>Vedi tutti</button>
+              <button className="cd-link" onClick={() => navigate(`/todos/new?companyId=${id}&returnTo=${back}`)}>{tr('+ Crea')}</button>
+              <button className="cd-link" onClick={() => navigate('/tasks')}>{tr('Vedi tutti')}</button>
             </div>
           </div>
           {openTodos.length === 0 ? (
-            <div className="cd-empty">Nessun task aperto</div>
+            <div className="cd-empty">{tr('Nessuna attività aperta')}</div>
           ) : (
             <div className="cd-list">
               {openTodos.slice(0, 6).map(t => {
@@ -427,10 +428,10 @@ export const CompanyDetail: React.FC = () => {
                       <div className="cd-list-title">{t.title}</div>
                       <div className="cd-list-sub">
                         {(t as any).client?.name || ''}
-                        {t.due_date && `${(t as any).client?.name ? ' · ' : ''}scadenza ${formatDate(t.due_date)}`}
+                        {t.due_date && `${(t as any).client?.name ? ' · ' : ''}${tr('scadenza {date}', { date: formatDate(t.due_date) })}`}
                       </div>
                     </div>
-                    {overdue && <span className="cd-report-badge missing">Scaduto</span>}
+                    {overdue && <span className="cd-report-badge missing">{tr('Scaduto')}</span>}
                   </div>
                 );
               })}
@@ -441,11 +442,11 @@ export const CompanyDetail: React.FC = () => {
         {/* Opportunities */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Opportunità aperte ({activeOpps.length}){pipelineValue > 0 && <span className="sd-h-sub"> · {fmtEur(pipelineValue, { maximumFractionDigits: 0 })}</span>}</h3>
-            <button className="cd-link" onClick={() => navigate('/opportunities')}>Vedi tutte</button>
+            <h3>{tr('Opportunità aperte')} ({activeOpps.length}){pipelineValue > 0 && <span className="sd-h-sub"> · {fmtEur(pipelineValue, { maximumFractionDigits: 0 })}</span>}</h3>
+            <button className="cd-link" onClick={() => navigate('/opportunities')}>{tr('Vedi tutte')}</button>
           </div>
           {activeOpps.length === 0 ? (
-            <div className="cd-empty">Nessuna opportunità aperta</div>
+            <div className="cd-empty">{tr('Nessuna opportunità aperta')}</div>
           ) : (
             <div className="cd-list">
               {activeOpps.slice(0, 5).map(o => (
@@ -453,8 +454,8 @@ export const CompanyDetail: React.FC = () => {
                   <div className="cd-list-main">
                     <div className="cd-list-title">{o.title}</div>
                     <div className="cd-list-sub">
-                      {o.client?.name || '-'} · {OPP_STATUS[o.status] || o.status}
-                      {o.expected_close_date && ` · chiusura ${formatDate(o.expected_close_date)}`}
+                      {o.client?.name || '-'} · {OPP_STATUS[o.status] ? tr(OPP_STATUS[o.status]) : o.status}
+                      {o.expected_close_date && ` · ${tr('chiusura {date}', { date: formatDate(o.expected_close_date) })}`}
                     </div>
                   </div>
                   {Number(o.estimated_value) > 0 && (
@@ -470,8 +471,8 @@ export const CompanyDetail: React.FC = () => {
         {canViewRevenue && (stats?.top_articles || []).length > 0 && (
           <div className="cd-card">
             <div className="cd-card-header">
-              <h3>Articoli più venduti</h3>
-              <button className="cd-link" onClick={() => navigate('/amministrazione/fatturato')}>Articoli</button>
+              <h3>{tr('Articoli più venduti')}</h3>
+              <button className="cd-link" onClick={() => navigate('/amministrazione/fatturato')}>{tr('Articoli')}</button>
             </div>
             <div className="cd-list">
               {stats.top_articles.slice(0, 6).map((a: any, i: number) => (
@@ -490,11 +491,11 @@ export const CompanyDetail: React.FC = () => {
         {/* Claims */}
         <div className="cd-card">
           <div className="cd-card-header">
-            <h3>Reclami ({claims.length}){openClaims.length > 0 && <span className="sd-h-sub"> · {openClaims.length} aperti</span>}</h3>
-            <button className="cd-link" onClick={() => navigate('/claims')}>Vedi tutti</button>
+            <h3>{tr('Reclami')} ({claims.length}){openClaims.length > 0 && <span className="sd-h-sub"> · {tr('{n} aperti', { n: openClaims.length })}</span>}</h3>
+            <button className="cd-link" onClick={() => navigate('/claims')}>{tr('Vedi tutti')}</button>
           </div>
           {claims.length === 0 ? (
-            <div className="cd-empty">Nessun reclamo</div>
+            <div className="cd-empty">{tr('Nessun reclamo')}</div>
           ) : (
             <div className="cd-list">
               {[...claims].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5).map(c => (
@@ -504,7 +505,7 @@ export const CompanyDetail: React.FC = () => {
                     <div className="cd-list-sub">{isGroup && c.company_id !== id ? companyName(c.company_id) : ''}</div>
                   </div>
                   <span className={`cd-report-badge ${c.status === 'open' || c.status === 'in_progress' ? 'missing' : 'ready'}`}>
-                    {CLAIM_STATUS[c.status] || c.status}
+                    {CLAIM_STATUS[c.status] ? tr(CLAIM_STATUS[c.status]) : c.status}
                   </span>
                 </div>
               ))}

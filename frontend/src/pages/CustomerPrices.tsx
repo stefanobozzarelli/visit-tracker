@@ -4,7 +4,7 @@ import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, fmtPrice, fmtDate, totalQty, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 /* ========================================
    PREZZI CLIENTI — search across all clients + list of client cards
@@ -44,8 +44,8 @@ export const CustomerPrices: React.FC = () => {
 
   useEffect(() => {
     apiService.getCustomerPriceOverview()
-      .then(r => r.success ? setOverview(r.data) : setError(r.error || 'Errore'))
-      .catch(e => setError(e?.response?.data?.error || 'Impossibile caricare i Prezzi clienti'));
+      .then(r => r.success ? setOverview(r.data) : setError(r.error || tr('Errore')))
+      .catch(e => setError(e?.response?.data?.error || tr('Impossibile caricare i Prezzi clienti')));
     apiService.getCompanies()
       .then(r => r.success && setCompanies((r.data || []).map((c: any) => ({ id: c.id, name: c.name })).sort((a: any, b: any) => a.name.localeCompare(b.name))))
       .catch(() => {});
@@ -100,7 +100,7 @@ export const CustomerPrices: React.FC = () => {
       <header className="cp-hero">
         <h1 className="cp-title">{t('menu.customer-prices')}</h1>
         <p className="cp-subtitle">
-          Quanto pagano i clienti ogni prodotto: storico dai file Excel e, dal {fmtDate(overview?.invoice_start || '2027-01-01')}, dalle fatture caricate in Amministrazione.
+          {tr('Quanto pagano i clienti ogni prodotto: storico dai file Excel e, dal {date}, dalle fatture caricate in Amministrazione.', { date: fmtDate(overview?.invoice_start || '2027-01-01') })}
         </p>
       </header>
 
@@ -109,20 +109,20 @@ export const CustomerPrices: React.FC = () => {
           <svg className="cpr-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
           <input
             className="cpr-search-input"
-            placeholder="Cerca un prodotto: serie, colore, finitura, formato… es. aspen 60x120"
+            placeholder={tr('Cerca un prodotto: serie, colore, finitura, formato… es. aspen 60x120')}
             value={q}
             onChange={e => setQ(e.target.value)}
           />
-          {q && <button className="cpr-search-clear" onClick={() => setQ('')} aria-label="Cancella">✕</button>}
+          {q && <button className="cpr-search-clear" onClick={() => setQ('')} aria-label={tr('Cancella')}>✕</button>}
         </div>
         <div className="cpr-search-filters">
           <select className="cp-input" value={companyId} onChange={e => setCompanyId(e.target.value)}>
-            <option value="">Tutti i fornitori</option>
+            <option value="">{tr('Tutti i fornitori')}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <div className="cp-segment">
             {[['', 'Tutto'], ['purchase', 'Acquistato'], ['net_price', 'Listini netti'], ['offer', 'Offerte'], ['cited', 'Prezzi nei testi'], ['invoice', 'Fatture']].map(([k, l]) => (
-              <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{l}</button>
+              <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{tr(l)}</button>
             ))}
           </div>
         </div>
@@ -133,20 +133,20 @@ export const CustomerPrices: React.FC = () => {
       {active ? (
         <section className="cp-results">
           <div className="cp-stats">
-            <Stat label="Clienti" value={stats ? fmtNum(stats.clients) : '—'} />
-            <Stat label="Righe trovate" value={stats ? fmtNum(stats.rows) : '—'} />
-            <Stat label="Prezzo minimo" value={fmtPrice(stats?.min)} tone="low" />
-            <Stat label="Prezzo medio" value={fmtPrice(stats?.avg)} />
-            <Stat label="Prezzo massimo" value={fmtPrice(stats?.max)} tone="high" />
+            <Stat label={tr('Clienti')} value={stats ? fmtNum(stats.clients) : '—'} />
+            <Stat label={tr('Righe trovate')} value={stats ? fmtNum(stats.rows) : '—'} />
+            <Stat label={tr('Prezzo minimo')} value={fmtPrice(stats?.min)} tone="low" />
+            <Stat label={tr('Prezzo medio')} value={fmtPrice(stats?.avg)} />
+            <Stat label={tr('Prezzo massimo')} value={fmtPrice(stats?.max)} tone="high" />
           </div>
           <div className="cp-results-head">
             <span className="cp-muted">
-              {searching ? 'Ricerca in corso…' : rows.length ? `${fmtNum(rows.length)} risultati${stats?.truncated ? ' (mostrati i primi)' : ''}` : 'Nessun risultato'}
-              {rows.length > 0 && ' · minimo, medio e massimo non contano offerte e prezzi nei testi'}
+              {searching ? tr('Ricerca in corso…') : rows.length ? `${tr('{n} risultati', { n: fmtNum(rows.length) })}${stats?.truncated ? ' ' + tr('(mostrati i primi)') : ''}` : tr('Nessun risultato')}
+              {rows.length > 0 && ' · ' + tr('minimo, medio e massimo non contano offerte e prezzi nei testi')}
             </span>
-            <label className="cp-sort">Ordina per
+            <label className="cp-sort">{tr('Ordina per')}
               <select className="cp-input" value={sort} onChange={e => setSort(e.target.value)}>
-                {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+                {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{tr(s.label)}</option>)}
               </select>
             </label>
           </div>
@@ -155,8 +155,8 @@ export const CustomerPrices: React.FC = () => {
               <table className="cp-table">
                 <thead>
                   <tr>
-                    <th>Cliente</th><th>Fornitore</th><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th>
-                    <th className="num">Prezzo</th><th>Fonte</th><th>Data</th><th className="num">Quantità</th>
+                    <th>{tr('Cliente')}</th><th>{tr('Fornitore')}</th><th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th>
+                    <th className="num">{tr('Prezzo')}</th><th>{tr('Fonte')}</th><th>{tr('Data')}</th><th className="num">{tr('Quantità')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -171,7 +171,7 @@ export const CustomerPrices: React.FC = () => {
                       <td className="nowrap">{r.thickness || '—'}</td>
                       <td className="num">
                         <PriceCell price={r.price} min={stats?.min} max={stats?.max} muted={r.kind === 'offer' || r.kind === 'cited'} unit={r.unit} />
-                        {r.project_price != null && <div className="cp-muted">progetto {fmtPrice(r.project_price)}</div>}
+                        {r.project_price != null && <div className="cp-muted">{tr('progetto {price}', { price: fmtPrice(r.project_price) })}</div>}
                       </td>
                       <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
                       <td className="nowrap">{fmtDate(r.date)}</td>
@@ -186,23 +186,23 @@ export const CustomerPrices: React.FC = () => {
       ) : (
         <section className="cp-clients">
           <div className="cp-clients-head">
-            <h2>Schede clienti {overview && <span className="cp-count">{overview.clients.length}</span>}</h2>
+            <h2>{tr('Schede clienti')} {overview && <span className="cp-count">{overview.clients.length}</span>}</h2>
             <div className="cp-clients-tools">
-              <input className="cp-input" placeholder="Filtra per cliente, nazione o fornitore" value={clientFilter} onChange={e => setClientFilter(e.target.value)} />
+              <input className="cp-input" placeholder={tr('Filtra per cliente, nazione o fornitore')} value={clientFilter} onChange={e => setClientFilter(e.target.value)} />
               {overview?.can_edit && (
                 <select className="cp-input cp-input-accent" value="" onChange={e => e.target.value && navigate(`/prezzi-clienti/${e.target.value}`)}>
-                  <option value="">+ Nuova scheda cliente…</option>
+                  <option value="">+ {tr('Nuova scheda cliente…')}</option>
                   {withoutCard.map(c => <option key={c.id} value={c.id}>{c.name}{c.country ? ` (${c.country})` : ''}</option>)}
                 </select>
               )}
             </div>
           </div>
-          {!overview && !error && <div className="cp-empty">Caricamento…</div>}
+          {!overview && !error && <div className="cp-empty">{tr('Caricamento…')}</div>}
           {overview && !visibleClients.length && (
             <div className="cp-empty">
-              {overview.clients.length ? 'Nessun cliente corrisponde al filtro.' : overview.can_edit
-                ? 'Ancora nessuna scheda. Scegli un cliente da "Nuova scheda cliente" e carica il suo file Excel o inserisci le righe a mano.'
-                : 'Non ci sono ancora schede prezzi per i tuoi clienti.'}
+              {overview.clients.length ? tr('Nessun cliente corrisponde al filtro.') : overview.can_edit
+                ? tr('Ancora nessuna scheda. Scegli un cliente da "Nuova scheda cliente" e carica il suo file Excel o inserisci le righe a mano.')
+                : tr('Non ci sono ancora schede prezzi per i tuoi clienti.')}
             </div>
           )}
           <div className="cp-client-grid">
@@ -216,16 +216,16 @@ export const CustomerPrices: React.FC = () => {
                   </div>
                 </div>
                 <div className="cp-client-counts">
-                  <Count n={c.purchases + c.invoices} label={KIND_LABELS.purchase} />
-                  <Count n={c.net_prices} label={KIND_LABELS.net_price} />
-                  <Count n={c.offers} label={KIND_LABELS.offer} />
-                  <Count n={c.notes} label="Note" />
+                  <Count n={c.purchases + c.invoices} label={tr(KIND_LABELS.purchase)} />
+                  <Count n={c.net_prices} label={tr(KIND_LABELS.net_price)} />
+                  <Count n={c.offers} label={tr(KIND_LABELS.offer)} />
+                  <Count n={c.notes} label={tr('Note')} />
                 </div>
                 <div className="cp-chips">
                   {c.suppliers.slice(0, 5).map(s => <span key={s} className="cp-chip">{s}</span>)}
                   {c.suppliers.length > 5 && <span className="cp-chip">+{c.suppliers.length - 5}</span>}
                 </div>
-                <div className="cp-client-foot">Ultimo movimento: {fmtDate(c.last_date)}</div>
+                <div className="cp-client-foot">{tr('Ultimo movimento: {date}', { date: fmtDate(c.last_date) })}</div>
               </button>
             ))}
           </div>
@@ -254,7 +254,7 @@ const PriceCell: React.FC<{ price: number | null; min?: number | null; max?: num
     <div className={`cp-price ${muted ? 'muted' : ''}`}>
       <span className="cp-price-value"><strong>{fmtPrice(price)}</strong>{unit && <small>/{unit}</small>}</span>
       {pos !== null && !muted && (
-        <span className="cp-pricebar" title="Posizione tra il prezzo minimo e il massimo trovati"><span style={{ left: `${Math.max(0, Math.min(1, pos)) * 100}%` }} /></span>
+        <span className="cp-pricebar" title={tr('Posizione tra il prezzo minimo e il massimo trovati')}><span style={{ left: `${Math.max(0, Math.min(1, pos)) * 100}%` }} /></span>
       )}
     </div>
   );

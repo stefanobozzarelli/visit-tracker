@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company } from '../types';
+import { tr } from '../i18n';
 import '../styles/ShowroomForm.css';
 
 const AREA_OPTIONS = ['East China', 'North China', 'South China', 'Other'];
@@ -102,7 +103,7 @@ export const ShowroomForm: React.FC = () => {
             setNotes(sr.notes || '');
           }
         } catch {
-          setError('Error loading showroom');
+          setError(tr('Errore nel caricamento dello showroom'));
         }
       }
     } finally {
@@ -136,23 +137,23 @@ export const ShowroomForm: React.FC = () => {
       if (isEdit && id) {
         const res = await apiService.updateShowroom(id, payload);
         if (res.success) {
-          setSuccess('Showroom updated');
+          setSuccess(tr('Showroom aggiornato'));
           navigate(`/showrooms/${id}`);
         } else {
-          setError(res.error || 'Error updating showroom');
+          setError(res.error || tr('Errore nell\'aggiornamento dello showroom'));
         }
       } else {
         const res = await apiService.createShowroom(payload);
         if (res.success && res.data) {
-          setSuccess('Showroom created');
+          setSuccess(tr('Showroom creato'));
           navigate(`/showrooms/${res.data.id}`);
         } else {
-          setError(res.error || 'Error creating showroom');
+          setError(res.error || tr('Errore nella creazione dello showroom'));
         }
       }
     } catch (err: any) {
       const serverError = err?.response?.data?.error;
-      const message = serverError || err?.message || 'Error saving showroom';
+      const message = serverError || err?.message || tr('Errore nel salvataggio dello showroom');
       setError(message);
     } finally {
       setSubmitting(false);
@@ -161,16 +162,16 @@ export const ShowroomForm: React.FC = () => {
 
   // ---- Render ----
   if (loading) {
-    return <div className="srf-page"><div className="srf-loading">Loading...</div></div>;
+    return <div className="srf-page"><div className="srf-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
     <div className="srf-page">
       {/* Header */}
       <div className="srf-header">
-        <h1>{isEdit ? 'Edit Showroom' : 'New Showroom'}</h1>
+        <h1>{isEdit ? tr('Modifica showroom') : tr('Nuovo showroom')}</h1>
         <button className="srf-back" onClick={() => navigate(-1)}>
-          &larr; Back
+          &larr; {tr('Indietro')}
         </button>
       </div>
 
@@ -183,18 +184,18 @@ export const ShowroomForm: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div className="srf-row">
             <div className="form-group">
-              <label>Client *</label>
+              <label>{tr('Cliente *')}</label>
               <select value={clientId} onChange={e => setClientId(e.target.value)} required>
-                <option value="">Select a client</option>
+                <option value="">{tr('Seleziona un cliente')}</option>
                 {clients.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </div>
             <div className="form-group">
-              <label>Supplier</label>
+              <label>{tr('Fornitore')}</label>
               <select value={companyId} onChange={e => setCompanyId(e.target.value)}>
-                <option value="">Select a supplier</option>
+                <option value="">{tr('Seleziona un fornitore')}</option>
                 {companies.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -204,80 +205,80 @@ export const ShowroomForm: React.FC = () => {
 
           <div className="srf-row">
             <div className="form-group">
-              <label>Name *</label>
+              <label>{tr('Nome *')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="Showroom name..."
+                placeholder={tr('Nome showroom...')}
                 required
               />
             </div>
             <div className="form-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={status} onChange={e => setStatus(e.target.value)}>
-                <option value="none">None</option>
-                <option value="open">Open</option>
-                <option value="closed">Closed</option>
-                <option value="opening">Opening</option>
+                <option value="none">{tr('Nessuno')}</option>
+                <option value="open">{tr('In attività')}</option>
+                <option value="closed">{tr('Chiuso')}</option>
+                <option value="opening">{tr('In apertura')}</option>
               </select>
             </div>
           </div>
 
           <div className="srf-row">
             <div className="form-group">
-              <label>Type</label>
+              <label>{tr('Tipo')}</label>
               <select value={type} onChange={e => setType(e.target.value)}>
-                <option value="">Select type</option>
-                <option value="shop_in_shop">Shop in Shop</option>
-                <option value="dedicated">Dedicated</option>
+                <option value="">{tr('Seleziona tipo')}</option>
+                <option value="shop_in_shop">{tr('Shop in Shop')}</option>
+                <option value="dedicated">{tr('Dedicato')}</option>
               </select>
             </div>
             <div className="form-group">
-              <label>SQM</label>
+              <label>{tr('Mq')}</label>
               <input
                 type="number"
                 value={sqm}
                 onChange={e => setSqm(e.target.value)}
-                placeholder="Square meters..."
+                placeholder={tr('Metri quadrati...')}
                 min="0"
               />
             </div>
           </div>
 
           <div className="form-group">
-            <label>Address</label>
+            <label>{tr('Indirizzo')}</label>
             <textarea
               value={address}
               onChange={e => setAddress(e.target.value)}
               rows={2}
-              placeholder="Full address..."
+              placeholder={tr('Indirizzo completo...')}
             />
           </div>
 
           <div className="srf-row srf-row-3">
             <div className="form-group">
-              <label>City</label>
+              <label>{tr('Città')}</label>
               <input
                 type="text"
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                placeholder="City..."
+                placeholder={tr('Città...')}
               />
             </div>
             <div className="form-group">
-              <label>Province</label>
+              <label>{tr('Provincia')}</label>
               <input
                 type="text"
                 value={province}
                 onChange={e => setProvince(e.target.value)}
-                placeholder="Province..."
+                placeholder={tr('Provincia...')}
               />
             </div>
             <div className="form-group">
-              <label>Area</label>
+              <label>{tr('Area')}</label>
               <select value={area} onChange={e => setArea(e.target.value)}>
-                <option value="">Select area</option>
+                <option value="">{tr('Seleziona area')}</option>
                 {AREA_OPTIONS.map(a => (
                   <option key={a} value={a}>{a}</option>
                 ))}
@@ -287,44 +288,44 @@ export const ShowroomForm: React.FC = () => {
 
           <div className="srf-row">
             <div className="form-group">
-              <label>Latitude</label>
+              <label>{tr('Latitudine')}</label>
               <input
                 type="number"
                 step="any"
                 value={latitude}
                 onChange={e => setLatitude(e.target.value)}
-                placeholder="e.g. 31.2304"
+                placeholder={tr('es. {v}', { v: '31.2304' })}
               />
             </div>
             <div className="form-group">
-              <label>Longitude</label>
+              <label>{tr('Longitudine')}</label>
               <input
                 type="number"
                 step="any"
                 value={longitude}
                 onChange={e => setLongitude(e.target.value)}
-                placeholder="e.g. 121.4737"
+                placeholder={tr('es. {v}', { v: '121.4737' })}
               />
             </div>
           </div>
 
           <div className="form-group">
-            <label>Notes</label>
+            <label>{tr('Note')}</label>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
               rows={4}
-              placeholder="Additional notes..."
+              placeholder={tr('Note aggiuntive...')}
             />
           </div>
 
           {/* Form actions */}
           <div className="srf-actions">
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : isEdit ? 'Update Showroom' : 'Create Showroom'}
+              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna showroom') : tr('Crea showroom')}
             </button>
             <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
-              Cancel
+              {tr('Annulla')}
             </button>
           </div>
         </form>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../services/api';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const formatCurrency = (amount: number) =>
   itNumberFormat({ style: 'currency', currency: 'EUR' }).format(Number(amount) || 0);
@@ -22,7 +23,8 @@ const STATUSES = [
 ];
 
 function statusLabel(s: string): string {
-  return STATUSES.find(st => st.value === s)?.label || s;
+  const label = STATUSES.find(st => st.value === s)?.label;
+  return label ? tr(label) : s;
 }
 
 export const CommissionInvoices: React.FC = () => {
@@ -145,7 +147,7 @@ export const CommissionInvoices: React.FC = () => {
   };
 
   const handleRecalculateAll = async () => {
-    if (!window.confirm('Ricalcolare le provvigioni per tutte le fatture?')) return;
+    if (!window.confirm(tr('Ricalcolare le provvigioni per tutte le fatture?'))) return;
     setRecalculating(true);
     try {
       await apiService.recalculateAllCommissions();
@@ -165,16 +167,16 @@ export const CommissionInvoices: React.FC = () => {
       {/* Filters */}
       <div className="admin-filters">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}>
-          <option value="">Tutte le Aziende</option>
+          <option value="">{tr('Tutte le Aziende')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterClient} onChange={e => setFilterClient(e.target.value)}>
-          <option value="">Tutti i Clienti</option>
+          <option value="">{tr('Tutti i Clienti')}</option>
           {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-          <option value="">Tutti gli Stati</option>
-          {STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+          <option value="">{tr('Tutti gli Stati')}</option>
+          {STATUSES.map(s => <option key={s.value} value={s.value}>{tr(s.label)}</option>)}
         </select>
         <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)} />
         <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)} />
@@ -183,41 +185,41 @@ export const CommissionInvoices: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9375rem', color: '#666258' }}>
           <input type="checkbox" checked={showPaidSub} onChange={e => setShowPaidSub(e.target.checked)} />
-          Mostra pagati subagenti
+          {tr('Mostra pagati subagenti')}
         </label>
       </div>
 
       <div className="admin-action-row">
-        <span className="admin-count">{filteredCommissions.length} provvigion{filteredCommissions.length === 1 ? 'e' : 'i'}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` (${commissions.length - filteredCommissions.length} nascosti)` : ''}</span>
+        <span className="admin-count">{tr(filteredCommissions.length === 1 ? '{n} provvigione' : '{n} provvigioni', { n: filteredCommissions.length })}{!showPaidSub && commissions.length !== filteredCommissions.length ? ` (${tr('{n} nascosti', { n: commissions.length - filteredCommissions.length })})` : ''}</span>
         <button
           className="admin-btn admin-btn-secondary"
           onClick={handleRecalculateAll}
           disabled={recalculating}
         >
-          {recalculating ? 'Ricalcolo in corso...' : 'Ricalcola Tutte'}
+          {recalculating ? tr('Ricalcolo in corso...') : tr('Ricalcola Tutte')}
         </button>
       </div>
 
       {/* Table */}
       {loading ? (
-        <div className="admin-empty">Caricamento provvigioni...</div>
+        <div className="admin-empty">{tr('Caricamento provvigioni...')}</div>
       ) : filteredCommissions.length === 0 ? (
-        <div className="admin-empty">Nessuna provvigione trovata</div>
+        <div className="admin-empty">{tr('Nessuna provvigione trovata')}</div>
       ) : (
         <div className="admin-card">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>FATTURA #</th>
-                <th>AZIENDA</th>
-                <th>CLIENTE</th>
-                <th>DATA</th>
-                <th className="num">TOTALE</th>
+                <th>{tr('FATTURA #')}</th>
+                <th>{tr('AZIENDA')}</th>
+                <th>{tr('CLIENTE')}</th>
+                <th>{tr('DATA')}</th>
+                <th className="num">{tr('TOTALE')}</th>
                 <th className="num">%</th>
-                <th className="num">LORDO</th>
-                <th className="num">NETTO</th>
-                <th>STATO</th>
-                <th>AZIONI</th>
+                <th className="num">{tr('LORDO')}</th>
+                <th className="num">{tr('NETTO')}</th>
+                <th>{tr('STATO')}</th>
+                <th>{tr('AZIONI')}</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +232,7 @@ export const CommissionInvoices: React.FC = () => {
                       className={`clickable-row ${isExpanded ? 'expanded-row' : ''}`}
                       onClick={() => handleExpand(comm.invoice_id)}
                     >
-                      <td><strong>{inv.invoice_number || 'N/D'}</strong></td>
+                      <td><strong>{inv.invoice_number || tr('N/D')}</strong></td>
                       <td>{inv.company?.name || '-'}</td>
                       <td>{inv.client?.name || '-'}</td>
                       <td>{formatDate(inv.invoice_date)}</td>
@@ -244,15 +246,15 @@ export const CommissionInvoices: React.FC = () => {
                           value={comm.commission_status}
                           onChange={e => handleStatusChange(comm.invoice_id, e.target.value)}
                         >
-                          {STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                          {STATUSES.map(s => <option key={s.value} value={s.value}>{tr(s.label)}</option>)}
                         </select>
                       </td>
                       <td onClick={e => e.stopPropagation()}>
                         <div style={{ display: 'flex', gap: '0.375rem' }}>
-                          <button className="admin-btn-icon" title="Override" onClick={() => openOverrideModal(comm)}>
+                          <button className="admin-btn-icon" title={tr('Override')} onClick={() => openOverrideModal(comm)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                           </button>
-                          <button className="admin-btn-icon" title="Ricalcola" onClick={() => handleRecalculate(comm.invoice_id)}>
+                          <button className="admin-btn-icon" title={tr('Ricalcola')} onClick={() => handleRecalculate(comm.invoice_id)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                           </button>
                         </div>
@@ -264,8 +266,8 @@ export const CommissionInvoices: React.FC = () => {
                           <div className="admin-sub-table-wrap">
                             <div style={{ marginBottom: '0.75rem' }}>
                               <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                                {comm.manual_override ? 'Override manuale attivo' : 'Calcolato automaticamente'}
-                                {comm.notes ? ` - Note: ${comm.notes}` : ''}
+                                {comm.manual_override ? tr('Override manuale attivo') : tr('Calcolato automaticamente')}
+                                {comm.notes ? ` - ${tr('Note:')} ${comm.notes}` : ''}
                               </span>
                             </div>
 
@@ -273,15 +275,15 @@ export const CommissionInvoices: React.FC = () => {
                             {expandedDetail.sub_agent_commissions && expandedDetail.sub_agent_commissions.length > 0 ? (
                               <>
                                 <strong style={{ fontSize: 'var(--text-sm)', display: 'block', marginBottom: '0.5rem' }}>
-                                  Provvigioni Subagenti
+                                  {tr('Provvigioni Subagenti')}
                                 </strong>
                                 <table className="admin-sub-table">
                                   <thead>
                                     <tr>
-                                      <th>SUBAGENTE</th>
-                                      <th className="num">TASSO %</th>
-                                      <th>CALCOLO SU</th>
-                                      <th className="num">IMPORTO</th>
+                                      <th>{tr('SUBAGENTE')}</th>
+                                      <th className="num">{tr('TASSO %')}</th>
+                                      <th>{tr('CALCOLO SU')}</th>
+                                      <th className="num">{tr('IMPORTO')}</th>
                                     </tr>
                                   </thead>
                                   <tbody>
@@ -289,7 +291,7 @@ export const CommissionInvoices: React.FC = () => {
                                       <tr key={sac.id}>
                                         <td><strong>{sac.sub_agent?.name || sac.sub_agent_id}</strong></td>
                                         <td className="num">{formatPercent(sac.rate_percent)}</td>
-                                        <td>{sac.calc_on === 'gross' ? 'Lordo' : 'Residuo'}</td>
+                                        <td>{sac.calc_on === 'gross' ? tr('Lordo') : tr('Residuo')}</td>
                                         <td className="num">{formatCurrency(sac.amount)}</td>
                                       </tr>
                                     ))}
@@ -298,7 +300,7 @@ export const CommissionInvoices: React.FC = () => {
                               </>
                             ) : (
                               <p style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--text-sm)', margin: 0 }}>
-                                Nessuna provvigione subagente per questa fattura.
+                                {tr('Nessuna provvigione subagente per questa fattura.')}
                               </p>
                             )}
                           </div>
@@ -317,25 +319,25 @@ export const CommissionInvoices: React.FC = () => {
       {showOverride && (
         <div className="admin-modal-overlay" onClick={() => setShowOverride(false)}>
           <div className="admin-modal" onClick={e => e.stopPropagation()}>
-            <h3>Override Provvigione</h3>
+            <h3>{tr('Override Provvigione')}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="admin-form-group">
-                <label>Tasso % (opzionale)</label>
-                <input type="number" step="0.1" min="0" max="100" value={overridePercent} onChange={e => setOverridePercent(e.target.value)} placeholder="Nuovo tasso %" />
+                <label>{tr('Tasso % (opzionale)')}</label>
+                <input type="number" step="0.1" min="0" max="100" value={overridePercent} onChange={e => setOverridePercent(e.target.value)} placeholder={tr('Nuovo tasso %')} />
               </div>
               <div className="admin-form-group">
-                <label>Importo manuale (opzionale)</label>
-                <input type="number" step="0.01" min="0" value={overrideAmount} onChange={e => setOverrideAmount(e.target.value)} placeholder="Importo fisso" />
+                <label>{tr('Importo manuale (opzionale)')}</label>
+                <input type="number" step="0.01" min="0" value={overrideAmount} onChange={e => setOverrideAmount(e.target.value)} placeholder={tr('Importo fisso')} />
               </div>
               <div className="admin-form-group">
-                <label>Note</label>
-                <textarea value={overrideNotes} onChange={e => setOverrideNotes(e.target.value)} placeholder="Motivo override..." />
+                <label>{tr('Note')}</label>
+                <textarea value={overrideNotes} onChange={e => setOverrideNotes(e.target.value)} placeholder={tr('Motivo override...')} />
               </div>
             </div>
             <div className="admin-modal-actions">
-              <button className="admin-btn admin-btn-secondary" onClick={() => setShowOverride(false)}>Annulla</button>
+              <button className="admin-btn admin-btn-secondary" onClick={() => setShowOverride(false)}>{tr('Annulla')}</button>
               <button className="admin-btn admin-btn-primary" onClick={handleOverrideSave} disabled={savingOverride}>
-                {savingOverride ? 'Salvataggio...' : 'Salva Override'}
+                {savingOverride ? tr('Salvataggio...') : tr('Salva Override')}
               </button>
             </div>
           </div>

@@ -2,14 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Claim } from '../types';
+import { tr } from '../i18n';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
 const STATUS_CONFIG: Record<string, string> = {
-  open: 'Open',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
+  open: 'Aperto',
+  in_progress: 'In corso',
+  resolved: 'Risolto',
+  closed: 'Chiuso',
 };
 
 export const ClaimDetail: React.FC = () => {
@@ -27,10 +28,10 @@ export const ClaimDetail: React.FC = () => {
         if (res.success && res.data) {
           setClaim(res.data);
         } else {
-          setError('Claim not found');
+          setError(tr('Reclamo non trovato'));
         }
       } catch (err) {
-        setError('Error loading claim');
+        setError(tr('Errore nel caricamento del reclamo'));
       } finally {
         setLoading(false);
       }
@@ -38,39 +39,39 @@ export const ClaimDetail: React.FC = () => {
     loadClaim();
   }, [id]);
 
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
-  if (!claim) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>Not found</div>;
+  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
+  if (!claim) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div>;
 
   return (
     <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
       <button onClick={() => navigate('/claims')} style={{ marginBottom: '1rem', padding: '0.5rem 1rem', background: '#f0f0f0', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>
-        ← Back
+        ← {tr('Indietro')}
       </button>
 
-      <h1 style={{ marginBottom: '1.5rem' }}>Claim Details</h1>
+      <h1 style={{ marginBottom: '1.5rem' }}>{tr('Dettagli reclamo')}</h1>
 
       <div style={{ background: 'white', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '2rem', marginBottom: '2rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>Client</label>
+            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Cliente')}</label>
             <p style={{ margin: 0, fontSize: '1rem' }}>{claim.client?.name || '-'}</p>
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>Supplier</label>
+            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Fornitore')}</label>
             <p style={{ margin: 0, fontSize: '1rem' }}>{claim.company?.name || '-'}</p>
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>Date</label>
+            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Data')}</label>
             <p style={{ margin: 0, fontSize: '1rem' }}>{formatDate(claim.date)}</p>
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>Status</label>
-            <p style={{ margin: 0, fontSize: '1rem' }}>{STATUS_CONFIG[claim.status] || claim.status}</p>
+            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Stato')}</label>
+            <p style={{ margin: 0, fontSize: '1rem' }}>{(STATUS_CONFIG[claim.status] && tr(STATUS_CONFIG[claim.status])) || claim.status}</p>
           </div>
         </div>
 
         <div style={{ marginBottom: '2rem' }}>
-          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>Comments</label>
+          <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#666', marginBottom: '0.5rem' }}>{tr('Commenti')}</label>
           <p style={{ margin: 0, fontSize: '1rem', whiteSpace: 'pre-wrap' }}>{claim.comments || '-'}</p>
         </div>
 
@@ -79,7 +80,7 @@ export const ClaimDetail: React.FC = () => {
             onClick={() => navigate(`/claims/${claim.id}/edit`)}
             style={{ padding: '0.6rem 1.2rem', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem' }}
           >
-            Edit
+            {tr('Modifica')}
           </button>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company } from '../types';
 import '../styles/Companies.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 const SECTOR_OPTIONS = ['Tiles', 'Slabs', 'Bathroom Furniture'];
 const RAPPORTO_OPTIONS = ['AGENZIA', 'PROCACCERIA', 'OCCASIONALE', 'CHIUSO'];
@@ -72,7 +72,7 @@ export const Companies: React.FC = () => {
       try { const r = await apiService.getCompanies(); if (r.success && r.data) setCompanies(r.data); } catch {}
       try { const r = await apiService.getMyTodos(); if (r.success && r.data) setTodos(Array.isArray(r.data) ? r.data : []); } catch {}
       try { const r = await apiService.getCompanyVisits(); if (r.success && r.data) setCompanyVisits(Array.isArray(r.data) ? r.data : []); } catch {}
-    } catch { setError('Error loading data'); } finally { setIsLoading(false); }
+    } catch { setError(tr('Errore nel caricamento dei dati')); } finally { setIsLoading(false); }
   };
 
   // Existing sectors for dropdown
@@ -137,7 +137,7 @@ export const Companies: React.FC = () => {
     try {
       if (editingId) {
         await apiService.updateCompany(editingId, { ...formData, group_members: formData.group_members.length ? formData.group_members : null } as any);
-        setSuccess('Company updated');
+        setSuccess(tr('Fornitore aggiornato'));
       } else {
         await apiService.createCompany(formData.name, formData.country, formData.industry);
         // Update rapporto and group separately if set
@@ -152,7 +152,7 @@ export const Companies: React.FC = () => {
             } as any);
           }
         }
-        setSuccess('Company created');
+        setSuccess(tr('Fornitore creato'));
       }
       resetForm();
       loadData();
@@ -175,11 +175,11 @@ export const Companies: React.FC = () => {
   const handleDelete = async (id: string) => {
     setOpenMoreId(null);
     setError('');
-    const name = companies.find(c => c.id === id)?.name || 'this company';
-    if (!confirm(`Eliminare ${name}?`)) return;
+    const name = companies.find(c => c.id === id)?.name || tr('questo fornitore');
+    if (!confirm(tr('Eliminare {name}?', { name }))) return;
     try {
       await apiService.deleteCompany(id);
-      setSuccess(`${name} eliminata`);
+      setSuccess(tr('{name} eliminata', { name }));
       loadData();
     } catch (err) {
       setError(apiError(err));
@@ -202,12 +202,12 @@ export const Companies: React.FC = () => {
     if (!merge?.targetId) return;
     const source = companies.find(c => c.id === merge.id);
     const target = companies.find(c => c.id === merge.targetId);
-    if (!confirm(`Spostare tutto di ${source?.name} su ${target?.name} ed eliminare ${source?.name}?`)) return;
+    if (!confirm(tr('Spostare tutto di {source} su {target} ed eliminare {source}?', { source: source?.name || '', target: target?.name || '' }))) return;
     setMerge({ ...merge, busy: true });
     try {
       await apiService.mergeCompany(merge.id, merge.targetId);
       setError('');
-      setSuccess(`${source?.name} unita a ${target?.name}`);
+      setSuccess(tr('{source} unita a {target}', { source: source?.name || '', target: target?.name || '' }));
       setMerge(null);
       loadData();
     } catch (err) {
@@ -224,7 +224,7 @@ export const Companies: React.FC = () => {
     setNewSectorInput('');
   };
 
-  if (isLoading) return <div className="co-page"><div className="co-loading">Loading companies...</div></div>;
+  if (isLoading) return <div className="co-page"><div className="co-loading">{tr('Caricamento fornitori...')}</div></div>;
 
   return (
     <div className="co-page">
@@ -232,10 +232,10 @@ export const Companies: React.FC = () => {
       <div className="co-header">
         <div className="co-header-left">
           <h1>{t('page.companies')}</h1>
-          <p className="co-header-subtitle">Represented brands and company registry</p>
+          <p className="co-header-subtitle">{tr('Marchi rappresentati e anagrafica fornitori')}</p>
         </div>
         {isAdmin && (
-          <button className="co-btn-new" onClick={() => { resetForm(); setShowForm(true); }}>+ Add Company</button>
+          <button className="co-btn-new" onClick={() => { resetForm(); setShowForm(true); }}>{tr('+ Aggiungi fornitore')}</button>
         )}
       </div>
 
@@ -245,22 +245,22 @@ export const Companies: React.FC = () => {
       {/* Form */}
       {showForm && isAdmin && (
         <div className="co-form-card">
-          <h3>{editingId ? 'Edit Company' : 'Add New Company'}</h3>
+          <h3>{editingId ? tr('Modifica fornitore') : tr('Aggiungi nuovo fornitore')}</h3>
           <form onSubmit={handleSubmit}>
             <div className="co-form-row">
               <div className="co-form-group">
-                <label>Company Name *</label>
+                <label>{tr('Nome fornitore *')}</label>
                 <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} required />
               </div>
               <div className="co-form-group">
-                <label>Country *</label>
+                <label>{tr('Paese *')}</label>
                 <input type="text" value={formData.country} onChange={e => setFormData({ ...formData, country: e.target.value })} required />
               </div>
               <div className="co-form-group">
-                <label>Sector</label>
+                <label>{tr('Settore')}</label>
                 {isAddingSector ? (
                   <div className="co-sector-add">
-                    <input type="text" value={newSectorInput} onChange={e => setNewSectorInput(e.target.value)} placeholder="New sector..." autoFocus />
+                    <input type="text" value={newSectorInput} onChange={e => setNewSectorInput(e.target.value)} placeholder={tr('Nuovo settore...')} autoFocus />
                     <button type="button" className="co-sector-btn" onClick={() => {
                       if (newSectorInput.trim()) { setFormData({ ...formData, industry: newSectorInput.trim() }); setIsAddingSector(false); setNewSectorInput(''); }
                     }}>OK</button>
@@ -271,17 +271,17 @@ export const Companies: React.FC = () => {
                     if (e.target.value === '__add_new__') setIsAddingSector(true);
                     else setFormData({ ...formData, industry: e.target.value });
                   }}>
-                    <option value="">Select sector...</option>
+                    <option value="">{tr('Seleziona settore...')}</option>
                     {sectors.map(s => <option key={s} value={s}>{s}</option>)}
-                    <option value="__add_new__">+ Add new sector...</option>
+                    <option value="__add_new__">{tr('+ Aggiungi nuovo settore...')}</option>
                   </select>
                 )}
               </div>
               {isAdmin && (
                 <div className="co-form-group">
-                  <label>Rapporto</label>
+                  <label>{tr('Rapporto')}</label>
                   <select value={formData.rapporto} onChange={e => setFormData({ ...formData, rapporto: e.target.value })}>
-                    <option value="">Select...</option>
+                    <option value="">{tr('Seleziona...')}</option>
                     {RAPPORTO_OPTIONS.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </div>
@@ -289,11 +289,9 @@ export const Companies: React.FC = () => {
             </div>
             {isAdmin && (
               <div className="co-form-group co-group">
-                <label>Gruppo per le statistiche</label>
+                <label>{tr('Gruppo per le statistiche')}</label>
                 <p className="co-group-hint">
-                  Solo se questa voce è un gruppo che serve per le statistiche (per esempio "Gruppo ABK"): spunta le aziende
-                  che ne fanno parte. Scegliendo il gruppo in fatturato, provvigioni e articoli vedrai i dati di tutte
-                  queste aziende insieme. Non cambia i listini.
+                  {tr('Solo se questa voce è un gruppo che serve per le statistiche (per esempio "Gruppo ABK"): spunta le aziende che ne fanno parte. Scegliendo il gruppo in fatturato, provvigioni e articoli vedrai i dati di tutte queste aziende insieme. Non cambia i listini.')}
                 </p>
                 <CompanyChecks companies={companies} exclude={editingId} selected={formData.group_members}
                   onChange={ids => setFormData(f => ({ ...f, group_members: ids }))} />
@@ -301,19 +299,17 @@ export const Companies: React.FC = () => {
             )}
             {isAdmin && (
               <div className="co-form-group co-group">
-                <label>Usa anche i listini di</label>
+                <label>{tr('Usa anche i listini di')}</label>
                 <p className="co-group-hint">
-                  Se questa azienda fattura articoli di altre aziende (per esempio ABK Group, che vende i prodotti di Abk,
-                  Flaviker, Versace...), spunta le aziende di cui usare i listini. Le righe delle sue fatture verranno
-                  abbinate anche agli articoli di quei listini.
+                  {tr('Se questa azienda fattura articoli di altre aziende (per esempio ABK Group, che vende i prodotti di Abk, Flaviker, Versace...), spunta le aziende di cui usare i listini. Le righe delle sue fatture verranno abbinate anche agli articoli di quei listini.')}
                 </p>
                 <CompanyChecks companies={companies} exclude={editingId} selected={formData.price_list_sources}
                   onChange={ids => setFormData(f => ({ ...f, price_list_sources: ids }))} />
               </div>
             )}
             <div className="co-form-actions">
-              <button type="submit" className="co-btn-save">{editingId ? 'Save Changes' : 'Create Company'}</button>
-              <button type="button" className="co-btn-cancel" onClick={resetForm}>Cancel</button>
+              <button type="submit" className="co-btn-save">{editingId ? tr('Salva modifiche') : tr('Crea fornitore')}</button>
+              <button type="button" className="co-btn-cancel" onClick={resetForm}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>
@@ -331,30 +327,29 @@ export const Companies: React.FC = () => {
         });
         return (
           <div className="co-form-card">
-            <h3>Unisci {source.name} a…</h3>
+            <h3>{tr('Unisci {name} a…', { name: source.name })}</h3>
             <p className="co-group-hint">
-              Visite, report, fatture, offerte, articoli e ogni altro collegamento di <strong>{source.name}</strong> vengono
-              spostati sull'azienda che scegli, poi <strong>{source.name}</strong> viene eliminata.
+              {tr('Visite, report, fatture, offerte, articoli e ogni altro collegamento di')} <strong>{source.name}</strong> {tr("vengono spostati sull'azienda che scegli, poi")} <strong>{source.name}</strong> {tr('viene eliminata.')}
             </p>
             <p className="co-group-hint">
-              {merge.usage === null ? 'Controllo cosa usa questa azienda…'
-                : merge.usage.length ? `Da spostare: ${merge.usage.map(u => u.label).join(', ')}.`
-                : 'Non è usata da nessuna parte: puoi anche semplicemente eliminarla.'}
+              {merge.usage === null ? tr('Controllo cosa usa questa azienda…')
+                : merge.usage.length ? tr('Da spostare: {list}.', { list: merge.usage.map(u => u.label).join(', ') })
+                : tr('Non è usata da nessuna parte: puoi anche semplicemente eliminarla.')}
             </p>
             <div className="co-form-row">
               <div className="co-form-group">
-                <label>Azienda da tenere</label>
+                <label>{tr('Azienda da tenere')}</label>
                 <select value={merge.targetId} onChange={e => setMerge({ ...merge, targetId: e.target.value })}>
-                  <option value="">Scegli…</option>
+                  <option value="">{tr('Scegli…')}</option>
                   {others.map(c => <option key={c.id} value={c.id}>{c.name}{c.country ? ` (${c.country})` : ''}</option>)}
                 </select>
               </div>
             </div>
             <div className="co-form-actions">
               <button type="button" className="co-btn-save" disabled={!merge.targetId || merge.busy} onClick={handleMerge}>
-                {merge.busy ? 'Unisco…' : 'Unisci ed elimina'}
+                {merge.busy ? tr('Unisco…') : tr('Unisci ed elimina')}
               </button>
-              <button type="button" className="co-btn-cancel" onClick={() => setMerge(null)}>Annulla</button>
+              <button type="button" className="co-btn-cancel" onClick={() => setMerge(null)}>{tr('Annulla')}</button>
             </div>
           </div>
         );
@@ -362,29 +357,29 @@ export const Companies: React.FC = () => {
 
       {/* Search */}
       <div className="co-toolbar">
-        <input type="text" className="co-search" placeholder="Search companies..." value={search} onChange={e => setSearch(e.target.value)} />
+        <input type="text" className="co-search" placeholder={tr('Cerca fornitori...')} value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       {/* Table */}
       <div className="co-table-wrap">
         {filtered.length > 0 && (
-          <div className="co-result-count">{filtered.length} compan{filtered.length !== 1 ? 'ies' : 'y'}</div>
+          <div className="co-result-count">{filtered.length !== 1 ? tr('{n} fornitori', { n: filtered.length }) : tr('{n} fornitore', { n: 1 })}</div>
         )}
         {filtered.length === 0 ? (
           <div className="co-empty">
-            <div className="co-empty-text">No companies found</div>
-            <div className="co-empty-hint">Try changing your search</div>
+            <div className="co-empty-text">{tr('Nessun fornitore trovato')}</div>
+            <div className="co-empty-hint">{tr('Prova a modificare la ricerca')}</div>
           </div>
         ) : (
           <div className="co-table-scroll">
             <table className="co-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Country</th>
-                  <th>Sector</th>
-                  {isAdmin && <th>Rapporto</th>}
-                  <th>Last Visit (Company Meeting)</th>
+                  <th>{tr('Nome')}</th>
+                  <th>{tr('Paese')}</th>
+                  <th>{tr('Settore')}</th>
+                  {isAdmin && <th>{tr('Rapporto')}</th>}
+                  <th>{tr('Ultimo incontro (incontro fornitore)')}</th>
                   <th style={{ width: '1%' }}></th>
                 </tr>
               </thead>
@@ -401,7 +396,7 @@ export const Companies: React.FC = () => {
                       <td className="co-name">
                         {kind === 'member' && <span className="co-member-mark" aria-hidden="true">└</span>}
                         {company.name}
-                        {kind === 'group' && <span className="co-group-badge">Gruppo · {count} aziende</span>}
+                        {kind === 'group' && <span className="co-group-badge">{tr('Gruppo · {n} aziende', { n: count ?? 0 })}</span>}
                       </td>
                       <td>{company.country}</td>
                       <td>{company.industry || <span className="co-muted">-</span>}</td>
@@ -415,12 +410,12 @@ export const Companies: React.FC = () => {
                       <td className="co-last-visit">{lastVisit || <span className="co-muted">-</span>}</td>
                       <td onClick={e => e.stopPropagation()}>
                         <div className="co-actions">
-                          <button className="co-action-btn primary" onClick={() => navigate(`/companies/${company.id}`)}>View</button>
+                          <button className="co-action-btn primary" onClick={() => navigate(`/companies/${company.id}`)}>{tr('Visualizza')}</button>
                           {isAdmin && (
                             <>
-                              <button className="co-action-btn" onClick={() => handleEdit(company)}>Edit</button>
-                              <button className="co-action-btn" onClick={() => openMerge(company.id)}>Unisci a…</button>
-                              <button className="co-action-btn danger" onClick={() => handleDelete(company.id)}>Delete</button>
+                              <button className="co-action-btn" onClick={() => handleEdit(company)}>{tr('Modifica')}</button>
+                              <button className="co-action-btn" onClick={() => openMerge(company.id)}>{tr('Unisci a…')}</button>
+                              <button className="co-action-btn danger" onClick={() => handleDelete(company.id)}>{tr('Elimina')}</button>
                             </>
                           )}
                         </div>

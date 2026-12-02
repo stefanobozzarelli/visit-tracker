@@ -1,0 +1,43 @@
+import type { Dict } from '../texts';
+
+export const en: Dict = {
+  'Errore sconosciuto': 'Unknown error',
+  'Tipo file non supportato. Usa PDF, JPG, PNG o WEBP.': 'Unsupported file type. Use PDF, JPG, PNG or WEBP.',
+  'Volo': 'Flight',
+  'Hotel': 'Hotel',
+  'Volo + Hotel': 'Flight + Hotel',
+  'Non riconosciuto': 'Not recognised',
+  'Carica Prenotazioni': 'Upload Bookings',
+  'Trascina file o clicca per selezionare': 'Drag files here or click to select',
+  'PDF, foto, screenshot — qualsiasi formato di prenotazione': 'PDF, photos, screenshots — any booking format',
+  'Analizzando con AI': 'Analysing with AI',
+  'Rotta non trovata': 'Route not found',
+  'Data non trovata': 'Date not found',
+  'Date non trovate': 'Dates not found',
+  'Nessuna prenotazione trovata in questo file': 'No bookings found in this file',
+  '{n} selezionati': '{n} selected',
+  'Clicca per selezionare': 'Click to select',
+  'Chiudi': 'Close',
+  'Applica': 'Apply',
+};
+
+export const zh: Dict = {
+  'Errore sconosciuto': '未知错误',
+  'Tipo file non supportato. Usa PDF, JPG, PNG o WEBP.': '不支持的文件类型。请使用 PDF、JPG、PNG 或 WEBP。',
+  'Volo': '航班',
+  'Hotel': '酒店',
+  'Volo + Hotel': '航班 + 酒店',
+  'Non riconosciuto': '无法识别',
+  'Carica Prenotazioni': '上传预订',
+  'Trascina file o clicca per selezionare': '拖放文件或点击选择',
+  'PDF, foto, screenshot — qualsiasi formato di prenotazione': 'PDF、照片、截图 — 任何预订格式',
+  'Analizzando con AI': '正在使用 AI 分析',
+  'Rotta non trovata': '未找到航线',
+  'Data non trovata': '未找到日期',
+  'Date non trovate': '未找到日期',
+  'Nessuna prenotazione trovata in questo file': '此文件中未找到预订',
+  '{n} selezionati': '已选 {n} 项',
+  'Clicca per selezionare': '点击选择',
+  'Chiudi': '关闭',
+  'Applica': '应用',
+};

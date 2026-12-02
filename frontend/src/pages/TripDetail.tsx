@@ -6,6 +6,7 @@ import { exportTripPdf } from '../utils/exportTripPdf';
 import { exportTripExcel } from '../utils/exportTripExcel';
 import { TripMeetingsPanel } from '../components/TripMeetingsPanel';
 import '../styles/TripDetail.css';
+import { tr } from '../i18n';
 
 // ---- Types ----
 interface TripHotel {
@@ -126,9 +127,9 @@ function aptSortKey(a: Appointment): string {
 }
 
 function fmtAptTime(a: Appointment): string {
-  if (a.allDay) return 'Giornata intera';
+  if (a.allDay) return tr('Giornata intera');
   if (a.time) return a.time + (a.endTime ? `–${a.endTime}` : '');
-  if (a.period) return PERIOD_LABELS[a.period];
+  if (a.period) return tr(PERIOD_LABELS[a.period]);
   return '—';
 }
 
@@ -170,7 +171,7 @@ function StatusDropdown({ status, statuses, onChange, type = 'apt' }: StatusDrop
   return (
     <div className="status-dropdown-wrap" ref={ref}>
       <button className={badgeCls} onClick={handleToggle}>
-        {STATUS_LABELS[status] || status}
+        {STATUS_LABELS[status] ? tr(STATUS_LABELS[status]) : status}
       </button>
       {open && (
         <div className="status-dropdown-menu" style={{ top: menuPos.top, left: menuPos.left, minWidth: menuPos.width }}>
@@ -180,7 +181,7 @@ function StatusDropdown({ status, statuses, onChange, type = 'apt' }: StatusDrop
               className={`status-dropdown-item${s === status ? ' active' : ''}`}
               onClick={() => { onChange(s); setOpen(false); }}
             >
-              {STATUS_LABELS[s]}
+              {tr(STATUS_LABELS[s])}
             </button>
           ))}
         </div>
@@ -430,7 +431,7 @@ export const TripDetail: React.FC = () => {
     saveTrip({ ...trip, days: trip.days.map(d => d.id === dayId ? { ...d, [field]: value } : d) });
   };
   const deleteDay = (dayId: string) => {
-    if (!trip || !confirm('Eliminare questo giorno?')) return;
+    if (!trip || !confirm(tr('Eliminare questo giorno?'))) return;
     saveTrip({ ...trip, days: trip.days.filter(d => d.id !== dayId) });
   };
   const saveDay = () => {
@@ -615,12 +616,12 @@ export const TripDetail: React.FC = () => {
     setShowEditTripModal(false);
   };
   const deleteTrip = async () => {
-    if (!trip || !confirm('Eliminare questo viaggio?')) return;
+    if (!trip || !confirm(tr('Eliminare questo viaggio?'))) return;
     try { await (apiService as any).deleteTrip(trip.id); navigate('/trips'); } catch (e) { console.error(e); }
   };
 
-  if (loading) return <div className="td-loading">Caricamento...</div>;
-  if (!trip) return <div className="td-loading">Viaggio non trovato</div>;
+  if (loading) return <div className="td-loading">{tr('Caricamento...')}</div>;
+  if (!trip) return <div className="td-loading">{tr('Viaggio non trovato')}</div>;
 
   const sortedDays = [...trip.days].sort((a, b) => a.date.localeCompare(b.date));
   const totalFlights = trip.days.reduce((s, d) => s + d.flights.length, 0);
@@ -638,7 +639,7 @@ export const TripDetail: React.FC = () => {
 
       {/* ===== HEADER ===== */}
       <div className="td-header-bar">
-        <button className="td-back-btn" onClick={() => navigate('/trips')}>← Viaggi</button>
+        <button className="td-back-btn" onClick={() => navigate('/trips')}>← {tr('Viaggi')}</button>
         <div className="td-header-main">
           <div>
             <h1 className="td-title">{trip.name}</h1>
@@ -646,38 +647,38 @@ export const TripDetail: React.FC = () => {
               {new Date(trip.startDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
               {' — '}
               {new Date(trip.endDate + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}
-              {' · '}{trip.days.length} giorni
+              {' · '}{tr('{n} giorni', { n: trip.days.length })}
             </p>
           </div>
           <div className="td-header-actions">
-            {saveStatus === 'saving' && <span className="td-save-status saving">Salvataggio…</span>}
-            {saveStatus === 'saved' && <span className="td-save-status saved">Salvato ✓</span>}
+            {saveStatus === 'saving' && <span className="td-save-status saving">{tr('Salvataggio…')}</span>}
+            {saveStatus === 'saved' && <span className="td-save-status saved">{tr('Salvato')} ✓</span>}
             {saveStatus === 'error' && (
-              <button className="td-save-status error" onClick={() => flushSave()} title="Riprova a salvare">
-                ⚠ Salvataggio non riuscito — Riprova
+              <button className="td-save-status error" onClick={() => flushSave()} title={tr('Riprova a salvare')}>
+                ⚠ {tr('Salvataggio non riuscito — Riprova')}
               </button>
             )}
-            <button className="td-btn-upload" onClick={() => setShowPdfUpload(true)}>↑ Carica file prenotazione</button>
+            <button className="td-btn-upload" onClick={() => setShowPdfUpload(true)}>↑ {tr('Carica file prenotazione')}</button>
             <div className="td-export-wrap" ref={exportMenuRef}>
-              <button className="td-btn-export" onClick={() => setShowExportMenu(v => !v)}>↓ Esporta ▾</button>
+              <button className="td-btn-export" onClick={() => setShowExportMenu(v => !v)}>↓ {tr('Esporta')} ▾</button>
               {showExportMenu && (
                 <div className="td-export-menu">
                   <button onClick={() => {
                     setExportFrom(trip.startDate); setExportTo(trip.endDate);
                     setShowExportModal('pdf'); setShowExportMenu(false);
-                  }}>📄 Esporta PDF</button>
+                  }}>📄 {tr('Esporta PDF')}</button>
                   <button onClick={() => {
                     setExportFrom(trip.startDate); setExportTo(trip.endDate);
                     setShowExportModal('excel'); setShowExportMenu(false);
-                  }}>📊 Esporta Excel</button>
+                  }}>📊 {tr('Esporta Excel')}</button>
                 </div>
               )}
             </div>
-            <button className="td-icon-btn" title="Modifica" onClick={() => {
+            <button className="td-icon-btn" title={tr('Modifica')} onClick={() => {
               setTripForm({ name: trip.name, destination: trip.destination || '', startDate: trip.startDate, endDate: trip.endDate, notes: trip.notes || '', participants: trip.participants || '' });
               setShowEditTripModal(true);
             }}>✏</button>
-            <button className="td-icon-btn danger" title="Elimina" onClick={deleteTrip}>🗑</button>
+            <button className="td-icon-btn danger" title={tr('Elimina')} onClick={deleteTrip}>🗑</button>
           </div>
         </div>
 
@@ -685,16 +686,16 @@ export const TripDetail: React.FC = () => {
         <div className="td-tabs" style={{ justifyContent: 'space-between' }}>
           <div style={{ display: 'flex' }}>
             <button className={`td-tab${activeTab === 'overview' ? ' active' : ''}`} onClick={() => setActiveTab('overview')}>
-              📊 Panoramica
+              📊 {tr('Panoramica')}
             </button>
             <button className={`td-tab${activeTab === 'list' ? ' active' : ''}`} onClick={() => setActiveTab('list')}>
-              ☰ Lista
+              ☰ {tr('Lista')}
             </button>
             <button className={`td-tab${activeTab === 'report' ? ' active' : ''}`} onClick={() => setActiveTab('report')}>
-              📋 Report
+              📋 {tr('Report')}
             </button>
             <button className={`td-tab${activeTab === 'meetings' ? ' active' : ''}`} onClick={() => setActiveTab('meetings')}>
-              🤝 Incontri
+              🤝 {tr('Incontri')}
             </button>
           </div>
           {activeTab === 'list' && (
@@ -725,7 +726,7 @@ export const TripDetail: React.FC = () => {
               }}
               style={{ fontSize: '0.75rem', padding: '0.25rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 6, background: 'var(--color-white)', cursor: 'pointer', color: 'var(--color-text-secondary)', alignSelf: 'center', marginRight: '0.25rem' }}
             >
-              {allExpanded ? '▲ Comprimi' : '▼ Espandi tutti'}
+              {allExpanded ? `▲ ${tr('Comprimi')}` : `▼ ${tr('Espandi tutti')}`}
             </button>
           )}
         </div>
@@ -744,26 +745,26 @@ export const TripDetail: React.FC = () => {
         <div className="td-overview">
           <div className="td-stats-grid">
             <div className="td-stat-card teal">
-              <div className="td-stat-label">📍 Destinazioni</div>
+              <div className="td-stat-label">📍 {tr('Destinazioni')}</div>
               <div className="td-stat-value">{locations.length}</div>
             </div>
             <div className="td-stat-card blue">
-              <div className="td-stat-label">✈ Voli</div>
+              <div className="td-stat-label">✈ {tr('Voli')}</div>
               <div className="td-stat-value">{totalFlights}</div>
             </div>
             <div className="td-stat-card purple">
-              <div className="td-stat-label">🏨 Hotel</div>
+              <div className="td-stat-label">🏨 {tr('Hotel')}</div>
               <div className="td-stat-value">{hotelNames.length}</div>
             </div>
             <div className="td-stat-card green">
-              <div className="td-stat-label">📅 Appuntamenti</div>
+              <div className="td-stat-label">📅 {tr('Appuntamenti')}</div>
               <div className="td-stat-value">{totalApts}</div>
             </div>
           </div>
 
           <div className="td-overview-grid">
             <div className="td-overview-card">
-              <h3 className="td-overview-card-title">Voli</h3>
+              <h3 className="td-overview-card-title">{tr('Voli')}</h3>
               <div className="td-overview-list">
                 {sortedDays.flatMap(d => d.flights.map(f => (
                   <div key={f.id} className="td-overview-item">
@@ -774,26 +775,26 @@ export const TripDetail: React.FC = () => {
                     </div>
                   </div>
                 )))}
-                {totalFlights === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>Nessun volo</span>}
+                {totalFlights === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>{tr('Nessun volo')}</span>}
               </div>
             </div>
             <div className="td-overview-card">
-              <h3 className="td-overview-card-title">Stato Appuntamenti</h3>
+              <h3 className="td-overview-card-title">{tr('Stato Appuntamenti')}</h3>
               <div className="td-overview-list">
                 {Object.entries(statusCounts).map(([s, count]) => (
                   <div key={s} className="td-overview-status-row">
-                    <span>{STATUS_LABELS[s] || s}</span>
+                    <span>{STATUS_LABELS[s] ? tr(STATUS_LABELS[s]) : s}</span>
                     <strong>{count}</strong>
                   </div>
                 ))}
-                {totalApts === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>Nessun appuntamento</span>}
+                {totalApts === 0 && <span style={{ color: '#A09A94', fontSize: '0.8rem' }}>{tr('Nessun appuntamento')}</span>}
               </div>
             </div>
           </div>
 
           {hotelNames.length > 0 && (
             <div className="td-overview-card">
-              <h3 className="td-overview-card-title">Hotel</h3>
+              <h3 className="td-overview-card-title">{tr('Hotel')}</h3>
               <div className="td-hotels-wrap">
                 {hotelNames.map(h => <span key={h} className="td-hotel-chip">{h}</span>)}
               </div>
@@ -824,7 +825,7 @@ export const TripDetail: React.FC = () => {
                   <div className="td-day-info">
                     <div className="td-day-location">
                       {day.location || '—'}
-                      {isToday && <span className="td-today-badge">OGGI</span>}
+                      {isToday && <span className="td-today-badge">{tr('OGGI')}</span>}
                     </div>
                     <div className="td-day-summary">
                       <span>{dateStr}</span>
@@ -860,10 +861,10 @@ export const TripDetail: React.FC = () => {
                         </span>
                         <StatusDropdown status={h.status} statuses={HOTEL_STATUSES} onChange={s => updateHotelStatus(h.id, s)} type="hotel" />
                         <div className="td-item-actions">
-                          <button className="td-icon-btn-sm" title="Modifica" onClick={e => { e.stopPropagation(); setEditingHotel(h); setHotelForm({ name: h.name, checkIn: h.checkIn, checkOut: h.checkOut, status: h.status }); setShowHotelForm(day.id); }}>
+                          <button className="td-icon-btn-sm" title={tr('Modifica')} onClick={e => { e.stopPropagation(); setEditingHotel(h); setHotelForm({ name: h.name, checkIn: h.checkIn, checkOut: h.checkOut, status: h.status }); setShowHotelForm(day.id); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
                           </button>
-                          <button className="td-icon-btn-sm danger" title="Elimina hotel" onClick={e => { e.stopPropagation(); deleteHotel(h.id); }}>
+                          <button className="td-icon-btn-sm danger" title={tr('Elimina hotel')} onClick={e => { e.stopPropagation(); deleteHotel(h.id); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
                           </button>
                         </div>
@@ -874,18 +875,18 @@ export const TripDetail: React.FC = () => {
                     {showHotelForm === day.id && (
                       <div className="td-flight-form">
                         <div className="td-flight-form-fields">
-                          <input className="td-input" value={hotelForm.name} onChange={e => setHotelForm(f => ({ ...f, name: e.target.value }))} placeholder="Nome hotel" autoFocus />
+                          <input className="td-input" value={hotelForm.name} onChange={e => setHotelForm(f => ({ ...f, name: e.target.value }))} placeholder={tr('Nome hotel')} autoFocus />
                           <input className="td-input" type="date" value={hotelForm.checkIn} onChange={e => setHotelForm(f => ({ ...f, checkIn: e.target.value }))} />
                           <input className="td-input" type="date" value={hotelForm.checkOut} onChange={e => setHotelForm(f => ({ ...f, checkOut: e.target.value }))} />
                           <select className="td-select" value={hotelForm.status} onChange={e => setHotelForm(f => ({ ...f, status: e.target.value as TripHotel['status'] }))}>
-                            <option value="programmato">Programmato</option>
-                            <option value="richiesto">Richiesto</option>
-                            <option value="confermato">Confermato</option>
+                            <option value="programmato">{tr('Programmato')}</option>
+                            <option value="richiesto">{tr('Richiesto')}</option>
+                            <option value="confermato">{tr('Confermato')}</option>
                           </select>
                         </div>
                         <div className="td-flight-form-actions">
-                          <button className="td-link-btn" onClick={() => { setShowHotelForm(null); setEditingHotel(null); setHotelForm({ name: '', checkIn: '', checkOut: '', status: 'programmato' }); }}>Annulla</button>
-                          <button className="td-small-btn-primary" onClick={saveHotel}>Salva</button>
+                          <button className="td-link-btn" onClick={() => { setShowHotelForm(null); setEditingHotel(null); setHotelForm({ name: '', checkIn: '', checkOut: '', status: 'programmato' }); }}>{tr('Annulla')}</button>
+                          <button className="td-small-btn-primary" onClick={saveHotel}>{tr('Salva')}</button>
                         </div>
                       </div>
                     )}
@@ -903,27 +904,27 @@ export const TripDetail: React.FC = () => {
                               ))}
                             </select>
                           )}
-                          <input className="td-input" value={flightForm.route} onChange={e => setFlightForm(f => ({ ...f, route: e.target.value }))} placeholder="Tratta (es. BLQ-IST)" autoFocus />
+                          <input className="td-input" value={flightForm.route} onChange={e => setFlightForm(f => ({ ...f, route: e.target.value }))} placeholder={tr('Tratta (es. BLQ-IST)')} autoFocus />
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <input className="td-input" type="time" value={flightForm.departureTime} onChange={e => setFlightForm(f => ({ ...f, departureTime: e.target.value }))} placeholder="Partenza" style={{ flex: 1 }} />
+                            <input className="td-input" type="time" value={flightForm.departureTime} onChange={e => setFlightForm(f => ({ ...f, departureTime: e.target.value }))} placeholder={tr('Partenza')} style={{ flex: 1 }} />
                             <span style={{ color: '#A09A94', fontSize: '0.85rem' }}>→</span>
-                            <input className="td-input" type="time" value={flightForm.arrivalTime} onChange={e => setFlightForm(f => ({ ...f, arrivalTime: e.target.value }))} placeholder="Arrivo" style={{ flex: 1 }} />
+                            <input className="td-input" type="time" value={flightForm.arrivalTime} onChange={e => setFlightForm(f => ({ ...f, arrivalTime: e.target.value }))} placeholder={tr('Arrivo')} style={{ flex: 1 }} />
                           </div>
-                          <input className="td-input" value={flightForm.details} onChange={e => setFlightForm(f => ({ ...f, details: e.target.value }))} placeholder="Dettagli (es. TK1322 10:55)" />
-                          <input className="td-input" type="date" value={flightForm.flightEndDate} min={flightForm.flightDate || day.date} onChange={e => setFlightForm(f => ({ ...f, flightEndDate: e.target.value }))} title="Data fine (opzionale, es. traghetto notte)" />
+                          <input className="td-input" value={flightForm.details} onChange={e => setFlightForm(f => ({ ...f, details: e.target.value }))} placeholder={tr('Dettagli (es. TK1322 10:55)')} />
+                          <input className="td-input" type="date" value={flightForm.flightEndDate} min={flightForm.flightDate || day.date} onChange={e => setFlightForm(f => ({ ...f, flightEndDate: e.target.value }))} title={tr('Data fine (opzionale, es. traghetto notte)')} />
                           <select className="td-select" value={flightForm.type} onChange={e => setFlightForm(f => ({ ...f, type: e.target.value as Flight['type'] }))}>
-                            <option value="volo">✈ Volo</option>
-                            <option value="treno">🚆 Treno</option>
-                            <option value="traghetto">⛴ Traghetto</option>
+                            <option value="volo">✈ {tr('Volo')}</option>
+                            <option value="treno">🚆 {tr('Treno')}</option>
+                            <option value="traghetto">⛴ {tr('Traghetto')}</option>
                           </select>
                           <select className="td-select" value={flightForm.status} onChange={e => setFlightForm(f => ({ ...f, status: e.target.value }))}>
-                            <option value="programmato">Programmato</option>
-                            <option value="confermato">Confermato</option>
+                            <option value="programmato">{tr('Programmato')}</option>
+                            <option value="confermato">{tr('Confermato')}</option>
                           </select>
                         </div>
                         <div className="td-flight-form-actions">
-                          <button className="td-link-btn" onClick={() => { setShowFlightForm(null); setEditingFlight(null); setFlightForm({ route: '', details: '', status: 'programmato', type: 'volo', departureTime: '', arrivalTime: '', flightDate: '', flightEndDate: '' }); }}>Annulla</button>
-                          <button className="td-small-btn-primary" onClick={() => saveFlight(day.id)}>Salva</button>
+                          <button className="td-link-btn" onClick={() => { setShowFlightForm(null); setEditingFlight(null); setFlightForm({ route: '', details: '', status: 'programmato', type: 'volo', departureTime: '', arrivalTime: '', flightDate: '', flightEndDate: '' }); }}>{tr('Annulla')}</button>
+                          <button className="td-small-btn-primary" onClick={() => saveFlight(day.id)}>{tr('Salva')}</button>
                         </div>
                       </div>
                     )}
@@ -943,10 +944,10 @@ export const TripDetail: React.FC = () => {
                         </div>
                         <StatusDropdown status={item.f.status} statuses={FLIGHT_STATUSES} onChange={s => updateFlightStatus(day.id, item.f!.id, s)} type="flight" />
                         <div className="td-item-actions">
-                          <button className="td-icon-btn-sm" title="Modifica" onClick={e => { e.stopPropagation(); setFlightForm({ route: item.f!.route, details: item.f!.details, status: item.f!.status, type: item.f!.type || 'volo', departureTime: item.f!.departureTime || '', arrivalTime: item.f!.arrivalTime || '', flightDate: day.date, flightEndDate: item.f!.endDate || '' }); setEditingFlight({ dayId: day.id, flight: item.f! }); setShowFlightForm(day.id); }}>
+                          <button className="td-icon-btn-sm" title={tr('Modifica')} onClick={e => { e.stopPropagation(); setFlightForm({ route: item.f!.route, details: item.f!.details, status: item.f!.status, type: item.f!.type || 'volo', departureTime: item.f!.departureTime || '', arrivalTime: item.f!.arrivalTime || '', flightDate: day.date, flightEndDate: item.f!.endDate || '' }); setEditingFlight({ dayId: day.id, flight: item.f! }); setShowFlightForm(day.id); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
                           </button>
-                          <button className="td-icon-btn-sm danger" title="Elimina" onClick={e => { e.stopPropagation(); deleteFlight(day.id, item.f!.id); }}>
+                          <button className="td-icon-btn-sm danger" title={tr('Elimina')} onClick={e => { e.stopPropagation(); deleteFlight(day.id, item.f!.id); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
                           </button>
                         </div>
@@ -963,12 +964,12 @@ export const TripDetail: React.FC = () => {
                         {item.a.status === 'confermato' && item.a.aptType !== 'impegno' && (
                           <button
                             className="td-visit-link"
-                            title="Crea visita e segna come Fatto/Report"
+                            title={tr('Crea visita e segna come Fatto/Report')}
                             onClick={() => {
                               updateAptStatus(day.id, item.a!.id, 'fatto_report');
                               navigate(`/visits/new?client=${encodeURIComponent(item.a!.client)}&date=${day.date}&trip=${trip.id}&returnTo=${encodeURIComponent(`/trips/${trip.id}`)}`);
                             }}
-                          >+ Visita</button>
+                          >{tr('+ Visita')}</button>
                         )}
                         {item.a.status === 'fatto_report' && item.a.aptType !== 'impegno' && (() => {
                           // Cerca lo stato di consegna della visita corrispondente
@@ -976,23 +977,23 @@ export const TripDetail: React.FC = () => {
                           const key = `${(item.a.client || '').trim().toLowerCase()}|${day.date}`;
                           const delivery = visitDeliveryMap.get(key);
                           if (delivery === 'fully') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(60, 107, 148, 0.12)', color: '#2F5878', borderColor: 'rgba(60, 107, 148, 0.3)' }} title="Tutti i report consegnati al cliente">✓ Fully Delivered</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(60, 107, 148, 0.12)', color: '#2F5878', borderColor: 'rgba(60, 107, 148, 0.3)' }} title={tr('Tutti i report consegnati al cliente')}>✓ {tr('Consegna completa')}</span>;
                           }
                           if (delivery === 'partial') {
-                            return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#87592a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title="Alcuni report consegnati, altri no">◐ Partially Delivered</span>;
+                            return <span className="td-visit-done" style={{ background: 'rgba(212, 175, 55, 0.12)', color: '#87592a', borderColor: 'rgba(212, 175, 55, 0.3)' }} title={tr('Alcuni report consegnati, altri no')}>◐ {tr('Consegna parziale')}</span>;
                           }
                           if (delivery === 'ready') {
-                            return <span className="td-visit-done" title="Report pronti ma non ancora consegnati">✓ Report Ready</span>;
+                            return <span className="td-visit-done" title={tr('Report pronti ma non ancora consegnati')}>✓ {tr('Report pronti')}</span>;
                           }
                           // Visita non trovata o senza report → badge generico legacy
-                          return <span className="td-visit-done" title="Visita registrata">✓ Report</span>;
+                          return <span className="td-visit-done" title={tr('Visita registrata')}>✓ {tr('Report')}</span>;
                         })()}
                         <StatusDropdown status={item.a.status} statuses={APT_STATUSES} onChange={s => updateAptStatus(day.id, item.a!.id, s)} type="apt" />
                         <div className="td-item-actions">
-                          <button className="td-icon-btn-sm" title="Modifica" onClick={e => { e.stopPropagation(); const a = item.a!; const tm = a.allDay ? 'allday' : a.period ? a.period : 'orario'; setAptContext({ dayId: day.id, apt: a }); setAptForm({ time: a.time, endTime: a.endTime, client: a.client, status: a.status, notes: a.notes, allDay: a.allDay || false, endDate: '', targetDayId: day.id, period: a.period || '', aptType: a.aptType || 'cliente', timingMode: tm }); setShowAptModal(true); }}>
+                          <button className="td-icon-btn-sm" title={tr('Modifica')} onClick={e => { e.stopPropagation(); const a = item.a!; const tm = a.allDay ? 'allday' : a.period ? a.period : 'orario'; setAptContext({ dayId: day.id, apt: a }); setAptForm({ time: a.time, endTime: a.endTime, client: a.client, status: a.status, notes: a.notes, allDay: a.allDay || false, endDate: '', targetDayId: day.id, period: a.period || '', aptType: a.aptType || 'cliente', timingMode: tm }); setShowAptModal(true); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
                           </button>
-                          <button className="td-icon-btn-sm danger" title="Elimina" onClick={e => { e.stopPropagation(); deleteApt(day.id, item.a!.id); }}>
+                          <button className="td-icon-btn-sm danger" title={tr('Elimina')} onClick={e => { e.stopPropagation(); deleteApt(day.id, item.a!.id); }}>
                             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
                           </button>
                         </div>
@@ -1004,11 +1005,11 @@ export const TripDetail: React.FC = () => {
 
                     {/* Day actions */}
                     <div className="td-day-actions">
-                      <button className="td-action-link teal" onClick={e => { e.stopPropagation(); setFlightForm({ route: '', details: '', status: 'programmato', type: 'volo', departureTime: '', arrivalTime: '', flightDate: '', flightEndDate: '' }); setEditingFlight(null); setShowFlightForm(day.id); }}>+ Trasporto</button>
-                      <button className="td-action-link purple" onClick={e => { e.stopPropagation(); setHotelForm({ name: '', checkIn: day.date, checkOut: day.date, status: 'programmato' }); setEditingHotel(null); setShowHotelForm(day.id); }}>+ Hotel</button>
-                      <button className="td-action-link teal" onClick={e => { e.stopPropagation(); setAptContext({ dayId: day.id }); setAptForm({ time: '', endTime: '', client: '', status: 'programmato', notes: '', allDay: false, endDate: '', targetDayId: day.id, period: '', aptType: 'cliente', timingMode: 'orario' }); setShowAptModal(true); }}>+ Appuntamento</button>
-                      <button className="td-action-link muted" onClick={e => { e.stopPropagation(); setEditingDay(day); setDayForm({ date: day.date, dateTo: '', location: day.location, notes: day.notes }); setShowDayModal(true); }}>✏ Modifica</button>
-                      <button className="td-action-link red" onClick={e => { e.stopPropagation(); deleteDay(day.id); }}>🗑 Elimina</button>
+                      <button className="td-action-link teal" onClick={e => { e.stopPropagation(); setFlightForm({ route: '', details: '', status: 'programmato', type: 'volo', departureTime: '', arrivalTime: '', flightDate: '', flightEndDate: '' }); setEditingFlight(null); setShowFlightForm(day.id); }}>{tr('+ Trasporto')}</button>
+                      <button className="td-action-link purple" onClick={e => { e.stopPropagation(); setHotelForm({ name: '', checkIn: day.date, checkOut: day.date, status: 'programmato' }); setEditingHotel(null); setShowHotelForm(day.id); }}>{tr('+ Hotel')}</button>
+                      <button className="td-action-link teal" onClick={e => { e.stopPropagation(); setAptContext({ dayId: day.id }); setAptForm({ time: '', endTime: '', client: '', status: 'programmato', notes: '', allDay: false, endDate: '', targetDayId: day.id, period: '', aptType: 'cliente', timingMode: 'orario' }); setShowAptModal(true); }}>{tr('+ Appuntamento')}</button>
+                      <button className="td-action-link muted" onClick={e => { e.stopPropagation(); setEditingDay(day); setDayForm({ date: day.date, dateTo: '', location: day.location, notes: day.notes }); setShowDayModal(true); }}>✏ {tr('Modifica')}</button>
+                      <button className="td-action-link red" onClick={e => { e.stopPropagation(); deleteDay(day.id); }}>🗑 {tr('Elimina')}</button>
                     </div>
                   </div>
                 )}
@@ -1017,7 +1018,7 @@ export const TripDetail: React.FC = () => {
           })}
 
           <button className="td-add-day-btn" onClick={() => { setEditingDay(null); setDayForm({ date: '', dateTo: '', location: '', notes: '' }); setShowDayModal(true); }}>
-            + Aggiungi Giorno
+            {tr('+ Aggiungi Giorno')}
           </button>
         </div>
       )}
@@ -1027,7 +1028,7 @@ export const TripDetail: React.FC = () => {
         <div className="td-report">
           {/* Itinerary */}
           <div className="td-report-card">
-            <div className="td-report-card-header blue">Itinerario Completo</div>
+            <div className="td-report-card-header blue">{tr('Itinerario Completo')}</div>
             <div style={{ overflowX: 'auto' }}>
               <table className="td-report-table">
                 <colgroup>
@@ -1040,12 +1041,12 @@ export const TripDetail: React.FC = () => {
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>Data</th><th>Localita</th><th>Trasporto</th><th>Hotel</th><th>Appuntamenti</th><th>Note</th>
+                    <th>{tr('Data')}</th><th>{tr('Localita')}</th><th>{tr('Trasporto')}</th><th>{tr('Hotel')}</th><th>{tr('Appuntamenti')}</th><th>{tr('Note')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedDays.map(day => (
-                    <tr key={day.id} onDoubleClick={() => goToDay(day.id)} style={{ cursor: 'pointer' }} title="Doppio click per aprire nella lista">
+                    <tr key={day.id} onDoubleClick={() => goToDay(day.id)} style={{ cursor: 'pointer' }} title={tr('Doppio click per aprire nella lista')}>
                       <td style={{ whiteSpace: 'nowrap', color: '#4FA3AA', fontWeight: 600 }}>{fmtShort(day.date)}</td>
                       <td style={{ fontWeight: 600 }}>{day.location}</td>
                       <td>
@@ -1089,7 +1090,7 @@ export const TripDetail: React.FC = () => {
           {/* Flights */}
           {totalFlights > 0 && (
             <div className="td-report-card">
-              <div className="td-report-card-header teal">Trasporti</div>
+              <div className="td-report-card-header teal">{tr('Trasporti')}</div>
               <div style={{ overflowX: 'auto' }}>
               <table className="td-report-table">
                 <colgroup>
@@ -1099,7 +1100,7 @@ export const TripDetail: React.FC = () => {
                   <col style={{ width: 'auto' }} />
                   <col style={{ width: '110px' }} />
                 </colgroup>
-                <thead><tr><th>Data</th><th></th><th>Tratta</th><th>Dettagli</th><th>Stato</th></tr></thead>
+                <thead><tr><th>{tr('Data')}</th><th></th><th>{tr('Tratta')}</th><th>{tr('Dettagli')}</th><th>{tr('Stato')}</th></tr></thead>
                 <tbody>
                   {sortedDays.flatMap(day => [...day.flights].sort((a, b) => flightSortTime(a).localeCompare(flightSortTime(b))).map(f => (
                     <tr key={f.id}>
@@ -1119,7 +1120,7 @@ export const TripDetail: React.FC = () => {
           {/* Hotels */}
           {(trip.hotels || []).length > 0 && (
             <div className="td-report-card">
-              <div className="td-report-card-header purple">Hotel</div>
+              <div className="td-report-card-header purple">{tr('Hotel')}</div>
               <div style={{ overflowX: 'auto' }}>
               <table className="td-report-table">
                 <colgroup>
@@ -1129,7 +1130,7 @@ export const TripDetail: React.FC = () => {
                   <col style={{ width: '60px' }} />
                   <col style={{ width: '110px' }} />
                 </colgroup>
-                <thead><tr><th>Hotel</th><th>Check-in</th><th>Check-out</th><th>Notti</th><th>Stato</th></tr></thead>
+                <thead><tr><th>{tr('Hotel')}</th><th>{tr('Check-in')}</th><th>{tr('Check-out')}</th><th>{tr('Notti')}</th><th>{tr('Stato')}</th></tr></thead>
                 <tbody>
                   {(trip.hotels || []).sort((a,b) => a.checkIn.localeCompare(b.checkIn)).map(h => {
                     const nights = Math.round((new Date(h.checkOut).getTime() - new Date(h.checkIn).getTime()) / 86400000) + 1;
@@ -1152,7 +1153,7 @@ export const TripDetail: React.FC = () => {
           {/* Appointments */}
           {totalApts > 0 && (
             <div className="td-report-card">
-              <div className="td-report-card-header green">Appuntamenti</div>
+              <div className="td-report-card-header green">{tr('Appuntamenti')}</div>
               <div style={{ overflowX: 'auto' }}>
               <table className="td-report-table">
                 <colgroup>
@@ -1163,7 +1164,7 @@ export const TripDetail: React.FC = () => {
                   <col style={{ width: 'auto' }} />
                   <col style={{ width: '110px' }} />
                 </colgroup>
-                <thead><tr><th>Data</th><th>Localita</th><th>Orario</th><th>Cliente / Descrizione</th><th>Note</th><th>Stato</th></tr></thead>
+                <thead><tr><th>{tr('Data')}</th><th>{tr('Localita')}</th><th>{tr('Orario')}</th><th>{tr('Cliente / Descrizione')}</th><th>{tr('Note')}</th><th>{tr('Stato')}</th></tr></thead>
                 <tbody>
                   {sortedDays.flatMap(day => [...day.appointments].sort((a, b) => aptSortKey(a).localeCompare(aptSortKey(b))).map(a => (
                     <tr key={a.id}>
@@ -1199,14 +1200,14 @@ export const TripDetail: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowExportModal(null)}>
           <div className="modal-box" style={{ maxWidth: 380 }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">
-              {showExportModal === 'pdf' ? '📄 Esporta PDF' : '📊 Esporta Excel'}
+              {showExportModal === 'pdf' ? `📄 ${tr('Esporta PDF')}` : `📊 ${tr('Esporta Excel')}`}
             </h2>
             <p style={{ fontSize: '0.85rem', color: '#666', marginBottom: '1rem' }}>
-              Seleziona il periodo da includere nell'export.
+              {tr('Seleziona il periodo da includere nell\'export.')}
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem' }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Dal</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>{tr('Dal')}</label>
                 <input
                   type="date"
                   className="modal-input"
@@ -1217,7 +1218,7 @@ export const TripDetail: React.FC = () => {
                 />
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Al</label>
+                <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>{tr('Al')}</label>
                 <input
                   type="date"
                   className="modal-input"
@@ -1229,7 +1230,7 @@ export const TripDetail: React.FC = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-              <button className="modal-btn-secondary" onClick={() => setShowExportModal(null)}>Annulla</button>
+              <button className="modal-btn-secondary" onClick={() => setShowExportModal(null)}>{tr('Annulla')}</button>
               <button
                 className="modal-btn-primary"
                 disabled={!exportFrom || !exportTo || exportFrom > exportTo}
@@ -1239,7 +1240,7 @@ export const TripDetail: React.FC = () => {
                   setShowExportModal(null);
                 }}
               >
-                Esporta
+                {tr('Esporta')}
               </button>
             </div>
           </div>
@@ -1250,36 +1251,36 @@ export const TripDetail: React.FC = () => {
       {showEditTripModal && (
         <div className="modal-overlay" onClick={() => setShowEditTripModal(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">Modifica Viaggio</h2>
+            <h2 className="modal-title">{tr('Modifica Viaggio')}</h2>
             <div className="form-group">
-              <label>Nome viaggio</label>
+              <label>{tr('Nome viaggio')}</label>
               <input value={tripForm.name} onChange={e => setTripForm(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div className="form-group">
-              <label>Destinazione</label>
+              <label>{tr('Destinazione')}</label>
               <input value={tripForm.destination} onChange={e => setTripForm(f => ({ ...f, destination: e.target.value }))} />
             </div>
             <div className="form-row">
               <div className="form-group">
-                <label>Data inizio</label>
+                <label>{tr('Data inizio')}</label>
                 <input type="date" value={tripForm.startDate} onChange={e => setTripForm(f => ({ ...f, startDate: e.target.value }))} />
               </div>
               <div className="form-group">
-                <label>Data fine</label>
+                <label>{tr('Data fine')}</label>
                 <input type="date" value={tripForm.endDate} onChange={e => setTripForm(f => ({ ...f, endDate: e.target.value }))} />
               </div>
             </div>
             <div className="form-group">
-              <label>Partecipanti</label>
-              <textarea rows={2} placeholder="Chi viaggia (colleghi, persone delle aziende…)" value={tripForm.participants} onChange={e => setTripForm(f => ({ ...f, participants: e.target.value }))} />
+              <label>{tr('Partecipanti')}</label>
+              <textarea rows={2} placeholder={tr('Chi viaggia (colleghi, persone delle aziende…)')} value={tripForm.participants} onChange={e => setTripForm(f => ({ ...f, participants: e.target.value }))} />
             </div>
             <div className="form-group">
-              <label>Note</label>
+              <label>{tr('Note')}</label>
               <textarea rows={2} value={tripForm.notes} onChange={e => setTripForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
             <div className="modal-actions">
-              <button className="trip-btn-secondary" onClick={() => setShowEditTripModal(false)}>Annulla</button>
-              <button className="trip-btn-primary" onClick={saveTripMeta}>Salva</button>
+              <button className="trip-btn-secondary" onClick={() => setShowEditTripModal(false)}>{tr('Annulla')}</button>
+              <button className="trip-btn-primary" onClick={saveTripMeta}>{tr('Salva')}</button>
             </div>
           </div>
         </div>
@@ -1289,52 +1290,52 @@ export const TripDetail: React.FC = () => {
       {showDayModal && (
         <div className="modal-overlay" onClick={() => { setShowDayModal(false); setDayMultiMode(false); }}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{editingDay ? 'Modifica Giorno' : 'Nuovo Giorno'}</h2>
+            <h2 className="modal-title">{editingDay ? tr('Modifica Giorno') : tr('Nuovo Giorno')}</h2>
             {!editingDay && (
               <div className="form-group" style={{ marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button type="button" onClick={() => setDayMultiMode(false)}
                     style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: !dayMultiMode ? '#46769E' : 'transparent', color: !dayMultiMode ? '#fff' : '#46769E', fontWeight: !dayMultiMode ? 600 : 400 }}>
-                    Giorno singolo
+                    {tr('Giorno singolo')}
                   </button>
                   <button type="button" onClick={() => setDayMultiMode(true)}
                     style={{ flex: 1, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid rgba(160,154,148,0.4)', fontSize: '0.82rem', cursor: 'pointer', background: dayMultiMode ? '#46769E' : 'transparent', color: dayMultiMode ? '#fff' : '#46769E', fontWeight: dayMultiMode ? 600 : 400 }}>
-                    Più giorni (Dal → Al)
+                    {tr('Più giorni (Dal → Al)')}
                   </button>
                 </div>
               </div>
             )}
             {!dayMultiMode ? (
               <div className="form-group">
-                <label>Data *</label>
+                <label>{tr('Data *')}</label>
                 <input type="date" value={dayForm.date} onChange={e => setDayForm(f => ({ ...f, date: e.target.value }))} />
               </div>
             ) : (
               <div className="form-row">
                 <div className="form-group">
-                  <label>Dal *</label>
+                  <label>{tr('Dal *')}</label>
                   <input type="date" value={dayForm.date} onChange={e => setDayForm(f => ({ ...f, date: e.target.value }))} />
                 </div>
                 <div className="form-group">
-                  <label>Al *</label>
+                  <label>{tr('Al *')}</label>
                   <input type="date" value={dayForm.dateTo} min={dayForm.date || undefined} onChange={e => setDayForm(f => ({ ...f, dateTo: e.target.value }))} />
                 </div>
               </div>
             )}
             <div className="form-group">
-              <label>Localita</label>
-              <input value={dayForm.location} onChange={e => setDayForm(f => ({ ...f, location: e.target.value }))} placeholder="es. Seoul" />
+              <label>{tr('Localita')}</label>
+              <input value={dayForm.location} onChange={e => setDayForm(f => ({ ...f, location: e.target.value }))} placeholder={tr('es. Seoul')} />
             </div>
             <div className="form-group">
-              <label>Note</label>
+              <label>{tr('Note')}</label>
               <textarea rows={2} value={dayForm.notes} onChange={e => setDayForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
             <div className="modal-actions">
-              <button className="trip-btn-secondary" onClick={() => { setShowDayModal(false); setDayMultiMode(false); }}>Annulla</button>
+              <button className="trip-btn-secondary" onClick={() => { setShowDayModal(false); setDayMultiMode(false); }}>{tr('Annulla')}</button>
               <button className="trip-btn-primary"
                 disabled={!dayForm.date || (dayMultiMode && (!dayForm.dateTo || dayForm.dateTo < dayForm.date))}
                 onClick={saveDay}>
-                {editingDay ? 'Salva' : dayMultiMode ? 'Aggiungi giorni' : 'Aggiungi'}
+                {editingDay ? tr('Salva') : dayMultiMode ? tr('Aggiungi giorni') : tr('Aggiungi')}
               </button>
             </div>
           </div>
@@ -1345,7 +1346,7 @@ export const TripDetail: React.FC = () => {
       {showAptModal && (
         <div className="modal-overlay" onClick={() => setShowAptModal(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{aptContext?.apt ? 'Modifica Appuntamento' : 'Nuovo Appuntamento'}</h2>
+            <h2 className="modal-title">{aptContext?.apt ? tr('Modifica Appuntamento') : tr('Nuovo Appuntamento')}</h2>
 
             {/* Tipo toggle */}
             <div className="form-group" style={{ marginBottom: '1rem' }}>
@@ -1357,7 +1358,7 @@ export const TripDetail: React.FC = () => {
                       color: aptForm.aptType === t ? 'white' : '#46769E',
                       borderColor: aptForm.aptType === t ? '#46769E' : 'rgba(160,154,148,0.4)' }}
                     onClick={() => setAptForm(f => ({ ...f, aptType: t, client: '' }))}>
-                    {t === 'cliente' ? '👤 Cliente' : '📌 Impegno vario'}
+                    {t === 'cliente' ? `👤 ${tr('Cliente')}` : `📌 ${tr('Impegno vario')}`}
                   </button>
                 ))}
               </div>
@@ -1365,7 +1366,7 @@ export const TripDetail: React.FC = () => {
 
             {aptContext?.apt && (
               <div className="form-group">
-                <label>Giorno</label>
+                <label>{tr('Giorno')}</label>
                 <select value={aptForm.targetDayId} onChange={e => setAptForm(f => ({ ...f, targetDayId: e.target.value }))}>
                   {sortedDays.map(sd => (
                     <option key={sd.id} value={sd.id}>
@@ -1377,15 +1378,15 @@ export const TripDetail: React.FC = () => {
             )}
 
             <div className="form-group">
-              <label>{aptForm.aptType === 'impegno' ? 'Descrizione *' : 'Cliente *'}</label>
+              <label>{aptForm.aptType === 'impegno' ? tr('Descrizione *') : tr('Cliente *')}</label>
               {aptForm.aptType === 'impegno' ? (
-                <input value={aptForm.client} autoFocus placeholder="Descrizione impegno..." onChange={e => setAptForm(f => ({ ...f, client: e.target.value }))} />
+                <input value={aptForm.client} autoFocus placeholder={tr('Descrizione impegno...')} onChange={e => setAptForm(f => ({ ...f, client: e.target.value }))} />
               ) : (
                 <div style={{ position: 'relative' }}>
                   <input
                     value={aptForm.client}
                     autoFocus
-                    placeholder="Nome cliente o cerca..."
+                    placeholder={tr('Nome cliente o cerca...')}
                     onChange={e => {
                       const val = e.target.value;
                       setAptForm(f => ({ ...f, client: val }));
@@ -1417,24 +1418,24 @@ export const TripDetail: React.FC = () => {
 
             {/* Timing selector */}
             <div className="form-group">
-              <label>Orario</label>
+              <label>{tr('Orario')}</label>
               <select value={aptForm.timingMode} onChange={e => setAptForm(f => ({ ...f, timingMode: e.target.value, time: '', endTime: '', allDay: e.target.value === 'allday', period: '' }))}>
-                <option value="orario">Orario specifico</option>
-                <option value="mattina">Mattina</option>
-                <option value="pranzo">Pranzo</option>
-                <option value="pomeriggio">Pomeriggio</option>
-                <option value="sera">Sera</option>
-                <option value="allday">Giornata intera</option>
+                <option value="orario">{tr('Orario specifico')}</option>
+                <option value="mattina">{tr('Mattina')}</option>
+                <option value="pranzo">{tr('Pranzo')}</option>
+                <option value="pomeriggio">{tr('Pomeriggio')}</option>
+                <option value="sera">{tr('Sera')}</option>
+                <option value="allday">{tr('Giornata intera')}</option>
               </select>
             </div>
             {aptForm.timingMode === 'orario' && (
               <div className="form-row">
                 <div className="form-group">
-                  <label>Ora inizio</label>
+                  <label>{tr('Ora inizio')}</label>
                   <input value={aptForm.time} onChange={e => setAptForm(f => ({ ...f, time: e.target.value }))} onBlur={e => setAptForm(f => ({ ...f, time: formatTime(e.target.value) }))} placeholder="10:30" />
                 </div>
                 <div className="form-group">
-                  <label>Ora fine</label>
+                  <label>{tr('Ora fine')}</label>
                   <input value={aptForm.endTime} onChange={e => setAptForm(f => ({ ...f, endTime: e.target.value }))} onBlur={e => setAptForm(f => ({ ...f, endTime: formatTime(e.target.value) }))} placeholder="12:00" />
                 </div>
               </div>
@@ -1443,26 +1444,26 @@ export const TripDetail: React.FC = () => {
               const baseDate = trip?.days.find(d => d.id === aptContext?.dayId)?.date || '';
               return (
                 <div className="form-group">
-                  <label>Fino al (se più giorni)</label>
+                  <label>{tr('Fino al (se più giorni)')}</label>
                   <input type="date" value={aptForm.endDate} min={baseDate || undefined}
                     onChange={e => setAptForm(f => ({ ...f, endDate: e.target.value }))}
-                    placeholder="Lascia vuoto per giorno singolo" />
+                    placeholder={tr('Lascia vuoto per giorno singolo')} />
                 </div>
               );
             })()}
             <div className="form-group">
-              <label>Stato</label>
+              <label>{tr('Stato')}</label>
               <select value={aptForm.status} onChange={e => setAptForm(f => ({ ...f, status: e.target.value }))}>
-                {APT_STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+                {APT_STATUSES.map(s => <option key={s} value={s}>{tr(STATUS_LABELS[s])}</option>)}
               </select>
             </div>
             <div className="form-group">
-              <label>Note</label>
+              <label>{tr('Note')}</label>
               <textarea rows={2} value={aptForm.notes} onChange={e => setAptForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
             <div className="modal-actions">
-              <button className="trip-btn-secondary" onClick={() => setShowAptModal(false)}>Annulla</button>
-              <button className="trip-btn-primary" onClick={saveApt}>{aptContext?.apt ? 'Salva' : 'Aggiungi'}</button>
+              <button className="trip-btn-secondary" onClick={() => setShowAptModal(false)}>{tr('Annulla')}</button>
+              <button className="trip-btn-primary" onClick={saveApt}>{aptContext?.apt ? tr('Salva') : tr('Aggiungi')}</button>
             </div>
           </div>
         </div>

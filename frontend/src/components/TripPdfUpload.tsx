@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { config } from '../config';
+import { tr } from '../i18n';
 
 interface ParsedFlight {
   date: string | null;
@@ -51,7 +52,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
     });
 
     const json = await res.json();
-    if (!json.success) throw new Error(json.message || 'Errore sconosciuto');
+    if (!json.success) throw new Error(json.message || tr('Errore sconosciuto'));
     return { ...json.data, fileName: file.name };
   };
 
@@ -61,7 +62,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
 
     for (const file of Array.from(files)) {
       if (!ACCEPTED_MIME.includes(file.type) && !file.name.match(/\.(pdf|jpg|jpeg|png|webp|gif)$/i)) {
-        newResults.push({ type: 'unknown', flights: [], hotels: [], fileName: file.name, error: 'Tipo file non supportato. Usa PDF, JPG, PNG o WEBP.' });
+        newResults.push({ type: 'unknown', flights: [], hotels: [], fileName: file.name, error: tr('Tipo file non supportato. Usa PDF, JPG, PNG o WEBP.') });
         continue;
       }
       setLoadingName(file.name);
@@ -165,10 +166,10 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
   const hasAnyData = results.some(r => r.flights.length > 0 || r.hotels.length > 0);
 
   const typeLabel = (type: string) => {
-    if (type === 'flight') return 'Volo';
-    if (type === 'hotel') return 'Hotel';
-    if (type === 'mixed') return 'Volo + Hotel';
-    return 'Non riconosciuto';
+    if (type === 'flight') return tr('Volo');
+    if (type === 'hotel') return tr('Hotel');
+    if (type === 'mixed') return tr('Volo + Hotel');
+    return tr('Non riconosciuto');
   };
 
   const fileIcon = (name: string) => {
@@ -180,7 +181,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box wide" onClick={e => e.stopPropagation()} style={{ maxWidth: 580 }}>
-        <h2 className="modal-title">Carica Prenotazioni</h2>
+        <h2 className="modal-title">{tr('Carica Prenotazioni')}</h2>
 
         {/* Drop zone */}
         <div
@@ -191,8 +192,8 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
           onDrop={e => { e.preventDefault(); setDragging(false); handleFiles(e.dataTransfer.files); }}
         >
           <div className="pdf-dropzone-icon">📎</div>
-          <p className="pdf-dropzone-text">Trascina file o clicca per selezionare</p>
-          <p className="pdf-dropzone-hint">PDF, foto, screenshot — qualsiasi formato di prenotazione</p>
+          <p className="pdf-dropzone-text">{tr('Trascina file o clicca per selezionare')}</p>
+          <p className="pdf-dropzone-hint">{tr('PDF, foto, screenshot — qualsiasi formato di prenotazione')}</p>
           <input ref={fileRef} type="file" accept={ACCEPTED} multiple style={{ display: 'none' }}
             onChange={e => e.target.files && handleFiles(e.target.files)} />
         </div>
@@ -201,7 +202,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
         {loading && (
           <div className="pdf-loading">
             <span className="pdf-loading-spinner">⟳</span>
-            Analizzando con AI{loadingName ? `: ${loadingName}` : '…'}
+            {tr('Analizzando con AI')}{loadingName ? `: ${loadingName}` : '…'}
           </div>
         )}
 
@@ -236,11 +237,11 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
                       <span className="pdf-item-check">{isApplied ? '✓' : isSel ? '☑' : '☐'}</span>
                       <span className="pdf-item-icon">✈</span>
                       <div className="pdf-item-info">
-                        <div className="pdf-item-title">{flight.route || 'Rotta non trovata'}</div>
+                        <div className="pdf-item-title">{flight.route || tr('Rotta non trovata')}</div>
                         <div className="pdf-item-sub">{flight.details}</div>
                         {dateStr
                           ? <div className="pdf-item-date">{dateStr}</div>
-                          : <div className="pdf-item-nodate">Data non trovata</div>
+                          : <div className="pdf-item-nodate">{tr('Data non trovata')}</div>
                         }
                       </div>
                     </div>
@@ -268,7 +269,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
                             ? `${fmtDate(hotel.checkIn)} — ${fmtDate(hotel.checkOut)}`
                             : hotel.checkIn
                               ? `Check-in: ${fmtDate(hotel.checkIn)}`
-                              : <span className="pdf-item-nodate">Date non trovate</span>
+                              : <span className="pdf-item-nodate">{tr('Date non trovate')}</span>
                           }
                         </div>
                       </div>
@@ -277,7 +278,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
                 })}
 
                 {result.flights.length === 0 && result.hotels.length === 0 && (
-                  <div className="pdf-no-results">Nessuna prenotazione trovata in questo file</div>
+                  <div className="pdf-no-results">{tr('Nessuna prenotazione trovata in questo file')}</div>
                 )}
               </div>
             )}
@@ -288,11 +289,11 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
         {hasAnyData && (
           <div className="pdf-actions">
             <span className="pdf-sel-count">
-              {selectedCount > 0 ? `${selectedCount} selezionati` : 'Clicca per selezionare'}
+              {selectedCount > 0 ? tr('{n} selezionati', { n: selectedCount }) : tr('Clicca per selezionare')}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="trip-btn-secondary" onClick={() => { setResults([]); setApplied(new Set()); setSelected(new Set()); onClose(); }}>
-                Chiudi
+                {tr('Chiudi')}
               </button>
               <button
                 className="trip-btn-primary"
@@ -300,7 +301,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
                 disabled={selectedCount === 0}
                 style={selectedCount === 0 ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
               >
-                Applica ({selectedCount})
+                {tr('Applica')} ({selectedCount})
               </button>
             </div>
           </div>
@@ -308,7 +309,7 @@ export const TripPdfUpload: React.FC<Props> = ({ trip, onSave, onClose }) => {
 
         {!hasAnyData && !loading && (
           <div className="modal-actions">
-            <button className="trip-btn-secondary" onClick={onClose}>Chiudi</button>
+            <button className="trip-btn-secondary" onClick={onClose}>{tr('Chiudi')}</button>
           </div>
         )}
       </div>

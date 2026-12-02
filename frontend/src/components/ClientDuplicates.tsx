@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 
 // ---- Similarity helpers ----
 function normalize(s: string): string {
@@ -89,11 +90,11 @@ export const ClientDuplicates: React.FC<Props> = ({ allClients }) => {
     try {
       const r = await apiService.mergeClients(fromId, toId) as any;
       if (r.success) {
-        const moved = Object.entries(r.moved || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || 'nessun record collegato';
-        setMergeState(s => ({ ...s, [groupKey]: { keepId: toId, status: 'done', msg: `Spostati: ${moved}` } }));
+        const moved = Object.entries(r.moved || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || tr('nessun record collegato');
+        setMergeState(s => ({ ...s, [groupKey]: { keepId: toId, status: 'done', msg: tr('Spostati: {moved}', { moved }) } }));
         setGroups(gs => gs ? gs.filter(g => g.clients.some(c => c.id === toId && g.clients[0].id !== toId || g.clients[0].id === toId) && !(g.clients.some(c => c.id === fromId))) : null);
       } else {
-        setMergeState(s => ({ ...s, [groupKey]: { keepId: toId, status: 'error', msg: r.error || 'Errore' } }));
+        setMergeState(s => ({ ...s, [groupKey]: { keepId: toId, status: 'error', msg: r.error || tr('Errore') } }));
       }
     } catch (e: any) {
       setMergeState(s => ({ ...s, [groupKey]: { keepId: toId, status: 'error', msg: e.message } }));
@@ -108,24 +109,24 @@ export const ClientDuplicates: React.FC<Props> = ({ allClients }) => {
       {/* Controls */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-          <span>Soglia similarità:</span>
+          <span>{tr('Soglia similarità:')}</span>
           <input type="range" min={40} max={95} value={threshold}
             onChange={e => setThreshold(Number(e.target.value))}
             style={{ width: 140 }} />
           <span style={{ fontWeight: 600, color: 'var(--color-primary)', minWidth: 36 }}>{threshold}%</span>
-          <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>(↓ più risultati, ↑ meno falsi positivi)</span>
+          <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>{tr('(↓ più risultati, ↑ meno falsi positivi)')}</span>
         </div>
         <button className="btn btn-primary" onClick={analyze} disabled={analyzing || allClients.length === 0}
           style={{ padding: '0.5rem 1.25rem' }}>
-          {analyzing ? 'Analisi…' : `🔍 Analizza ${allClients.length} clienti`}
+          {analyzing ? tr('Analisi…') : tr('🔍 Analizza {n} clienti', { n: allClients.length })}
         </button>
       </div>
 
-      {groups === null && <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem' }}>Clicca Analizza per cercare i duplicati.</div>}
+      {groups === null && <div style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem' }}>{tr('Clicca Analizza per cercare i duplicati.')}</div>}
 
       {groups !== null && groups.length === 0 && (
         <div style={{ color: '#2d6a2d', background: '#e8f5e9', padding: '0.75rem 1rem', borderRadius: 8, fontSize: '0.88rem' }}>
-          ✅ Nessun duplicato trovato con soglia {threshold}%.
+          {tr('✅ Nessun duplicato trovato con soglia {n}%.', { n: threshold })}
         </div>
       )}
 
@@ -133,9 +134,9 @@ export const ClientDuplicates: React.FC<Props> = ({ allClients }) => {
         <>
           <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
             {[
-              { n: allClients.length, label: 'Clienti totali' },
-              { n: exact.length, label: 'Duplicati esatti', color: '#c0392b' },
-              { n: fuzzy.length, label: `Simili >${threshold}%`, color: '#856404' },
+              { n: allClients.length, label: tr('Clienti totali') },
+              { n: exact.length, label: tr('Duplicati esatti'), color: '#c0392b' },
+              { n: fuzzy.length, label: tr('Simili >{n}%', { n: threshold }), color: '#856404' },
             ].map(s => (
               <div key={s.label} style={{ background: 'var(--color-white)', borderRadius: 10, padding: '0.6rem 1rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', textAlign: 'center', minWidth: 100 }}>
                 <div style={{ fontSize: '1.4rem', fontWeight: 700, color: s.color || 'var(--color-primary)' }}>{s.n}</div>
@@ -144,10 +145,10 @@ export const ClientDuplicates: React.FC<Props> = ({ allClients }) => {
             ))}
           </div>
 
-          {exact.length > 0 && <SectionHeader label={`🔴 Duplicati esatti (${exact.length})`} />}
+          {exact.length > 0 && <SectionHeader label={`🔴 ${tr('Duplicati esatti')} (${exact.length})`} />}
           {exact.map(g => <DupGroupCard key={g.clients[0].id} g={g} mergeState={mergeState} onMerge={merge} onNavigate={id => navigate(`/clients/${id}`)} />)}
 
-          {fuzzy.length > 0 && <SectionHeader label={`🟡 Nomi simili — verificare (${fuzzy.length})`} />}
+          {fuzzy.length > 0 && <SectionHeader label={`🟡 ${tr('Nomi simili — verificare')} (${fuzzy.length})`} />}
           {fuzzy.map(g => <DupGroupCard key={g.clients[0].id} g={g} mergeState={mergeState} onMerge={merge} onNavigate={id => navigate(`/clients/${id}`)} />)}
         </>
       )}
@@ -167,7 +168,7 @@ interface CardProps {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  cliente: 'Client', developer: 'Developer', 'architetto-designer': 'Arch/Design',
+  cliente: 'Cliente', developer: 'Developer', 'architetto-designer': 'Arch/Design',
 };
 
 const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate }) => {
@@ -178,7 +179,7 @@ const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate 
   if (ms?.status === 'done') {
     return (
       <div style={{ background: '#e8f5e9', borderRadius: 10, padding: '0.75rem 1rem', marginBottom: '0.75rem', fontSize: '0.82rem', color: '#2d6a2d' }}>
-        ✅ Unione completata. {ms.msg}
+        ✅ {tr('Unione completata.')} {ms.msg}
       </div>
     );
   }
@@ -186,7 +187,7 @@ const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate 
   return (
     <div style={{ background: 'var(--color-white)', borderRadius: 12, padding: '1rem 1.1rem', boxShadow: '0 3px 12px rgba(0,0,0,0.07)', marginBottom: '0.75rem' }}>
       <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--color-text-secondary)', letterSpacing: '.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-        Similarità ~{g.score}%
+        {tr('Similarità ~{n}%', { n: g.score })}
       </div>
       {g.clients.map((c, i) => (
         <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '5px 0', borderBottom: i < g.clients.length - 1 ? '1px solid var(--color-bg)' : 'none' }}>
@@ -196,7 +197,7 @@ const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate 
           >{c.name}</span>
           <span style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)' }}>{c.country || ''}</span>
           <span style={{ fontSize: '0.68rem', padding: '2px 7px', borderRadius: 20, background: 'var(--color-bg)', color: 'var(--color-text-secondary)' }}>
-            {ROLE_LABELS[c.role] || c.role || 'Client'}
+            {ROLE_LABELS[c.role] ? tr(ROLE_LABELS[c.role]) : c.role || tr('Cliente')}
           </span>
           {i > 0 && (
             <span style={{ fontSize: '0.68rem', padding: '2px 7px', borderRadius: 20, background: '#FFF3CD', color: '#856404' }}>
@@ -208,7 +209,7 @@ const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate 
 
       {/* Merge bar */}
       <div style={{ marginTop: '0.65rem', paddingTop: '0.65rem', borderTop: '1px solid var(--color-bg)', display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>Tieni:</span>
+        <span style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>{tr('Tieni:')}</span>
         <select
           value={keepId}
           onChange={e => setKeepId(e.target.value)}
@@ -220,14 +221,14 @@ const DupGroupCard: React.FC<CardProps> = ({ g, mergeState, onMerge, onNavigate 
           disabled={ms?.status === 'loading'}
           onClick={() => {
             const removeIds = g.clients.filter(c => c.id !== keepId).map(c => c.id);
-            if (!window.confirm(`Sposta tutti i dati di "${g.clients.filter(c => c.id !== keepId).map(c => c.name).join(', ')}" su "${g.clients.find(c => c.id === keepId)?.name}" ed elimina i duplicati?`)) return;
+            if (!window.confirm(tr('Sposta tutti i dati di "{from}" su "{to}" ed elimina i duplicati?', { from: g.clients.filter(c => c.id !== keepId).map(c => c.name).join(', '), to: g.clients.find(c => c.id === keepId)?.name || '' }))) return;
             (async () => {
               for (const rid of removeIds) await onMerge(key, rid, keepId);
             })();
           }}
           style={{ padding: '0.35rem 1rem', background: '#c0392b', color: 'white', border: 'none', borderRadius: 7, fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}
         >
-          {ms?.status === 'loading' ? '⏳' : '🔗 Unisci'}
+          {ms?.status === 'loading' ? '⏳' : tr('🔗 Unisci')}
         </button>
       </div>
       {ms?.status === 'error' && <div style={{ fontSize: '0.78rem', color: '#c0392b', marginTop: 4 }}>❌ {ms.msg}</div>}

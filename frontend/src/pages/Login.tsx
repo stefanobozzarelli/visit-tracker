@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { tr } from '../i18n';
 import '../styles/Auth.css';
 
 export const Login: React.FC = () => {
@@ -24,11 +25,11 @@ export const Login: React.FC = () => {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h2>Login</h2>
+        <h2>{tr('Accesso')}</h2>
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{tr('Email')}</label>
             <input
               id="email"
               type="email"
@@ -38,7 +39,7 @@ export const Login: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{tr('Password')}</label>
             <input
               id="password"
               type="password"
@@ -48,11 +49,11 @@ export const Login: React.FC = () => {
             />
           </div>
           <button type="submit" disabled={isLoading}>
-            {isLoading ? 'Logging in...' : 'Login'}
+            {isLoading ? tr('Accesso in corso...') : tr('Accedi')}
           </button>
         </form>
         <p className="auth-footer">
-          Contact your administrator for access
+          {tr('Contatta il tuo amministratore per ottenere l\'accesso')}
         </p>
       </div>
     </div>

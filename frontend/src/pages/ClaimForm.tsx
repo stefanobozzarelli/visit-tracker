@@ -4,15 +4,16 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Claim, ClaimMovement, Client, Company, User, TodoItem } from '../types';
 import '../styles/Claims.css';
+import { tr } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'To Do',       dot: '#A46F37' },
-  in_progress: { label: 'In Progress', dot: '#3C6B94' },
-  waiting:     { label: 'Waiting',     dot: '#6e6e73' },
-  completed:   { label: 'Completed',   dot: '#5F6330' },
+  todo:        { label: 'Da fare',       dot: '#A46F37' },
+  in_progress: { label: 'In corso', dot: '#3C6B94' },
+  waiting:     { label: 'In attesa',     dot: '#6e6e73' },
+  completed:   { label: 'Completata',   dot: '#5F6330' },
 };
 
 const ClaimTaskStatusPill: React.FC<{
@@ -39,7 +40,7 @@ const ClaimTaskStatusPill: React.FC<{
         onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
       >
         <span className="status-dot" />
-        {TASK_STATUS_CONFIG[status]?.label || task.status}
+        {(TASK_STATUS_CONFIG[status]?.label && tr(TASK_STATUS_CONFIG[status].label)) || task.status}
       </button>
       {open && (
         <div className="task-status-dropdown">
@@ -56,7 +57,7 @@ const ClaimTaskStatusPill: React.FC<{
               }}
             >
               <span className="status-dot" style={{ color: TASK_STATUS_CONFIG[s].dot }} />
-              {TASK_STATUS_CONFIG[s].label}
+              {tr(TASK_STATUS_CONFIG[s].label)}
             </button>
           ))}
         </div>
@@ -173,7 +174,7 @@ export const ClaimForm: React.FC = () => {
             setMovements(claim.movements || []);
           }
         } catch {
-          setError('Error loading claim');
+          setError(tr('Errore nel caricamento del reclamo'));
         }
 
         // Load tasks linked to this claim
@@ -206,10 +207,10 @@ export const ClaimForm: React.FC = () => {
           status,
         });
         if (res.success) {
-          setSuccess('Claim updated');
+          setSuccess(tr('Reclamo aggiornato'));
           navigate('/claims');
         } else {
-          setError(res.error || 'Error updating claim');
+          setError(res.error || tr("Errore nell'aggiornamento del reclamo"));
         }
       } else {
         // Create
@@ -220,14 +221,14 @@ export const ClaimForm: React.FC = () => {
           comments,
         });
         if (res.success && res.data) {
-          setSuccess('Claim created');
+          setSuccess(tr('Reclamo creato'));
           navigate('/claims');
         } else {
-          setError(res.error || 'Error creating claim');
+          setError(res.error || tr('Errore nella creazione del reclamo'));
         }
       }
     } catch (err) {
-      setError((err as Error).message || 'Error saving claim');
+      setError((err as Error).message || tr('Errore nel salvataggio del reclamo'));
     } finally {
       setSubmitting(false);
     }
@@ -263,25 +264,25 @@ export const ClaimForm: React.FC = () => {
         setNewMovDate('');
         setNewMovAction('');
         setNewMovFiles([]);
-        setSuccess('Movement added');
+        setSuccess(tr('Movimento aggiunto'));
       } else {
-        setError(res.error || 'Error adding movement');
+        setError(res.error || tr("Errore nell'aggiunta del movimento"));
       }
     } catch {
-      setError('Error adding movement');
+      setError(tr("Errore nell'aggiunta del movimento"));
     } finally {
       setAddingMovement(false);
     }
   };
 
   const handleDeleteMovement = async (movementId: string) => {
-    if (!id || !window.confirm('Delete this movement?')) return;
+    if (!id || !window.confirm(tr('Eliminare questo movimento?'))) return;
     try {
       await apiService.deleteClaimMovement(id, movementId);
       setMovements(prev => prev.filter(m => m.id !== movementId));
-      setSuccess('Movement deleted');
+      setSuccess(tr('Movimento eliminato'));
     } catch {
-      setError('Error deleting movement');
+      setError(tr("Errore nell'eliminazione del movimento"));
     }
   };
 
@@ -297,12 +298,12 @@ export const ClaimForm: React.FC = () => {
         a.click();
       }
     } catch {
-      setError('Error downloading attachment');
+      setError(tr("Errore nel download dell'allegato"));
     }
   };
 
   const handleDeleteAttachment = async (movementId: string, attachmentId: string) => {
-    if (!id || !window.confirm('Delete this attachment?')) return;
+    if (!id || !window.confirm(tr('Eliminare questo allegato?'))) return;
     try {
       await apiService.deleteClaimMovementAttachment(id, movementId, attachmentId);
       // Update local state
@@ -315,24 +316,24 @@ export const ClaimForm: React.FC = () => {
         }
         return m;
       }));
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
     } catch {
-      setError('Error deleting attachment');
+      setError(tr("Errore nell'eliminazione dell'allegato"));
     }
   };
 
   // ---- Render ----
   if (loading) {
-    return <div className="claim-form-page"><div className="claims-loading">Loading...</div></div>;
+    return <div className="claim-form-page"><div className="claims-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
     <div className="claim-form-page">
       {/* Header */}
       <div className="claim-form-header">
-        <h1>{isEdit ? 'Edit Claim' : 'New Claim'}</h1>
+        <h1>{isEdit ? tr('Modifica reclamo') : tr('Nuovo reclamo')}</h1>
         <button className="claim-form-back" onClick={() => navigate(searchParams.get('returnTo') || '/claims')}>
-          &larr; Back to Claims
+          &larr; {tr('Torna ai reclami')}
         </button>
       </div>
 
@@ -345,18 +346,18 @@ export const ClaimForm: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div className="claim-form-row">
             <div className="form-group">
-              <label>Client *</label>
+              <label>{tr('Cliente')} *</label>
               <select value={clientId} onChange={e => setClientId(e.target.value)} required>
-                <option value="">Select a client</option>
+                <option value="">{tr('Seleziona un cliente')}</option>
                 {clients.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </div>
             <div className="form-group">
-              <label>Company (Supplier) *</label>
+              <label>{tr('Fornitore')} *</label>
               <select value={companyId} onChange={e => setCompanyId(e.target.value)} required>
-                <option value="">Select a company</option>
+                <option value="">{tr('Seleziona un fornitore')}</option>
                 {companies.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -366,7 +367,7 @@ export const ClaimForm: React.FC = () => {
 
           <div className="claim-form-row">
             <div className="form-group">
-              <label>Date *</label>
+              <label>{tr('Data')} *</label>
               <input
                 type="date"
                 value={date}
@@ -376,35 +377,35 @@ export const ClaimForm: React.FC = () => {
             </div>
             {isEdit && (
               <div className="form-group">
-                <label>Status</label>
+                <label>{tr('Stato')}</label>
                 <select value={status} onChange={e => setStatus(e.target.value)}>
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="closed">Closed</option>
+                  <option value="open">{tr('Aperto')}</option>
+                  <option value="in_progress">{tr('In corso')}</option>
+                  <option value="resolved">{tr('Risolto')}</option>
+                  <option value="closed">{tr('Chiuso')}</option>
                 </select>
               </div>
             )}
           </div>
 
           <div className="form-group">
-            <label>Comments</label>
+            <label>{tr('Commenti')}</label>
             <textarea
               value={comments}
               onChange={e => setComments(e.target.value)}
               rows={4}
-              placeholder="Describe the claim details..."
+              placeholder={tr('Descrivi i dettagli del reclamo...')}
             />
           </div>
 
           {/* ---- Movements Section (edit mode only) ---- */}
           {isEdit && id && (
             <div className="claim-movements-section">
-              <h3>Movements</h3>
+              <h3>{tr('Movimenti')}</h3>
 
               {movements.length === 0 && (
                 <p style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
-                  No movements yet.
+                  {tr('Nessun movimento.')}
                 </p>
               )}
 
@@ -425,11 +426,11 @@ export const ClaimForm: React.FC = () => {
                               const claimRes = await apiService.getClaimById(id);
                               if (claimRes.success && claimRes.data) setMovements(claimRes.data.movements || []);
                               setEditingMovementId(null);
-                              setSuccess('Movement updated');
-                            } catch { setError('Error updating movement'); }
+                              setSuccess(tr('Movimento aggiornato'));
+                            } catch { setError(tr("Errore nell'aggiornamento del movimento")); }
                           }}
-                        >Save</button>
-                        <button type="button" className="claim-movement-delete" onClick={() => setEditingMovementId(null)}>Cancel</button>
+                        >{tr('Salva')}</button>
+                        <button type="button" className="claim-movement-delete" onClick={() => setEditingMovementId(null)}>{tr('Annulla')}</button>
                       </div>
                     </>
                   ) : (
@@ -439,15 +440,15 @@ export const ClaimForm: React.FC = () => {
                         <div>
                           <span className="claim-movement-date">{formatDate(mov.date)}</span>
                           {mov.created_by_user && (
-                            <span className="claim-movement-by">by {mov.created_by_user.name}</span>
+                            <span className="claim-movement-by">{tr('di {name}', { name: mov.created_by_user.name })}</span>
                           )}
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button
                             type="button" className="claim-movement-delete" style={{ color: 'var(--color-info)' }}
                             onClick={() => { setEditingMovementId(mov.id); setEditMovDate(mov.date?.substring(0, 10) || ''); setEditMovAction(mov.action || ''); }}
-                          >Edit</button>
-                          <button type="button" className="claim-movement-delete" onClick={() => handleDeleteMovement(mov.id)}>Delete</button>
+                          >{tr('Modifica')}</button>
+                          <button type="button" className="claim-movement-delete" onClick={() => handleDeleteMovement(mov.id)}>{tr('Elimina')}</button>
                         </div>
                       </div>
                       <div className="claim-movement-action">{mov.action}</div>
@@ -459,10 +460,10 @@ export const ClaimForm: React.FC = () => {
                       {mov.attachments!.map(att => (
                         <span key={att.id} className="claim-attachment-chip">
                           {att.filename}
-                          <button type="button" className="download-btn" title="Download" onClick={() => handleDownloadAttachment(mov.id, att.id, att.filename)}>
+                          <button type="button" className="download-btn" title={tr('Scarica')} onClick={() => handleDownloadAttachment(mov.id, att.id, att.filename)}>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                           </button>
-                          <button type="button" className="delete-btn" title="Delete" onClick={() => handleDeleteAttachment(mov.id, att.id)}>&times;</button>
+                          <button type="button" className="delete-btn" title={tr('Elimina')} onClick={() => handleDeleteAttachment(mov.id, att.id)}>&times;</button>
                         </span>
                       ))}
                     </div>
@@ -472,18 +473,18 @@ export const ClaimForm: React.FC = () => {
 
               {/* Add new movement */}
               <div className="claim-add-movement">
-                <h4>Add Movement</h4>
+                <h4>{tr('Aggiungi movimento')}</h4>
                 <div className="claim-add-movement-row">
                   <input
                     type="date"
                     value={newMovDate}
                     onChange={e => setNewMovDate(e.target.value)}
-                    placeholder="Date"
+                    placeholder={tr('Data')}
                   />
                   <textarea
                     value={newMovAction}
                     onChange={e => setNewMovAction(e.target.value)}
-                    placeholder="Describe the action taken..."
+                    placeholder={tr("Descrivi l'azione intrapresa...")}
                     rows={1}
                   />
                   <button
@@ -492,7 +493,7 @@ export const ClaimForm: React.FC = () => {
                     onClick={handleAddMovement}
                     disabled={addingMovement || !newMovDate || !newMovAction.trim()}
                   >
-                    {addingMovement ? 'Adding...' : 'Add'}
+                    {addingMovement ? tr('Aggiunta...') : tr('Aggiungi')}
                   </button>
                 </div>
                 <div className="claim-add-movement-files">
@@ -523,7 +524,7 @@ export const ClaimForm: React.FC = () => {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                     </svg>
-                    Attach file
+                    {tr('Allega file')}
                   </button>
                   {newMovFiles.map((file, idx) => (
                     <span key={idx} className="claim-add-movement-file-chip">
@@ -543,7 +544,7 @@ export const ClaimForm: React.FC = () => {
 
           {/* ---- Tasks Section ---- */}
           <div className="claim-tasks-section">
-            <h3>Tasks</h3>
+            <h3>{tr('Attività')}</h3>
 
             {/* Existing tasks linked to this claim */}
             {isEdit && existingTasks.length > 0 && (
@@ -551,10 +552,10 @@ export const ClaimForm: React.FC = () => {
                 <table className="claim-existing-tasks-table">
                   <thead>
                     <tr>
-                      <th>Task</th>
-                      <th>Assigned To</th>
-                      <th>Due Date</th>
-                      <th>Status</th>
+                      <th>{tr('Attività')}</th>
+                      <th>{tr('Assegnata a')}</th>
+                      <th>{tr('Scadenza')}</th>
+                      <th>{tr('Stato')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -603,12 +604,12 @@ export const ClaimForm: React.FC = () => {
                 className="claim-add-task-btn"
                 onClick={() => navigate(`/todos/new?clientId=${clientId}&companyId=${companyId}&claimId=${id}`)}
               >
-                + Create Task
+                + {tr('Crea attività')}
               </button>
             )}
             {!isEdit && (
               <p className="claim-tasks-hint" style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
-                Save the claim first, then you can create tasks.
+                {tr('Salva prima il reclamo, poi potrai creare attività.')}
               </p>
             )}
           </div>
@@ -616,10 +617,10 @@ export const ClaimForm: React.FC = () => {
           {/* Form actions */}
           <div className="claim-form-actions">
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : isEdit ? 'Update Claim' : 'Create Claim'}
+              {submitting ? tr('Salvataggio...') : isEdit ? tr('Aggiorna reclamo') : tr('Crea reclamo')}
             </button>
             <button type="button" className="btn-secondary" onClick={() => navigate('/claims')}>
-              Cancel
+              {tr('Annulla')}
             </button>
           </div>
         </form>

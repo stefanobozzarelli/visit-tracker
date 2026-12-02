@@ -1,5 +1,6 @@
 import React from 'react';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 /** Shared labels and formatting of the "Prezzi clienti" pages. */
 
@@ -25,10 +26,10 @@ export const NOTE_KIND_LABELS: Record<string, string> = {
 /** Label of the price source written in the file (LISTINO, OFFERTA, TESTO QUOTAZIONI…). */
 export const sourceLabel = (r: { kind: string; price_source?: string | null; offer_type?: string | null }) => {
   const s = (r.price_source || '').toUpperCase();
-  if (r.kind === 'invoice') return 'Fattura';
-  if (r.kind === 'cited') return s.startsWith('TESTO ') ? `Testo ${s.slice(6).toLowerCase()}` : 'Testo';
-  if (s.startsWith('QUOTAZ')) return 'Quotazione';
-  return KIND_LABELS[r.kind] || r.kind;
+  if (r.kind === 'invoice') return tr('Fattura');
+  if (r.kind === 'cited') return s.startsWith('TESTO ') ? tr('Testo {kind}', { kind: s.slice(6).toLowerCase() }) : tr('Testo');
+  if (s.startsWith('QUOTAZ')) return tr('Quotazione');
+  return KIND_LABELS[r.kind] ? tr(KIND_LABELS[r.kind]) : r.kind;
 };
 
 const eur = itNumberFormat({ style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -46,5 +47,5 @@ export const totalQty = (q: Record<string, number> | null | undefined) =>
   Object.values(q || {}).reduce((a, b) => a + (Number(b) || 0), 0);
 
 export const SourceBadge: React.FC<{ kind: string }> = ({ kind }) => (
-  <span className={`cp-badge cp-badge-${kind}`}>{KIND_LABELS[kind] || kind}</span>
+  <span className={`cp-badge cp-badge-${kind}`}>{KIND_LABELS[kind] ? tr(KIND_LABELS[kind]) : kind}</span>
 );

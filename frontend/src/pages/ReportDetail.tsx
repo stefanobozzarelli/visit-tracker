@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { openSignedLink, downloadSignedLink } from '../utils/openSignedLink';
 import { VisitReport } from '../types';
+import { tr } from '../i18n';
 import '../styles/CrudPages.css';
 
 export const ReportDetail: React.FC = () => {
@@ -22,7 +23,7 @@ export const ReportDetail: React.FC = () => {
     try {
       setIsLoading(true);
       if (!reportId || !visitId) {
-        setError('Report ID or Visit ID not found');
+        setError(tr('ID report o ID incontro non trovato'));
         return;
       }
 
@@ -36,14 +37,14 @@ export const ReportDetail: React.FC = () => {
           setReport(foundReport);
           setError('');
         } else {
-          setError('Report not found in visit');
+          setError(tr('Report non trovato nell\'incontro'));
         }
       } else {
-        setError(visitRes.error || 'Failed to load visit');
+        setError(visitRes.error || tr('Impossibile caricare l\'incontro'));
       }
       setIsLoading(false);
     } catch (err) {
-      setError((err as Error).message || 'Error loading report');
+      setError((err as Error).message || tr('Errore nel caricamento del report'));
       setIsLoading(false);
     }
   };
@@ -59,7 +60,7 @@ export const ReportDetail: React.FC = () => {
 
   const handleFileUpload = async (files: FileList) => {
     if (!files.length || !reportId || !visitId) {
-      setError('Missing required information to upload file');
+      setError(tr('Mancano le informazioni necessarie per caricare il file'));
       return;
     }
 
@@ -93,11 +94,11 @@ export const ReportDetail: React.FC = () => {
             console.log(`Successfully uploaded: ${file.name}`);
           } else {
             const errorData = await uploadResponse.json();
-            setError(`Failed to upload ${file.name}: ${errorData.error}`);
+            setError(tr('Caricamento di {name} non riuscito: {error}', { name: file.name, error: errorData.error }));
           }
         } catch (fileErr) {
           console.error(`Error uploading ${file.name}:`, fileErr);
-          setError(`Error uploading ${file.name}: ${(fileErr as Error).message}`);
+          setError(tr('Errore nel caricamento di {name}: {error}', { name: file.name, error: (fileErr as Error).message }));
         }
       }
       // Reload report after all uploads
@@ -115,21 +116,21 @@ export const ReportDetail: React.FC = () => {
     handleFileUpload(e.dataTransfer.files);
   };
 
-  if (isLoading) return <p>Loading...</p>;
+  if (isLoading) return <p>{tr('Caricamento...')}</p>;
 
   return (
     <div className="crud-page">
       <div className="page-header">
-        <h1>Report Attachments</h1>
+        <h1>{tr('Allegati del report')}</h1>
         <button onClick={() => navigate(-1)} className="btn-secondary">
-          ← Back
+          ← {tr('Indietro')}
         </button>
       </div>
 
       {error && <div className="error-message">{error}</div>}
 
       <div className="form-card">
-        <h3>Upload File</h3>
+        <h3>{tr('Carica file')}</h3>
 
         <div
           onDragOver={handleDragOver}
@@ -146,7 +147,7 @@ export const ReportDetail: React.FC = () => {
           }}
         >
           <p style={{ margin: '1rem 0' }}>
-            📁 Drag files here or click to browse
+            📁 {tr('Trascina qui i file o fai clic per sfogliare')}
           </p>
           <input
             type="file"
@@ -155,16 +156,16 @@ export const ReportDetail: React.FC = () => {
             onChange={(e) => handleFileUpload(e.target.files!)}
             style={{ cursor: 'pointer' }}
           />
-          {isUploading && <p style={{ color: '#667eea' }}>Uploading...</p>}
+          {isUploading && <p style={{ color: '#667eea' }}>{tr('Caricamento in corso...')}</p>}
         </div>
 
         <p style={{ marginTop: '1rem', color: '#666', fontSize: '0.9rem' }}>
-          Maximum file size: 50MB
+          {tr('Dimensione massima del file: 50MB')}
         </p>
       </div>
 
       <div className="form-card">
-        <h3>Uploaded Files</h3>
+        <h3>{tr('File caricati')}</h3>
         {report?.attachments && report.attachments.length > 0 ? (
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {report.attachments.map((att) => (
@@ -192,7 +193,7 @@ export const ReportDetail: React.FC = () => {
                     className="btn-primary"
                     style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
                   >
-                    Open
+                    {tr('Apri')}
                   </button>
                   <button
                     onClick={() => {
@@ -202,11 +203,11 @@ export const ReportDetail: React.FC = () => {
                     className="btn-primary"
                     style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
                   >
-                    ⬇️ Download
+                    ⬇️ {tr('Scarica')}
                   </button>
                   <button
                     onClick={async () => {
-                      if (!window.confirm(`Delete ${att.filename}?`)) return;
+                      if (!window.confirm(tr('Eliminare {name}?', { name: att.filename }))) return;
                       try {
                         const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
                         const url = `${baseUrl}/visits/${visitId}/reports/${reportId}/attachments/${att.id}`;
@@ -219,7 +220,7 @@ export const ReportDetail: React.FC = () => {
                         if (res.ok) {
                           loadReport();
                         } else {
-                          setError('Error deleting file');
+                          setError(tr('Errore durante l\'eliminazione del file'));
                         }
                       } catch (err) {
                         setError((err as Error).message);
@@ -228,14 +229,14 @@ export const ReportDetail: React.FC = () => {
                     className="btn-danger"
                     style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}
                   >
-                    Delete
+                    {tr('Elimina')}
                   </button>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p>No files uploaded</p>
+          <p>{tr('Nessun file caricato')}</p>
         )}
       </div>
     </div>

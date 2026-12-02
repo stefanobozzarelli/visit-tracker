@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Showroom, ShowroomPhotoAlbum, ShowroomPhoto, ShowroomStatus } from '../types';
+import { tr } from '../i18n';
 import '../styles/ShowroomDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -13,15 +14,15 @@ const formatFileSize = (bytes: number) => {
 };
 
 const STATUS_CONFIG: Record<ShowroomStatus, { label: string; color: string }> = {
-  open:    { label: 'Open',    color: '#7A7E3A' },
-  closed:  { label: 'Closed',  color: '#8B7D6E' },
-  opening: { label: 'Opening', color: '#A46F37' },
-  none:    { label: 'None',    color: '#b0b0b0' },
+  open:    { label: 'In attività', color: '#7A7E3A' },
+  closed:  { label: 'Chiuso',  color: '#8B7D6E' },
+  opening: { label: 'In apertura', color: '#A46F37' },
+  none:    { label: 'Nessuno', color: '#b0b0b0' },
 };
 
 const TYPE_LABELS: Record<string, string> = {
   shop_in_shop: 'Shop in Shop',
-  dedicated: 'Dedicated',
+  dedicated: 'Dedicato',
 };
 
 export const ShowroomDetail: React.FC = () => {
@@ -100,7 +101,7 @@ export const ShowroomDetail: React.FC = () => {
         }
       }
     } catch {
-      setError('Error loading showroom');
+      setError(tr('Errore nel caricamento dello showroom'));
     } finally {
       setLoading(false);
     }
@@ -127,24 +128,24 @@ export const ShowroomDetail: React.FC = () => {
       const res = await apiService.updateShowroom(id, { status: newStatus });
       if (res.success) {
         setShowroom(prev => prev ? { ...prev, status: newStatus } : prev);
-        setSuccess('Status updated');
+        setSuccess(tr('Stato aggiornato'));
       } else {
-        setError(res.error || 'Error updating status');
+        setError(res.error || tr('Errore nell\'aggiornamento dello stato'));
       }
     } catch {
-      setError('Error updating status');
+      setError(tr('Errore nell\'aggiornamento dello stato'));
     }
   };
 
   // ---- Delete showroom ----
   const handleDelete = async () => {
     if (!id) return;
-    if (!window.confirm('Delete this showroom? This cannot be undone.')) return;
+    if (!window.confirm(tr('Eliminare questo showroom? L\'operazione è irreversibile.'))) return;
     try {
       await apiService.deleteShowroom(id);
       navigate('/showrooms');
     } catch {
-      setError('Error deleting showroom');
+      setError(tr('Errore nell\'eliminazione dello showroom'));
     }
   };
 
@@ -158,16 +159,16 @@ export const ShowroomDetail: React.FC = () => {
         title: newAlbumTitle || undefined,
       });
       if (res.success) {
-        setSuccess('Album created');
+        setSuccess(tr('Album creato'));
         setShowNewAlbum(false);
         setNewAlbumDate('');
         setNewAlbumTitle('');
         await loadAlbums();
       } else {
-        setError(res.error || 'Error creating album');
+        setError(res.error || tr('Errore nella creazione dell\'album'));
       }
     } catch {
-      setError('Error creating album');
+      setError(tr('Errore nella creazione dell\'album'));
     }
   };
 
@@ -179,26 +180,26 @@ export const ShowroomDetail: React.FC = () => {
         title: editAlbumTitle || undefined,
       });
       if (res.success) {
-        setSuccess('Album updated');
+        setSuccess(tr('Album aggiornato'));
         setEditingAlbumId(null);
         await loadAlbums();
       } else {
-        setError(res.error || 'Error updating album');
+        setError(res.error || tr('Errore nell\'aggiornamento dell\'album'));
       }
     } catch {
-      setError('Error updating album');
+      setError(tr('Errore nell\'aggiornamento dell\'album'));
     }
   };
 
   const handleDeleteAlbum = async (albumId: string) => {
     if (!id) return;
-    if (!window.confirm('Delete this album and all its photos?')) return;
+    if (!window.confirm(tr('Eliminare questo album e tutte le sue foto?'))) return;
     try {
       await apiService.deleteShowroomAlbum(id, albumId);
-      setSuccess('Album deleted');
+      setSuccess(tr('Album eliminato'));
       await loadAlbums();
     } catch {
-      setError('Error deleting album');
+      setError(tr('Errore nell\'eliminazione dell\'album'));
     }
   };
 
@@ -210,10 +211,10 @@ export const ShowroomDetail: React.FC = () => {
       for (let i = 0; i < files.length; i++) {
         await apiService.uploadShowroomPhoto(id, albumId, files[i]);
       }
-      setSuccess(`${files.length} photo${files.length > 1 ? 's' : ''} uploaded`);
+      setSuccess(files.length > 1 ? tr('{n} foto caricate', { n: files.length }) : tr('{n} foto caricata', { n: files.length }));
       await loadAlbums();
     } catch {
-      setError('Error uploading photos');
+      setError(tr('Errore nel caricamento delle foto'));
     } finally {
       setUploadingAlbumId(null);
       const input = fileInputRefs.current[albumId];
@@ -229,19 +230,19 @@ export const ShowroomDetail: React.FC = () => {
         window.open(res.data.url, '_blank');
       }
     } catch {
-      setError('Error downloading photo');
+      setError(tr('Errore nel download della foto'));
     }
   };
 
   const handleDeletePhoto = async (albumId: string, photoId: string) => {
     if (!id) return;
-    if (!window.confirm('Delete this photo?')) return;
+    if (!window.confirm(tr('Eliminare questa foto?'))) return;
     try {
       await apiService.deleteShowroomPhoto(id, albumId, photoId);
-      setSuccess('Photo deleted');
+      setSuccess(tr('Foto eliminata'));
       await loadAlbums();
     } catch {
-      setError('Error deleting photo');
+      setError(tr('Errore nell\'eliminazione della foto'));
     }
   };
 
@@ -283,8 +284,8 @@ export const ShowroomDetail: React.FC = () => {
   };
 
   // ---- Render ----
-  if (loading) return <div className="srd-page"><div className="srd-loading">Loading...</div></div>;
-  if (!showroom) return <div className="srd-page"><div className="srd-loading">Showroom not found</div></div>;
+  if (loading) return <div className="srd-page"><div className="srd-loading">{tr('Caricamento...')}</div></div>;
+  if (!showroom) return <div className="srd-page"><div className="srd-loading">{tr('Showroom non trovato')}</div></div>;
 
   const statusCfg = STATUS_CONFIG[showroom.status] || STATUS_CONFIG.none;
 
@@ -295,7 +296,7 @@ export const ShowroomDetail: React.FC = () => {
         <div className="srd-header-left">
           <button className="srd-back" onClick={() => navigate('/showrooms')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-            Back to Showrooms
+            {tr('Torna agli showroom')}
           </button>
           <h1>{showroom.name}</h1>
           <div className="srd-header-meta">
@@ -307,7 +308,7 @@ export const ShowroomDetail: React.FC = () => {
                 onClick={() => setStatusOpen(!statusOpen)}
               >
                 <span className="srd-status-dot" />
-                {statusCfg.label}
+                {tr(statusCfg.label)}
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginLeft: 4 }}><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               {statusOpen && (
@@ -320,7 +321,7 @@ export const ShowroomDetail: React.FC = () => {
                       onClick={() => handleStatusChange(s)}
                     >
                       <span className="srd-status-dot" style={{ backgroundColor: STATUS_CONFIG[s].color }} />
-                      {STATUS_CONFIG[s].label}
+                      {tr(STATUS_CONFIG[s].label)}
                     </button>
                   ))}
                 </div>
@@ -329,9 +330,9 @@ export const ShowroomDetail: React.FC = () => {
           </div>
         </div>
         <div className="srd-header-actions">
-          <button className="srd-btn" onClick={() => navigate(`/showrooms/${id}/edit`)}>Edit</button>
+          <button className="srd-btn" onClick={() => navigate(`/showrooms/${id}/edit`)}>{tr('Modifica')}</button>
           {isAdmin && (
-            <button className="srd-btn danger" onClick={handleDelete}>Delete</button>
+            <button className="srd-btn danger" onClick={handleDelete}>{tr('Elimina')}</button>
           )}
         </div>
       </div>
@@ -342,10 +343,10 @@ export const ShowroomDetail: React.FC = () => {
 
       {/* Info section */}
       <div className="srd-info-card">
-        <h3>Details</h3>
+        <h3>{tr('Dettagli')}</h3>
         <div className="srd-info-grid">
           <div className="srd-info-item">
-            <span className="srd-info-label">Client</span>
+            <span className="srd-info-label">{tr('Cliente')}</span>
             <span className="srd-info-value">
               {showroom.client ? (
                 <button
@@ -359,42 +360,42 @@ export const ShowroomDetail: React.FC = () => {
             </span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">Supplier</span>
+            <span className="srd-info-label">{tr('Fornitore')}</span>
             <span className="srd-info-value">{showroom.company?.name || '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">Type</span>
-            <span className="srd-info-value">{showroom.type ? (TYPE_LABELS[showroom.type] || showroom.type) : '-'}</span>
+            <span className="srd-info-label">{tr('Tipo')}</span>
+            <span className="srd-info-value">{showroom.type ? (TYPE_LABELS[showroom.type] ? tr(TYPE_LABELS[showroom.type]) : showroom.type) : '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">SQM</span>
+            <span className="srd-info-label">{tr('Mq')}</span>
             <span className="srd-info-value">{showroom.sqm ?? '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">Address</span>
+            <span className="srd-info-label">{tr('Indirizzo')}</span>
             <span className="srd-info-value">{showroom.address || '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">City</span>
+            <span className="srd-info-label">{tr('Città')}</span>
             <span className="srd-info-value">{showroom.city || '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">Province</span>
+            <span className="srd-info-label">{tr('Provincia')}</span>
             <span className="srd-info-value">{showroom.province || '-'}</span>
           </div>
           <div className="srd-info-item">
-            <span className="srd-info-label">Area</span>
+            <span className="srd-info-label">{tr('Area')}</span>
             <span className="srd-info-value">{showroom.area || '-'}</span>
           </div>
           {(showroom.latitude != null || showroom.longitude != null) && (
             <div className="srd-info-item">
-              <span className="srd-info-label">Coordinates</span>
+              <span className="srd-info-label">{tr('Coordinate')}</span>
               <span className="srd-info-value">{showroom.latitude}, {showroom.longitude}</span>
             </div>
           )}
           {showroom.notes && (
             <div className="srd-info-item srd-info-full">
-              <span className="srd-info-label">Notes</span>
+              <span className="srd-info-label">{tr('Note')}</span>
               <span className="srd-info-value srd-notes-text">{showroom.notes}</span>
             </div>
           )}
@@ -404,12 +405,12 @@ export const ShowroomDetail: React.FC = () => {
       {/* Albums section */}
       <div className="srd-albums-section">
         <div className="srd-albums-header">
-          <h3>Photo Albums ({albums.length})</h3>
+          <h3>{tr('Album fotografici')} ({albums.length})</h3>
           <button
             className="srd-btn-new-album"
             onClick={() => setShowNewAlbum(!showNewAlbum)}
           >
-            + New Album
+            {tr('+ Nuovo album')}
           </button>
         </div>
 
@@ -427,17 +428,17 @@ export const ShowroomDetail: React.FC = () => {
               type="text"
               value={newAlbumTitle}
               onChange={e => setNewAlbumTitle(e.target.value)}
-              placeholder="Album title (optional)"
+              placeholder={tr('Titolo album (opzionale)')}
               className="srd-album-input"
             />
-            <button type="submit" className="srd-album-save">Create</button>
-            <button type="button" className="srd-album-cancel" onClick={() => { setShowNewAlbum(false); setNewAlbumDate(''); setNewAlbumTitle(''); }}>Cancel</button>
+            <button type="submit" className="srd-album-save">{tr('Crea')}</button>
+            <button type="button" className="srd-album-cancel" onClick={() => { setShowNewAlbum(false); setNewAlbumDate(''); setNewAlbumTitle(''); }}>{tr('Annulla')}</button>
           </form>
         )}
 
         {/* Album list */}
         {albums.length === 0 && !showNewAlbum && (
-          <div className="srd-empty">No photo albums yet</div>
+          <div className="srd-empty">{tr('Ancora nessun album fotografico')}</div>
         )}
 
         {albums.map(album => {
@@ -457,22 +458,22 @@ export const ShowroomDetail: React.FC = () => {
                   </svg>
                   <span className="srd-album-date">{formatDate(album.date)}</span>
                   {album.title && <span className="srd-album-title">{album.title}</span>}
-                  <span className="srd-album-count">{photos.length} photo{photos.length !== 1 ? 's' : ''}</span>
+                  <span className="srd-album-count">{tr('{n} foto', { n: photos.length })}</span>
                 </div>
                 <div className="srd-album-actions" onClick={e => e.stopPropagation()}>
                   <button
                     className="srd-album-action-btn"
                     onClick={() => startEditAlbum(album)}
-                    title="Edit album"
+                    title={tr('Modifica album')}
                   >
-                    Edit
+                    {tr('Modifica')}
                   </button>
                   <button
                     className="srd-album-action-btn danger"
                     onClick={() => handleDeleteAlbum(album.id)}
-                    title="Delete album"
+                    title={tr('Elimina album')}
                   >
-                    Delete
+                    {tr('Elimina')}
                   </button>
                 </div>
               </div>
@@ -490,11 +491,11 @@ export const ShowroomDetail: React.FC = () => {
                     type="text"
                     value={editAlbumTitle}
                     onChange={e => setEditAlbumTitle(e.target.value)}
-                    placeholder="Album title"
+                    placeholder={tr('Titolo album')}
                     className="srd-album-input"
                   />
-                  <button className="srd-album-save" onClick={() => handleUpdateAlbum(album.id)}>Save</button>
-                  <button className="srd-album-cancel" onClick={() => setEditingAlbumId(null)}>Cancel</button>
+                  <button className="srd-album-save" onClick={() => handleUpdateAlbum(album.id)}>{tr('Salva')}</button>
+                  <button className="srd-album-cancel" onClick={() => setEditingAlbumId(null)}>{tr('Annulla')}</button>
                 </div>
               )}
 
@@ -515,13 +516,13 @@ export const ShowroomDetail: React.FC = () => {
                       onChange={e => handlePhotoUpload(album.id, e.target.files)}
                     />
                     {uploadingAlbumId === album.id ? (
-                      <span>Uploading...</span>
+                      <span>{tr('Caricamento in corso...')}</span>
                     ) : (
                       <span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: 6 }}>
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                         </svg>
-                        Click to upload photos
+                        {tr('Clicca per caricare le foto')}
                       </span>
                     )}
                   </div>
@@ -537,12 +538,12 @@ export const ShowroomDetail: React.FC = () => {
                             <div
                               className="srd-photo-thumb"
                               onClick={() => handleDownloadPhoto(album.id, photo.id)}
-                              title="Click to open full size"
+                              title={tr('Clicca per aprire a dimensione intera')}
                             >
                               {isImage && thumbUrl ? (
                                 <img src={thumbUrl} alt={photo.filename} />
                               ) : isImage ? (
-                                <div className="srd-photo-loading">Loading...</div>
+                                <div className="srd-photo-loading">{tr('Caricamento...')}</div>
                               ) : (
                                 <div className="srd-photo-file-icon">📄</div>
                               )}
@@ -552,7 +553,7 @@ export const ShowroomDetail: React.FC = () => {
                               <button
                                 className="srd-photo-delete"
                                 onClick={() => handleDeletePhoto(album.id, photo.id)}
-                                title="Delete photo"
+                                title={tr('Elimina foto')}
                               >
                                 &times;
                               </button>
@@ -562,7 +563,7 @@ export const ShowroomDetail: React.FC = () => {
                       })}
                     </div>
                   ) : (
-                    <div className="srd-empty-photos">No photos in this album</div>
+                    <div className="srd-empty-photos">{tr('Nessuna foto in questo album')}</div>
                   )}
                 </div>
               )}

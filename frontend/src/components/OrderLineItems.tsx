@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CustomerOrderItem } from '../types';
 import '../styles/OrderLineItems.css';
 import { fmtEur, fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 interface OrderLineItemsProps {
   items: CustomerOrderItem[];
@@ -39,7 +40,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
 
   const handleAddItem = async () => {
     if (!newItem.description || !newItem.unit_of_measure) {
-      alert('Compilare i campi obbligatori: Descrizione, UM');
+      alert(tr('Compilare i campi obbligatori: Descrizione, UM'));
       return;
     }
     await onAddItem(newItem);
@@ -57,7 +58,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
 
   const handleAddComment = async () => {
     if (!newComment.trim()) {
-      alert('Scrivi un commento');
+      alert(tr('Scrivi un commento'));
       return;
     }
     await onAddItem({
@@ -107,28 +108,28 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
 
   return (
     <div className="order-line-items">
-      <h3>Righe Ordine</h3>
+      <h3>{tr('Righe ordine')}</h3>
 
       {items && items.length > 0 ? (
         <div className="items-table-container">
           {/* Riassunto Sconto */}
           <div className="discount-summary">
-            <strong>Sconti Applicati: </strong>
-            {items.map((item, idx) => item.discount ? `${item.discount}` : null).filter(Boolean).join(' + ') || 'Nessuno'}
+            <strong>{tr('Sconti applicati:')} </strong>
+            {items.map((item, idx) => item.discount ? `${item.discount}` : null).filter(Boolean).join(' + ') || tr('Nessuno')}
           </div>
 
           <table className="items-table">
             <thead>
               <tr>
                 {isEditable && onReorderItems && <th style={{ width: 56 }}></th>}
-                <th>Codice Articolo</th>
-                <th>Descrizione</th>
-                <th>Formato</th>
-                <th>UM</th>
-                <th>Quantità</th>
-                <th>Prezzo Unitario</th>
-                <th>Sconto</th>
-                {isEditable && <th>Azioni</th>}
+                <th>{tr('Codice articolo')}</th>
+                <th>{tr('Descrizione')}</th>
+                <th>{tr('Formato')}</th>
+                <th>{tr('UM')}</th>
+                <th>{tr('Quantità')}</th>
+                <th>{tr('Prezzo unitario')}</th>
+                <th>{tr('Sconto')}</th>
+                {isEditable && <th>{tr('Azioni')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -141,13 +142,13 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                     <button
                       onClick={() => moveItem(rowIndex, 'up')}
                       disabled={rowIndex === 0}
-                      title="Sposta su"
+                      title={tr('Sposta su')}
                       style={{ background: 'none', border: 'none', cursor: rowIndex === 0 ? 'default' : 'pointer', opacity: rowIndex === 0 ? 0.25 : 1, fontSize: '1rem', padding: '0 2px' }}
                     >▲</button>
                     <button
                       onClick={() => moveItem(rowIndex, 'down')}
                       disabled={rowIndex === items.length - 1}
-                      title="Sposta giù"
+                      title={tr('Sposta giù')}
                       style={{ background: 'none', border: 'none', cursor: rowIndex === items.length - 1 ? 'default' : 'pointer', opacity: rowIndex === items.length - 1 ? 0.25 : 1, fontSize: '1rem', padding: '0 2px' }}
                     >▼</button>
                   </td>
@@ -190,7 +191,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                             {commonUnitsOfMeasure.map(um => (
                               <option key={um} value={um}>{um}</option>
                             ))}
-                            <option value="">Altro</option>
+                            <option value="">{tr('Altro')}</option>
                           </select>
                         </td>
                         <td>
@@ -217,7 +218,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                             value={editData.discount || ''}
                             onChange={(e) => setEditData({ ...editData, discount: e.target.value })}
                             className="edit-input"
-                            placeholder="Testo libero"
+                            placeholder={tr('Testo libero')}
                           />
                         </td>
                         <td className="azioni-cell">
@@ -236,8 +237,8 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                         </td>
                         {isEditable && (
                           <td className="azioni-cell">
-                            <button onClick={() => startEdit(item)} className="btn-edit" title="Modifica">✎</button>
-                            <button onClick={() => onDeleteItem(item.id)} className="btn-delete" title="Elimina">🗑</button>
+                            <button onClick={() => startEdit(item)} className="btn-edit" title={tr('Modifica')}>✎</button>
+                            <button onClick={() => onDeleteItem(item.id)} className="btn-delete" title={tr('Elimina')}>🗑</button>
                           </td>
                         )}
                       </>
@@ -253,8 +254,8 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                         <td>{item.discount || '-'}</td>
                         {isEditable && (
                           <td className="azioni-cell">
-                            <button onClick={() => startEdit(item)} className="btn-edit" title="Modifica">✎</button>
-                            <button onClick={() => onDeleteItem(item.id)} className="btn-delete" title="Elimina">🗑</button>
+                            <button onClick={() => startEdit(item)} className="btn-edit" title={tr('Modifica')}>✎</button>
+                            <button onClick={() => onDeleteItem(item.id)} className="btn-delete" title={tr('Elimina')}>🗑</button>
                           </td>
                         )}
                       </>
@@ -266,7 +267,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
           </table>
         </div>
       ) : (
-        <p className="empty-message">Nessuna riga ordine. Aggiungi la prima riga.</p>
+        <p className="empty-message">{tr('Nessuna riga ordine. Aggiungi la prima riga.')}</p>
       )}
 
       {isEditable && (
@@ -274,49 +275,49 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
           {!showNewItemForm && !showCommentForm && (
             <div style={{ display: 'flex', gap: '10px' }}>
               <button onClick={() => setShowNewItemForm(true)} className="btn-add-item">
-                + Aggiungi Riga
+                + {tr('Aggiungi riga')}
               </button>
               <button onClick={() => setShowCommentForm(true)} className="btn-add-item" style={{ backgroundColor: '#6c757d' }}>
-                + Aggiungi Commento
+                + {tr('Aggiungi commento')}
               </button>
             </div>
           )}
 
           {showNewItemForm && (
             <div className="new-item-form">
-              <h4>Nuova Riga Ordine</h4>
+              <h4>{tr('Nuova riga ordine')}</h4>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Codice Articolo</label>
+                  <label>{tr('Codice articolo')}</label>
                   <input
                     type="text"
                     value={newItem.article_code}
                     onChange={(e) => setNewItem({ ...newItem, article_code: e.target.value })}
-                    placeholder="es: ART001"
+                    placeholder={tr('es: ART001')}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Descrizione *</label>
+                  <label>{tr('Descrizione')} *</label>
                   <textarea
                     value={newItem.description}
                     onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                    placeholder="Descrizione dettagliata dell'articolo"
+                    placeholder={tr("Descrizione dettagliata dell'articolo")}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Formato</label>
+                  <label>{tr('Formato')}</label>
                   <input
                     type="text"
                     value={newItem.format}
                     onChange={(e) => setNewItem({ ...newItem, format: e.target.value })}
-                    placeholder="es: A4, 50x100cm"
+                    placeholder={tr('es: A4, 50x100cm')}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>UM *</label>
+                  <label>{tr('UM')} *</label>
                   <select
                     value={newItem.unit_of_measure}
                     onChange={(e) => setNewItem({ ...newItem, unit_of_measure: e.target.value })}
@@ -328,7 +329,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label>Quantità</label>
+                  <label>{tr('Quantità')}</label>
                   <input
                     type="number"
                     value={newItem.quantity}
@@ -338,7 +339,7 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label>Prezzo Unitario</label>
+                  <label>{tr('Prezzo unitario')}</label>
                   <input
                     type="number"
                     value={newItem.unit_price}
@@ -348,41 +349,41 @@ export const OrderLineItems: React.FC<OrderLineItemsProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label>Sconto</label>
+                  <label>{tr('Sconto')}</label>
                   <input
                     type="text"
                     value={newItem.discount}
                     onChange={(e) => setNewItem({ ...newItem, discount: e.target.value as any })}
-                    placeholder="Importo sconto libero"
+                    placeholder={tr('Importo sconto libero')}
                   />
                 </div>
               </div>
 
               <div className="form-actions">
-                <button onClick={handleAddItem} className="btn-primary">Aggiungi</button>
-                <button onClick={() => setShowNewItemForm(false)} className="btn-secondary">Annulla</button>
+                <button onClick={handleAddItem} className="btn-primary">{tr('Aggiungi')}</button>
+                <button onClick={() => setShowNewItemForm(false)} className="btn-secondary">{tr('Annulla')}</button>
               </div>
             </div>
           )}
 
           {showCommentForm && (
             <div className="new-item-form">
-              <h4>Aggiungi Commento</h4>
+              <h4>{tr('Aggiungi commento')}</h4>
               <div className="form-row">
                 <div className="form-group" style={{ width: '100%' }}>
-                  <label>Commento</label>
+                  <label>{tr('Commento')}</label>
                   <textarea
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="Scrivi un commento o nota..."
+                    placeholder={tr('Scrivi un commento o nota...')}
                     rows={3}
                   />
                 </div>
               </div>
 
               <div className="form-actions">
-                <button onClick={handleAddComment} className="btn-primary">Aggiungi Commento</button>
-                <button onClick={() => setShowCommentForm(false)} className="btn-secondary">Annulla</button>
+                <button onClick={handleAddComment} className="btn-primary">{tr('Aggiungi commento')}</button>
+                <button onClick={() => setShowCommentForm(false)} className="btn-secondary">{tr('Annulla')}</button>
               </div>
             </div>
           )}

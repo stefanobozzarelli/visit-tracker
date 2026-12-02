@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
+import { tr } from '../i18n';
 import {
   LeaveEntry, LeavePerson, LeaveMe, Closure, Holiday, Country, LeaveCompany,
   MONTHS, LEAVE_TYPES, SCOPES, PRESENCE_TYPE, isPresence, isWeekend, todayStr, addDays, ymd, daysInMonth, errorMessage, initials, fmtRange, fmtDate, fmtDays,
@@ -84,7 +85,7 @@ export const Ferie: React.FC = () => {
       const r = await apiService.leaveBootstrap();
       setBoot(r.data);
     } catch (e) {
-      setBootError(errorMessage(e, 'Impossibile caricare il calendario ferie'));
+      setBootError(errorMessage(e, tr('Impossibile caricare il calendario ferie')));
     }
   }, []);
 
@@ -96,7 +97,7 @@ export const Ferie: React.FC = () => {
       const r = await apiService.leaveOverview(`${y - 1}-12-01`, `${y + 1}-01-31`);
       setData(r.data);
     } catch (e) {
-      setLoadError(errorMessage(e, 'Impossibile caricare i dati'));
+      setLoadError(errorMessage(e, tr('Impossibile caricare i dati')));
     } finally {
       setLoading(false);
     }
@@ -126,7 +127,7 @@ export const Ferie: React.FC = () => {
     const s = start || todayStr();
     const e = end || s;
     const uid = userId || (boot.me.enabled ? boot.me.id : boot.people[0]?.id);
-    if (!uid) { flash('Prima attiva almeno un collaboratore in Impostazioni'); return; }
+    if (!uid) { flash(tr('Prima attiva almeno un collaboratore in Impostazioni')); return; }
     // Days picked on the calendar that are all Saturdays, Sundays or holidays: most likely work (e.g. a fair)
     let t = type;
     if (!t && start) {
@@ -146,14 +147,14 @@ export const Ferie: React.FC = () => {
       <div className="fe-page">
         <div className="fe-card fe-empty-state">
           <div className="fe-empty-icon">🏖️</div>
-          <h2>Calendario ferie</h2>
+          <h2>{tr('Calendario ferie')}</h2>
           <p>{bootError}</p>
-          <p className="fe-muted">Chiedi a un responsabile ferie di attivarti nel calendario.</p>
+          <p className="fe-muted">{tr('Chiedi a un responsabile ferie di attivarti nel calendario.')}</p>
         </div>
       </div>
     );
   }
-  if (!boot) return <div className="fe-page"><div className="fe-loading">Caricamento…</div></div>;
+  if (!boot) return <div className="fe-page"><div className="fe-loading">{tr('Caricamento…')}</div></div>;
 
   const { me, people, companies, countries } = boot;
   const entries = data?.entries || [];
@@ -190,47 +191,47 @@ export const Ferie: React.FC = () => {
     <div className="fe-page" ref={pageRef}>
       <header className="fe-header">
         <div>
-          <h1>Ferie Primula</h1>
+          <h1>{tr('Ferie Primula')}</h1>
           <p className="fe-sub">
-            {me.admin ? 'Responsabile ferie: puoi segnare e modificare le assenze di tutti' : 'Segna le tue ferie e consulta quelle dei colleghi'}
+            {me.admin ? tr('Responsabile ferie: puoi segnare e modificare le assenze di tutti') : tr('Segna le tue ferie e consulta quelle dei colleghi')}
           </p>
         </div>
         <div className="fe-header-actions">
           <button className="fe-btn ghost" onClick={() => setExportOpen(true)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-            Esporta Excel / PDF
+            {tr('Esporta Excel / PDF')}
           </button>
-          <button className="fe-btn ghost" onClick={() => newClosure()}>+ Chiusura azienda</button>
-          {(me.enabled || me.admin) && <button className="fe-btn primary" onClick={() => newLeave()}>+ Nuova assenza</button>}
+          <button className="fe-btn ghost" onClick={() => newClosure()}>+ {tr('Chiusura azienda')}</button>
+          {(me.enabled || me.admin) && <button className="fe-btn primary" onClick={() => newLeave()}>+ {tr('Nuova assenza')}</button>}
         </div>
       </header>
 
       <div className="fe-cards">
         <div className="fe-stat">
-          <div className="fe-stat-label">Assenti oggi</div>
+          <div className="fe-stat-label">{tr('Assenti oggi')}</div>
           {absentToday.length ? (
             <div className="fe-faces">
               {absentToday.slice(0, 6).map(({ p, list }) => (
-                <span key={p.id} className="fe-face" title={`${p.name} · ${LEAVE_TYPES[list[0].type]?.label}`}>
+                <span key={p.id} className="fe-face" title={`${p.name} · ${tr(LEAVE_TYPES[list[0].type]?.label || '')}`}>
                   <span className="fe-avatar" style={{ background: p.color }}>{initials(p.name)}</span>
                   <span>{p.name.split(' ')[0]}</span>
                 </span>
               ))}
               {absentToday.length > 6 && <span className="fe-more">+{absentToday.length - 6}</span>}
             </div>
-          ) : <div className="fe-stat-value ok">Tutti in ufficio</div>}
+          ) : <div className="fe-stat-value ok">{tr('Tutti in ufficio')}</div>}
         </div>
         <div className="fe-stat">
-          <div className="fe-stat-label">Le mie prossime ferie</div>
+          <div className="fe-stat-label">{tr('Le mie prossime ferie')}</div>
           {upcomingMine ? (
             <button className="fe-stat-link" onClick={() => setLeaveDraft(entryToDraft(upcomingMine))}>
               <div className="fe-stat-value">{fmtRange(upcomingMine.start_date, upcomingMine.end_date)}</div>
-              <small>{LEAVE_TYPES[upcomingMine.type]?.label} · {fmtDays(upcomingMine.working_days)} gg lavorativi</small>
+              <small>{tr(LEAVE_TYPES[upcomingMine.type]?.label || '')} · {tr('{n} gg lavorativi', { n: fmtDays(upcomingMine.working_days) })}</small>
             </button>
-          ) : <div className="fe-stat-value muted">{me.enabled ? 'Nessuna in programma' : '—'}</div>}
+          ) : <div className="fe-stat-value muted">{me.enabled ? tr('Nessuna in programma') : '—'}</div>}
         </div>
         <div className="fe-stat">
-          <div className="fe-stat-label">Aziende chiuse oggi</div>
+          <div className="fe-stat-label">{tr('Aziende chiuse oggi')}</div>
           {closedToday.length ? (
             <div className="fe-stat-list">
               {closedToday.slice(0, 3).map(c => (
@@ -239,12 +240,12 @@ export const Ferie: React.FC = () => {
                   <span>{c.scopes.map(s => SCOPES[s]?.short).join(' · ')}</span>
                 </button>
               ))}
-              {closedToday.length > 3 && <small>e altre {closedToday.length - 3}</small>}
+              {closedToday.length > 3 && <small>{tr('e altre {n}', { n: closedToday.length - 3 })}</small>}
             </div>
-          ) : <div className="fe-stat-value muted">Nessuna</div>}
+          ) : <div className="fe-stat-value muted">{tr('Nessuna')}</div>}
         </div>
         <div className="fe-stat">
-          <div className="fe-stat-label">Festività Asia · prossimi 14 giorni</div>
+          <div className="fe-stat-label">{tr('Festività Asia · prossimi 14 giorni')}</div>
           {asiaSoon.length ? (
             <div className="fe-stat-list">
               {asiaSoonCountries.slice(0, 4).map(code => {
@@ -256,15 +257,15 @@ export const Ferie: React.FC = () => {
                   </div>
                 );
               })}
-              {asiaSoonCountries.length > 4 && <small>e altri {asiaSoonCountries.length - 4} paesi</small>}
+              {asiaSoonCountries.length > 4 && <small>{tr('e altri {n} paesi', { n: asiaSoonCountries.length - 4 })}</small>}
             </div>
-          ) : <div className="fe-stat-value muted">Nessuna</div>}
+          ) : <div className="fe-stat-value muted">{tr('Nessuna')}</div>}
         </div>
       </div>
 
       <nav className="fe-tabs" role="tablist">
         {tabs.filter(t => !t.admin || me.admin).map(t => (
-          <button key={t.key} role="tab" aria-selected={activeTab === t.key} className={activeTab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>{t.label}</button>
+          <button key={t.key} role="tab" aria-selected={activeTab === t.key} className={activeTab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>{tr(t.label)}</button>
         ))}
       </nav>
 
@@ -273,52 +274,52 @@ export const Ferie: React.FC = () => {
         <div className="fe-toolbar">
           {activeTab === 'planner' ? (
             <div className="fe-nav">
-              <button className="fe-icon-btn" onClick={() => goMonth(-1)} aria-label="Mese precedente">‹</button>
-              <select value={month} onChange={e => setMonth(Number(e.target.value))} aria-label="Mese">
-                {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+              <button className="fe-icon-btn" onClick={() => goMonth(-1)} aria-label={tr('Mese precedente')}>‹</button>
+              <select value={month} onChange={e => setMonth(Number(e.target.value))} aria-label={tr('Mese')}>
+                {MONTHS.map((m, i) => <option key={m} value={i}>{tr(m)}</option>)}
               </select>
-              <select value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Anno">
+              <select value={year} onChange={e => setYear(Number(e.target.value))} aria-label={tr('Anno')}>
                 {Array.from({ length: 7 }, (_, i) => now.getFullYear() - 3 + i).map(y => <option key={y} value={y}>{y}</option>)}
               </select>
-              <button className="fe-icon-btn" onClick={() => goMonth(1)} aria-label="Mese successivo">›</button>
-              <button className="fe-btn ghost sm" onClick={goToday}>Oggi</button>
+              <button className="fe-icon-btn" onClick={() => goMonth(1)} aria-label={tr('Mese successivo')}>›</button>
+              <button className="fe-btn ghost sm" onClick={goToday}>{tr('Oggi')}</button>
             </div>
           ) : (
             <div className="fe-nav">
-              <button className="fe-icon-btn" onClick={() => setYear(year - 1)} aria-label="Anno precedente">‹</button>
+              <button className="fe-icon-btn" onClick={() => setYear(year - 1)} aria-label={tr('Anno precedente')}>‹</button>
               <strong className="fe-year">{year}</strong>
-              <button className="fe-icon-btn" onClick={() => setYear(year + 1)} aria-label="Anno successivo">›</button>
+              <button className="fe-icon-btn" onClick={() => setYear(year + 1)} aria-label={tr('Anno successivo')}>›</button>
             </div>
           )}
           {activeTab === 'planner' && (
             <label className="fe-toggle">
               <input type="checkbox" checked={showAsia} onChange={e => setShowAsia(e.target.checked)} />
-              <span>Mostra festività Asia</span>
+              <span>{tr('Mostra festività Asia')}</span>
             </label>
           )}
-          {loading && <span className="fe-muted fe-small">Aggiornamento…</span>}
+          {loading && <span className="fe-muted fe-small">{tr('Aggiornamento…')}</span>}
           {activeTab === 'planner' && (
             <>
               <span className="fe-spacer" />
-              {fs && (me.enabled || me.admin) && <button className="fe-btn ghost sm" onClick={() => newLeave()}>+ Nuova assenza</button>}
+              {fs && (me.enabled || me.admin) && <button className="fe-btn ghost sm" onClick={() => newLeave()}>+ {tr('Nuova assenza')}</button>}
               <button
                 className={`fe-btn sm fe-fs-btn ${fs ? 'primary' : 'ghost'}`}
                 onClick={() => setFullscreen(!fs)}
-                title={fs ? 'Torna alla vista normale (Esc)' : 'Mostra il calendario a tutta pagina'}
+                title={fs ? tr('Torna alla vista normale (Esc)') : tr('Mostra il calendario a tutta pagina')}
               >
                 {fs ? (
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                 ) : (
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                 )}
-                {fs ? 'Esci da tutta pagina' : 'Tutta pagina'}
+                {fs ? tr('Esci da tutta pagina') : tr('Tutta pagina')}
               </button>
             </>
           )}
         </div>
       )}
 
-      {loadError && <div className="fe-error">{loadError} <button className="fe-link" onClick={refresh}>Riprova</button></div>}
+      {loadError && <div className="fe-error">{loadError} <button className="fe-link" onClick={refresh}>{tr('Riprova')}</button></div>}
 
       {activeTab === 'planner' && (
         <FeriePlanner
@@ -353,7 +354,7 @@ export const Ferie: React.FC = () => {
           people={people}
           officeHolidays={officeHolidays}
           onClose={() => setLeaveDraft(null)}
-          onSaved={() => { setLeaveDraft(null); flash('Salvato'); refresh(); }}
+          onSaved={() => { setLeaveDraft(null); flash(tr('Salvato')); refresh(); }}
         />
       )}
       {closureDraft && (
@@ -362,7 +363,7 @@ export const Ferie: React.FC = () => {
           companies={companies}
           canDelete={me.admin || closures.find(c => c.id === closureDraft.id)?.created_by === me.id}
           onClose={() => setClosureDraft(null)}
-          onSaved={() => { setClosureDraft(null); flash('Salvato'); refresh(); }}
+          onSaved={() => { setClosureDraft(null); flash(tr('Salvato')); refresh(); }}
         />
       )}
       {exportOpen && (
@@ -394,43 +395,43 @@ const ExportModal: React.FC<{
   const [error, setError] = useState('');
 
   const range = (): [string, string, string] => {
-    if (mode === 'month') return [ymd(year, month, 1), ymd(year, month, daysInMonth(year, month)), `${MONTHS[month]} ${year}`];
-    if (mode === 'year') return [`${year}-01-01`, `${year}-12-31`, `Anno ${year}`];
+    if (mode === 'month') return [ymd(year, month, 1), ymd(year, month, daysInMonth(year, month)), `${tr(MONTHS[month])} ${year}`];
+    if (mode === 'year') return [`${year}-01-01`, `${year}-12-31`, tr('Anno {year}', { year })];
     return [from, to, `${from}_${to}`];
   };
   const run = async (format: 'xlsx' | 'pdf') => {
     const [f, t, label] = range();
-    if (!f || !t || t < f) return setError('Controlla il periodo');
+    if (!f || !t || t < f) return setError(tr('Controlla il periodo'));
     setError('');
     setBusy(format);
     try { await onExport(format, f, t, label); onClose(); } catch (e) { setError(errorMessage(e)); } finally { setBusy(''); }
   };
 
   return (
-    <Modal title="Esporta" onClose={onClose}>
+    <Modal title={tr('Esporta')} onClose={onClose}>
       <div className="fe-field">
-        <span>Periodo</span>
+        <span>{tr('Periodo')}</span>
         <div className="fe-segmented">
-          <button className={mode === 'month' ? 'active' : ''} onClick={() => setMode('month')}>{MONTHS[month]} {year}</button>
-          <button className={mode === 'year' ? 'active' : ''} onClick={() => setMode('year')}>Anno {year}</button>
-          <button className={mode === 'custom' ? 'active' : ''} onClick={() => setMode('custom')}>Altro periodo</button>
+          <button className={mode === 'month' ? 'active' : ''} onClick={() => setMode('month')}>{tr(MONTHS[month])} {year}</button>
+          <button className={mode === 'year' ? 'active' : ''} onClick={() => setMode('year')}>{tr('Anno {year}', { year })}</button>
+          <button className={mode === 'custom' ? 'active' : ''} onClick={() => setMode('custom')}>{tr('Altro periodo')}</button>
         </div>
       </div>
       {mode === 'custom' && (
         <div className="fe-row2">
-          <label className="fe-field"><span>Dal</span><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
-          <label className="fe-field"><span>Al</span><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
+          <label className="fe-field"><span>{tr('Dal')}</span><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
+          <label className="fe-field"><span>{tr('Al')}</span><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
         </div>
       )}
-      <p className="fe-muted fe-small">Contiene il calendario mese per mese, l’elenco delle assenze, il riepilogo per persona, le chiusure aziende e le festività.</p>
+      <p className="fe-muted fe-small">{tr('Contiene il calendario mese per mese, l’elenco delle assenze, il riepilogo per persona, le chiusure aziende e le festività.')}</p>
       <div className="fe-export-btns">
         <button className="fe-export-btn xlsx" onClick={() => run('xlsx')} disabled={!!busy}>
           <span className="fe-file-badge">XLS</span>
-          <span><strong>Excel</strong><small>{busy === 'xlsx' ? 'Preparazione…' : 'Per filtrare e rielaborare'}</small></span>
+          <span><strong>Excel</strong><small>{busy === 'xlsx' ? tr('Preparazione…') : tr('Per filtrare e rielaborare')}</small></span>
         </button>
         <button className="fe-export-btn pdf" onClick={() => run('pdf')} disabled={!!busy}>
           <span className="fe-file-badge">PDF</span>
-          <span><strong>PDF</strong><small>{busy === 'pdf' ? 'Preparazione…' : 'Da stampare o inviare'}</small></span>
+          <span><strong>PDF</strong><small>{busy === 'pdf' ? tr('Preparazione…') : tr('Da stampare o inviare')}</small></span>
         </button>
       </div>
       {error && <div className="fe-error">{error}</div>}

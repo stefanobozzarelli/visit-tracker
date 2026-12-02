@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { METADATA_SECTION, decodeMetadata } from '../utils/visitMetadata';
 import { openSignedLink } from '../utils/openSignedLink';
 import { ChangeHistory } from './ChangeHistory';
+import { tr } from '../i18n';
 import '../styles/TripMeetings.css';
 
 /**
@@ -40,14 +41,14 @@ export const TripMeetingsPanel: React.FC<{ trip: { id: string; startDate: string
       for (const f of Array.from(list)) await apiService.uploadTripAttachment(trip.id, f);
       await loadFiles();
     } catch (e: any) {
-      setError(e?.response?.data?.message || e.message || 'Caricamento non riuscito');
+      setError(e?.response?.data?.message || e.message || tr('Caricamento non riuscito'));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   };
   const remove = async (attId: string, name: string) => {
-    if (!window.confirm(`Eliminare il file ${name}?`)) return;
+    if (!window.confirm(tr('Eliminare il file {name}?', { name }))) return;
     try { await apiService.deleteTripAttachment(trip.id, attId); await loadFiles(); }
     catch (e: any) { setError(e?.response?.data?.message || e.message); }
   };
@@ -58,20 +59,20 @@ export const TripMeetingsPanel: React.FC<{ trip: { id: string; startDate: string
 
       <section className="tm-card">
         <div className="tm-head">
-          <h3>Partecipanti</h3>
-          <button className="tm-btn" onClick={onEditParticipants}>Modifica</button>
+          <h3>{tr('Partecipanti')}</h3>
+          <button className="tm-btn" onClick={onEditParticipants}>{tr('Modifica')}</button>
         </div>
-        <p className={trip.participants ? 'tm-text' : 'tm-empty'}>{trip.participants || 'Nessun partecipante indicato.'}</p>
+        <p className={trip.participants ? 'tm-text' : 'tm-empty'}>{trip.participants || tr('Nessun partecipante indicato.')}</p>
       </section>
 
       <section className="tm-card">
         <div className="tm-head">
-          <h3>Incontri del viaggio{visits ? ` (${visits.length})` : ''}</h3>
-          <button className="tm-btn tm-primary" onClick={() => navigate(`/visits/new?trip=${trip.id}&date=${trip.startDate}&returnTo=${encodeURIComponent(`/trips/${trip.id}`)}`)}>+ Incontro</button>
+          <h3>{tr('Incontri del viaggio')}{visits ? ` (${visits.length})` : ''}</h3>
+          <button className="tm-btn tm-primary" onClick={() => navigate(`/visits/new?trip=${trip.id}&date=${trip.startDate}&returnTo=${encodeURIComponent(`/trips/${trip.id}`)}`)}>{tr('+ Incontro')}</button>
         </div>
-        <p className="tm-hint">Un incontro per ogni cliente visitato. Ogni incontro compare anche nella scheda del cliente, in Situazione viaggi.</p>
-        {!visits ? <p className="tm-empty">Caricamento…</p> : visits.length === 0 ? (
-          <p className="tm-empty">Nessun incontro ancora. Gli incontri di persona registrati nelle date del viaggio vengono collegati da soli.</p>
+        <p className="tm-hint">{tr('Un incontro per ogni cliente visitato. Ogni incontro compare anche nella scheda del cliente, in Situazione viaggi.')}</p>
+        {!visits ? <p className="tm-empty">{tr('Caricamento…')}</p> : visits.length === 0 ? (
+          <p className="tm-empty">{tr('Nessun incontro ancora. Gli incontri di persona registrati nelle date del viaggio vengono collegati da soli.')}</p>
         ) : (
           <div className="tm-list">
             {visits.map(v => {
@@ -83,14 +84,14 @@ export const TripMeetingsPanel: React.FC<{ trip: { id: string; startDate: string
                 <div key={v.id} className="tm-row" onClick={() => navigate(`/visits/${v.id}`)}>
                   <div className="tm-date">{fmtDate(v.visit_date)}</div>
                   <div className="tm-main">
-                    <div className="tm-title">{v.client?.name || 'Cliente'}{meta?.location ? <span className="tm-muted"> · {meta.location}</span> : null}</div>
+                    <div className="tm-title">{v.client?.name || tr('Cliente')}{meta?.location ? <span className="tm-muted"> · {meta.location}</span> : null}</div>
                     <div className="tm-sub">
-                      {MEETING[v.meeting_type] || 'Incontro'}{companies.length ? ` · ${companies.join(', ')}` : ''}
-                      {v.project ? ` · Progetto ${v.project.project_code || v.project.project_name || ''}` : ''}
+                      {MEETING[v.meeting_type] ? tr(MEETING[v.meeting_type]) : tr('Incontro')}{companies.length ? ` · ${companies.join(', ')}` : ''}
+                      {v.project ? ` · ${tr('Progetto')} ${v.project.project_code || v.project.project_name || ''}` : ''}
                       {v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}
                     </div>
                     {summary && <div className="tm-summary">{summary.length > 180 ? summary.slice(0, 180) + '…' : summary}</div>}
-                    {meta?.nextAction && <div className="tm-next">Prossima azione: {meta.nextAction}</div>}
+                    {meta?.nextAction && <div className="tm-next">{tr('Prossima azione:')} {meta.nextAction}</div>}
                   </div>
                   <span className="tm-arrow">›</span>
                 </div>
@@ -102,17 +103,17 @@ export const TripMeetingsPanel: React.FC<{ trip: { id: string; startDate: string
 
       <section className="tm-card">
         <div className="tm-head">
-          <h3>Allegati del viaggio</h3>
-          <button className="tm-btn" disabled={uploading} onClick={() => fileRef.current?.click()}>{uploading ? 'Caricamento…' : '+ Aggiungi file'}</button>
+          <h3>{tr('Allegati del viaggio')}</h3>
+          <button className="tm-btn" disabled={uploading} onClick={() => fileRef.current?.click()}>{uploading ? tr('Caricamento…') : tr('+ Aggiungi file')}</button>
           <input ref={fileRef} type="file" multiple hidden onChange={e => upload(e.target.files)} />
         </div>
-        {files.length === 0 ? <p className="tm-empty">Nessun file. Puoi allegare programma, biglietti, presentazioni…</p> : (
+        {files.length === 0 ? <p className="tm-empty">{tr('Nessun file. Puoi allegare programma, biglietti, presentazioni…')}</p> : (
           <div className="tm-files">
             {files.map(f => (
               <div key={f.id} className="tm-file">
                 <button className="tm-link" onClick={() => openSignedLink(() => apiService.getTripAttachmentUrl(trip.id, f.id))}>{f.filename}</button>
                 <span className="tm-muted">{fmtSize(f.file_size)} · {fmtDate(f.created_at)}{f.uploaded_by ? ` · ${f.uploaded_by}` : ''}</span>
-                <button className="tm-link tm-danger" onClick={() => remove(f.id, f.filename)}>Elimina</button>
+                <button className="tm-link tm-danger" onClick={() => remove(f.id, f.filename)}>{tr('Elimina')}</button>
               </div>
             ))}
           </div>

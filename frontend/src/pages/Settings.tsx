@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { apiService } from '../services/api';
 import '../styles/Settings.css';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 // ─── Types ────────────────────────────────────────────
 interface UserItem {
@@ -75,7 +75,7 @@ export const Settings: React.FC = () => {
       <div className="settings-page">
         <h1>{t('page.settings')}</h1>
         <p className="settings-offline-msg">
-          Settings are not available offline. Please connect to the internet.
+          {tr('Le impostazioni non sono disponibili offline. Connettiti a internet.')}
         </p>
       </div>
     );
@@ -92,19 +92,19 @@ export const Settings: React.FC = () => {
               className={`settings-tab ${activeTab === 'users' ? 'active' : ''}`}
               onClick={() => setActiveTab('users')}
             >
-              Users
+              {tr('Utenti')}
             </button>
             <button
               className={`settings-tab ${activeTab === 'companies' ? 'active' : ''}`}
               onClick={() => setActiveTab('companies')}
             >
-              Suppliers
+              {tr('Fornitori')}
             </button>
             <button
               className={`settings-tab ${activeTab === 'clients' ? 'active' : ''}`}
               onClick={() => setActiveTab('clients')}
             >
-              Countries & Access
+              {tr('Paesi e accessi')}
             </button>
           </>
         )}
@@ -162,8 +162,8 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
       setLoading(true);
       const response = await apiService.getUsers();
       if (response.success) setUsers(response.data || []);
-      else setError(response.error || 'Failed to load users');
-    } catch { setError('Error loading users'); } finally { setLoading(false); }
+      else setError(response.error || tr('Impossibile caricare gli utenti'));
+    } catch { setError(tr('Errore nel caricamento degli utenti')); } finally { setLoading(false); }
   };
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -174,30 +174,30 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
     e.preventDefault();
     setError(''); setSuccess('');
     if (!formData.name || !formData.email || !formData.password) {
-      setError('Name, email, and password are required'); return;
+      setError(tr('Nome, email e password sono obbligatori')); return;
     }
     try {
       const response = await apiService.createUser(formData.email, formData.name, formData.password, formData.role);
       if (response.success) {
-        setSuccess('User created successfully');
+        setSuccess(tr('Utente creato'));
         setFormData({ name: '', email: '', password: '', role: 'sales_rep' });
         await loadUsers();
-      } else setError(response.error || 'Failed to create user');
-    } catch (err) { setError((err as Error).message || 'Error creating user'); }
+      } else setError(response.error || tr('Impossibile creare l\'utente'));
+    } catch (err) { setError((err as Error).message || tr('Errore nella creazione dell\'utente')); }
   };
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUserId) return;
     setError(''); setSuccess('');
-    if (!formData.name) { setError('Name is required'); return; }
+    if (!formData.name) { setError(tr('Il nome è obbligatorio')); return; }
     try {
       const response = await apiService.updateUser(editingUserId, { name: formData.name, role: formData.role });
-      if (!response.success) { setError(response.error || 'Failed to update user'); return; }
-      setSuccess('User updated successfully');
+      if (!response.success) { setError(response.error || tr('Impossibile aggiornare l\'utente')); return; }
+      setSuccess(tr('Utente aggiornato'));
       resetForm();
       await loadUsers();
-    } catch (err) { setError((err as Error).message || 'Error updating user'); }
+    } catch (err) { setError((err as Error).message || tr('Errore nell\'aggiornamento dell\'utente')); }
   };
 
   const handleEdit = (u: UserItem) => {
@@ -212,11 +212,11 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
     try {
       const response = await apiService.deleteUser(deleteConfirm.userId);
       if (response.success) {
-        setSuccess('User deleted successfully');
+        setSuccess(tr('Utente eliminato'));
         setDeleteConfirm(null);
         await loadUsers();
-      } else setError(response.error || 'Failed to delete user');
-    } catch (err) { setError((err as Error).message || 'Error deleting user'); }
+      } else setError(response.error || tr('Impossibile eliminare l\'utente'));
+    } catch (err) { setError((err as Error).message || tr('Errore nell\'eliminazione dell\'utente')); }
   };
 
   const handleResetPassword = async () => {
@@ -225,10 +225,10 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
     try {
       const response = await apiService.changeUserPassword(editingUserId, newPassword);
       if (response.success) {
-        setSuccess('Password reset successfully');
+        setSuccess(tr('Password reimpostata'));
         setNewPassword('');
-      } else setError(response.error || 'Failed to reset password');
-    } catch (err) { setError((err as Error).message || 'Error resetting password'); }
+      } else setError(response.error || tr('Impossibile reimpostare la password'));
+    } catch (err) { setError((err as Error).message || tr('Errore nella reimpostazione della password')); }
   };
 
   const handleToggleRevenue = async (userId: string, currentValue: boolean) => {
@@ -240,12 +240,12 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
       if (!res.success) {
         // Rollback
         setUsers(prev => prev.map(u => u.id === userId ? { ...u, can_view_revenue: currentValue } : u));
-        setError('Errore nel cambio accesso fatturato');
+        setError(tr('Errore nel cambio accesso fatturato'));
       }
     } catch (err) {
       console.error('Toggle revenue error:', err);
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, can_view_revenue: currentValue } : u));
-      setError('Errore nel cambio accesso fatturato');
+      setError(tr('Errore nel cambio accesso fatturato'));
     }
   };
 
@@ -266,55 +266,55 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
 
       <div className="settings-split">
         <div className="settings-form-panel">
-          <h3>{editingUserId ? 'Edit User' : 'Create New User'}</h3>
+          <h3>{editingUserId ? tr('Modifica utente') : tr('Crea nuovo utente')}</h3>
           <form onSubmit={editingUserId ? handleUpdate : handleCreate}>
             {editingUserId ? (
               <>
-                <div className="form-group"><label>Email</label><input type="email" value={formData.email} disabled /></div>
-                <div className="form-group"><label>Name</label><input type="text" name="name" value={formData.name} onChange={handleFormChange} placeholder="Full name" /></div>
+                <div className="form-group"><label>{tr('Email')}</label><input type="email" value={formData.email} disabled /></div>
+                <div className="form-group"><label>{tr('Nome')}</label><input type="text" name="name" value={formData.name} onChange={handleFormChange} placeholder={tr('Nome e cognome')} /></div>
                 <div className="form-group">
-                  <label>Role</label>
+                  <label>{tr('Ruolo')}</label>
                   <select name="role" value={formData.role} onChange={handleFormChange}>
-                    <option value="sales_rep">Sales Rep</option>
-                    <option value="manager">Manager</option>
-                    <option value="admin">Admin</option>
+                    <option value="sales_rep">{tr('Agente')}</option>
+                    <option value="manager">{tr('Manager')}</option>
+                    <option value="admin">{tr('Admin')}</option>
                   </select>
                 </div>
               </>
             ) : (
               <>
-                <div className="form-group"><label>Email</label><input type="email" name="email" value={formData.email} onChange={handleFormChange} placeholder="user@example.com" /></div>
-                <div className="form-group"><label>Name</label><input type="text" name="name" value={formData.name} onChange={handleFormChange} placeholder="Full name" /></div>
+                <div className="form-group"><label>{tr('Email')}</label><input type="email" name="email" value={formData.email} onChange={handleFormChange} placeholder={tr('utente@esempio.com')} /></div>
+                <div className="form-group"><label>{tr('Nome')}</label><input type="text" name="name" value={formData.name} onChange={handleFormChange} placeholder={tr('Nome e cognome')} /></div>
                 <div className="form-group">
-                  <label>Temporary Password</label>
-                  <input type="password" name="password" value={formData.password} onChange={handleFormChange} placeholder="Min 8 characters" />
-                  <span className="form-hint">The user can change this after first login</span>
+                  <label>{tr('Password temporanea')}</label>
+                  <input type="password" name="password" value={formData.password} onChange={handleFormChange} placeholder={tr('Minimo 8 caratteri')} />
+                  <span className="form-hint">{tr('L\'utente può cambiarla dopo il primo accesso')}</span>
                 </div>
                 <div className="form-group">
-                  <label>Role</label>
+                  <label>{tr('Ruolo')}</label>
                   <select name="role" value={formData.role} onChange={handleFormChange}>
-                    <option value="sales_rep">Sales Rep</option>
-                    <option value="manager">Manager</option>
-                    <option value="admin">Admin</option>
+                    <option value="sales_rep">{tr('Agente')}</option>
+                    <option value="manager">{tr('Manager')}</option>
+                    <option value="admin">{tr('Admin')}</option>
                   </select>
                 </div>
               </>
             )}
             <div className="settings-form-actions">
-              <button type="submit" className="btn btn-primary">{editingUserId ? 'Save Changes' : 'Create User'}</button>
-              {editingUserId && <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancel</button>}
+              <button type="submit" className="btn btn-primary">{editingUserId ? tr('Salva modifiche') : tr('Crea utente')}</button>
+              {editingUserId && <button type="button" className="btn btn-secondary" onClick={resetForm}>{tr('Annulla')}</button>}
             </div>
           </form>
 
           {editingUserId && (
             <div className="reset-password-section">
-              <h4>Reset Password</h4>
+              <h4>{tr('Reimposta password')}</h4>
               <div className="form-group">
                 <input
                   type="password"
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
-                  placeholder="New temporary password"
+                  placeholder={tr('Nuova password temporanea')}
                 />
               </div>
               <button
@@ -322,7 +322,7 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
                 onClick={handleResetPassword}
                 disabled={!newPassword}
               >
-                Reset Password
+                {tr('Reimposta password')}
               </button>
             </div>
           )}
@@ -330,23 +330,23 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
 
         <div className="settings-table-panel">
           <div className="settings-table-controls">
-            <input type="text" placeholder="Search by email or name..." value={searchText} onChange={e => setSearchText(e.target.value)} className="settings-search" />
-            {editingUserId && <button className="btn btn-primary btn-small" onClick={resetForm}>+ New User</button>}
+            <input type="text" placeholder={tr('Cerca per email o nome...')} value={searchText} onChange={e => setSearchText(e.target.value)} className="settings-search" />
+            {editingUserId && <button className="btn btn-primary btn-small" onClick={resetForm}>+ {tr('Nuovo utente')}</button>}
           </div>
 
-          {loading ? <p className="settings-loading">Loading users...</p> : filteredUsers.length === 0 ? <p className="settings-empty">No users found</p> : (
+          {loading ? <p className="settings-loading">{tr('Caricamento utenti...')}</p> : filteredUsers.length === 0 ? <p className="settings-empty">{tr('Nessun utente trovato')}</p> : (
             <table className="settings-table">
-              <thead><tr><th>Email</th><th>Name</th><th>Role</th>{isMasterAdmin && <th>Fatturato</th>}<th>Actions</th></tr></thead>
+              <thead><tr><th>{tr('Email')}</th><th>{tr('Nome')}</th><th>{tr('Ruolo')}</th>{isMasterAdmin && <th>{tr('Fatturato')}</th>}<th>{tr('Azioni')}</th></tr></thead>
               <tbody>
                 {filteredUsers.map(u => (
                   <tr key={u.id}>
                     <td>{u.email}</td>
                     <td>{u.name}</td>
-                    <td><span className={`role-badge role-${u.role}`}>{u.role === 'master_admin' ? 'Master Admin' : u.role}</span></td>
+                    <td><span className={`role-badge role-${u.role}`}>{u.role === 'master_admin' ? tr('Master Admin') : u.role}</span></td>
                     {isMasterAdmin && (
                       <td>
                         {u.role === 'master_admin' ? (
-                          <span className="revenue-access-badge active">Sempre</span>
+                          <span className="revenue-access-badge active">{tr('Sempre')}</span>
                         ) : u.role === 'admin' ? (
                           <button
                             type="button"
@@ -361,8 +361,8 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
                       </td>
                     )}
                     <td className="settings-actions">
-                      <button className="btn btn-small btn-info-outline" onClick={() => handleEdit(u)}>Edit</button>
-                      <button className="btn btn-small btn-danger-outline" onClick={() => setDeleteConfirm({ userId: u.id, email: u.email })}>Delete</button>
+                      <button className="btn btn-small btn-info-outline" onClick={() => handleEdit(u)}>{tr('Modifica')}</button>
+                      <button className="btn btn-small btn-danger-outline" onClick={() => setDeleteConfirm({ userId: u.id, email: u.email })}>{tr('Elimina')}</button>
                     </td>
                   </tr>
                 ))}
@@ -375,11 +375,11 @@ const UsersTab: React.FC<{ isMasterAdmin: boolean }> = ({ isMasterAdmin }) => {
       {deleteConfirm && (
         <div className="modal-overlay">
           <div className="modal">
-            <h2>Confirm Deletion</h2>
-            <p>Are you sure you want to delete <strong>{deleteConfirm.email}</strong>? This will also delete all associated data.</p>
+            <h2>{tr('Conferma eliminazione')}</h2>
+            <p>{tr('Vuoi davvero eliminare')} <strong>{deleteConfirm.email}</strong>? {tr('Verranno eliminati anche tutti i dati collegati.')}</p>
             <div className="modal-actions">
-              <button className="btn btn-danger" onClick={handleDelete}>Delete User</button>
-              <button className="btn btn-secondary" onClick={() => setDeleteConfirm(null)}>Cancel</button>
+              <button className="btn btn-danger" onClick={handleDelete}>{tr('Elimina utente')}</button>
+              <button className="btn btn-secondary" onClick={() => setDeleteConfirm(null)}>{tr('Annulla')}</button>
             </div>
           </div>
         </div>
@@ -413,7 +413,7 @@ const CompanyAccessTab: React.FC = () => {
       ]);
       if (usersRes.success) setUsers((usersRes.data || []).filter((u: UserItem) => u.role === 'sales_rep' || u.role === 'manager'));
       if (companiesRes.success) setCompanies(companiesRes.data || []);
-    } catch { setError('Error loading data'); } finally { setLoading(false); }
+    } catch { setError(tr('Errore nel caricamento dei dati')); } finally { setLoading(false); }
   };
 
   const loadUserAreas = async (userId: string) => {
@@ -423,7 +423,7 @@ const CompanyAccessTab: React.FC = () => {
       if (res.success && res.data) {
         setUserCompanyIds(res.data.companies?.map((c: any) => c.id) || []);
       }
-    } catch { setError('Error loading user areas'); }
+    } catch { setError(tr('Errore nel caricamento delle aree dell\'utente')); }
   };
 
   const handleUserChange = (userId: string) => {
@@ -445,11 +445,11 @@ const CompanyAccessTab: React.FC = () => {
       const areasRes = await apiService.getUserAreas(selectedUserId);
       const currentCountries = areasRes.data?.countries || [];
       await apiService.setUserAreas(selectedUserId, { companyIds: userCompanyIds, countries: currentCountries });
-      setSuccess('Company access saved');
-    } catch { setError('Error saving'); } finally { setSaving(false); }
+      setSuccess(tr('Accesso ai fornitori salvato'));
+    } catch { setError(tr('Errore nel salvataggio')); } finally { setSaving(false); }
   };
 
-  if (loading) return <p className="settings-loading">Loading...</p>;
+  if (loading) return <p className="settings-loading">{tr('Caricamento...')}</p>;
 
   return (
     <>
@@ -458,20 +458,20 @@ const CompanyAccessTab: React.FC = () => {
 
       <div className="ca-header">
         <div className="form-group">
-          <label>Select User</label>
+          <label>{tr('Seleziona utente')}</label>
           <select value={selectedUserId} onChange={e => handleUserChange(e.target.value)} className="ca-user-select">
-            <option value="">Choose a user...</option>
+            <option value="">{tr('Scegli un utente...')}</option>
             {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}
           </select>
         </div>
       </div>
 
       {!selectedUserId ? (
-        <p className="settings-empty">Select a user to manage their company access</p>
+        <p className="settings-empty">{tr('Seleziona un utente per gestire i suoi fornitori')}</p>
       ) : (
         <>
           <p className="ca-hint">
-            Select which companies/suppliers this user represents. Access to clients is computed automatically based on companies + countries.
+            {tr('Seleziona i fornitori che questo utente rappresenta. L\'accesso ai clienti si calcola automaticamente da fornitori + paesi.')}
           </p>
           <div className="ca-grid">
             {companies.map(company => {
@@ -496,10 +496,10 @@ const CompanyAccessTab: React.FC = () => {
           </div>
           <div style={{ marginTop: '1rem' }}>
             <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving...' : 'Save Company Access'}
+              {saving ? tr('Salvataggio...') : tr('Salva accesso fornitori')}
             </button>
             <span style={{ marginLeft: '0.75rem', fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
-              {userCompanyIds.length} company{userCompanyIds.length !== 1 ? 'ies' : 'y'} selected
+              {userCompanyIds.length === 1 ? tr('1 fornitore selezionato') : tr('{n} fornitori selezionati', { n: userCompanyIds.length })}
             </span>
           </div>
         </>
@@ -535,7 +535,7 @@ const ClientPermissionsTab: React.FC = () => {
       ]);
       if (usersRes.success) setUsers((usersRes.data || []).filter((u: UserItem) => u.role === 'sales_rep' || u.role === 'manager'));
       if (countriesRes.success) setAllCountries(countriesRes.data || []);
-    } catch { setError('Error loading data'); } finally { setLoading(false); }
+    } catch { setError(tr('Errore nel caricamento dei dati')); } finally { setLoading(false); }
   };
 
   const loadUserData = async (userId: string) => {
@@ -555,7 +555,7 @@ const ClientPermissionsTab: React.FC = () => {
       if (overridesRes.success) {
         setDeniedClients((overridesRes.data || []).filter((o: any) => o.override_type === 'deny'));
       }
-    } catch { setError('Error loading user data'); }
+    } catch { setError(tr('Errore nel caricamento dei dati dell\'utente')); }
   };
 
   const handleUserChange = (userId: string) => {
@@ -584,11 +584,11 @@ const ClientPermissionsTab: React.FC = () => {
       ]);
       if (clientsRes.success) setVisibleClients(clientsRes.data || []);
       if (overridesRes.success) setDeniedClients((overridesRes.data || []).filter((o: any) => o.override_type === 'deny'));
-      setSuccess('Country access saved');
-    } catch { setError('Error saving'); } finally { setSaving(false); }
+      setSuccess(tr('Accesso ai paesi salvato'));
+    } catch { setError(tr('Errore nel salvataggio')); } finally { setSaving(false); }
   };
 
-  if (loading) return <p className="settings-loading">Loading...</p>;
+  if (loading) return <p className="settings-loading">{tr('Caricamento...')}</p>;
 
   return (
     <>
@@ -597,19 +597,19 @@ const ClientPermissionsTab: React.FC = () => {
 
       <div className="cp-header">
         <div className="form-group">
-          <label>Select User</label>
+          <label>{tr('Seleziona utente')}</label>
           <select value={selectedUserId} onChange={e => handleUserChange(e.target.value)} className="cp-user-select">
-            <option value="">Choose a user...</option>
+            <option value="">{tr('Scegli un utente...')}</option>
             {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}
           </select>
         </div>
       </div>
 
       {!selectedUserId ? (
-        <p className="settings-empty">Select a user to manage their country access</p>
+        <p className="settings-empty">{tr('Seleziona un utente per gestire i suoi paesi')}</p>
       ) : (
         <>
-          <p className="cp-hint">Select which countries this user covers. Combined with companies, this determines which clients they can see.</p>
+          <p className="cp-hint">{tr('Seleziona i paesi che questo utente segue. Insieme ai fornitori, determinano quali clienti può vedere.')}</p>
 
           <div className="ca-grid">
             {allCountries.map(country => {
@@ -635,19 +635,19 @@ const ClientPermissionsTab: React.FC = () => {
 
           <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving...' : 'Save Country Access'}
+              {saving ? tr('Salvataggio...') : tr('Salva accesso paesi')}
             </button>
             <span style={{ fontSize: '0.813rem', color: 'var(--color-text-tertiary)' }}>
-              {userCountries.length} countr{userCountries.length !== 1 ? 'ies' : 'y'} selected
+              {userCountries.length === 1 ? tr('1 paese selezionato') : tr('{n} paesi selezionati', { n: userCountries.length })}
             </span>
           </div>
 
           {visibleClients.length > 0 && (
             <div style={{ marginTop: '1.5rem' }}>
               <h4 style={{ fontSize: '0.875rem', marginBottom: '0.5rem', color: 'var(--color-text-secondary)' }}>
-                Computed Access: {visibleClients.length} client{visibleClients.length !== 1 ? 's' : ''} visible
+                {visibleClients.length === 1 ? tr('Accesso calcolato: 1 cliente visibile') : tr('Accesso calcolato: {n} clienti visibili', { n: visibleClients.length })}
                 <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-tertiary)', marginLeft: '0.5rem' }}>
-                  (click ✕ to deny access)
+                  {tr('(clicca ✕ per negare l\'accesso)')}
                 </span>
               </h4>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
@@ -661,7 +661,7 @@ const ClientPermissionsTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!window.confirm(`Remove ${c.name} from this user's access?`)) return;
+                        if (!window.confirm(tr('Togliere {name} dall\'accesso di questo utente?', { name: c.name }))) return;
                         try {
                           await apiService.addUserOverride(selectedUserId, c.id, 'deny');
                           const [vRes, oRes] = await Promise.all([
@@ -670,8 +670,8 @@ const ClientPermissionsTab: React.FC = () => {
                           ]);
                           if (vRes.success) setVisibleClients(vRes.data || []);
                           if (oRes.success) setDeniedClients((oRes.data || []).filter((o: any) => o.override_type === 'deny'));
-                          setSuccess(`${c.name} removed from access`);
-                        } catch { setError('Error removing client'); }
+                          setSuccess(tr('{name} tolto dall\'accesso', { name: c.name }));
+                        } catch { setError(tr('Errore nel togliere il cliente')); }
                       }}
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -682,7 +682,7 @@ const ClientPermissionsTab: React.FC = () => {
                       }}
                       onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(175, 96, 71, 0.25)'; }}
                       onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(175, 96, 71, 0.12)'; }}
-                      title={`Deny access to ${c.name}`}
+                      title={tr('Nega l\'accesso a {name}', { name: c.name })}
                     >
                       ✕
                     </button>
@@ -695,9 +695,9 @@ const ClientPermissionsTab: React.FC = () => {
           {deniedClients.length > 0 && (
             <div style={{ marginTop: '1.25rem' }}>
               <h4 style={{ fontSize: '0.875rem', marginBottom: '0.5rem', color: '#AF6047' }}>
-                Denied Clients: {deniedClients.length}
+                {tr('Clienti negati: {n}', { n: deniedClients.length })}
                 <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-tertiary)', marginLeft: '0.5rem' }}>
-                  (click + to restore access)
+                  {tr('(clicca + per ripristinare l\'accesso)')}
                 </span>
               </h4>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
@@ -720,8 +720,8 @@ const ClientPermissionsTab: React.FC = () => {
                           ]);
                           if (vRes.success) setVisibleClients(vRes.data || []);
                           if (oRes.success) setDeniedClients((oRes.data || []).filter((x: any) => x.override_type === 'deny'));
-                          setSuccess(`${o.client?.name || 'Client'} restored`);
-                        } catch { setError('Error restoring client'); }
+                          setSuccess(tr('{name} ripristinato', { name: o.client?.name || tr('Cliente') }));
+                        } catch { setError(tr('Errore nel ripristino del cliente')); }
                       }}
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -731,7 +731,7 @@ const ClientPermissionsTab: React.FC = () => {
                       }}
                       onMouseEnter={e => { (e.target as HTMLElement).style.background = 'rgba(122, 126, 58, 0.3)'; }}
                       onMouseLeave={e => { (e.target as HTMLElement).style.background = 'rgba(122, 126, 58, 0.15)'; }}
-                      title="Restore access"
+                      title={tr('Ripristina accesso')}
                     >
                       +
                     </button>
@@ -759,9 +759,9 @@ const OutlookTab: React.FC = () => {
       setLoading(true);
       const res = await apiService.getMicrosoftStatus();
       if (res.success && res.data) setStatus(res.data);
-      else setError(res.error || 'Errore nel caricamento dello stato');
+      else setError(res.error || tr('Errore nel caricamento dello stato'));
     } catch {
-      setError('Errore nel caricamento dello stato Outlook');
+      setError(tr('Errore nel caricamento dello stato Outlook'));
     } finally {
       setLoading(false);
     }
@@ -773,8 +773,8 @@ const OutlookTab: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const ms = params.get('ms');
-    if (ms === 'connected') setSuccess('Account Outlook collegato con successo');
-    else if (ms === 'error') setError(`Collegamento fallito: ${decodeURIComponent(params.get('reason') || 'errore sconosciuto')}`);
+    if (ms === 'connected') setSuccess(tr('Account Outlook collegato con successo'));
+    else if (ms === 'error') setError(tr('Collegamento fallito: {reason}', { reason: decodeURIComponent(params.get('reason') || tr('errore sconosciuto')) }));
     if (ms) window.history.replaceState({}, '', window.location.pathname);
   }, []);
 
@@ -785,30 +785,30 @@ const OutlookTab: React.FC = () => {
       if (res.success && res.data?.url) {
         window.location.href = res.data.url; // redirect al login Microsoft
       } else {
-        setError(res.error || 'Impossibile avviare il collegamento');
+        setError(res.error || tr('Impossibile avviare il collegamento'));
         setWorking(false);
       }
     } catch (e: any) {
-      setError(e?.response?.data?.error || 'Integrazione Microsoft non configurata sul server');
+      setError(e?.response?.data?.error || tr('Integrazione Microsoft non configurata sul server'));
       setWorking(false);
     }
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Scollegare l’account Outlook?')) return;
+    if (!window.confirm(tr('Scollegare l’account Outlook?'))) return;
     setError(''); setSuccess(''); setWorking(true);
     try {
       const res = await apiService.disconnectMicrosoft();
-      if (res.success) { setSuccess('Account Outlook scollegato'); await loadStatus(); }
-      else setError(res.error || 'Errore durante lo scollegamento');
+      if (res.success) { setSuccess(tr('Account Outlook scollegato')); await loadStatus(); }
+      else setError(res.error || tr('Errore durante lo scollegamento'));
     } catch {
-      setError('Errore durante lo scollegamento');
+      setError(tr('Errore durante lo scollegamento'));
     } finally {
       setWorking(false);
     }
   };
 
-  if (loading) return <p className="settings-loading">Caricamento...</p>;
+  if (loading) return <p className="settings-loading">{tr('Caricamento...')}</p>;
 
   return (
     <>
@@ -816,15 +816,14 @@ const OutlookTab: React.FC = () => {
       {success && <div className="alert alert-success">{success}</div>}
 
       <div style={{ maxWidth: 640 }}>
-        <h3 style={{ marginTop: 0 }}>Integrazione Outlook</h3>
+        <h3 style={{ marginTop: 0 }}>{tr('Integrazione Outlook')}</h3>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-          Collega il tuo account Microsoft per creare automaticamente <strong>bozze in Outlook</strong> con
-          il PDF del report già allegato. La bozza non viene inviata: la apri, controlli il destinatario e invii tu.
+          {tr('Collega il tuo account Microsoft per creare automaticamente')} <strong>{tr('bozze in Outlook')}</strong> {tr('con il PDF del report già allegato. La bozza non viene inviata: la apri, controlli il destinatario e invii tu.')}
         </p>
 
         {status && !status.configured && (
           <div className="alert alert-error" style={{ marginTop: '1rem' }}>
-            L'integrazione Microsoft non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.
+            {tr("L'integrazione Microsoft non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.")}
           </div>
         )}
 
@@ -832,18 +831,18 @@ const OutlookTab: React.FC = () => {
           {status?.connected ? (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ Collegato</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || 'Account Microsoft'}</div>
+                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ {tr('Collegato')}</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || tr('Account Microsoft')}</div>
               </div>
               <button className="btn btn-danger-outline" onClick={handleDisconnect} disabled={working}>
-                {working ? 'Attendere...' : 'Scollega'}
+                {working ? tr('Attendere...') : tr('Scollega')}
               </button>
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>Nessun account collegato.</div>
+              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>{tr('Nessun account collegato.')}</div>
               <button className="btn btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
-                {working ? 'Reindirizzamento...' : 'Collega Outlook'}
+                {working ? tr('Reindirizzamento...') : tr('Collega Outlook')}
               </button>
             </div>
           )}
@@ -866,9 +865,9 @@ const TodoistTab: React.FC = () => {
       setLoading(true);
       const res = await apiService.getTodoistStatus();
       if (res.success && res.data) setStatus(res.data);
-      else setError(res.error || 'Errore nel caricamento dello stato');
+      else setError(res.error || tr('Errore nel caricamento dello stato'));
     } catch {
-      setError('Errore nel caricamento dello stato Todoist');
+      setError(tr('Errore nel caricamento dello stato Todoist'));
     } finally {
       setLoading(false);
     }
@@ -880,8 +879,8 @@ const TodoistTab: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get('todoist');
-    if (t === 'connected') setSuccess('Todoist collegato. I tuoi task aperti vengono inviati in background.');
-    else if (t === 'error') setError(`Collegamento fallito: ${decodeURIComponent(params.get('reason') || 'errore sconosciuto')}`);
+    if (t === 'connected') setSuccess(tr('Todoist collegato. I tuoi task aperti vengono inviati in background.'));
+    else if (t === 'error') setError(tr('Collegamento fallito: {reason}', { reason: decodeURIComponent(params.get('reason') || tr('errore sconosciuto')) }));
     if (t) window.history.replaceState({}, '', window.location.pathname);
   }, []);
 
@@ -892,11 +891,11 @@ const TodoistTab: React.FC = () => {
       if (res.success && res.data?.url) {
         window.location.href = res.data.url; // redirect all'autorizzazione Todoist
       } else {
-        setError(res.error || 'Impossibile avviare il collegamento');
+        setError(res.error || tr('Impossibile avviare il collegamento'));
         setWorking(false);
       }
     } catch (e: any) {
-      setError(e?.response?.data?.error || 'Integrazione Todoist non configurata sul server');
+      setError(e?.response?.data?.error || tr('Integrazione Todoist non configurata sul server'));
       setWorking(false);
     }
   };
@@ -905,30 +904,30 @@ const TodoistTab: React.FC = () => {
     setError(''); setSuccess(''); setWorking(true);
     try {
       const res = await apiService.syncTodoist();
-      if (res.success) setSuccess('Sincronizzazione avviata: i task aperti mancanti arriveranno su Todoist a breve.');
-      else setError(res.error || 'Errore durante la sincronizzazione');
+      if (res.success) setSuccess(tr('Sincronizzazione avviata: i task aperti mancanti arriveranno su Todoist a breve.'));
+      else setError(res.error || tr('Errore durante la sincronizzazione'));
     } catch {
-      setError('Errore durante la sincronizzazione');
+      setError(tr('Errore durante la sincronizzazione'));
     } finally {
       setWorking(false);
     }
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Scollegare Todoist? I task già presenti su Todoist restano lì ma non verranno più sincronizzati.')) return;
+    if (!window.confirm(tr('Scollegare Todoist? I task già presenti su Todoist restano lì ma non verranno più sincronizzati.'))) return;
     setError(''); setSuccess(''); setWorking(true);
     try {
       const res = await apiService.disconnectTodoist();
-      if (res.success) { setSuccess('Todoist scollegato'); await loadStatus(); }
-      else setError(res.error || 'Errore durante lo scollegamento');
+      if (res.success) { setSuccess(tr('Todoist scollegato')); await loadStatus(); }
+      else setError(res.error || tr('Errore durante lo scollegamento'));
     } catch {
-      setError('Errore durante lo scollegamento');
+      setError(tr('Errore durante lo scollegamento'));
     } finally {
       setWorking(false);
     }
   };
 
-  if (loading) return <p className="settings-loading">Caricamento...</p>;
+  if (loading) return <p className="settings-loading">{tr('Caricamento...')}</p>;
 
   return (
     <>
@@ -936,22 +935,20 @@ const TodoistTab: React.FC = () => {
       {success && <div className="alert alert-success">{success}</div>}
 
       <div style={{ maxWidth: 640 }}>
-        <h3 style={{ marginTop: 0 }}>Integrazione Todoist</h3>
+        <h3 style={{ marginTop: 0 }}>{tr('Integrazione Todoist')}</h3>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-          Collega il tuo account Todoist per avere i <strong>task assegnati a te</strong> anche su Todoist, in progetti
-          &quot;Visit Tracker&quot;. La sincronizzazione è nei due sensi: se completi, modifichi o crei un task in quei
-          progetti su Todoist, Visit Tracker si aggiorna.
+          {tr('Collega il tuo account Todoist per avere i')} <strong>{tr('task assegnati a te')}</strong> {tr('anche su Todoist, in progetti "Visit Tracker". La sincronizzazione è nei due sensi: se completi, modifichi o crei un task in quei progetti su Todoist, Visit Tracker si aggiorna.')}
         </p>
         <ul style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem', lineHeight: 1.5, paddingLeft: '1.2rem' }}>
-          <li>Priorità bassa / media / alta → P3 / P2 / P1</li>
-          <li>&quot;In corso&quot; → etichetta <code>in-corso</code></li>
-          <li>Cliente, azienda e link alla scheda vengono aggiunti alla descrizione</li>
-          <li>Gli allegati restano solo in Visit Tracker</li>
+          <li>{tr('Priorità bassa / media / alta → P3 / P2 / P1')}</li>
+          <li>{tr('"In corso" → etichetta')} <code>in-corso</code></li>
+          <li>{tr('Cliente, azienda e link alla scheda vengono aggiunti alla descrizione')}</li>
+          <li>{tr('Gli allegati restano solo in Visit Tracker')}</li>
         </ul>
 
         {status && !status.configured && (
           <div className="alert alert-error" style={{ marginTop: '1rem' }}>
-            L'integrazione Todoist non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.
+            {tr("L'integrazione Todoist non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.")}
           </div>
         )}
 
@@ -959,31 +956,31 @@ const TodoistTab: React.FC = () => {
           {status?.connected ? (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ Collegato</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || 'Account Todoist'}</div>
+                <div style={{ fontWeight: 600, color: '#2E7D32' }}>✓ {tr('Collegato')}</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>{status.email || tr('Account Todoist')}</div>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <button className="btn btn-secondary" onClick={handleSync} disabled={working}>
-                  Sincronizza ora
+                  {tr('Sincronizza ora')}
                 </button>
                 <button
                   className="btn btn-secondary"
                   onClick={handleConnect}
                   disabled={working}
-                  title="Rinnova l'autorizzazione senza perdere i collegamenti dei task"
+                  title={tr("Rinnova l'autorizzazione senza perdere i collegamenti dei task")}
                 >
-                  Ricollega
+                  {tr('Ricollega')}
                 </button>
                 <button className="btn btn-danger-outline" onClick={handleDisconnect} disabled={working}>
-                  {working ? 'Attendere...' : 'Scollega'}
+                  {working ? tr('Attendere...') : tr('Scollega')}
                 </button>
               </div>
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>Nessun account collegato.</div>
+              <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>{tr('Nessun account collegato.')}</div>
               <button className="btn btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
-                {working ? 'Reindirizzamento...' : 'Collega Todoist'}
+                {working ? tr('Reindirizzamento...') : tr('Collega Todoist')}
               </button>
             </div>
           )}

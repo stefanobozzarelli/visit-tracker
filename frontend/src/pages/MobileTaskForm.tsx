@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Client, Company, User } from '../types';
 import '../styles/MobileTasks.css';
+import { tr } from '../i18n';
 
 interface MobileTaskFormProps {
   clients: Client[];
@@ -61,20 +62,20 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
     <div className="mt-form-overlay" onClick={onClose}>
       <div className="mt-form-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="mt-form-header">
-          <span className="mt-form-title">New Task</span>
+          <span className="mt-form-title">{tr('Nuova attività')}</span>
           <button className="mt-form-cancel" type="button" onClick={onClose}>
-            Cancel
+            {tr('Annulla')}
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
           {/* Title */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Title *</label>
+            <label className="mt-form-label">{tr('Titolo')} *</label>
             <input
               className="mt-form-input"
               type="text"
-              placeholder="What needs to be done?"
+              placeholder={tr('Cosa bisogna fare?')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               autoFocus
@@ -84,21 +85,21 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
 
           {/* Category */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Category</label>
+            <label className="mt-form-label">{tr('Categoria')}</label>
             <select
               className="mt-form-select"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="work">Work</option>
-              <option value="personal">Personal</option>
-              {isStefano && <option value="architectural_lines">Arch Lines</option>}
+              <option value="work">{tr('Lavoro')}</option>
+              <option value="personal">{tr('Personale')}</option>
+              {isStefano && <option value="architectural_lines">{tr('Linee arch.')}</option>}
             </select>
           </div>
 
           {/* Priority */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Priority</label>
+            <label className="mt-form-label">{tr('Priorità')}</label>
             <div className="mt-star-picker">
               {[1, 2, 3].map((n) => (
                 <button
@@ -115,7 +116,7 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
 
           {/* Due date */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Due Date</label>
+            <label className="mt-form-label">{tr('Scadenza')}</label>
             <input
               className="mt-form-input"
               type="date"
@@ -126,13 +127,13 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
 
           {/* Client */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Client</label>
+            <label className="mt-form-label">{tr('Cliente')}</label>
             <select
               className="mt-form-select"
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">{tr('Nessuno')}</option>
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -143,13 +144,13 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
 
           {/* Company */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Company</label>
+            <label className="mt-form-label">{tr('Fornitore')}</label>
             <select
               className="mt-form-select"
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">{tr('Nessuno')}</option>
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -160,7 +161,7 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
 
           {/* Assigned to */}
           <div className="mt-form-group">
-            <label className="mt-form-label">Assigned To</label>
+            <label className="mt-form-label">{tr('Assegnata a')}</label>
             <select
               className="mt-form-select"
               value={assignedTo}
@@ -179,7 +180,7 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
             className="mt-form-submit"
             disabled={saving || !title.trim()}
           >
-            {saving ? 'Saving...' : 'Save Task'}
+            {saving ? tr('Salvataggio...') : tr('Salva attività')}
           </button>
         </form>
       </div>

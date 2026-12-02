@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../services/api';
 import { SubAgentDetail } from './SubAgentDetail';
 import { itNumberFormat } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const formatPercent = (n: number) =>
   itNumberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(Number(n) || 0) + '%';
@@ -116,7 +117,7 @@ export const SubAgents: React.FC = () => {
   };
 
   const handleDeleteAgent = async (id: string) => {
-    if (!window.confirm('Eliminare questo subagente e tutti i suoi tassi?')) return;
+    if (!window.confirm(tr('Eliminare questo subagente e tutti i suoi tassi?'))) return;
     try {
       await apiService.deleteSubAgent(id);
       if (expandedId === id) { setExpandedId(null); setExpandedRates([]); }
@@ -168,7 +169,7 @@ export const SubAgents: React.FC = () => {
   };
 
   const handleDeleteRate = async (rateId: string) => {
-    if (!window.confirm('Eliminare questo tasso?')) return;
+    if (!window.confirm(tr('Eliminare questo tasso?'))) return;
     try {
       await apiService.deleteSubAgentRate(rateId);
       if (expandedId) {
@@ -196,9 +197,9 @@ export const SubAgents: React.FC = () => {
   return (
     <div className="admin-tab-content">
       <div className="admin-action-row">
-        <span className="admin-count">{agents.length} subagent{agents.length === 1 ? 'e' : 'i'}</span>
+        <span className="admin-count">{agents.length === 1 ? tr('{n} subagente', { n: agents.length }) : tr('{n} subagenti', { n: agents.length })}</span>
         <button className="admin-btn admin-btn-primary" onClick={() => { resetAgentForm(); setShowAgentForm(true); }}>
-          + Nuovo Subagente
+          + {tr('Nuovo Subagente')}
         </button>
       </div>
 
@@ -206,54 +207,54 @@ export const SubAgents: React.FC = () => {
       {showAgentForm && (
         <div className="admin-form-row">
           <div className="admin-form-group">
-            <label>Nome *</label>
-            <input type="text" value={agentName} onChange={e => setAgentName(e.target.value)} placeholder="Nome subagente" />
+            <label>{tr('Nome')} *</label>
+            <input type="text" value={agentName} onChange={e => setAgentName(e.target.value)} placeholder={tr('Nome subagente')} />
           </div>
           <div className="admin-form-group">
-            <label>Email</label>
-            <input type="email" value={agentEmail} onChange={e => setAgentEmail(e.target.value)} placeholder="email@esempio.com" />
+            <label>{tr('Email')}</label>
+            <input type="email" value={agentEmail} onChange={e => setAgentEmail(e.target.value)} placeholder={tr('email@esempio.com')} />
           </div>
           <div className="admin-form-group">
-            <label>Telefono</label>
+            <label>{tr('Telefono')}</label>
             <input type="text" value={agentPhone} onChange={e => setAgentPhone(e.target.value)} placeholder="+39..." />
           </div>
           <div className="admin-form-group">
-            <label>Utente collegato</label>
+            <label>{tr('Utente collegato')}</label>
             <select value={agentUserId} onChange={e => setAgentUserId(e.target.value)}>
-              <option value="">Esterno (non collegato)</option>
+              <option value="">{tr('Esterno (non collegato)')}</option>
               {users.filter(u => u.role === 'sales_rep').map(u => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}
             </select>
           </div>
           <div className="admin-form-group">
-            <label>Note</label>
-            <textarea value={agentNotes} onChange={e => setAgentNotes(e.target.value)} placeholder="Note..." />
+            <label>{tr('Note')}</label>
+            <textarea value={agentNotes} onChange={e => setAgentNotes(e.target.value)} placeholder={tr('Note...')} />
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-end' }}>
             <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={handleSaveAgent} disabled={savingAgent}>
-              {savingAgent ? 'Salvataggio...' : (editingAgentId ? 'Aggiorna' : 'Salva')}
+              {savingAgent ? tr('Salvataggio...') : (editingAgentId ? tr('Aggiorna') : tr('Salva'))}
             </button>
-            <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetAgentForm}>Annulla</button>
+            <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetAgentForm}>{tr('Annulla')}</button>
           </div>
         </div>
       )}
 
       {/* Agents Table */}
       {loading ? (
-        <div className="admin-empty">Caricamento...</div>
+        <div className="admin-empty">{tr('Caricamento...')}</div>
       ) : agents.length === 0 ? (
         <div className="admin-empty">
-          <p>Nessun subagente configurato</p>
+          <p>{tr('Nessun subagente configurato')}</p>
         </div>
       ) : (
         <div className="admin-card">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>NOME</th>
-                <th>EMAIL</th>
-                <th>TELEFONO</th>
-                <th>UTENTE</th>
-                <th>AZIONI</th>
+                <th>{tr('NOME')}</th>
+                <th>{tr('EMAIL')}</th>
+                <th>{tr('TELEFONO')}</th>
+                <th>{tr('UTENTE')}</th>
+                <th>{tr('AZIONI')}</th>
               </tr>
             </thead>
             <tbody>
@@ -272,13 +273,13 @@ export const SubAgents: React.FC = () => {
                       <td onClick={e => e.stopPropagation()}>
                         <div style={{ display: 'flex', gap: '0.375rem' }}>
                           <button className="btn-secondary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8125rem' }}
-                            title="Scheda subagente" onClick={() => setDetailAgent({ id: agent.id, name: agent.name })}>
-                            Scheda
+                            title={tr('Scheda subagente')} onClick={() => setDetailAgent({ id: agent.id, name: agent.name })}>
+                            {tr('Scheda')}
                           </button>
-                          <button className="admin-btn-icon" title="Modifica" onClick={() => handleEditAgent(agent)}>
+                          <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEditAgent(agent)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                           </button>
-                          <button className="admin-btn-icon danger" title="Elimina" onClick={() => handleDeleteAgent(agent.id)}>
+                          <button className="admin-btn-icon danger" title={tr('Elimina')} onClick={() => handleDeleteAgent(agent.id)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                           </button>
                         </div>
@@ -290,10 +291,10 @@ export const SubAgents: React.FC = () => {
                           <div className="admin-sub-table-wrap">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                               <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-primary)' }}>
-                                Tassi provvigione di {agent.name}
+                                {tr('Tassi provvigione di {name}', { name: agent.name })}
                               </strong>
                               <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={() => { resetRateForm(); setShowRateForm(true); }}>
-                                + Tasso
+                                + {tr('Tasso')}
                               </button>
                             </div>
 
@@ -301,48 +302,48 @@ export const SubAgents: React.FC = () => {
                             {showRateForm && (
                               <div className="admin-form-row" style={{ marginBottom: '0.75rem' }}>
                                 <div className="admin-form-group">
-                                  <label>Azienda *</label>
+                                  <label>{tr('Azienda')} *</label>
                                   <select value={rateCompanyId} onChange={e => setRateCompanyId(e.target.value)}>
-                                    <option value="">Seleziona...</option>
+                                    <option value="">{tr('Seleziona...')}</option>
                                     {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                                   </select>
                                 </div>
                                 <div className="admin-form-group">
-                                  <label>Paese</label>
+                                  <label>{tr('Paese')}</label>
                                   <select value={rateCountry} onChange={e => setRateCountry(e.target.value)}>
-                                    <option value="">Tutti</option>
+                                    <option value="">{tr('Tutti')}</option>
                                     {[...new Set(clients.map((c: any) => c.country).filter(Boolean))].sort().map(country => (
                                       <option key={country} value={country}>{country}</option>
                                     ))}
                                   </select>
                                 </div>
                                 <div className="admin-form-group">
-                                  <label>Cliente</label>
+                                  <label>{tr('Cliente')}</label>
                                   <select value={rateClientId} onChange={e => setRateClientId(e.target.value)}>
-                                    <option value="">Nessuno</option>
+                                    <option value="">{tr('Nessuno')}</option>
                                     {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                                   </select>
                                 </div>
                                 <div className="admin-form-group">
-                                  <label>Tasso % *</label>
+                                  <label>{tr('Tasso %')} *</label>
                                   <input type="number" step="0.1" min="0" max="100" value={ratePercent} onChange={e => setRatePercent(e.target.value)} />
                                 </div>
                                 <div className="admin-form-group">
-                                  <label>Calcolo su</label>
+                                  <label>{tr('Calcolo su')}</label>
                                   <select value={rateCalcOn} onChange={e => setRateCalcOn(e.target.value as 'gross' | 'residual')}>
-                                    <option value="gross">Lordo</option>
-                                    <option value="residual">Residuo</option>
+                                    <option value="gross">{tr('Lordo')}</option>
+                                    <option value="residual">{tr('Residuo')}</option>
                                   </select>
                                 </div>
                                 <div className="admin-form-group">
-                                  <label>Priorita</label>
+                                  <label>{tr('Priorita')}</label>
                                   <input type="number" min="1" max="99" value={ratePriority} onChange={e => setRatePriority(e.target.value)} />
                                 </div>
                                 <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-end' }}>
                                   <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={handleSaveRate} disabled={savingRate}>
-                                    {savingRate ? 'Salvataggio...' : (editingRateId ? 'Aggiorna' : 'Salva')}
+                                    {savingRate ? tr('Salvataggio...') : (editingRateId ? tr('Aggiorna') : tr('Salva'))}
                                   </button>
-                                  <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetRateForm}>Annulla</button>
+                                  <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={resetRateForm}>{tr('Annulla')}</button>
                                 </div>
                               </div>
                             )}
@@ -351,13 +352,13 @@ export const SubAgents: React.FC = () => {
                               <table className="admin-sub-table">
                                 <thead>
                                   <tr>
-                                    <th>AZIENDA</th>
-                                    <th>PAESE</th>
-                                    <th>CLIENTE</th>
-                                    <th className="num">TASSO %</th>
-                                    <th>CALCOLO SU</th>
-                                    <th className="num">PRIORITA</th>
-                                    <th>AZIONI</th>
+                                    <th>{tr('AZIENDA')}</th>
+                                    <th>{tr('PAESE')}</th>
+                                    <th>{tr('CLIENTE')}</th>
+                                    <th className="num">{tr('TASSO %')}</th>
+                                    <th>{tr('CALCOLO SU')}</th>
+                                    <th className="num">{tr('PRIORITA')}</th>
+                                    <th>{tr('AZIONI')}</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -367,14 +368,14 @@ export const SubAgents: React.FC = () => {
                                       <td>{rate.country || '-'}</td>
                                       <td>{rate.client?.name || '-'}</td>
                                       <td className="num">{formatPercent(rate.rate_percent)}</td>
-                                      <td>{rate.calc_on === 'gross' ? 'Lordo' : 'Residuo'}</td>
+                                      <td>{rate.calc_on === 'gross' ? tr('Lordo') : tr('Residuo')}</td>
                                       <td className="num">{rate.priority}</td>
                                       <td>
                                         <div style={{ display: 'flex', gap: '0.375rem' }}>
-                                          <button className="admin-btn-icon" title="Modifica" onClick={() => handleEditRate(rate)}>
+                                          <button className="admin-btn-icon" title={tr('Modifica')} onClick={() => handleEditRate(rate)}>
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                           </button>
-                                          <button className="admin-btn-icon danger" title="Elimina" onClick={() => handleDeleteRate(rate.id)}>
+                                          <button className="admin-btn-icon danger" title={tr('Elimina')} onClick={() => handleDeleteRate(rate.id)}>
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                           </button>
                                         </div>
@@ -385,7 +386,7 @@ export const SubAgents: React.FC = () => {
                               </table>
                             ) : (
                               <p style={{ color: 'var(--color-text-tertiary)', fontSize: 'var(--text-sm)', margin: 0 }}>
-                                Nessun tasso configurato per questo subagente.
+                                {tr('Nessun tasso configurato per questo subagente.')}
                               </p>
                             )}
                           </div>

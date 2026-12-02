@@ -5,6 +5,7 @@ import { Offer, Client, Company, Visit, Project } from '../types';
 import '../styles/OfferForm.css';
 import { ArticlePicker } from '../components/ArticlePicker';
 import { fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 /** A line typed in the new-offer form, saved as an offer item when the offer is created. */
 type DraftItem = {
@@ -157,7 +158,7 @@ export const OfferForm: React.FC = () => {
               notes: existing.notes || '',
             });
           } else {
-            setError('Offer not found');
+            setError(tr('Offerta non trovata'));
           }
         }
       } catch (err) {
@@ -194,7 +195,7 @@ export const OfferForm: React.FC = () => {
       setError(null);
 
       if (!formData.offer_date) {
-        setError('Please fill required field: Offer Date');
+        setError(tr('Compila il campo obbligatorio: Data offerta'));
         return;
       }
 
@@ -216,7 +217,7 @@ export const OfferForm: React.FC = () => {
         if (response.success) {
           navigate(`/offers/${offer.id}`);
         } else {
-          setError(response.error || 'Error updating offer');
+          setError(response.error || tr('Errore durante l\'aggiornamento dell\'offerta'));
         }
       } else {
         const response = await apiService.createOffer(offerData);
@@ -235,7 +236,7 @@ export const OfferForm: React.FC = () => {
           }
           navigate(`/offers/${newId}`);
         } else {
-          setError(response.error || 'Error creating offer');
+          setError(response.error || tr('Errore durante la creazione dell\'offerta'));
         }
       }
     } catch (err) {
@@ -248,10 +249,10 @@ export const OfferForm: React.FC = () => {
   return (
     <div className="ofrf-page">
       <div className="ofrf-header">
-        <h1>{isEditMode ? 'Edit Offer' : 'New Offer'}</h1>
+        <h1>{isEditMode ? tr('Modifica offerta') : tr('Nuova offerta')}</h1>
         <button className="ofrf-back" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Back
+          {tr('Indietro')}
         </button>
       </div>
 
@@ -260,20 +261,20 @@ export const OfferForm: React.FC = () => {
 
       {/* Form card */}
       <div className="ofrf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>Offer Details</h2>
+        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli offerta')}</h2>
 
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
-            <label>Client</label>
+            <label>{tr('Cliente')}</label>
             <select name="client_id" value={formData.client_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- Select Client --</option>
+              <option value="">{tr('-- Seleziona cliente --')}</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="ofrf-form-group">
-            <label>Supplier</label>
+            <label>{tr('Fornitore')}</label>
             <select name="company_id" value={formData.company_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- Select Supplier --</option>
+              <option value="">{tr('-- Seleziona fornitore --')}</option>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
@@ -281,58 +282,58 @@ export const OfferForm: React.FC = () => {
 
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
-            <label>Offer Date *</label>
+            <label>{tr('Data offerta *')}</label>
             <input type="date" name="offer_date" value={formData.offer_date} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Valid Until</label>
+            <label>{tr('Valida fino al')}</label>
             <input type="date" name="valid_until" value={formData.valid_until} onChange={handleChange} disabled={isLoading} />
           </div>
         </div>
 
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
-            <label>Status</label>
+            <label>{tr('Stato')}</label>
             <select name="status" value={formData.status} onChange={handleChange} disabled={isLoading}>
-              <option value="draft">Draft</option>
-              <option value="sent">Sent</option>
-              <option value="accepted">Accepted</option>
-              <option value="rejected">Rejected</option>
-              <option value="expired">Expired</option>
+              <option value="draft">{tr('Bozza')}</option>
+              <option value="sent">{tr('Inviata')}</option>
+              <option value="accepted">{tr('Accettata')}</option>
+              <option value="rejected">{tr('Rifiutata')}</option>
+              <option value="expired">{tr('Scaduta')}</option>
             </select>
           </div>
           <div className="ofrf-form-group">
-            <label>Currency</label>
+            <label>{tr('Valuta')}</label>
             <input type="text" name="currency" value={formData.currency} onChange={handleChange} placeholder="EUR" disabled={isLoading} />
           </div>
         </div>
 
-        <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>Links</h3>
+        <h3 style={{ margin: '1.5rem 0 0.75rem', fontSize: '1rem', fontWeight: 600, color: 'var(--color-text-secondary)', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>{tr('Collegamenti')}</h3>
 
         <div className="ofrf-form-group">
-          <label>Project (optional)</label>
+          <label>{tr('Progetto (facoltativo)')}</label>
           <select name="project_id" value={formData.project_id} onChange={handleChange} disabled={isLoading}>
-            <option value="">-- No Project --</option>
+            <option value="">{tr('-- Nessun progetto --')}</option>
             {projects
               .filter(p => !formData.client_id || p.client_id === formData.client_id || !p.client_id)
               .map(p => (
                 <option key={p.id} value={p.id}>
-                  #{p.project_number}{p.project_code ? ` (${p.project_code})` : ''} - {p.project_name || 'Untitled'} | {p.client?.name || '-'} | {p.supplier?.name || '-'} | {p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}
+                  #{p.project_number}{p.project_code ? ` (${p.project_code})` : ''} - {p.project_name || tr('Senza titolo')} | {p.client?.name || '-'} | {p.supplier?.name || '-'} | {p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}
                 </option>
               ))}
           </select>
           {formData.client_id && (
             <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: '0.25rem' }}>
-              Showing projects for selected client. Clear client to see all.
+              {tr('Mostra i progetti del cliente selezionato. Togli il cliente per vederli tutti.')}
             </div>
           )}
         </div>
 
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
-            <label>Link to Client Visit (optional)</label>
+            <label>{tr('Collega a un incontro con il cliente (facoltativo)')}</label>
             <select name="visit_id" value={formData.visit_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- None --</option>
+              <option value="">{tr('-- Nessuno --')}</option>
               {visits
                 .filter(v => !formData.client_id || v.client_id === formData.client_id)
                 .map(v => (
@@ -343,9 +344,9 @@ export const OfferForm: React.FC = () => {
             </select>
           </div>
           <div className="ofrf-form-group">
-            <label>Link to Company Visit (optional)</label>
+            <label>{tr('Collega a un incontro con il fornitore (facoltativo)')}</label>
             <select name="company_visit_id" value={formData.company_visit_id} onChange={handleChange} disabled={isLoading}>
-              <option value="">-- None --</option>
+              <option value="">{tr('-- Nessuno --')}</option>
               {companyVisits.map(cv => (
                 <option key={cv.id} value={cv.id}>
                   {cv.date ? new Date(cv.date).toLocaleDateString('it-IT') : '-'} - {cv.company?.name || '-'}
@@ -356,48 +357,48 @@ export const OfferForm: React.FC = () => {
         </div>
 
         <div className="ofrf-form-group" style={{ marginTop: '0.5rem' }}>
-          <label>Notes</label>
-          <textarea name="notes" value={formData.notes} onChange={handleChange} placeholder="Additional notes..." disabled={isLoading} rows={3} />
+          <label>{tr('Note')}</label>
+          <textarea name="notes" value={formData.notes} onChange={handleChange} placeholder={tr('Note aggiuntive...')} disabled={isLoading} rows={3} />
         </div>
       </div>
 
       {!isEditMode && (
         <div className="ofrf-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>Articoli</h2>
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>{tr('Articoli')}</h2>
             <span style={{ fontSize: '0.8rem', color: 'var(--color-text-tertiary)' }}>
-              {formData.company_id ? 'Cerca nel listino del fornitore scelto, oppure scrivi l\'articolo a mano.' : 'Scegli il fornitore per cercare nel suo listino; puoi anche scrivere l\'articolo a mano.'}
+              {formData.company_id ? tr('Cerca nel listino del fornitore scelto, oppure scrivi l\'articolo a mano.') : tr('Scegli il fornitore per cercare nel suo listino; puoi anche scrivere l\'articolo a mano.')}
             </span>
           </div>
           {items.map((i, n) => (
             <div key={i.key} style={{ borderTop: n ? '1px solid var(--color-border)' : 'none', paddingTop: n ? '1rem' : 0, marginTop: n ? '0.25rem' : 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <strong style={{ fontSize: '0.85rem' }}>Riga {n + 1}</strong>
+                <strong style={{ fontSize: '0.85rem' }}>{tr('Riga {n}', { n: n + 1 })}</strong>
                 {items.length > 1 && (
                   <button type="button" onClick={() => setItems(list => list.filter(x => x.key !== i.key))} disabled={isLoading}
-                    style={{ background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '0.8rem' }}>Togli riga</button>
+                    style={{ background: 'none', border: 'none', color: 'var(--color-error)', cursor: 'pointer', fontSize: '0.8rem' }}>{tr('Togli riga')}</button>
                 )}
               </div>
               <ArticlePicker companyId={formData.company_id || null} selected={i.article} onPick={a => pickArticle(i.key, a)} disabled={isLoading} />
               <div className="ofrf-form-grid">
-                <div className="ofrf-form-group"><label>Serie</label><input value={i.serie} onChange={e => setItem(i.key, { serie: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Articolo</label><input value={i.articolo} onChange={e => setItem(i.key, { articolo: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Finitura</label><input value={i.finitura} onChange={e => setItem(i.key, { finitura: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Serie')}</label><input value={i.serie} onChange={e => setItem(i.key, { serie: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Articolo')}</label><input value={i.articolo} onChange={e => setItem(i.key, { articolo: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Finitura')}</label><input value={i.finitura} onChange={e => setItem(i.key, { finitura: e.target.value })} disabled={isLoading} /></div>
               </div>
               <div className="ofrf-form-grid">
-                <div className="ofrf-form-group"><label>Formato</label><input value={i.formato} onChange={e => setItem(i.key, { formato: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Spessore MM</label><input type="number" value={i.spessore_mm} onChange={e => setItem(i.key, { spessore_mm: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Tipo</label>
+                <div className="ofrf-form-group"><label>{tr('Formato')}</label><input value={i.formato} onChange={e => setItem(i.key, { formato: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Spessore mm')}</label><input type="number" value={i.spessore_mm} onChange={e => setItem(i.key, { spessore_mm: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Tipo')}</label>
                   <select value={i.tipo_offerta} onChange={e => setItem(i.key, { tipo_offerta: e.target.value as any })} disabled={isLoading}>
-                    <option value="retail">Retail</option>
-                    <option value="progetto">Progetto</option>
+                    <option value="retail">{tr('Retail')}</option>
+                    <option value="progetto">{tr('Progetto')}</option>
                   </select>
                 </div>
               </div>
               <div className="ofrf-form-grid">
-                <div className="ofrf-form-group"><label>Prezzo unitario</label><input type="number" step="0.01" value={i.prezzo_unitario} onChange={e => setItem(i.key, { prezzo_unitario: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Quantità {i.unita_misura ? `(${i.unita_misura})` : ''}</label><input type="number" value={i.quantita} onChange={e => setItem(i.key, { quantita: e.target.value })} disabled={isLoading} /></div>
-                <div className="ofrf-form-group"><label>Totale</label>
+                <div className="ofrf-form-group"><label>{tr('Prezzo unitario')}</label><input type="number" step="0.01" value={i.prezzo_unitario} onChange={e => setItem(i.key, { prezzo_unitario: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Quantità')} {i.unita_misura ? `(${i.unita_misura})` : ''}</label><input type="number" value={i.quantita} onChange={e => setItem(i.key, { quantita: e.target.value })} disabled={isLoading} /></div>
+                <div className="ofrf-form-group"><label>{tr('Totale')}</label>
                   <input type="text" readOnly disabled value={fmtNum((Number(i.prezzo_unitario) || 0) * (Number(i.quantita) || 0), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     style={{ background: 'var(--color-bg-secondary)', fontWeight: 600 }} />
                 </div>
@@ -405,10 +406,10 @@ export const OfferForm: React.FC = () => {
             </div>
           ))}
           <button type="button" className="ofrf-btn-cancel" onClick={() => setItems(list => [...list, emptyItem()])} disabled={isLoading} style={{ marginTop: '0.25rem' }}>
-            + Aggiungi articolo
+            {tr('+ Aggiungi articolo')}
           </button>
           <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: '0.5rem' }}>
-            Le righe vuote non vengono salvate. Promozioni, consegna e note della riga si aggiungono dall'offerta dopo il salvataggio.
+            {tr('Le righe vuote non vengono salvate. Promozioni, consegna e note della riga si aggiungono dall\'offerta dopo il salvataggio.')}
           </div>
         </div>
       )}
@@ -416,10 +417,10 @@ export const OfferForm: React.FC = () => {
       {/* Actions */}
       <div className="ofrf-form-actions">
         <button className="ofrf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? 'Saving...' : isEditMode ? 'Update Offer' : 'Create Offer'}
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna offerta') : tr('Crea offerta')}
         </button>
         <button className="ofrf-btn-cancel" onClick={() => navigate(isEditMode && id ? `/offers/${id}` : '/offers')} disabled={isLoading}>
-          Cancel
+          {tr('Annulla')}
         </button>
       </div>
     </div>

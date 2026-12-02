@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
+import { tr } from '../i18n';
 
 /* ========================================
    PREZZI CLIENTI — the card of one client, the same for every client:
@@ -58,6 +59,7 @@ interface Card {
 }
 
 const supplierOf = (r: any) => r.company_name || r.supplier_name || 'Senza fornitore';
+const supplierLabel = (n: string) => (n === 'Senza fornitore' ? tr('Senza fornitore') : n);
 
 function groupBySupplier<T>(rows: T[], key: (r: T) => string): [string, T[]][] {
   const map = new Map<string, T[]>();
@@ -96,8 +98,8 @@ export const CustomerPriceCard: React.FC = () => {
   const load = useCallback(() => {
     if (!clientId) return;
     apiService.getCustomerPriceCard(clientId)
-      .then(r => r.success ? setCard(r.data) : setError(r.error || 'Errore'))
-      .catch(e => setError(e?.response?.data?.error || 'Impossibile caricare la scheda'));
+      .then(r => r.success ? setCard(r.data) : setError(r.error || tr('Errore')))
+      .catch(e => setError(e?.response?.data?.error || tr('Impossibile caricare la scheda')));
   }, [clientId]);
 
   useEffect(() => { load(); }, [load]);
@@ -188,23 +190,23 @@ export const CustomerPriceCard: React.FC = () => {
   const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(''), 4000); };
 
   const removeItem = async (r: any) => {
-    if (!window.confirm(`Eliminare la riga ${[r.series, r.article, r.size].filter(Boolean).join(' ')}?`)) return;
+    if (!window.confirm(tr('Eliminare la riga {name}?', { name: [r.series, r.article, r.size].filter(Boolean).join(' ') }))) return;
     await apiService.deleteCustomerPriceItem(r.id);
     load();
   };
   const removeNote = async (n: any) => {
-    if (!window.confirm(`Eliminare la nota "${n.title}"?`)) return;
+    if (!window.confirm(tr('Eliminare la nota "{title}"?', { title: n.title }))) return;
     await apiService.deleteCustomerPriceNote(n.id);
     load();
   };
   const removeImport = async (imp: any) => {
-    if (!window.confirm(`Eliminare tutte le righe e le note importate da "${imp.filename}"?`)) return;
+    if (!window.confirm(tr('Eliminare tutte le righe e le note importate da "{name}"?', { name: imp.filename }))) return;
     await apiService.deleteCustomerPriceImport(imp.id);
     load();
   };
 
-  if (error) return <div className="cp-page"><button className="cp-back" onClick={() => navigate('/prezzi-clienti')}>‹ Prezzi clienti</button><div className="cp-alert">{error}</div></div>;
-  if (!card) return <div className="cp-page"><div className="cp-empty">Caricamento…</div></div>;
+  if (error) return <div className="cp-page"><button className="cp-back" onClick={() => navigate('/prezzi-clienti')}>‹ {tr('Prezzi clienti')}</button><div className="cp-alert">{error}</div></div>;
+  if (!card) return <div className="cp-page"><div className="cp-empty">{tr('Caricamento…')}</div></div>;
 
   const canEdit = card.can_edit;
   const tabs: { key: Tab; label: string; n: number | null }[] = [
@@ -220,29 +222,29 @@ export const CustomerPriceCard: React.FC = () => {
 
   return (
     <div className="cp-page">
-      <button className="cp-back" onClick={() => navigate(-1)}>‹ Indietro</button>
+      <button className="cp-back" onClick={() => navigate(-1)}>‹ {tr('Indietro')}</button>
       <header className="cp-card-head">
         <div className="cp-client-top">
           <span className="cp-avatar cp-avatar-lg">{card.client.name.slice(0, 2).toUpperCase()}</span>
           <div className="cp-client-name">
             <h1 className="cp-title">{card.client.name}</h1>
-            <span>{[card.client.city, card.client.country].filter(Boolean).join(', ')} · <button className="cp-linkbtn" onClick={() => navigate(`/clients/${card.client.id}`)}>scheda cliente</button></span>
+            <span>{[card.client.city, card.client.country].filter(Boolean).join(', ')} · <button className="cp-linkbtn" onClick={() => navigate(`/clients/${card.client.id}`)}>{tr('scheda cliente')}</button></span>
           </div>
         </div>
         {canEdit && (
           <div className="cp-head-actions">
-            <button className="cp-btn" onClick={() => setImporting(true)}>Carica Excel</button>
-            <button className="cp-btn cp-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' || tab === 'cited' ? tab : 'purchase', unit: 'm2' })}>+ Aggiungi riga</button>
+            <button className="cp-btn" onClick={() => setImporting(true)}>{tr('Carica Excel')}</button>
+            <button className="cp-btn cp-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' || tab === 'cited' ? tab : 'purchase', unit: 'm2' })}>+ {tr('Aggiungi riga')}</button>
           </div>
         )}
       </header>
 
       <div className="cp-stats">
-        <div className="cp-stat"><span>Articoli acquistati</span><strong>{fmtNum(byKind.purchase.length)}</strong></div>
-        <div className="cp-stat"><span>Ultima spedizione</span><strong>{fmtDate(kpi.lastDate)}</strong></div>
-        <div className="cp-stat"><span>{kpi.thisYear ? `Quantità ${kpi.thisYear}` : 'Quantità'}</span><strong>{kpi.thisYear ? `${fmtNum(kpi.qtyYear)} m²` : '—'}</strong></div>
-        <div className="cp-stat"><span>Ultima visita</span><strong>{fmtDate(kpi.lastTrip)}</strong></div>
-        <div className="cp-stat"><span>Ultima offerta</span><strong>{fmtDate(kpi.lastOffer)}</strong></div>
+        <div className="cp-stat"><span>{tr('Articoli acquistati')}</span><strong>{fmtNum(byKind.purchase.length)}</strong></div>
+        <div className="cp-stat"><span>{tr('Ultima spedizione')}</span><strong>{fmtDate(kpi.lastDate)}</strong></div>
+        <div className="cp-stat"><span>{kpi.thisYear ? tr('Quantità {year}', { year: kpi.thisYear }) : tr('Quantità')}</span><strong>{kpi.thisYear ? `${fmtNum(kpi.qtyYear)} m²` : '—'}</strong></div>
+        <div className="cp-stat"><span>{tr('Ultima visita')}</span><strong>{fmtDate(kpi.lastTrip)}</strong></div>
+        <div className="cp-stat"><span>{tr('Ultima offerta')}</span><strong>{fmtDate(kpi.lastOffer)}</strong></div>
       </div>
 
       {message && <div className="cp-ok">{message}</div>}
@@ -250,17 +252,17 @@ export const CustomerPriceCard: React.FC = () => {
       <nav className="cp-tabs">
         {tabs.map(t => (
           <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>
-            {t.label}{t.n !== null && <span>{t.n}</span>}
+            {tr(t.label)}{t.n !== null && <span>{t.n}</span>}
           </button>
         ))}
       </nav>
 
       {tab !== 'notes' && tab !== 'imports' && tab !== 'summary' && (
         <div className="cp-toolbar">
-          <input className="cp-input cp-grow" placeholder="Filtra: serie, colore, formato…" value={filter} onChange={e => setFilter(e.target.value)} />
+          <input className="cp-input cp-grow" placeholder={tr('Filtra: serie, colore, formato…')} value={filter} onChange={e => setFilter(e.target.value)} />
           <div className="cp-chips">
-            <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>Tutti</button>
-            {suppliers.map(s => <button key={s} className={`cp-chip cp-chip-btn ${supplier === s ? 'active' : ''}`} onClick={() => setSupplier(supplier === s ? '' : s)}>{s}</button>)}
+            <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>{tr('Tutti')}</button>
+            {suppliers.map(s => <button key={s} className={`cp-chip cp-chip-btn ${supplier === s ? 'active' : ''}`} onClick={() => setSupplier(supplier === s ? '' : s)}>{supplierLabel(s)}</button>)}
           </div>
         </div>
       )}
@@ -269,11 +271,11 @@ export const CustomerPriceCard: React.FC = () => {
 
       {tab === 'current' && (
         <>
-          <p className="cp-muted cp-hint">Per ogni articolo il prezzo con la data più recente. A parità di data vale il fatturato, poi l'offerta, la quotazione e il listino. In giallo: stessa data con prezzi diversi, da verificare.</p>
-          <SupplierGroups rows={current.filter(c => (!supplier || supplierOf(c.current) === supplier) && matches(c.current, words)).map(c => ({ ...c.current, _cp: c }))} empty="Nessun prezzo registrato." render={(rows) => (
+          <p className="cp-muted cp-hint">{tr("Per ogni articolo il prezzo con la data più recente. A parità di data vale il fatturato, poi l'offerta, la quotazione e il listino. In giallo: stessa data con prezzi diversi, da verificare.")}</p>
+          <SupplierGroups rows={current.filter(c => (!supplier || supplierOf(c.current) === supplier) && matches(c.current, words)).map(c => ({ ...c.current, _cp: c }))} empty={tr('Nessun prezzo registrato.')} render={(rows) => (
             <table className="cp-table cp-table-card">
               <thead>
-                <tr><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo</th><th className="num">Speciale</th><th>Data</th><th>Fonte</th><th>Dettagli</th><th>Storico</th></tr>
+                <tr><th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Speciale')}</th><th>{tr('Data')}</th><th>{tr('Fonte')}</th><th>{tr('Dettagli')}</th><th>{tr('Storico')}</th></tr>
               </thead>
               <tbody>
                 {rows.map(r => <CurrentRow key={r._cp.key} cp={r._cp} />)}
@@ -284,14 +286,14 @@ export const CustomerPriceCard: React.FC = () => {
       )}
 
       {tab === 'purchase' && (
-        <SupplierGroups rows={visible(byKind.purchase)} empty="Nessun acquisto registrato." render={(rows) => (
+        <SupplierGroups rows={visible(byKind.purchase)} empty={tr('Nessun acquisto registrato.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
               <tr>
-                <th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th>
-                <th className="num">Prezzo</th><th className="num">Speciale</th><th>Data prezzo</th>
+                <th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th>
+                <th className="num">{tr('Prezzo')}</th><th className="num">{tr('Speciale')}</th><th>{tr('Data prezzo')}</th>
                 {years.map(y => <th key={y} className="num cp-year">{y}</th>)}
-                <th className="num">Totale</th>{canEdit && <th />}
+                <th className="num">{tr('Totale')}</th>{canEdit && <th />}
               </tr>
             </thead>
             <tbody>
@@ -319,10 +321,10 @@ export const CustomerPriceCard: React.FC = () => {
       )}
 
       {tab === 'net_price' && (
-        <SupplierGroups rows={visible(byKind.net_price)} empty="Nessun listino netto per questo cliente." render={(rows) => (
+        <SupplierGroups rows={visible(byKind.net_price)} empty={tr('Nessun listino netto per questo cliente.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
-              <tr><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo netto</th><th className="num">Speciale</th><th>Data</th><th>Note</th>{canEdit && <th />}</tr>
+              <tr><th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th><th className="num">{tr('Prezzo netto')}</th><th className="num">{tr('Speciale')}</th><th>{tr('Data')}</th><th>{tr('Note')}</th>{canEdit && <th />}</tr>
             </thead>
             <tbody>
               {rows.map(r => (
@@ -348,13 +350,13 @@ export const CustomerPriceCard: React.FC = () => {
         <div className="cp-app-block">
           <section className="cp-group">
             <div className="cp-group-head">
-              <h3>Offerte</h3>
-              <span className="cp-muted">dalla sezione Offerte · {shownOffers.length}</span>
+              <h3>{tr('Offerte')}</h3>
+              <span className="cp-muted">{tr('dalla sezione Offerte')} · {shownOffers.length}</span>
             </div>
-            {shownOffers.length === 0 ? <div className="cp-empty cp-empty-sm">Nessuna offerta registrata per questo cliente.</div> : (
+            {shownOffers.length === 0 ? <div className="cp-empty cp-empty-sm">{tr('Nessuna offerta registrata per questo cliente.')}</div> : (
               <div className="cp-table-wrap">
                 <table className="cp-table cp-table-card cp-table-click">
-                  <thead><tr><th>Data</th><th>Fornitore</th><th>Articoli</th><th>Progetto</th><th>Stato</th><th>Valida fino al</th><th className="num">Totale</th></tr></thead>
+                  <thead><tr><th>{tr('Data')}</th><th>{tr('Fornitore')}</th><th>{tr('Articoli')}</th><th>{tr('Progetto')}</th><th>{tr('Stato')}</th><th>{tr('Valida fino al')}</th><th className="num">{tr('Totale')}</th></tr></thead>
                   <tbody>
                     {shownOffers.map(o => {
                       const items = (o.items || []).map((i: any) => [i.serie, i.articolo, i.formato].filter(Boolean).join(' ')).filter(Boolean);
@@ -364,7 +366,7 @@ export const CustomerPriceCard: React.FC = () => {
                           <td className="cp-strong">{o.company?.name || '—'}</td>
                           <td className="cp-wrap">{items.length ? `${items.slice(0, 3).join(', ')}${items.length > 3 ? ` +${items.length - 3}` : ''}` : <span className="cp-muted">—</span>}</td>
                           <td>{o.project?.project_name || (o.items || []).map((i: any) => i.progetto_nome).find(Boolean) || '—'}</td>
-                          <td><span className={`cp-badge cp-status-${o.status}`}>{OFFER_STATUS[o.status] || o.status}</span></td>
+                          <td><span className={`cp-badge cp-status-${o.status}`}>{OFFER_STATUS[o.status] ? tr(OFFER_STATUS[o.status]) : o.status}</span></td>
                           <td className="nowrap">{fmtDate(String(o.valid_until || '').slice(0, 10))}</td>
                           <td className="num cp-price-strong">{fmtMoney(o.total_amount, o.currency)}</td>
                         </tr>
@@ -377,21 +379,21 @@ export const CustomerPriceCard: React.FC = () => {
           </section>
           <section className="cp-group">
             <div className="cp-group-head">
-              <h3>Progetti</h3>
-              <span className="cp-muted">dalla sezione Progetti · {shownProjects.length}</span>
+              <h3>{tr('Progetti')}</h3>
+              <span className="cp-muted">{tr('dalla sezione Progetti')} · {shownProjects.length}</span>
             </div>
-            {shownProjects.length === 0 ? <div className="cp-empty cp-empty-sm">Nessun progetto registrato per questo cliente.</div> : (
+            {shownProjects.length === 0 ? <div className="cp-empty cp-empty-sm">{tr('Nessun progetto registrato per questo cliente.')}</div> : (
               <div className="cp-table-wrap">
                 <table className="cp-table cp-table-card cp-table-click">
-                  <thead><tr><th>Codice</th><th>Progetto</th><th>Fornitore</th><th>Registrato il</th><th>Stato</th><th>Materiale</th><th className="num">Valore</th></tr></thead>
+                  <thead><tr><th>{tr('Codice')}</th><th>{tr('Progetto')}</th><th>{tr('Fornitore')}</th><th>{tr('Registrato il')}</th><th>{tr('Stato')}</th><th>{tr('Materiale')}</th><th className="num">{tr('Valore')}</th></tr></thead>
                   <tbody>
                     {shownProjects.map(p => (
                       <tr key={p.id} onClick={() => navigate(`/projects/${p.id}`)}>
                         <td className="nowrap">{p.project_code || `#${p.project_number}`}</td>
-                        <td className="cp-strong">{p.project_name || '—'}{p.role && <div className="cp-muted">{p.role}</div>}</td>
+                        <td className="cp-strong">{p.project_name || '—'}{p.role && <div className="cp-muted">{tr(p.role)}</div>}</td>
                         <td>{p.supplier?.name || '—'}</td>
                         <td className="nowrap">{fmtDate(String(p.registration_date || '').slice(0, 10))}</td>
-                        <td><span className={`cp-badge cp-pstatus-${p.status}`}>{PROJECT_STATUS[p.status] || p.status || '—'}</span></td>
+                        <td><span className={`cp-badge cp-pstatus-${p.status}`}>{PROJECT_STATUS[p.status] ? tr(PROJECT_STATUS[p.status]) : p.status || '—'}</span></td>
                         <td className="cp-wrap">{[p.item, p.quantity].filter(Boolean).join(' · ') || '—'}</td>
                         <td className="num cp-price-strong">{p.project_value != null ? fmtMoney(p.project_value) : '—'}</td>
                       </tr>
@@ -401,11 +403,11 @@ export const CustomerPriceCard: React.FC = () => {
               </div>
             )}
           </section>
-          {byKind.offer.length > 0 && <h3 className="cp-block-title">Dagli Excel caricati</h3>}
-        {byKind.offer.length > 0 && <SupplierGroups rows={visible(byKind.offer).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty="Nessuna riga corrisponde al filtro." render={(rows) => (
+          {byKind.offer.length > 0 && <h3 className="cp-block-title">{tr('Dagli Excel caricati')}</h3>}
+        {byKind.offer.length > 0 && <SupplierGroups rows={visible(byKind.offer).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty={tr('Nessuna riga corrisponde al filtro.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
-              <tr><th>Data</th><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo</th><th>Quantità</th><th className="num">Totale</th><th>Tipo</th><th>Progetto</th><th>Consegna</th><th>Note</th>{canEdit && <th />}</tr>
+              <tr><th>{tr('Data')}</th><th>{tr('Serie')}</th><th>{tr('Articolo')}</th><th>{tr('Finitura')}</th><th>{tr('Formato')}</th><th>{tr('Spess.')}</th><th className="num">{tr('Prezzo')}</th><th>{tr('Quantità')}</th><th className="num">{tr('Totale')}</th><th>{tr('Tipo')}</th><th>{tr('Progetto')}</th><th>{tr('Consegna')}</th><th>{tr('Note')}</th>{canEdit && <th />}</tr>
             </thead>
             <tbody>
               {rows.map(r => (
@@ -416,11 +418,11 @@ export const CustomerPriceCard: React.FC = () => {
                   <td>{r.finish || '—'}</td>
                   <td className="nowrap">{r.size || '—'}</td>
                   <td className="nowrap">{r.thickness || '—'}</td>
-                  <td className="num cp-price-strong">{fmtPrice(r.price)}{r.project_price != null && <div className="cp-muted">speciale {fmtPrice(r.project_price)}</div>}</td>
+                  <td className="num cp-price-strong">{fmtPrice(r.price)}{r.project_price != null && <div className="cp-muted">{tr('speciale {price}', { price: fmtPrice(r.project_price) })}</div>}</td>
                   <td className="nowrap">{r.quantity_text || '—'}</td>
                   <td className="num">{r.total_amount != null ? fmtPrice(r.total_amount) : '—'}</td>
-                  <td>{r.offer_type ? <span className={`cp-badge ${/progett/i.test(r.offer_type) ? 'cp-badge-project' : 'cp-badge-retail'}`}>{r.offer_type}</span> : '—'}{/^QUOTAZ/i.test(r.price_source || '') && <div className="cp-muted">quotazione</div>}</td>
-                  <td>{r.project_name || '—'}{(r.project_number || r.project_phase) && <div className="cp-muted">{[r.project_number && `n. ${r.project_number}`, r.project_phase].filter(Boolean).join(' · ')}</div>}</td>
+                  <td>{r.offer_type ? <span className={`cp-badge ${/progett/i.test(r.offer_type) ? 'cp-badge-project' : 'cp-badge-retail'}`}>{r.offer_type}</span> : '—'}{/^QUOTAZ/i.test(r.price_source || '') && <div className="cp-muted">{tr('quotazione')}</div>}</td>
+                  <td>{r.project_name || '—'}{(r.project_number || r.project_phase) && <div className="cp-muted">{[r.project_number && tr('n. {n}', { n: r.project_number }), r.project_phase].filter(Boolean).join(' · ')}</div>}</td>
                   <td className="nowrap">{fmtDate(r.delivery_date)}</td>
                   <td className="cp-wrap">{r.notes || ''}</td>
                   {canEdit && <td className="cp-actions"><RowActions onEdit={() => setEditing(r)} onDelete={() => removeItem(r)} /></td>}
@@ -433,10 +435,10 @@ export const CustomerPriceCard: React.FC = () => {
       )}
 
       {tab === 'cited' && (
-        <SupplierGroups rows={visible(byKind.cited).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty="Nessun prezzo citato nei testi." render={(rows) => (
+        <SupplierGroups rows={visible(byKind.cited).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty={tr('Nessun prezzo citato nei testi.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
-              <tr><th>Data</th><th className="num">Prezzo</th><th>Testo originale</th><th>Fonte</th>{canEdit && <th />}</tr>
+              <tr><th>{tr('Data')}</th><th className="num">{tr('Prezzo')}</th><th>{tr('Testo originale')}</th><th>{tr('Fonte')}</th>{canEdit && <th />}</tr>
             </thead>
             <tbody>
               {rows.map(r => (
@@ -463,24 +465,24 @@ export const CustomerPriceCard: React.FC = () => {
         return (
           <section className="cp-notes">
             <div className="cp-toolbar">
-              <input className="cp-input cp-grow" placeholder="Cerca nei testi…" value={filter} onChange={e => setFilter(e.target.value)} />
-              {canEdit && <button className="cp-btn" onClick={() => setEditingNote({ kind: noteKind || 'trip', title: '', content: '', note_date: new Date().toISOString().slice(0, 10) })}>+ Nuova nota</button>}
+              <input className="cp-input cp-grow" placeholder={tr('Cerca nei testi…')} value={filter} onChange={e => setFilter(e.target.value)} />
+              {canEdit && <button className="cp-btn" onClick={() => setEditingNote({ kind: noteKind || 'trip', title: '', content: '', note_date: new Date().toISOString().slice(0, 10) })}>+ {tr('Nuova nota')}</button>}
             </div>
             <div className="cp-chips">
-              <button className={`cp-chip cp-chip-btn ${!noteKind ? 'active' : ''}`} onClick={() => setNoteKind('')}>Tutte<span className="cp-chip-n">{card.notes.length}</span></button>
+              <button className={`cp-chip cp-chip-btn ${!noteKind ? 'active' : ''}`} onClick={() => setNoteKind('')}>{tr('Tutte')}<span className="cp-chip-n">{card.notes.length}</span></button>
               {kinds.map(k => (
                 <button key={k} className={`cp-chip cp-chip-btn ${noteKind === k ? 'active' : ''}`} onClick={() => setNoteKind(noteKind === k ? '' : k)}>
-                  {NOTE_KIND_LABELS[k]}<span className="cp-chip-n">{card.notes.filter(n => (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === k).length}</span>
+                  {tr(NOTE_KIND_LABELS[k])}<span className="cp-chip-n">{card.notes.filter(n => (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === k).length}</span>
                 </button>
               ))}
             </div>
             {noteSuppliers.length > 1 && (
               <div className="cp-chips">
-                <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>Tutti i brand</button>
+                <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>{tr('Tutti i brand')}</button>
                 {noteSuppliers.map(s => <button key={s} className={`cp-chip cp-chip-btn ${supplier === s ? 'active' : ''}`} onClick={() => setSupplier(supplier === s ? '' : s)}>{s}</button>)}
               </div>
             )}
-            {!list.length && <div className="cp-empty">{card.notes.length ? 'Nessuna nota con questi filtri.' : 'Nessuna relazione o nota.'}</div>}
+            {!list.length && <div className="cp-empty">{card.notes.length ? tr('Nessuna nota con questi filtri.') : tr('Nessuna relazione o nota.')}</div>}
             <div className="cp-timeline">
               {list.map(n => <NoteCard key={n.id} note={n} canEdit={canEdit} onEdit={() => setEditingNote(n)} onDelete={() => removeNote(n)} />)}
             </div>
@@ -490,16 +492,16 @@ export const CustomerPriceCard: React.FC = () => {
 
       {tab === 'imports' && canEdit && (
         <section className="cp-imports">
-          <p className="cp-muted">Ricaricando un file della stessa scheda, le righe dei file precedenti vengono sostituite. Le righe inserite a mano restano.</p>
-          {!card.imports.length && <div className="cp-empty">Nessun file caricato.</div>}
+          <p className="cp-muted">{tr('Ricaricando un file della stessa scheda, le righe dei file precedenti vengono sostituite. Le righe inserite a mano restano.')}</p>
+          {!card.imports.length && <div className="cp-empty">{tr('Nessun file caricato.')}</div>}
           {card.imports.map(imp => (
             <div key={imp.id} className="cp-import-row">
               <div>
                 <div className="cp-strong">{imp.filename}</div>
-                <div className="cp-muted">{fmtDate(imp.created_at)} · {imp.uploaded_by_name || ''} · {fmtNum(imp.summary?.purchase || 0)} acquisti, {fmtNum(imp.summary?.net_price || 0)} listini, {fmtNum(imp.summary?.offer || 0)} offerte{imp.summary?.cited ? `, ${fmtNum(imp.summary.cited)} prezzi nei testi` : ''}, {fmtNum(imp.summary?.notes || 0)} note</div>
-                {imp.summary?.unmatched_suppliers?.length > 0 && <div className="cp-muted">Fornitori non riconosciuti: {imp.summary.unmatched_suppliers.join(', ')}</div>}
+                <div className="cp-muted">{fmtDate(imp.created_at)} · {imp.uploaded_by_name || ''} · {tr('{p} acquisti, {l} listini, {o} offerte', { p: fmtNum(imp.summary?.purchase || 0), l: fmtNum(imp.summary?.net_price || 0), o: fmtNum(imp.summary?.offer || 0) })}{imp.summary?.cited ? ', ' + tr('{n} prezzi nei testi', { n: fmtNum(imp.summary.cited) }) : ''}, {tr('{n} note', { n: fmtNum(imp.summary?.notes || 0) })}</div>
+                {imp.summary?.unmatched_suppliers?.length > 0 && <div className="cp-muted">{tr('Fornitori non riconosciuti: {list}', { list: imp.summary.unmatched_suppliers.join(', ') })}</div>}
               </div>
-              <button className="cp-btn cp-btn-danger" onClick={() => removeImport(imp)}>Elimina</button>
+              <button className="cp-btn cp-btn-danger" onClick={() => removeImport(imp)}>{tr('Elimina')}</button>
             </div>
           ))}
         </section>
@@ -510,7 +512,7 @@ export const CustomerPriceCard: React.FC = () => {
           item={editing}
           companies={companies}
           onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); load(); flash('Riga salvata'); }}
+          onSaved={() => { setEditing(null); load(); flash(tr('Riga salvata')); }}
           clientId={card.client.id}
         />
       )}
@@ -519,7 +521,7 @@ export const CustomerPriceCard: React.FC = () => {
           note={editingNote}
           companies={companies}
           onClose={() => setEditingNote(null)}
-          onSaved={() => { setEditingNote(null); load(); flash('Nota salvata'); }}
+          onSaved={() => { setEditingNote(null); load(); flash(tr('Nota salvata')); }}
           clientId={card.client.id}
         />
       )}
@@ -529,7 +531,7 @@ export const CustomerPriceCard: React.FC = () => {
           clientName={card.client.name}
           companies={companies}
           onClose={() => setImporting(false)}
-          onDone={(s) => { setImporting(false); load(); flash(`Importati ${s.purchase} acquisti, ${s.net_price} listini, ${s.offer} offerte, ${s.cited || 0} prezzi nei testi e ${s.notes} note`); }}
+          onDone={(s) => { setImporting(false); load(); flash(tr('Importati {p} acquisti, {l} listini, {o} offerte, {c} prezzi nei testi e {n} note', { p: s.purchase, l: s.net_price, o: s.offer, c: s.cited || 0, n: s.notes })); }}
         />
       )}
     </div>
@@ -567,7 +569,7 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
     return { brandRows, m2: sum('m2'), eur: sum('eur'), seriesRows };
   }, [purchases, years]);
 
-  if (!purchases.length) return <div className="cp-empty">Nessun acquisto registrato: il riepilogo si calcola dal fatturato.</div>;
+  if (!purchases.length) return <div className="cp-empty">{tr('Nessun acquisto registrato: il riepilogo si calcola dal fatturato.')}</div>;
   const grand = Object.values(data.m2).reduce((a, b) => a + b, 0);
   const grandEur = Object.values(data.eur).reduce((a, b) => a + b, 0);
   const Var: React.FC<{ cur: number; prev?: number }> = ({ cur, prev }) => {
@@ -581,21 +583,21 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
   return (
     <div className="cp-summary">
       <section className="cp-group">
-        <div className="cp-group-head"><h3>m² per brand e anno</h3><span className="cp-muted">totale {fmtNum(Math.round(grand))} m²</span></div>
+        <div className="cp-group-head"><h3>{tr('m² per brand e anno')}</h3><span className="cp-muted">{tr('totale {n} m²', { n: fmtNum(Math.round(grand)) })}</span></div>
         <div className="cp-table-wrap">
           <table className="cp-table cp-table-card cp-summary-table">
-            <thead><tr><th>Brand</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th><th>Quota</th></tr></thead>
+            <thead><tr><th>{tr('Brand')}</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">{tr('Totale')}</th><th>{tr('Quota')}</th></tr></thead>
             <tbody>
               {data.brandRows.map(b => (
                 <tr key={b.name}>
-                  <td className="cp-strong">{b.name}</td>
+                  <td className="cp-strong">{supplierLabel(b.name)}</td>
                   {years.map((y, i) => <td key={y} className="num">{b.m2[y] ? fmtNum(Math.round(b.m2[y])) : '·'}<Var cur={b.m2[y] || 0} prev={i ? b.m2[years[i - 1]] || 0 : undefined} /></td>)}
                   <td className="num cp-strong">{fmtNum(Math.round(b.total))}</td>
                   <td className="cp-share"><span style={{ width: `${grand ? (b.total / grand) * 100 : 0}%` }} /><em>{grand ? Math.round((b.total / grand) * 100) : 0}%</em></td>
                 </tr>
               ))}
               <tr className="cp-total-row">
-                <td>Totale</td>
+                <td>{tr('Totale')}</td>
                 {years.map((y, i) => <td key={y} className="num">{fmtNum(Math.round(data.m2[y] || 0))}<Var cur={data.m2[y] || 0} prev={i ? data.m2[years[i - 1]] || 0 : undefined} /></td>)}
                 <td className="num">{fmtNum(Math.round(grand))}</td><td />
               </tr>
@@ -605,20 +607,20 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
       </section>
 
       <section className="cp-group">
-        <div className="cp-group-head"><h3>Valore indicativo € per brand e anno</h3><span className="cp-muted">m² × prezzo netto dell'articolo</span></div>
+        <div className="cp-group-head"><h3>{tr('Valore indicativo € per brand e anno')}</h3><span className="cp-muted">{tr("m² × prezzo netto dell'articolo")}</span></div>
         <div className="cp-table-wrap">
           <table className="cp-table cp-table-card cp-summary-table">
-            <thead><tr><th>Brand</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th></tr></thead>
+            <thead><tr><th>{tr('Brand')}</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">{tr('Totale')}</th></tr></thead>
             <tbody>
               {data.brandRows.map(b => (
                 <tr key={b.name}>
-                  <td className="cp-strong">{b.name}</td>
+                  <td className="cp-strong">{supplierLabel(b.name)}</td>
                   {years.map(y => <td key={y} className="num">{b.eur[y] ? fmtPrice(Math.round(b.eur[y])).replace(/,00(?=\D*$)/, '') : '·'}</td>)}
                   <td className="num cp-strong">{fmtPrice(Math.round(b.totalEur)).replace(/,00(?=\D*$)/, '')}</td>
                 </tr>
               ))}
               <tr className="cp-total-row">
-                <td>Totale</td>
+                <td>{tr('Totale')}</td>
                 {years.map(y => <td key={y} className="num">{fmtPrice(Math.round(data.eur[y] || 0)).replace(/,00(?=\D*$)/, '')}</td>)}
                 <td className="num">{fmtPrice(Math.round(grandEur)).replace(/,00(?=\D*$)/, '')}</td>
               </tr>
@@ -628,14 +630,14 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
       </section>
 
       <section className="cp-group">
-        <div className="cp-group-head"><h3>m² per serie</h3><span className="cp-muted">{data.seriesRows.length} serie</span></div>
+        <div className="cp-group-head"><h3>{tr('m² per serie')}</h3><span className="cp-muted">{tr('{n} serie', { n: data.seriesRows.length })}</span></div>
         <div className="cp-table-wrap">
           <table className="cp-table cp-table-card cp-summary-table">
-            <thead><tr><th>Brand</th><th>Serie</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th><th /></tr></thead>
+            <thead><tr><th>{tr('Brand')}</th><th>{tr('Serie')}</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">{tr('Totale')}</th><th /></tr></thead>
             <tbody>
               {series.map(s => (
                 <tr key={`${s.brand}|${s.series}`}>
-                  <td className="cp-muted">{s.brand}</td>
+                  <td className="cp-muted">{supplierLabel(s.brand)}</td>
                   <td className="cp-strong">{s.series}</td>
                   {years.map((y, i) => <td key={y} className="num">{s.m2[y] ? fmtNum(Math.round(s.m2[y])) : '·'}<Var cur={s.m2[y] || 0} prev={i && s.m2[years[i - 1]] ? s.m2[years[i - 1]] : undefined} /></td>)}
                   <td className="num cp-strong">{fmtNum(Math.round(s.total))}</td>
@@ -645,7 +647,7 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
             </tbody>
           </table>
         </div>
-        {data.seriesRows.length > 12 && <button className="cp-linkbtn" onClick={() => setAllSeries(!allSeries)}>{allSeries ? 'Mostra le prime 12' : `Mostra tutte le ${data.seriesRows.length} serie`}</button>}
+        {data.seriesRows.length > 12 && <button className="cp-linkbtn" onClick={() => setAllSeries(!allSeries)}>{allSeries ? tr('Mostra le prime 12') : tr('Mostra tutte le {n} serie', { n: data.seriesRows.length })}</button>}
       </section>
     </div>
   );
@@ -657,7 +659,7 @@ const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
   const details = [r.offer_type, r.project_name, r.quantity_text].filter(Boolean).join(' · ');
   return (
     <>
-      <tr className={cp.conflict ? 'cp-conflict' : ''} title={cp.conflict ? 'Stessa data con prezzi diversi nelle fonti: verificare' : undefined}>
+      <tr className={cp.conflict ? 'cp-conflict' : ''} title={cp.conflict ? tr('Stessa data con prezzi diversi nelle fonti: verificare') : undefined}>
         <td className="cp-strong">{r.series || '—'}</td>
         <td>{r.article || '—'}</td>
         <td>{r.finish || '—'}</td>
@@ -668,7 +670,7 @@ const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
         <td className="nowrap">{fmtDate(r.date)}</td>
         <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
         <td className="cp-wrap">{details}{r.notes && <div className="cp-muted cp-note-inline" title={r.notes}>{r.notes}</div>}</td>
-        <td className="nowrap">{cp.others.length ? <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? 'Chiudi' : `${cp.others.length} ${cp.others.length === 1 ? 'altro' : 'altri'}`}</button> : <span className="cp-muted">—</span>}</td>
+        <td className="nowrap">{cp.others.length ? <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? tr('Chiudi') : cp.others.length === 1 ? tr('1 altro') : tr('{n} altri', { n: cp.others.length })}</button> : <span className="cp-muted">—</span>}</td>
       </tr>
       {open && cp.others.map(o => (
         <tr key={o.id} className="cp-history-row">
@@ -691,8 +693,8 @@ const SupplierGroups: React.FC<{ rows: any[]; empty: string; render: (rows: any[
       {groupBySupplier(rows, supplierOf).map(([name, list]) => (
         <section key={name} className="cp-group">
           <div className="cp-group-head">
-            <h3>{name}</h3>
-            <span className="cp-muted">{list.length} {list.length === 1 ? 'riga' : 'righe'}</span>
+            <h3>{supplierLabel(name)}</h3>
+            <span className="cp-muted">{list.length === 1 ? tr('1 riga') : tr('{n} righe', { n: list.length })}</span>
           </div>
           <div className="cp-table-wrap">{render(list)}</div>
         </section>
@@ -703,8 +705,8 @@ const SupplierGroups: React.FC<{ rows: any[]; empty: string; render: (rows: any[
 
 const RowActions: React.FC<{ onEdit: () => void; onDelete: () => void }> = ({ onEdit, onDelete }) => (
   <span className="cp-row-actions">
-    <button onClick={onEdit} title="Modifica" aria-label="Modifica">✎</button>
-    <button onClick={onDelete} title="Elimina" aria-label="Elimina">✕</button>
+    <button onClick={onEdit} title={tr('Modifica')} aria-label={tr('Modifica')}>✎</button>
+    <button onClick={onDelete} title={tr('Elimina')} aria-label={tr('Elimina')}>✕</button>
   </span>
 );
 
@@ -717,7 +719,7 @@ const NoteCard: React.FC<{ note: any; canEdit: boolean; onEdit: () => void; onDe
         <div>
           <div className="cp-note-meta">
             {note.note_date && <time>{fmtDate(note.note_date)}</time>}
-            <span className={`cp-badge cp-badge-note`}>{NOTE_KIND_LABELS[note.kind] || 'Note'}</span>
+            <span className={`cp-badge cp-badge-note`}>{NOTE_KIND_LABELS[note.kind] ? tr(NOTE_KIND_LABELS[note.kind]) : tr('Note')}</span>
             {(note.company_name || note.supplier_name) && <span className="cp-chip">{note.company_name || note.supplier_name}</span>}
           </div>
           <h4>{note.title}</h4>
@@ -725,7 +727,7 @@ const NoteCard: React.FC<{ note: any; canEdit: boolean; onEdit: () => void; onDe
         {canEdit && <RowActions onEdit={onEdit} onDelete={onDelete} />}
       </header>
       <pre className={`cp-note-text ${long && !open ? 'clamped' : ''}`}>{note.content}</pre>
-      {long && <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? 'Mostra meno' : 'Mostra tutto'}</button>}
+      {long && <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? tr('Mostra meno') : tr('Mostra tutto')}</button>}
     </article>
   );
 };
@@ -733,7 +735,7 @@ const NoteCard: React.FC<{ note: any; canEdit: boolean; onEdit: () => void; onDe
 const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => (
   <div className="cp-modal-backdrop" onClick={onClose}>
     <div className={`cp-modal ${wide ? 'wide' : ''}`} onClick={e => e.stopPropagation()} role="dialog" aria-label={title}>
-      <header><h2>{title}</h2><button onClick={onClose} aria-label="Chiudi">✕</button></header>
+      <header><h2>{title}</h2><button onClick={onClose} aria-label={tr('Chiudi')}>✕</button></header>
       {children}
     </div>
   </div>
@@ -763,42 +765,42 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
       if (!r.success) throw new Error(r.error);
       onSaved();
     } catch (e: any) {
-      setErr(e?.response?.data?.error || e.message || 'Errore');
+      setErr(e?.response?.data?.error || e.message || tr('Errore'));
     } finally { setSaving(false); }
   };
 
   const years = Object.keys(f.quantities || {}).sort();
   return (
-    <Modal title={item.id ? 'Modifica riga' : 'Nuova riga'} onClose={onClose} wide>
+    <Modal title={item.id ? tr('Modifica riga') : tr('Nuova riga')} onClose={onClose} wide>
       <div className="cp-form">
-        <Field label="Tipo">
+        <Field label={tr('Tipo')}>
           <select value={f.kind} onChange={set('kind')}>
-            <option value="purchase">{KIND_LABELS.purchase}</option>
-            <option value="net_price">{KIND_LABELS.net_price}</option>
-            <option value="offer">{KIND_LABELS.offer}</option>
-            <option value="cited">{KIND_LABELS.cited}</option>
+            <option value="purchase">{tr(KIND_LABELS.purchase)}</option>
+            <option value="net_price">{tr(KIND_LABELS.net_price)}</option>
+            <option value="offer">{tr(KIND_LABELS.offer)}</option>
+            <option value="cited">{tr(KIND_LABELS.cited)}</option>
           </select>
         </Field>
-        <Field label="Fornitore">
+        <Field label={tr('Fornitore')}>
           <select value={f.company_id || ''} onChange={set('company_id')}>
-            <option value="">{f.supplier_name && !f.company_id ? `${f.supplier_name} (non collegato)` : '—'}</option>
+            <option value="">{f.supplier_name && !f.company_id ? tr('{name} (non collegato)', { name: f.supplier_name }) : '—'}</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
-        <Field label="Serie"><input value={f.series || ''} onChange={set('series')} /></Field>
-        <Field label="Articolo / colore"><input value={f.article || ''} onChange={set('article')} /></Field>
-        <Field label="Finitura"><input value={f.finish || ''} onChange={set('finish')} /></Field>
-        <Field label="Formato"><input value={f.size || ''} onChange={set('size')} placeholder="60x120" /></Field>
-        <Field label="Spessore"><input value={f.thickness || ''} onChange={set('thickness')} placeholder="9 mm" /></Field>
-        <Field label="Codice articolo"><input value={f.article_code || ''} onChange={set('article_code')} /></Field>
-        <Field label="Unità"><input value={f.unit || ''} onChange={set('unit')} placeholder="m2" /></Field>
-        <Field label="Prezzo €"><input inputMode="decimal" value={f.price ?? ''} onChange={set('price')} /></Field>
-        <Field label="Prezzo speciale / progetto €"><input inputMode="decimal" value={f.project_price ?? ''} onChange={set('project_price')} /></Field>
-        <Field label={f.kind === 'purchase' ? 'Data ultimo prezzo' : 'Data'}><input type="date" value={f.date || ''} onChange={set('date')} /></Field>
+        <Field label={tr('Serie')}><input value={f.series || ''} onChange={set('series')} /></Field>
+        <Field label={tr('Articolo / colore')}><input value={f.article || ''} onChange={set('article')} /></Field>
+        <Field label={tr('Finitura')}><input value={f.finish || ''} onChange={set('finish')} /></Field>
+        <Field label={tr('Formato')}><input value={f.size || ''} onChange={set('size')} placeholder="60x120" /></Field>
+        <Field label={tr('Spessore')}><input value={f.thickness || ''} onChange={set('thickness')} placeholder="9 mm" /></Field>
+        <Field label={tr('Codice articolo')}><input value={f.article_code || ''} onChange={set('article_code')} /></Field>
+        <Field label={tr('Unità')}><input value={f.unit || ''} onChange={set('unit')} placeholder="m2" /></Field>
+        <Field label={tr('Prezzo €')}><input inputMode="decimal" value={f.price ?? ''} onChange={set('price')} /></Field>
+        <Field label={tr('Prezzo speciale / progetto €')}><input inputMode="decimal" value={f.project_price ?? ''} onChange={set('project_price')} /></Field>
+        <Field label={f.kind === 'purchase' ? tr('Data ultimo prezzo') : tr('Data')}><input type="date" value={f.date || ''} onChange={set('date')} /></Field>
 
         {f.kind === 'purchase' && (
           <div className="cp-field wide">
-            <span>Quantità per anno</span>
+            <span>{tr('Quantità per anno')}</span>
             <div className="cp-years">
               {years.map(y => (
                 <label key={y} className="cp-year-input">{y}
@@ -807,7 +809,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
               ))}
               <span className="cp-year-add">
                 <input value={newYear} onChange={e => setNewYear(e.target.value)} maxLength={4} />
-                <button type="button" className="cp-btn" onClick={() => /^\d{4}$/.test(newYear) && !f.quantities[newYear] && setF({ ...f, quantities: { ...f.quantities, [newYear]: '' } })}>+ anno</button>
+                <button type="button" className="cp-btn" onClick={() => /^\d{4}$/.test(newYear) && !f.quantities[newYear] && setF({ ...f, quantities: { ...f.quantities, [newYear]: '' } })}>+ {tr('anno')}</button>
               </span>
             </div>
           </div>
@@ -815,27 +817,27 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
 
         {f.kind === 'offer' && (
           <>
-            <Field label="Fonte">
+            <Field label={tr('Fonte')}>
               <select value={/^QUOTAZ/i.test(f.price_source || '') ? 'QUOTAZIONE' : 'OFFERTA'} onChange={e => setF({ ...f, price_source: e.target.value })}>
-                <option value="OFFERTA">Offerta</option>
-                <option value="QUOTAZIONE">Quotazione</option>
+                <option value="OFFERTA">{tr('Offerta')}</option>
+                <option value="QUOTAZIONE">{tr('Quotazione')}</option>
               </select>
             </Field>
-            <Field label="Quantità"><input value={f.quantity_text || ''} onChange={set('quantity_text')} placeholder="8000 m2" /></Field>
-            <Field label="Totale €"><input inputMode="decimal" value={f.total_amount ?? ''} onChange={set('total_amount')} /></Field>
-            <Field label="Tipo offerta"><input value={f.offer_type || ''} onChange={set('offer_type')} placeholder="Retail / Progetto" /></Field>
-            <Field label="Progetto"><input value={f.project_name || ''} onChange={set('project_name')} /></Field>
-            <Field label="N. progetto"><input value={f.project_number || ''} onChange={set('project_number')} /></Field>
-            <Field label="Fase"><input value={f.project_phase || ''} onChange={set('project_phase')} /></Field>
-            <Field label="Consegna prevista"><input type="date" value={f.delivery_date || ''} onChange={set('delivery_date')} /></Field>
+            <Field label={tr('Quantità')}><input value={f.quantity_text || ''} onChange={set('quantity_text')} placeholder="8000 m2" /></Field>
+            <Field label={tr('Totale €')}><input inputMode="decimal" value={f.total_amount ?? ''} onChange={set('total_amount')} /></Field>
+            <Field label={tr('Tipo offerta')}><input value={f.offer_type || ''} onChange={set('offer_type')} placeholder={tr('Retail / Progetto')} /></Field>
+            <Field label={tr('Progetto')}><input value={f.project_name || ''} onChange={set('project_name')} /></Field>
+            <Field label={tr('N. progetto')}><input value={f.project_number || ''} onChange={set('project_number')} /></Field>
+            <Field label={tr('Fase')}><input value={f.project_phase || ''} onChange={set('project_phase')} /></Field>
+            <Field label={tr('Consegna prevista')}><input type="date" value={f.delivery_date || ''} onChange={set('delivery_date')} /></Field>
           </>
         )}
-        <Field label={f.kind === 'cited' ? 'Testo originale' : 'Note'} wide><textarea rows={f.kind === 'cited' ? 4 : 2} value={f.notes || ''} onChange={set('notes')} /></Field>
+        <Field label={f.kind === 'cited' ? tr('Testo originale') : tr('Note')} wide><textarea rows={f.kind === 'cited' ? 4 : 2} value={f.notes || ''} onChange={set('notes')} /></Field>
       </div>
       {err && <div className="cp-alert">{err}</div>}
       <footer className="cp-modal-foot">
-        <button className="cp-btn" onClick={onClose}>Annulla</button>
-        <button className="cp-btn cp-btn-primary" onClick={save} disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
+        <button className="cp-btn" onClick={onClose}>{tr('Annulla')}</button>
+        <button className="cp-btn cp-btn-primary" onClick={save} disabled={saving}>{saving ? tr('Salvataggio…') : tr('Salva')}</button>
       </footer>
     </Modal>
   );
@@ -849,30 +851,30 @@ const NoteModal: React.FC<{ note: any; companies: { id: string; name: string }[]
       const r = await apiService.saveCustomerPriceNote(clientId, { kind: f.kind, title: f.title, content: f.content, company_id: f.company_id || null, note_date: f.note_date || null }, note.id);
       if (!r.success) throw new Error(r.error);
       onSaved();
-    } catch (e: any) { setErr(e?.response?.data?.error || e.message || 'Errore'); }
+    } catch (e: any) { setErr(e?.response?.data?.error || e.message || tr('Errore')); }
   };
   return (
-    <Modal title={note.id ? 'Modifica nota' : 'Nuova nota'} onClose={onClose} wide>
+    <Modal title={note.id ? tr('Modifica nota') : tr('Nuova nota')} onClose={onClose} wide>
       <div className="cp-form">
-        <Field label="Tipo">
+        <Field label={tr('Tipo')}>
           <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}>
-            {Object.entries(NOTE_KIND_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            {Object.entries(NOTE_KIND_LABELS).map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}
           </select>
         </Field>
-        <Field label="Fornitore">
+        <Field label={tr('Fornitore')}>
           <select value={f.company_id || ''} onChange={e => setF({ ...f, company_id: e.target.value })}>
             <option value="">—</option>
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
-        <Field label="Data"><input type="date" value={f.note_date || ''} onChange={e => setF({ ...f, note_date: e.target.value })} /></Field>
-        <Field label="Titolo" wide><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></Field>
-        <Field label="Testo" wide><textarea rows={12} value={f.content} onChange={e => setF({ ...f, content: e.target.value })} /></Field>
+        <Field label={tr('Data')}><input type="date" value={f.note_date || ''} onChange={e => setF({ ...f, note_date: e.target.value })} /></Field>
+        <Field label={tr('Titolo')} wide><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></Field>
+        <Field label={tr('Testo')} wide><textarea rows={12} value={f.content} onChange={e => setF({ ...f, content: e.target.value })} /></Field>
       </div>
       {err && <div className="cp-alert">{err}</div>}
       <footer className="cp-modal-foot">
-        <button className="cp-btn" onClick={onClose}>Annulla</button>
-        <button className="cp-btn cp-btn-primary" onClick={save}>Salva</button>
+        <button className="cp-btn" onClick={onClose}>{tr('Annulla')}</button>
+        <button className="cp-btn cp-btn-primary" onClick={save}>{tr('Salva')}</button>
       </footer>
     </Modal>
   );
@@ -898,7 +900,7 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
       setPreview(r.data);
       setSheets(new Set(r.data.sheets.filter((s: any) => s.type !== 'empty' && s.type !== 'skipped').map((s: any) => s.name)));
       setMap(Object.fromEntries(r.data.suppliers.map((s: any) => [s.name, s.company_id || ''])));
-    } catch (e: any) { setErr(e?.response?.data?.error || e.message || 'File non leggibile'); }
+    } catch (e: any) { setErr(e?.response?.data?.error || e.message || tr('File non leggibile')); }
     finally { setBusy(false); }
   };
 
@@ -912,7 +914,7 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
       });
       if (!r.success) throw new Error(r.error);
       onDone(r.data.summary);
-    } catch (e: any) { setErr(e?.response?.data?.error || e.message || 'Importazione non riuscita'); }
+    } catch (e: any) { setErr(e?.response?.data?.error || e.message || tr('Importazione non riuscita')); }
     finally { setBusy(false); }
   };
 
@@ -920,50 +922,50 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
   const usedSuppliers = preview ? preview.suppliers : [];
 
   return (
-    <Modal title={`Carica Excel · ${clientName}`} onClose={onClose} wide>
+    <Modal title={`${tr('Carica Excel')} · ${clientName}`} onClose={onClose} wide>
       {!preview && (
         <div className="cp-drop" onClick={() => input.current?.click()}
           onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) choose(f); }}>
           <input ref={input} type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={e => e.target.files?.[0] && choose(e.target.files[0])} />
-          <strong>{busy ? 'Lettura del file…' : 'Trascina qui il file Excel del cliente o clicca per sceglierlo'}</strong>
-          <span className="cp-muted">Modello scheda cliente: ANAGRAFICA, FATTURATO, PREZZI &lt;brand&gt;, PROGETTI, VIAGGI, QUOTAZIONI, CAMPIONI, CONTESTAZIONI, CONDIZIONI, NOTE. Si leggono anche file liberi (FATTURATO, LISTINO …, OFFERTE …).</span>
+          <strong>{busy ? tr('Lettura del file…') : tr('Trascina qui il file Excel del cliente o clicca per sceglierlo')}</strong>
+          <span className="cp-muted">{tr('Modello scheda cliente: ANAGRAFICA, FATTURATO, PREZZI <brand>, PROGETTI, VIAGGI, QUOTAZIONI, CAMPIONI, CONTESTAZIONI, CONDIZIONI, NOTE. Si leggono anche file liberi (FATTURATO, LISTINO …, OFFERTE …).')}</span>
         </div>
       )}
       {preview && (
         <div className="cp-import">
           <div className="cp-stats cp-stats-sm">
-            <div className="cp-stat"><span>Acquistato</span><strong>{preview.totals.purchase}</strong></div>
-            <div className="cp-stat"><span>Listini netti</span><strong>{preview.totals.net_price}</strong></div>
-            <div className="cp-stat"><span>Offerte</span><strong>{preview.totals.offer}</strong></div>
-            {preview.totals.cited > 0 && <div className="cp-stat"><span>Prezzi nei testi</span><strong>{preview.totals.cited}</strong></div>}
-            <div className="cp-stat"><span>Note</span><strong>{preview.totals.notes}</strong></div>
+            <div className="cp-stat"><span>{tr('Acquistato')}</span><strong>{preview.totals.purchase}</strong></div>
+            <div className="cp-stat"><span>{tr('Listini netti')}</span><strong>{preview.totals.net_price}</strong></div>
+            <div className="cp-stat"><span>{tr('Offerte')}</span><strong>{preview.totals.offer}</strong></div>
+            {preview.totals.cited > 0 && <div className="cp-stat"><span>{tr('Prezzi nei testi')}</span><strong>{preview.totals.cited}</strong></div>}
+            <div className="cp-stat"><span>{tr('Note')}</span><strong>{preview.totals.notes}</strong></div>
           </div>
-          {preview.format === 'card' && <p className="cp-ok">File riconosciuto: modello scheda cliente.</p>}
-          <h3>Fogli da importare</h3>
+          {preview.format === 'card' && <p className="cp-ok">{tr('File riconosciuto: modello scheda cliente.')}</p>}
+          <h3>{tr('Fogli da importare')}</h3>
           <div className="cp-sheet-list">
             {preview.sheets.map((s: any) => (s.type === 'empty' || s.type === 'skipped') ? (
               <div key={s.name} className="cp-sheet cp-sheet-off">
                 <span />
                 <span className="cp-strong">{s.name}</span>
-                <span className="cp-muted">{s.label || 'Vuoto'}</span>
+                <span className="cp-muted">{s.label || tr('Vuoto')}</span>
               </div>
             ) : (
               <label key={s.name} className="cp-sheet">
                 <input type="checkbox" checked={sheets.has(s.name)} onChange={() => toggle(s.name)} />
                 <span className="cp-strong">{s.name}</span>
-                <span className="cp-muted">{s.label || (s.type === 'items' ? `${SHEET_TYPE[s.kind] || s.kind} · ${s.rows} righe${s.notes ? ' + note' : ''}` : 'Nota di testo')}</span>
+                <span className="cp-muted">{s.label || (s.type === 'items' ? `${SHEET_TYPE[s.kind] ? tr(SHEET_TYPE[s.kind]) : s.kind} · ${tr('{n} righe', { n: s.rows })}${s.notes ? ' + ' + tr('note') : ''}` : tr('Nota di testo'))}</span>
               </label>
             ))}
           </div>
-          <h3>Fornitori</h3>
-          <p className="cp-muted">Collega i nomi scritti nel file ai fornitori dell'app. Quelli lasciati vuoti restano col nome del file.</p>
+          <h3>{tr('Fornitori')}</h3>
+          <p className="cp-muted">{tr("Collega i nomi scritti nel file ai fornitori dell'app. Quelli lasciati vuoti restano col nome del file.")}</p>
           <div className="cp-supplier-map">
             {usedSuppliers.map((s: any) => (
               <label key={s.name} className="cp-map-row">
                 <span>{s.name}</span>
                 <select className="cp-input" value={map[s.name] || ''} onChange={e => setMap({ ...map, [s.name]: e.target.value })}>
-                  <option value="">— non collegato —</option>
+                  <option value="">— {tr('non collegato')} —</option>
                   {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </label>
@@ -972,15 +974,15 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
           {(preview.existing.items > 0 || preview.existing.notes > 0) && (
             <label className="cp-check">
               <input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} />
-              Sostituisci i dati dei file caricati prima ({preview.existing.items} righe, {preview.existing.notes} note). Le righe inserite a mano restano.
+              {tr('Sostituisci i dati dei file caricati prima ({items} righe, {notes} note). Le righe inserite a mano restano.', { items: preview.existing.items, notes: preview.existing.notes })}
             </label>
           )}
         </div>
       )}
       {err && <div className="cp-alert">{err}</div>}
       <footer className="cp-modal-foot">
-        <button className="cp-btn" onClick={onClose}>Annulla</button>
-        {preview && <button className="cp-btn cp-btn-primary" onClick={run} disabled={busy || !sheets.size}>{busy ? 'Importazione…' : 'Importa'}</button>}
+        <button className="cp-btn" onClick={onClose}>{tr('Annulla')}</button>
+        {preview && <button className="cp-btn cp-btn-primary" onClick={run} disabled={busy || !sheets.size}>{busy ? tr('Importazione…') : tr('Importa')}</button>}
       </footer>
     </Modal>
   );

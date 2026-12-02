@@ -7,6 +7,7 @@ import { CompanyVisit, CompanyVisitAttachment } from '../types';
 import '../styles/CrudPages.css';
 import '../styles/VisitForms.css';
 import { fmtNum } from '../utils/numberFormat';
+import { tr } from '../i18n';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
@@ -45,7 +46,7 @@ export const CompanyVisitDetail: React.FC = () => {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
-      setError(`Errore generazione PDF: ${e?.message || 'Errore sconosciuto'}`);
+      setError(tr('Errore generazione PDF: {msg}', { msg: e?.message || tr('Errore sconosciuto') }));
     } finally {
       setPdfLoading(false);
     }
@@ -90,10 +91,10 @@ export const CompanyVisitDetail: React.FC = () => {
           }
         } catch {}
       } else {
-        setError('Meeting not found');
+        setError(tr('Incontro non trovato'));
       }
     } catch (err) {
-      setError('Error loading meeting');
+      setError(tr('Errore nel caricamento dell\'incontro'));
     } finally {
       setLoading(false);
     }
@@ -109,11 +110,11 @@ export const CompanyVisitDetail: React.FC = () => {
     setUploading(true);
     try {
       await apiService.uploadCompanyVisitAttachment(id, file, attachmentType);
-      setSuccess('Attachment uploaded');
+      setSuccess(tr('Allegato caricato'));
       const attRes = await apiService.getCompanyVisitAttachments(id);
       if (attRes.success && attRes.data) setAttachments(attRes.data);
     } catch {
-      setError('Error uploading attachment');
+      setError(tr('Errore nel caricamento dell\'allegato'));
     } finally {
       setUploading(false);
     }
@@ -136,19 +137,19 @@ export const CompanyVisitDetail: React.FC = () => {
         a.click();
       }
     } catch {
-      setError('Error downloading attachment');
+      setError(tr('Errore nel download dell\'allegato'));
     }
   };
 
   const handleDeleteAttachment = async (attachmentId: string) => {
     if (!id) return;
-    if (!window.confirm('Delete this attachment?')) return;
+    if (!window.confirm(tr('Eliminare questo allegato?'))) return;
     try {
       await apiService.deleteCompanyVisitAttachment(id, attachmentId);
       setAttachments(prev => prev.filter(a => a.id !== attachmentId));
-      setSuccess('Attachment deleted');
+      setSuccess(tr('Allegato eliminato'));
     } catch {
-      setError('Error deleting attachment');
+      setError(tr('Errore nell\'eliminazione dell\'allegato'));
     }
   };
 
@@ -164,9 +165,9 @@ export const CompanyVisitDetail: React.FC = () => {
                 <span>📎</span>
                 <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{att.filename}</span>
                 <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px', whiteSpace: 'nowrap' }}>{att.file_size ? formatFileSize(att.file_size) : ''}</span>
-                <button className="vx-btn vx-sm" onClick={() => handleViewAttachment(att.id)}>View</button>
-                <button className="vx-btn vx-sm vx-primary" onClick={() => handleDownloadAttachment(att.id, att.filename)}>Download</button>
-                <button className="vx-link-danger" style={{ marginLeft: 0 }} onClick={() => handleDeleteAttachment(att.id)} title="Delete">✕</button>
+                <button className="vx-btn vx-sm" onClick={() => handleViewAttachment(att.id)}>{tr('Apri')}</button>
+                <button className="vx-btn vx-sm vx-primary" onClick={() => handleDownloadAttachment(att.id, att.filename)}>{tr('Scarica')}</button>
+                <button className="vx-link-danger" style={{ marginLeft: 0 }} onClick={() => handleDeleteAttachment(att.id)} title={tr('Elimina')}>✕</button>
               </div>
             ))}
           </div>
@@ -181,20 +182,20 @@ export const CompanyVisitDetail: React.FC = () => {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          <span>{uploading ? 'Uploading...' : 'Drop files here or click to upload'}</span>
+          <span>{uploading ? tr('Caricamento in corso...') : tr('Trascina qui i file o clicca per caricarli')}</span>
         </div>
       </div>
     );
   };
 
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
-  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>Not found</div>;
+  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
+  if (!visit) return <div style={{ padding: '2rem', textAlign: 'center', color: 'red' }}>{tr('Non trovato')}</div>;
 
   const v: any = visit;
   const statusTone: Record<string, { color: string; bg: string; label: string }> = {
-    scheduled: { color: '#87592a', bg: 'rgba(164, 111, 55, 0.14)', label: 'Scheduled' },
-    completed: { color: 'var(--color-success)', bg: 'rgba(122, 126, 58, 0.13)', label: 'Completed' },
-    cancelled: { color: 'var(--color-error)', bg: 'rgba(175, 96, 71, 0.12)', label: 'Cancelled' },
+    scheduled: { color: '#87592a', bg: 'rgba(164, 111, 55, 0.14)', label: 'Programmato' },
+    completed: { color: 'var(--color-success)', bg: 'rgba(122, 126, 58, 0.13)', label: 'Completato' },
+    cancelled: { color: 'var(--color-error)', bg: 'rgba(175, 96, 71, 0.12)', label: 'Annullato' },
   };
   const st = statusTone[visit.status] || statusTone.scheduled;
   let internalNames = '';
@@ -205,18 +206,18 @@ export const CompanyVisitDetail: React.FC = () => {
 
   return (
     <div className="vx-page vx-detail">
-      <button className="vx-back" onClick={() => navigate('/company-visits')}>← Back to Supplier Meetings</button>
+      <button className="vx-back" onClick={() => navigate('/company-visits')}>{tr('← Torna agli incontri con i fornitori')}</button>
       <div className="vx-head">
         <div>
-          <h1>{visit.company?.name || 'Supplier Meeting'}</h1>
-          <div className="vx-sub">Supplier meeting · {formatDate(visit.date)}</div>
+          <h1>{visit.company?.name || tr('Incontro con il fornitore')}</h1>
+          <div className="vx-sub">{tr('Incontro con il fornitore')} · {formatDate(visit.date)}</div>
         </div>
         <div className="vx-head-actions">
-          <button className="vx-btn" onClick={handleDownloadPdf} disabled={pdfLoading} title="Scarica il report PDF di questa visita">
+          <button className="vx-btn" onClick={handleDownloadPdf} disabled={pdfLoading} title={tr('Scarica il report PDF di questa visita')}>
             {pdfLoading ? '⏳…' : '📄 PDF'}
           </button>
-          <button className="vx-btn" onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}>+ Task</button>
-          <button className="vx-btn vx-primary" onClick={() => navigate(`/company-visits/${visit.id}/edit`)}>Edit</button>
+          <button className="vx-btn" onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}>{tr('+ Attività')}</button>
+          <button className="vx-btn vx-primary" onClick={() => navigate(`/company-visits/${visit.id}/edit`)}>{tr('Modifica')}</button>
         </div>
       </div>
 
@@ -231,46 +232,46 @@ export const CompanyVisitDetail: React.FC = () => {
           </div>
           <span className="vx-pill" style={{ color: st.color, background: st.bg }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor' }} />
-            {st.label}
+            {tr(st.label)}
           </span>
         </div>
         <div className="vx-facts">
-          <div><div className="vx-label">Date</div><p className="vx-value">{formatDate(visit.date)}</p></div>
-          <div><div className="vx-label">Meeting Type</div><p className="vx-value">{visit.meeting_type === 'call' ? '📞 Call' : visit.meeting_type === 'video_call' ? '📹 Video Call' : '🏢 In Person'}</p></div>
-          {v.zone && <div><div className="vx-label">Zone / Sales Area</div><p className="vx-value">{v.zone}</p></div>}
-          {visit.created_by_user?.name && <div><div className="vx-label">Created By</div><p className="vx-value">{visit.created_by_user.name}</p></div>}
-          {internalNames && <div><div className="vx-label">Participants - Internal</div><p className="vx-value">{internalNames}</p></div>}
-          {visit.participants_external && <div><div className="vx-label">Participants - External</div><p className="vx-value" style={{ whiteSpace: 'pre-wrap' }}>{visit.participants_external}</p></div>}
+          <div><div className="vx-label">{tr('Data')}</div><p className="vx-value">{formatDate(visit.date)}</p></div>
+          <div><div className="vx-label">{tr('Tipo di incontro')}</div><p className="vx-value">{visit.meeting_type === 'call' ? '📞 ' + tr('Chiamata') : visit.meeting_type === 'video_call' ? '📹 ' + tr('Videochiamata') : '🏢 ' + tr('Di persona')}</p></div>
+          {v.zone && <div><div className="vx-label">{tr('Zona / Area commerciale')}</div><p className="vx-value">{v.zone}</p></div>}
+          {visit.created_by_user?.name && <div><div className="vx-label">{tr('Creato da')}</div><p className="vx-value">{visit.created_by_user.name}</p></div>}
+          {internalNames && <div><div className="vx-label">{tr('Partecipanti - Interni')}</div><p className="vx-value">{internalNames}</p></div>}
+          {visit.participants_external && <div><div className="vx-label">{tr('Partecipanti - Esterni')}</div><p className="vx-value" style={{ whiteSpace: 'pre-wrap' }}>{visit.participants_external}</p></div>}
         </div>
       </div>
 
       {visit.preparation && (
         <div className="vx-card">
-          <div className="vx-label">Preparation / Pre-meeting Notes</div>
+          <div className="vx-label">{tr('Preparazione / Note pre-incontro')}</div>
           <p className="vx-prose" style={{ color: 'var(--color-text-secondary)' }}>{visit.preparation}</p>
         </div>
       )}
 
-      <div className="vx-section"><h2>Report</h2></div>
+      <div className="vx-section"><h2>{tr('Report')}</h2></div>
       <div className="vx-card vx-report">
         <h3 className="vx-report-title">{visit.subject || '-'}</h3>
         <div className="vx-report-company" style={{ marginBottom: '1rem' }}>{visit.company?.name}</div>
         {visit.report
           ? <p className="vx-prose">{visit.report}</p>
-          : <p style={{ color: 'var(--color-text-tertiary)', fontSize: '16px', margin: 0 }}>No report written yet. Click Edit to add it.</p>}
-        {renderAttachmentSection('Pre-visit attachments', 'pre_visit')}
-        {renderAttachmentSection('Post-visit attachments', 'post_visit')}
+          : <p style={{ color: 'var(--color-text-tertiary)', fontSize: '16px', margin: 0 }}>{tr('Nessun report ancora scritto. Clicca Modifica per aggiungerlo.')}</p>}
+        {renderAttachmentSection(tr('Allegati pre-incontro'), 'pre_visit')}
+        {renderAttachmentSection(tr('Allegati post-incontro'), 'post_visit')}
       </div>
 
       {/* Offers section */}
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>Offers ({offers.length})</h2>
+          <h2 style={{ margin: 0 }}>{tr('Offerte ({n})', { n: offers.length })}</h2>
           <button
             onClick={() => navigate(`/offers/new?companyVisitId=${id}&companyId=${visit.company_id}`)}
             style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
           >
-            + New Offer
+            {tr('+ Nuova offerta')}
           </button>
         </div>
         {offers.length > 0 ? (
@@ -286,47 +287,47 @@ export const CompanyVisitDetail: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <p style={{ margin: 0, fontWeight: '600', fontSize: '0.9rem' }}>
-                      {offer.company?.name || 'Supplier'} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
+                      {offer.company?.name || tr('Fornitore')} - {new Date(offer.offer_date).toLocaleDateString('it-IT')}
                     </p>
                     <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#666' }}>
-                      Status: {offer.status || 'draft'} | Items: {offer.items?.length || 0}
+                      {tr('Stato')}: {offer.status || 'draft'} | {tr('Articoli')}: {offer.items?.length || 0}
                     </p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span style={{ fontWeight: 'bold', color: '#007aff' }}>
                       {offer.total_amount != null ? `${offer.currency || '\u20AC'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>View →</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--color-info)', fontWeight: '600' }}>{tr('Apri')} →</span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>No offers linked to this meeting.</p>
+          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna offerta collegata a questo incontro.')}</p>
         )}
       </div>
 
       {/* Tasks section */}
       <div className="vx-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0, fontSize: '1.125rem' }}>Tasks ({tasks.length})</h2>
+          <h2 style={{ margin: 0, fontSize: '1.125rem' }}>{tr('Attività ({n})', { n: tasks.length })}</h2>
           <button
             onClick={() => navigate(`/todos/new?companyVisitId=${id}&companyId=${visit.company_id}&returnTo=/company-visits/${id}`)}
             style={{ padding: '0.4rem 0.8rem', background: 'var(--color-info, #3C6B94)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem' }}
           >
-            + New Task
+            {tr('+ Nuova attività')}
           </button>
         </div>
         {tasks.length > 0 ? (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>Task</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>Assigned To</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>Due Date</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>Priority</th>
-                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>Status</th>
+                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Attività')}</th>
+                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Assegnata a')}</th>
+                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Scadenza')}</th>
+                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Priorità')}</th>
+                <th style={{ textAlign: 'left', padding: '0.5rem 0.75rem', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#888', borderBottom: '2px solid #e0e0e0' }}>{tr('Stato')}</th>
               </tr>
             </thead>
             <tbody>
@@ -337,7 +338,7 @@ export const CompanyVisitDetail: React.FC = () => {
                   <tr key={t.id}
                     style={{ borderBottom: '1px solid #eee', cursor: 'pointer' }}
                     onDoubleClick={() => navigate(`/tasks?highlight=${t.id}`)}
-                    title="Double-click to view in Tasks list"
+                    title={tr('Doppio clic per vedere nella lista attività')}
                   >
                     <td style={{ padding: '0.5rem 0.75rem', color: isOverdue ? '#c00' : 'var(--color-info, #3C6B94)', fontWeight: 500 }}>{t.title}</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>{t.assigned_to_user?.name || '-'}</td>
@@ -345,7 +346,7 @@ export const CompanyVisitDetail: React.FC = () => {
                     <td style={{ padding: '0.5rem 0.75rem', color: '#D4A017' }}>{'★'.repeat(t.priority || 1)}{'☆'.repeat(3 - (t.priority || 1))}</td>
                     <td style={{ padding: '0.5rem 0.75rem' }}>
                       <span style={{ padding: '0.15rem 0.5rem', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: 600, background: `${statusColors[t.status] || '#888'}20`, color: statusColors[t.status] || '#888' }}>
-                        {t.status === 'in_progress' ? 'In Progress' : t.status === 'done' ? 'Done' : 'To Do'}
+                        {t.status === 'in_progress' ? tr('In corso') : t.status === 'done' ? tr('Fatta') : tr('Da fare')}
                       </span>
                     </td>
                   </tr>
@@ -354,7 +355,7 @@ export const CompanyVisitDetail: React.FC = () => {
             </tbody>
           </table>
         ) : (
-          <p style={{ color: '#888', fontSize: '0.875rem' }}>No tasks linked to this meeting.</p>
+          <p style={{ color: '#888', fontSize: '0.875rem' }}>{tr('Nessuna attività collegata a questo incontro.')}</p>
         )}
       </div>
     </div>

@@ -5,6 +5,7 @@ import { OfferItem } from '../types';
 import '../styles/OfferForm.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ArticlePicker } from '../components/ArticlePicker';
+import { tr } from '../i18n';
 
 export const OfferItemForm: React.FC = () => {
   const navigate = useNavigate();
@@ -115,10 +116,10 @@ export const OfferItemForm: React.FC = () => {
             });
             setArticle((item as any).article || null);
           } else {
-            setError('Item not found');
+            setError(tr('Riga non trovata'));
           }
         } else {
-          setError('Offer not found');
+          setError(tr('Offerta non trovata'));
         }
       } catch (err) {
         setError((err as Error).message);
@@ -185,14 +186,14 @@ export const OfferItemForm: React.FC = () => {
         if (response.success) {
           navigate(`/offers/${offerId}`);
         } else {
-          setError(response.error || 'Error updating item');
+          setError(response.error || tr('Errore durante l\'aggiornamento della riga'));
         }
       } else {
         const response = await apiService.addOfferItem(offerId, itemData);
         if (response.success) {
           navigate(`/offers/${offerId}`);
         } else {
-          setError(response.error || 'Error adding item');
+          setError(response.error || tr('Errore durante l\'aggiunta della riga'));
         }
       }
     } catch (err) {
@@ -205,10 +206,10 @@ export const OfferItemForm: React.FC = () => {
   return (
     <div className="ofrf-page">
       <div className="ofrf-header">
-        <h1>{isEditMode ? 'Edit Item' : 'New Item'}</h1>
+        <h1>{isEditMode ? tr('Modifica riga') : tr('Nuova riga')}</h1>
         <button className="ofrf-back" onClick={() => navigate(`/offers/${offerId}`)}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Back to Offer
+          {tr('Torna all\'offerta')}
         </button>
       </div>
 
@@ -216,22 +217,22 @@ export const OfferItemForm: React.FC = () => {
       {success && <div className="ofrf-alert ofrf-alert-success">{success}</div>}
 
       <div className="ofrf-card">
-        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>Item Details</h2>
+        <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem', fontWeight: 600 }}>{tr('Dettagli riga')}</h2>
 
         <ArticlePicker companyId={companyId} selected={article} onPick={pickArticle} disabled={isLoading} />
 
         {/* Row 1: Serie, Articolo, Finitura */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
-            <label>Serie</label>
+            <label>{tr('Serie')}</label>
             <input type="text" name="serie" value={formData.serie} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Articolo</label>
+            <label>{tr('Articolo')}</label>
             <input type="text" name="articolo" value={formData.articolo} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Finitura</label>
+            <label>{tr('Finitura')}</label>
             <input type="text" name="finitura" value={formData.finitura} onChange={handleChange} disabled={isLoading} />
           </div>
         </div>
@@ -239,15 +240,15 @@ export const OfferItemForm: React.FC = () => {
         {/* Row 2: Formato, Spessore MM, U.M. */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
-            <label>Formato</label>
+            <label>{tr('Formato')}</label>
             <input type="text" name="formato" value={formData.formato} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Spessore MM</label>
+            <label>{tr('Spessore mm')}</label>
             <input type="number" name="spessore_mm" value={formData.spessore_mm} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>U.M.</label>
+            <label>{tr('U.M.')}</label>
             <input type="text" name="unita_misura" value={formData.unita_misura} onChange={handleChange} disabled={isLoading} />
           </div>
         </div>
@@ -255,15 +256,15 @@ export const OfferItemForm: React.FC = () => {
         {/* Row 3: Prezzo Unitario, Quantita, Total */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
-            <label>Prezzo Unitario</label>
+            <label>{tr('Prezzo Unitario')}</label>
             <input type="number" step="0.01" name="prezzo_unitario" value={formData.prezzo_unitario} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Quantita</label>
+            <label>{tr('Quantità')}</label>
             <input type="number" name="quantita" value={formData.quantita} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Total</label>
+            <label>{tr('Totale')}</label>
             <input
               type="text"
               value={fmtNum(formData.total_amount, { minimumFractionDigits: 2 })}
@@ -277,18 +278,18 @@ export const OfferItemForm: React.FC = () => {
         {/* Row 4: Data, Tipo Offerta, Promozionale */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
-            <label>Data</label>
+            <label>{tr('Data')}</label>
             <input type="date" name="data" value={formData.data} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group">
-            <label>Tipo Offerta</label>
+            <label>{tr('Tipo Offerta')}</label>
             <select name="tipo_offerta" value={formData.tipo_offerta} onChange={handleChange} disabled={isLoading}>
-              <option value="retail">Retail</option>
-              <option value="progetto">Progetto</option>
+              <option value="retail">{tr('Retail')}</option>
+              <option value="progetto">{tr('Progetto')}</option>
             </select>
           </div>
           <div className="ofrf-form-group">
-            <label>Promozionale</label>
+            <label>{tr('Promozionale')}</label>
             <div style={{ paddingTop: '0.375rem' }}>
               <input
                 type="checkbox"
@@ -305,15 +306,15 @@ export const OfferItemForm: React.FC = () => {
         {formData.promozionale && (
           <div className="ofrf-form-grid">
             <div className="ofrf-form-group">
-              <label>Nome promozione</label>
-              <input type="text" name="promo_name" value={formData.promo_name} onChange={handleChange} disabled={isLoading} placeholder="Es. Promo primavera" />
+              <label>{tr('Nome promozione')}</label>
+              <input type="text" name="promo_name" value={formData.promo_name} onChange={handleChange} disabled={isLoading} placeholder={tr('Es. Promo primavera')} />
             </div>
             <div className="ofrf-form-group">
-              <label>Valida dal</label>
+              <label>{tr('Valida dal')}</label>
               <input type="date" name="promo_from" value={formData.promo_from} onChange={handleChange} disabled={isLoading} />
             </div>
             <div className="ofrf-form-group">
-              <label>Al</label>
+              <label>{tr('Al')}</label>
               <input type="date" name="promo_to" value={formData.promo_to} onChange={handleChange} disabled={isLoading} />
             </div>
           </div>
@@ -322,7 +323,7 @@ export const OfferItemForm: React.FC = () => {
         {/* Row 5: Consegna Prevista */}
         <div className="ofrf-form-grid">
           <div className="ofrf-form-group">
-            <label>Consegna Prevista</label>
+            <label>{tr('Consegna Prevista')}</label>
             <input type="date" name="consegna_prevista" value={formData.consegna_prevista} onChange={handleChange} disabled={isLoading} />
           </div>
           <div className="ofrf-form-group" />
@@ -331,18 +332,18 @@ export const OfferItemForm: React.FC = () => {
 
         {/* Row 7: Note */}
         <div className="ofrf-form-group ofrf-form-full" style={{ marginTop: '0.75rem' }}>
-          <label>Note</label>
-          <textarea name="note" value={formData.note} onChange={handleChange} placeholder="Notes about this item..." disabled={isLoading} rows={3} />
+          <label>{tr('Note')}</label>
+          <textarea name="note" value={formData.note} onChange={handleChange} placeholder={tr('Note su questa riga...')} disabled={isLoading} rows={3} />
         </div>
       </div>
 
       {/* Actions */}
       <div className="ofrf-form-actions">
         <button className="ofrf-btn-save" onClick={handleSave} disabled={isLoading}>
-          {isLoading ? 'Saving...' : isEditMode ? 'Update Item' : 'Add Item'}
+          {isLoading ? tr('Salvataggio...') : isEditMode ? tr('Aggiorna riga') : tr('Aggiungi riga')}
         </button>
         <button className="ofrf-btn-cancel" onClick={() => navigate(`/offers/${offerId}`)} disabled={isLoading}>
-          Cancel
+          {tr('Annulla')}
         </button>
       </div>
     </div>

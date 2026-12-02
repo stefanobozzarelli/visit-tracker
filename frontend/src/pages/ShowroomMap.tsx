@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { apiService } from '../services/api';
 import { Showroom, Company } from '../types';
+import { tr } from '../i18n';
 import '../styles/ShowroomMap.css';
 
 // Fix leaflet default icon issue
@@ -45,7 +46,7 @@ const createColoredIcon = (color: string, isGeocoded = false) => {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  open: 'Open', closed: 'Closed', opening: 'Opening', none: 'None',
+  open: 'In attività', closed: 'Chiuso', opening: 'In apertura', none: 'Nessuno',
 };
 
 // Geocoding is now done server-side via /api/showrooms/geocode-all
@@ -78,7 +79,7 @@ export const ShowroomMap: React.FC = () => {
   // Geocode missing showrooms via backend (respects rate limits)
   const geocodeMissing = useCallback(async () => {
     const missing = showrooms.filter(s => (!s.latitude || !s.longitude) && s.city);
-    if (missing.length === 0) { alert('All showrooms already have coordinates!'); return; }
+    if (missing.length === 0) { alert(tr('Tutti gli showroom hanno già le coordinate!')); return; }
     setGeocoding(true);
     try {
       const token = localStorage.getItem('token');
@@ -88,13 +89,13 @@ export const ShowroomMap: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
-        alert(`Geocoded ${res.data.data.updated} showrooms across ${res.data.data.cities} cities. Reloading...`);
+        alert(tr('Geocodificati {n} showroom in {cities} città. Ricarico...', { n: res.data.data.updated, cities: res.data.data.cities }));
         // Reload showrooms with new coordinates
         const srRes = await apiService.getShowrooms();
         if (srRes.success) setShowrooms(srRes.data || []);
       }
     } catch (err) {
-      alert('Geocoding failed. Try again later.');
+      alert(tr('Geocodifica non riuscita. Riprova più tardi.'));
     } finally { setGeocoding(false); }
   }, [showrooms]);
 
@@ -137,7 +138,7 @@ export const ShowroomMap: React.FC = () => {
       const company = companies.find(c => c.id === companyId);
       const count = filtered.filter(s => s.company_id === companyId).length;
       if (count > 0 || !filterCompany) {
-        items.push({ id: companyId, name: company?.name || 'Unknown', color, count });
+        items.push({ id: companyId, name: company?.name || tr('Sconosciuto'), color, count });
       }
     });
     return items;
@@ -145,28 +146,28 @@ export const ShowroomMap: React.FC = () => {
 
   const unmappable = showrooms.filter(s => !getCoords(s)).length;
 
-  if (loading) return <div className="sr-map-loading">Loading map...</div>;
+  if (loading) return <div className="sr-map-loading">{tr('Caricamento mappa...')}</div>;
 
   return (
     <div className="sr-map-page">
       <div className="sr-map-header">
         <div>
-          <h1>Showroom Map</h1>
+          <h1>{tr('Mappa showroom')}</h1>
           <p className="sr-map-subtitle">
-            {filtered.length} showroom{filtered.length !== 1 ? 's' : ''} on map
-            {geocoding && ' · Geocoding cities...'}
-            {!geocoding && unmappable > 0 && ` · ${unmappable} without location`}
+            {tr('{n} showroom sulla mappa', { n: filtered.length })}
+            {geocoding && ` · ${tr('Geocodifica città...')}`}
+            {!geocoding && unmappable > 0 && ` · ${tr('{n} senza posizione', { n: unmappable })}`}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           {unmappable > 0 && (
             <button onClick={geocodeMissing} className="sr-map-btn" disabled={geocoding}
               style={{ backgroundColor: geocoding ? '#ccc' : 'var(--color-info)', color: '#fff' }}>
-              {geocoding ? '⏳ Geocoding...' : `📍 Geocode ${unmappable} Missing`}
+              {geocoding ? tr('⏳ Geocodifica...') : tr('📍 Geocodifica {n} mancanti', { n: unmappable })}
             </button>
           )}
           <button onClick={() => navigate('/showrooms')} className="sr-map-btn">
-            ← List View
+            {tr('← Vista elenco')}
           </button>
         </div>
       </div>
@@ -174,32 +175,32 @@ export const ShowroomMap: React.FC = () => {
       <div className="sr-map-toolbar">
         <select value={filterCompany} onChange={e => setFilterCompany(e.target.value)}
           className={`sr-map-filter${filterCompany ? ' active' : ''}`}>
-          <option value="">All Suppliers</option>
+          <option value="">{tr('Tutti i fornitori')}</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
           className={`sr-map-filter${filterStatus ? ' active' : ''}`}>
-          <option value="">All Statuses</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-          <option value="opening">Opening</option>
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="open">{tr('In attività')}</option>
+          <option value="closed">{tr('Chiuso')}</option>
+          <option value="opening">{tr('In apertura')}</option>
         </select>
         <select value={filterArea} onChange={e => setFilterArea(e.target.value)}
           className={`sr-map-filter${filterArea ? ' active' : ''}`}>
-          <option value="">All Areas</option>
+          <option value="">{tr('Tutte le aree')}</option>
           {areas.map(a => <option key={a} value={a}>{a}</option>)}
         </select>
         {(filterCompany || filterStatus || filterArea) && (
           <button onClick={() => { setFilterCompany(''); setFilterStatus(''); setFilterArea(''); }}
-            className="sr-map-filter-clear">Clear</button>
+            className="sr-map-filter-clear">{tr('Azzera')}</button>
         )}
         <button
           onClick={() => setMapLang(mapLang === 'local' ? 'en' : 'local')}
           className="sr-map-filter"
           style={{ marginLeft: 'auto', fontWeight: 600, minWidth: '90px' }}
-          title={mapLang === 'local' ? 'Switch to English map labels' : 'Switch to local language labels'}
+          title={mapLang === 'local' ? tr('Mostra le etichette della mappa in inglese') : tr('Mostra le etichette della mappa in lingua locale')}
         >
-          {mapLang === 'local' ? '🌐 English' : '🌐 Local'}
+          {mapLang === 'local' ? tr('🌐 Inglese') : tr('🌐 Locale')}
         </button>
       </div>
 
@@ -235,22 +236,22 @@ export const ShowroomMap: React.FC = () => {
                     <strong>{s.name}</strong>
                     {geocoded && (
                       <div style={{ fontSize: '0.7rem', color: '#888', fontStyle: 'italic', marginTop: '2px' }}>
-                        Approximate location (city)
+                        {tr('Posizione approssimativa (città)')}
                       </div>
                     )}
                     <div className="sr-map-popup-info">
-                      <span>Client: {s.client?.name}</span>
-                      <span>Supplier: {s.company?.name || '-'}</span>
-                      <span>Status: {STATUS_LABELS[s.status] || s.status}</span>
-                      {s.sqm && <span>SQM: {s.sqm}</span>}
-                      {s.city && <span>City: {s.city}</span>}
-                      {s.type && <span>Type: {s.type === 'shop_in_shop' ? 'Shop in Shop' : 'Dedicated'}</span>}
+                      <span>{tr('Cliente:')} {s.client?.name}</span>
+                      <span>{tr('Fornitore:')} {s.company?.name || '-'}</span>
+                      <span>{tr('Stato:')} {STATUS_LABELS[s.status] ? tr(STATUS_LABELS[s.status]) : s.status}</span>
+                      {s.sqm && <span>{tr('Mq:')} {s.sqm}</span>}
+                      {s.city && <span>{tr('Città:')} {s.city}</span>}
+                      {s.type && <span>{tr('Tipo:')} {s.type === 'shop_in_shop' ? tr('Shop in Shop') : tr('Dedicato')}</span>}
                     </div>
                     <button
                       className="sr-map-popup-link"
                       onClick={() => navigate(`/showrooms/${s.id}`)}
                     >
-                      View Details →
+                      {tr('Vedi dettagli →')}
                     </button>
                   </div>
                 </Popup>
@@ -261,7 +262,7 @@ export const ShowroomMap: React.FC = () => {
 
         {legendItems.length > 0 && (
           <div className="sr-map-legend">
-            <h4>Suppliers</h4>
+            <h4>{tr('Fornitori')}</h4>
             {legendItems.map(item => (
               <div
                 key={item.id}

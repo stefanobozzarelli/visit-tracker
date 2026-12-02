@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiService, FIELD_LABELS as FIELD } from '../services/api';
+import { tr } from '../i18n';
 import '../styles/ChangeHistory.css';
 
 /**
@@ -33,12 +34,12 @@ const fmtWhen = (d: string) => {
 };
 
 function describe(r: any, withEntity: boolean): { text: string; fields: string[] } {
-  const ent = ENTITY[r.entity_type] || r.entity_type;
+  const ent = ENTITY[r.entity_type] ? tr(ENTITY[r.entity_type]) : r.entity_type;
   const sub = r.sub_path ? String(r.sub_path).split('/').filter(Boolean).pop() || '' : '';
   const isEdit = r.method === 'PUT' || r.method === 'PATCH';
-  const verb = r.method === 'POST' ? (sub ? 'ha aggiunto' : 'ha creato') : r.method === 'DELETE' ? 'ha eliminato' : 'ha modificato';
+  const verb = r.method === 'POST' ? (sub ? tr('ha aggiunto') : tr('ha creato')) : r.method === 'DELETE' ? tr('ha eliminato') : tr('ha modificato');
   const text = sub
-    ? `${verb} ${SUB[sub] || sub.replace(/[-_]/g, ' ')}${withEntity ? ` (${ent})` : ''}`
+    ? `${verb} ${SUB[sub] ? tr(SUB[sub]) : sub.replace(/[-_]/g, ' ')}${withEntity ? ` (${ent})` : ''}`
     : `${verb}${withEntity || !isEdit ? ` ${ent}` : ''}`;
   const fields = r.method === 'DELETE' ? [] : (Array.isArray(r.fields) ? r.fields : []).map((f: string) => FIELD[f] || f.replace(/_/g, ' '));
   return { text, fields };
@@ -60,7 +61,7 @@ export const ChangeHistory: React.FC<Props> = (props) => {
           : { entity_type: props.entityType, entity_id: props.entityId, limit: 300 });
         if (alive) setRows(r.success && Array.isArray(r.data) ? r.data : []);
       } catch (e: any) {
-        if (alive) { setError(e?.response?.data?.error || e.message || 'Errore'); setRows([]); }
+        if (alive) { setError(e?.response?.data?.error || e.message || tr('Errore')); setRows([]); }
       }
     })();
     return () => { alive = false; };
@@ -89,14 +90,14 @@ export const ChangeHistory: React.FC<Props> = (props) => {
     <div className="chg-panel">
       <button type="button" className="chg-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
         <span className="chg-caret">{open ? '▾' : '▸'}</span>
-        <span className="chg-title">Storico modifiche</span>
-        {last && <span className="chg-last">Ultima modifica: {last.user_name || 'utente'}, {fmtWhen(last.created_at)}</span>}
+        <span className="chg-title">{tr('Storico modifiche')}</span>
+        {last && <span className="chg-last">{tr('Ultima modifica: {name}, {when}', { name: last.user_name || tr('utente'), when: fmtWhen(last.created_at) })}</span>}
       </button>
       {open && (
         <div className="chg-body">
           {error && <div className="chg-error">{error}</div>}
-          {!rows ? <div className="chg-empty">Caricamento…</div> : grouped.length === 0 ? (
-            <div className="chg-empty">Nessuna modifica registrata. Lo storico parte da questo aggiornamento: le modifiche precedenti non sono state salvate.</div>
+          {!rows ? <div className="chg-empty">{tr('Caricamento…')}</div> : grouped.length === 0 ? (
+            <div className="chg-empty">{tr('Nessuna modifica registrata. Lo storico parte da questo aggiornamento: le modifiche precedenti non sono state salvate.')}</div>
           ) : (
             <ul className="chg-list">
               {grouped.map(r => {
@@ -107,9 +108,9 @@ export const ChangeHistory: React.FC<Props> = (props) => {
                   <li key={r.id} className="chg-row">
                     <span className="chg-when">{fmtWhen(r.created_at)}</span>
                     <span className="chg-what">
-                      <strong>{r.user_name || 'Utente'}</strong> {link ? <Link to={link}>{d.text}</Link> : d.text}
+                      <strong>{r.user_name || tr('Utente')}</strong> {link ? <Link to={link}>{d.text}</Link> : d.text}
                       {d.fields.length > 0 && <span className="chg-fields"> · {d.fields.slice(0, 8).join(', ')}{d.fields.length > 8 ? '…' : ''}</span>}
-                      {r.count > 1 && <span className="chg-count"> ({r.count} salvataggi)</span>}
+                      {r.count > 1 && <span className="chg-count"> ({tr('{n} salvataggi', { n: r.count })})</span>}
                     </span>
                   </li>
                 );

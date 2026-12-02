@@ -4,7 +4,7 @@ import { apiService } from '../services/api';
 import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/CrudPages.css';
 import { fmtEur } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
@@ -37,7 +37,7 @@ export const Orders: React.FC = () => {
         setOrders(Array.isArray(res.data) ? res.data : []);
       }
     } catch (err) {
-      setError('Error loading orders');
+      setError(tr('Errore nel caricamento degli ordini'));
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +83,7 @@ export const Orders: React.FC = () => {
     }
   };
 
-  if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
+  if (isLoading) return <div style={{ padding: '2rem', textAlign: 'center' }}>{tr('Caricamento...')}</div>;
 
   return (
     <div className="crud-page">
@@ -113,7 +113,7 @@ export const Orders: React.FC = () => {
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
         <input
           type="text"
-          placeholder="Search by supplier, client, order ID..."
+          placeholder={tr('Cerca per fornitore, cliente, ID ordine...')}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{ flex: '1 1 250px', padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: '4px', fontSize: '0.9rem' }}
@@ -123,10 +123,10 @@ export const Orders: React.FC = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: '4px', fontSize: '0.9rem' }}
         >
-          <option value="">All Statuses</option>
-          <option value="draft">Draft</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="shipped">Shipped</option>
+          <option value="">{tr('Tutti gli stati')}</option>
+          <option value="draft">{tr('Bozza')}</option>
+          <option value="confirmed">{tr('Confermato')}</option>
+          <option value="shipped">{tr('Spedito')}</option>
         </select>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: '#666', cursor: 'pointer' }}>
           <input
@@ -134,10 +134,10 @@ export const Orders: React.FC = () => {
             checked={showShipped}
             onChange={(e) => setShowShipped(e.target.checked)}
           />
-          Show shipped
+          {tr('Mostra spediti')}
         </label>
         <div style={{ fontSize: '0.9rem', color: '#666' }}>
-          {filtered.length} orders | Total: <strong style={{ color: 'var(--color-info)' }}>{fmtEur(totalAmount)}</strong>
+          {tr('{n} ordini', { n: filtered.length })} | {tr('Totale:')} <strong style={{ color: 'var(--color-info)' }}>{fmtEur(totalAmount)}</strong>
         </div>
       </div>
 
@@ -146,18 +146,18 @@ export const Orders: React.FC = () => {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #e0e0e0', background: '#fafafa' }}>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Order #</th>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Supplier</th>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Client</th>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Date</th>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Payment</th>
-              <th style={{ padding: '0.75rem', textAlign: 'right', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Amount</th>
-              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>Status</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Ordine n.')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Fornitore')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Cliente')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Data')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Pagamento')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'right', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Importo')}</th>
+              <th style={{ padding: '0.75rem', textAlign: 'left', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase', color: '#666' }}>{tr('Stato')}</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
-              <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center', color: '#999' }}>No orders found</td></tr>
+              <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center', color: '#999' }}>{tr('Nessun ordine trovato')}</td></tr>
             ) : (
               filtered.map(order => {
                 const status = order.status || 'draft';
@@ -198,7 +198,7 @@ export const Orders: React.FC = () => {
                         backgroundColor: statusStyle.bg,
                         color: statusStyle.color,
                       }}>
-                        {status}
+                        {status === 'draft' ? tr('Bozza') : status === 'confirmed' ? tr('Confermato') : status === 'shipped' ? tr('Spedito') : status}
                       </span>
                     </td>
                   </tr>

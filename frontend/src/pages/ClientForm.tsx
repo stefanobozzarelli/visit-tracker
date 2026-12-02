@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, ClientContact, Company } from '../types';
+import { tr } from '../i18n';
 import '../styles/ClientForm.css';
 
 const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '', wechat: '', notes: '' };
@@ -89,7 +90,7 @@ export const ClientForm: React.FC = () => {
         }
       }
     } catch {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -124,10 +125,10 @@ export const ClientForm: React.FC = () => {
       setSaving(true);
       if (isEdit) {
         await apiService.updateClient(id!, { ...formData, company_ids: selectedCompanyIds });
-        setSuccess('Client updated');
+        setSuccess(tr('Cliente aggiornato'));
       } else {
         await apiService.createClient(formData.name, formData.country, formData.notes, formData.role, selectedCompanyIds, formData.city, formData.has_showroom);
-        setSuccess('Client created');
+        setSuccess(tr('Cliente creato'));
       }
       setTimeout(() => navigate('/contacts'), 1500);
     } catch (err) {
@@ -156,12 +157,12 @@ export const ClientForm: React.FC = () => {
           wechat: prev.wechat || d.wechat || '',
           notes: prev.notes || d.notes || '',
         }));
-        setOcrInfo('Campi compilati dal biglietto — controlla e modifica se serve.');
+        setOcrInfo(tr('Campi compilati dal biglietto — controlla e modifica se serve.'));
       } else {
-        setOcrInfo('OCR non riuscito: compila i campi a mano.');
+        setOcrInfo(tr('OCR non riuscito: compila i campi a mano.'));
       }
     } catch {
-      setOcrInfo('OCR non riuscito: compila i campi a mano.');
+      setOcrInfo(tr('OCR non riuscito: compila i campi a mano.'));
     } finally {
       setOcrLoading(false);
     }
@@ -174,10 +175,10 @@ export const ClientForm: React.FC = () => {
       let contactId = editingContactId;
       if (editingContactId) {
         await apiService.updateClientContact(editingContactId, contactForm);
-        setSuccess('Contact updated');
+        setSuccess(tr('Contatto aggiornato'));
       } else {
         await apiService.addClientContact(id, contactForm);
-        setSuccess('Contact added');
+        setSuccess(tr('Contatto aggiunto'));
         // Trova l'id del contatto appena creato per caricare i biglietti
         const reloadRes = await apiService.getClient(id);
         const newContact = (reloadRes.data?.contacts || []).find((c: any) => c.name === contactForm.name.trim());
@@ -201,11 +202,11 @@ export const ClientForm: React.FC = () => {
   };
 
   const handleDeleteContact = async (contactId: string) => {
-    if (!window.confirm('Delete this contact?')) return;
+    if (!window.confirm(tr('Eliminare questo contatto?'))) return;
     try {
       await apiService.deleteClientContact(contactId);
       setEditContacts(prev => prev.filter(c => c.id !== contactId));
-      setSuccess('Contact deleted');
+      setSuccess(tr('Contatto eliminato'));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -217,14 +218,14 @@ export const ClientForm: React.FC = () => {
       await apiService.uploadBusinessCard(id, contactId, file, side);
       const r = await apiService.getClient(id);
       if (r.success && r.data) setEditContacts(r.data.contacts || []);
-      setSuccess(side === 'back' ? 'Retro biglietto caricato' : 'Fronte biglietto caricato');
+      setSuccess(side === 'back' ? tr('Retro biglietto caricato') : tr('Fronte biglietto caricato'));
     } catch {
-      setError('Error uploading business card');
+      setError(tr('Errore nel caricamento del biglietto da visita'));
     }
   };
 
   if (loading) {
-    return <div className="cf-page"><div className="cf-loading">Loading...</div></div>;
+    return <div className="cf-page"><div className="cf-loading">{tr('Caricamento...')}</div></div>;
   }
 
   return (
@@ -232,9 +233,9 @@ export const ClientForm: React.FC = () => {
       {/* Header */}
       <div className="cf-header">
         <button className="cf-back" onClick={() => navigate('/contacts')}>
-          ← Back
+          {tr('← Indietro')}
         </button>
-        <h1>{isEdit ? 'Edit Client' : 'Add New Client'}</h1>
+        <h1>{isEdit ? tr('Modifica cliente') : tr('Aggiungi nuovo cliente')}</h1>
       </div>
 
       {error && <div className="cf-alert cf-alert-error">{error}</div>}
@@ -245,7 +246,7 @@ export const ClientForm: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div className="cf-form-row">
             <div className="cf-form-group">
-              <label>Client Name *</label>
+              <label>{tr('Nome cliente *')}</label>
               <input
                 type="text"
                 value={formData.name}
@@ -254,14 +255,14 @@ export const ClientForm: React.FC = () => {
               />
             </div>
             <div className="cf-form-group">
-              <label>Country *</label>
+              <label>{tr('Paese *')}</label>
               {isAddingCountry ? (
                 <div className="cf-country-add">
                   <input
                     type="text"
                     value={newCountryInput}
                     onChange={e => setNewCountryInput(e.target.value)}
-                    placeholder="New country name..."
+                    placeholder={tr('Nome del nuovo paese...')}
                     autoFocus
                   />
                   <button
@@ -300,41 +301,41 @@ export const ClientForm: React.FC = () => {
                   }}
                   required
                 >
-                  <option value="">Select country...</option>
+                  <option value="">{tr('Seleziona paese...')}</option>
                   {countries.map(c => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                  <option value="__add_new__">+ Add new country...</option>
+                  <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
                 </select>
               )}
             </div>
             <div className="cf-form-group">
-              <label>City</label>
+              <label>{tr('Città')}</label>
               <input
                 type="text"
                 value={formData.city}
                 onChange={e => setFormData({ ...formData, city: e.target.value })}
-                placeholder="City..."
+                placeholder={tr('Città...')}
               />
             </div>
             <div className="cf-form-group">
-              <label>Type</label>
+              <label>{tr('Tipo')}</label>
               <select
                 value={formData.role}
                 onChange={e => setFormData({ ...formData, role: e.target.value })}
               >
-                <option value="cliente">Client</option>
-                <option value="developer">Developer</option>
-                <option value="architetto-designer">Architect/Designer</option>
-                <option value="other">Other</option>
+                <option value="cliente">{tr('Cliente')}</option>
+                <option value="developer">{tr('Developer')}</option>
+                <option value="architetto-designer">{tr('Architetto/Designer')}</option>
+                <option value="other">{tr('Altro')}</option>
               </select>
             </div>
           </div>
 
           <div className="cf-form-group">
-            <label>Notes</label>
+            <label>{tr('Note')}</label>
             <textarea
               value={formData.notes}
               onChange={e => setFormData({ ...formData, notes: e.target.value })}
@@ -351,13 +352,13 @@ export const ClientForm: React.FC = () => {
                 onChange={e => setFormData({ ...formData, has_showroom: e.target.checked })}
                 style={{ width: '18px', height: '18px', accentColor: '#3C6B94' }}
               />
-              <span>Has Showroom</span>
+              <span>{tr('Ha uno showroom')}</span>
             </label>
           </div>
 
           {/* Suppliers */}
           <div className="cf-form-group">
-            <label>Suppliers</label>
+            <label>{tr('Fornitori')}</label>
             <div className="cf-suppliers-grid">
               {formSuppliers.map(supplier => {
                 const isSelected = selectedCompanyIds.includes(supplier.id);
@@ -386,15 +387,14 @@ export const ClientForm: React.FC = () => {
             </div>
             {selectedCompanyIds.length > 0 && (
               <div className="cf-supplier-count">
-                {selectedCompanyIds.length} supplier{selectedCompanyIds.length !== 1 ? 's' : ''}
-                {' '}selected
+                {selectedCompanyIds.length !== 1 ? tr('{n} fornitori selezionati', { n: selectedCompanyIds.length }) : tr('{n} fornitore selezionato', { n: 1 })}
               </div>
             )}
           </div>
 
           <div className="cf-form-actions">
             <button type="submit" className="cf-btn-save" disabled={saving}>
-              {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Client'}
+              {saving ? tr('Salvataggio...') : isEdit ? tr('Salva modifiche') : tr('Crea cliente')}
             </button>
             <button
               type="button"
@@ -402,7 +402,7 @@ export const ClientForm: React.FC = () => {
               onClick={() => navigate('/contacts')}
               disabled={saving}
             >
-              Cancel
+              {tr('Annulla')}
             </button>
           </div>
         </form>
@@ -411,7 +411,7 @@ export const ClientForm: React.FC = () => {
         {isEdit && (
           <div className="cf-contacts-section">
             <div className="cf-contacts-header">
-              <h3>Contacts ({editContacts.length})</h3>
+              <h3>{tr('Contatti')} ({editContacts.length})</h3>
               <button
                 type="button"
                 className="cf-btn-new"
@@ -421,7 +421,7 @@ export const ClientForm: React.FC = () => {
                   setShowContactForm(true);
                 }}
               >
-                + Add Contact
+                {tr('+ Aggiungi contatto')}
               </button>
             </div>
 
@@ -429,7 +429,7 @@ export const ClientForm: React.FC = () => {
               <form onSubmit={handleContactSubmit} className="cf-contact-form">
                 <div className="cf-contact-form-grid">
                   <div className="cf-form-group">
-                    <label>Name *</label>
+                    <label>{tr('Nome *')}</label>
                     <input
                       type="text"
                       value={contactForm.name}
@@ -438,12 +438,12 @@ export const ClientForm: React.FC = () => {
                     />
                   </div>
                   <div className="cf-form-group">
-                    <label>Role / Title</label>
+                    <label>{tr('Ruolo / Qualifica')}</label>
                     <input
                       type="text"
                       value={contactForm.role}
                       onChange={e => setContactForm({ ...contactForm, role: e.target.value })}
-                      placeholder="e.g. Sales Manager"
+                      placeholder={tr('es. Sales Manager')}
                     />
                   </div>
                   <div className="cf-form-group">
@@ -455,7 +455,7 @@ export const ClientForm: React.FC = () => {
                     />
                   </div>
                   <div className="cf-form-group">
-                    <label>Phone</label>
+                    <label>{tr('Telefono')}</label>
                     <input
                       type="tel"
                       value={contactForm.phone}
@@ -471,7 +471,7 @@ export const ClientForm: React.FC = () => {
                     />
                   </div>
                   <div className="cf-form-group">
-                    <label>Notes</label>
+                    <label>{tr('Note')}</label>
                     <input
                       type="text"
                       value={contactForm.notes}
@@ -481,20 +481,20 @@ export const ClientForm: React.FC = () => {
                 </div>
                 <div className="cf-contact-form-grid">
                   <div className="cf-form-group">
-                    <label>Biglietto da visita — Fronte (OCR automatico)</label>
+                    <label>{tr('Biglietto da visita — Fronte (OCR automatico)')}</label>
                     <input
                       type="file"
                       accept="image/*,.pdf"
                       onChange={e => handleFrontCardSelected(e.target.files?.[0] || null)}
                     />
-                    {ocrLoading && <div className="cf-file-attached">⏳ Lettura biglietto in corso…</div>}
+                    {ocrLoading && <div className="cf-file-attached">{tr('⏳ Lettura biglietto in corso…')}</div>}
                     {!ocrLoading && pendingCardFront && (
                       <div className="cf-file-attached">📎 {pendingCardFront.name}</div>
                     )}
                     {ocrInfo && <div className="cf-file-attached" style={{ color: 'var(--color-info, #1a73e8)' }}>{ocrInfo}</div>}
                   </div>
                   <div className="cf-form-group">
-                    <label>Biglietto da visita — Retro</label>
+                    <label>{tr('Biglietto da visita — Retro')}</label>
                     <input
                       type="file"
                       accept="image/*,.pdf"
@@ -507,7 +507,7 @@ export const ClientForm: React.FC = () => {
                 </div>
                 <div className="cf-form-actions">
                   <button type="submit" className="cf-btn-save">
-                    {editingContactId ? 'Save' : 'Add'}
+                    {editingContactId ? tr('Salva') : tr('Aggiungi')}
                   </button>
                   <button
                     type="button"
@@ -518,7 +518,7 @@ export const ClientForm: React.FC = () => {
                       setContactForm(EMPTY_CONTACT);
                     }}
                   >
-                    Cancel
+                    {tr('Annulla')}
                   </button>
                 </div>
               </form>
@@ -532,22 +532,22 @@ export const ClientForm: React.FC = () => {
                     <div className="cf-contact-details">
                       {[contact.role, contact.email, contact.phone]
                         .filter(Boolean)
-                        .join(' · ') || 'No details'}
+                        .join(' · ') || tr('Nessun dettaglio')}
                     </div>
                     {(contact as any).business_card_filename && (
                       <div className="cf-contact-card">
-                        📎 Fronte: {(contact as any).business_card_filename}
+                        📎 {tr('Fronte:')} {(contact as any).business_card_filename}
                       </div>
                     )}
                     {(contact as any).business_card_back_filename && (
                       <div className="cf-contact-card">
-                        📎 Retro: {(contact as any).business_card_back_filename}
+                        📎 {tr('Retro:')} {(contact as any).business_card_back_filename}
                       </div>
                     )}
                   </div>
                   <div className="cf-contact-actions">
                     <label className="cf-contact-action-btn upload">
-                      📎 Fronte
+                      📎 {tr('Fronte')}
                       <input
                         type="file"
                         accept="image/*,.pdf"
@@ -560,7 +560,7 @@ export const ClientForm: React.FC = () => {
                       />
                     </label>
                     <label className="cf-contact-action-btn upload">
-                      📎 Retro
+                      📎 {tr('Retro')}
                       <input
                         type="file"
                         accept="image/*,.pdf"
@@ -588,14 +588,14 @@ export const ClientForm: React.FC = () => {
                         setShowContactForm(true);
                       }}
                     >
-                      Edit
+                      {tr('Modifica')}
                     </button>
                     <button
                       type="button"
                       className="cf-contact-action-btn delete"
                       onClick={() => handleDeleteContact(contact.id)}
                     >
-                      Delete
+                      {tr('Elimina')}
                     </button>
                   </div>
                 </div>

@@ -6,7 +6,7 @@ import { openEmailWithPdf } from '../utils/openEmailWithPdf';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Reports.css';
 import { fmtNum } from '../utils/numberFormat';
-import { useT } from '../i18n';
+import { useT, tr } from '../i18n';
 
 type TabKey = 'visits' | 'clients' | 'showrooms' | 'projects' | 'claims' | 'orders' | 'company-visits' | 'tasks';
 
@@ -173,7 +173,7 @@ export const Reports: React.FC = () => {
       // All rows selected by default whenever data refreshes
       setSelectedIds(new Set(filtered.map((item: any) => item.id)));
     } catch (err) {
-      setError('Error loading data');
+      setError(tr('Errore nel caricamento dei dati'));
     } finally {
       setLoading(false);
     }
@@ -186,7 +186,7 @@ export const Reports: React.FC = () => {
   const handleApplyFilters = () => loadData();
 
   const handleExport = async (format: 'pdf' | 'excel') => {
-    if (data.length === 0) { setError('No data to export'); return; }
+    if (data.length === 0) { setError(tr('Nessun dato da esportare')); return; }
     setExporting(true);
     setError('');
     try {
@@ -242,7 +242,7 @@ export const Reports: React.FC = () => {
       const ext = format === 'pdf' ? 'pdf' : 'xlsx';
       downloadBlob(blob, `${activeTab}-report-${Date.now()}.${ext}`);
     } catch (err) {
-      setError(`Error exporting ${format.toUpperCase()}`);
+      setError(tr('Errore nell\'esportazione {format}', { format: format.toUpperCase() }));
     } finally {
       setExporting(false);
     }
@@ -285,7 +285,7 @@ export const Reports: React.FC = () => {
       const pdfFilename = `${subject.replace(/[/\\:*?<>|]/g, '')}.pdf`;
       await openEmailWithPdf(blob, pdfFilename, subject);
     } catch (err) {
-      setError('Errore condivisione');
+      setError(tr('Errore condivisione'));
     } finally {
       setEmailExporting(false);
     }
@@ -306,18 +306,18 @@ export const Reports: React.FC = () => {
         userId: filters.userId || undefined,
       });
       if (res.success) {
-        setSuccessMsg(`✓ Bozza creata in Outlook con il PDF di ${res.data?.count ?? ids.length} visit${(res.data?.count ?? ids.length) === 1 ? 'a' : 'e'} allegato. La trovi nella cartella "Bozze".`);
+        setSuccessMsg((res.data?.count ?? ids.length) === 1 ? tr('✓ Bozza creata in Outlook con il PDF di {n} visita allegato. La trovi nella cartella "Bozze".', { n: res.data?.count ?? ids.length }) : tr('✓ Bozza creata in Outlook con il PDF di {n} visite allegato. La trovi nella cartella "Bozze".', { n: res.data?.count ?? ids.length }));
       } else {
-        setError(res.error || 'Errore creazione bozza Outlook');
+        setError(res.error || tr('Errore creazione bozza Outlook'));
       }
     } catch (err: any) {
       const serverError = err?.response?.data?.error;
       if (err?.response?.status === 409 || serverError === 'OUTLOOK_NOT_CONNECTED') {
-        if (window.confirm('Outlook non è ancora collegato. Vuoi collegarlo ora nelle Impostazioni?')) {
+        if (window.confirm(tr('Outlook non è ancora collegato. Vuoi collegarlo ora nelle Impostazioni?'))) {
           navigate('/settings');
         }
       } else {
-        setError(serverError || 'Errore creazione bozza Outlook');
+        setError(serverError || tr('Errore creazione bozza Outlook'));
       }
     } finally {
       setOutlookExporting(false);
@@ -362,11 +362,11 @@ export const Reports: React.FC = () => {
     const dateFilters = (
       <>
         <div className="rpt-filter-group">
-          <label>Start Date</label>
+          <label>{tr('Data inizio')}</label>
           <input type="date" value={filters.startDate || ''} onChange={e => setF('startDate', e.target.value)} />
         </div>
         <div className="rpt-filter-group">
-          <label>End Date</label>
+          <label>{tr('Data fine')}</label>
           <input type="date" value={filters.endDate || ''} onChange={e => setF('endDate', e.target.value)} />
         </div>
       </>
@@ -374,9 +374,9 @@ export const Reports: React.FC = () => {
 
     const clientFilter = (
       <div className="rpt-filter-group">
-        <label>Client</label>
+        <label>{tr('Cliente')}</label>
         <select value={filters.clientId || ''} onChange={e => setF('clientId', e.target.value)}>
-          <option value="">All Clients</option>
+          <option value="">{tr('Tutti i clienti')}</option>
           {clients.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </div>
@@ -384,9 +384,9 @@ export const Reports: React.FC = () => {
 
     const companyFilter = (
       <div className="rpt-filter-group">
-        <label>Supplier</label>
+        <label>{tr('Fornitore')}</label>
         <select value={filters.companyId || ''} onChange={e => setF('companyId', e.target.value)}>
-          <option value="">All Suppliers</option>
+          <option value="">{tr('Tutti i fornitori')}</option>
           {companies.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </div>
@@ -400,12 +400,12 @@ export const Reports: React.FC = () => {
             {clientFilter}
             {companyFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="scheduled">Scheduled</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="scheduled">{tr('Programmato')}</option>
+                <option value="completed">{tr('Completato')}</option>
+                <option value="cancelled">{tr('Annullato')}</option>
               </select>
             </div>
           </>
@@ -414,19 +414,19 @@ export const Reports: React.FC = () => {
         return (
           <>
             <div className="rpt-filter-group">
-              <label>Country</label>
+              <label>{tr('Paese')}</label>
               <select value={filters.country || ''} onChange={e => setF('country', e.target.value)}>
-                <option value="">All Countries</option>
+                <option value="">{tr('Tutti i paesi')}</option>
                 {countries.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div className="rpt-filter-group">
-              <label>Type</label>
+              <label>{tr('Tipo')}</label>
               <select value={filters.role || ''} onChange={e => setF('role', e.target.value)}>
-                <option value="">All Types</option>
-                <option value="cliente">Client</option>
-                <option value="developer">Developer</option>
-                <option value="architetto-designer">Architect/Designer</option>
+                <option value="">{tr('Tutti i tipi')}</option>
+                <option value="cliente">{tr('Cliente')}</option>
+                <option value="developer">{tr('Developer')}</option>
+                <option value="architetto-designer">{tr('Architetto/Designer')}</option>
               </select>
             </div>
           </>
@@ -437,18 +437,18 @@ export const Reports: React.FC = () => {
             {clientFilter}
             {companyFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="open">Open</option>
-                <option value="closed">Closed</option>
-                <option value="opening">Opening</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="open">{tr('Aperto')}</option>
+                <option value="closed">{tr('Chiuso')}</option>
+                <option value="opening">{tr('In apertura')}</option>
               </select>
             </div>
             <div className="rpt-filter-group">
-              <label>Area</label>
+              <label>{tr('Area')}</label>
               <select value={filters.area || ''} onChange={e => setF('area', e.target.value)}>
-                <option value="">All Areas</option>
+                <option value="">{tr('Tutte le aree')}</option>
                 {areas.map(a => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
@@ -460,19 +460,19 @@ export const Reports: React.FC = () => {
             {companyFilter}
             {clientFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="ATTIVO">Active</option>
-                <option value="COMPLETATO">Completed</option>
-                <option value="SOSPESO">Suspended</option>
-                <option value="CANCELLATO">Cancelled</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="ATTIVO">{tr('Attivo')}</option>
+                <option value="COMPLETATO">{tr('Completato')}</option>
+                <option value="SOSPESO">{tr('Sospeso')}</option>
+                <option value="CANCELLATO">{tr('Annullato')}</option>
               </select>
             </div>
             <div className="rpt-filter-group">
-              <label>Country</label>
+              <label>{tr('Paese')}</label>
               <select value={filters.country || ''} onChange={e => setF('country', e.target.value)}>
-                <option value="">All Countries</option>
+                <option value="">{tr('Tutti i paesi')}</option>
                 {countries.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
@@ -485,13 +485,13 @@ export const Reports: React.FC = () => {
             {clientFilter}
             {companyFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="open">Open</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="open">{tr('Aperto')}</option>
+                <option value="in_progress">{tr('In corso')}</option>
+                <option value="resolved">{tr('Risolto')}</option>
+                <option value="closed">{tr('Chiuso')}</option>
               </select>
             </div>
           </>
@@ -502,12 +502,12 @@ export const Reports: React.FC = () => {
             {dateFilters}
             {clientFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="draft">Draft</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="completed">Completed</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="draft">{tr('Bozza')}</option>
+                <option value="confirmed">{tr('Confermato')}</option>
+                <option value="completed">{tr('Completato')}</option>
               </select>
             </div>
           </>
@@ -518,12 +518,12 @@ export const Reports: React.FC = () => {
             {dateFilters}
             {companyFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="scheduled">Scheduled</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="scheduled">{tr('Programmato')}</option>
+                <option value="completed">{tr('Completato')}</option>
+                <option value="cancelled">{tr('Annullato')}</option>
               </select>
             </div>
           </>
@@ -534,12 +534,12 @@ export const Reports: React.FC = () => {
             {clientFilter}
             {companyFilter}
             <div className="rpt-filter-group">
-              <label>Status</label>
+              <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="done">Done</option>
+                <option value="">{tr('Tutti')}</option>
+                <option value="todo">{tr('Da fare')}</option>
+                <option value="in_progress">{tr('In corso')}</option>
+                <option value="done">{tr('Fatta')}</option>
               </select>
             </div>
           </>
@@ -548,7 +548,7 @@ export const Reports: React.FC = () => {
   };
 
   const renderTable = () => {
-    if (data.length === 0) return <div className="rpt-empty">No data found. Adjust filters and click Apply.</div>;
+    if (data.length === 0) return <div className="rpt-empty">{tr('Nessun dato trovato. Modifica i filtri e clicca Applica.')}</div>;
 
     switch (activeTab) {
       case 'visits': {
@@ -578,10 +578,10 @@ export const Reports: React.FC = () => {
                     checked={allChecked}
                     ref={el => { if (el) el.indeterminate = someChecked && !allChecked; }}
                     onChange={toggleAll}
-                    title="Seleziona / deseleziona tutto"
+                    title={tr('Seleziona / deseleziona tutto')}
                   />
                 </th>
-                <th>Date</th><th>Client</th><th>Sales Rep</th><th>Status</th><th>Reports</th><th>Delivery</th>
+                <th>{tr('Data')}</th><th>{tr('Cliente')}</th><th>{tr('Venditore')}</th><th>{tr('Stato')}</th><th>{tr('Report')}</th><th>{tr('Consegna')}</th>
               </tr>
             </thead>
             <tbody>
@@ -593,13 +593,13 @@ export const Reports: React.FC = () => {
                 if (sectionReports.length > 0) {
                   const deliveredCount = sectionReports.filter((r: any) => r.delivered_at).length;
                   if (deliveredCount === 0) {
-                    deliveryLabel = 'Ready';
+                    deliveryLabel = tr('Pronto');
                     deliveryColor = '#5F6330';
                   } else if (deliveredCount === sectionReports.length) {
-                    deliveryLabel = 'Fully Delivered';
+                    deliveryLabel = tr('Consegnato completamente');
                     deliveryColor = '#2F5878';
                   } else {
-                    deliveryLabel = `Partially (${deliveredCount}/${sectionReports.length})`;
+                    deliveryLabel = tr('Parziale ({done}/{total})', { done: deliveredCount, total: sectionReports.length });
                     deliveryColor = '#87592a';
                   }
                 }
@@ -628,7 +628,7 @@ export const Reports: React.FC = () => {
       case 'clients':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Name</th><th>Country</th><th>City</th><th>Type</th><th>Contacts</th><th>Showroom</th></tr></thead>
+            <thead><tr><th>{tr('Nome')}</th><th>{tr('Paese')}</th><th>{tr('Città')}</th><th>{tr('Tipo')}</th><th>{tr('Contatti')}</th><th>{tr('Showroom')}</th></tr></thead>
             <tbody>
               {data.map((c: any) => (
                 <tr key={c.id}>
@@ -637,7 +637,7 @@ export const Reports: React.FC = () => {
                   <td>{c.city || '-'}</td>
                   <td>{c.role || 'cliente'}</td>
                   <td>{c.contacts?.length || 0}</td>
-                  <td>{c.has_showroom ? 'Yes' : 'No'}</td>
+                  <td>{c.has_showroom ? tr('Sì') : tr('No')}</td>
                 </tr>
               ))}
             </tbody>
@@ -646,7 +646,7 @@ export const Reports: React.FC = () => {
       case 'showrooms':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Name</th><th>Client</th><th>Supplier</th><th>Status</th><th>Type</th><th>SQM</th><th>City</th><th>Area</th></tr></thead>
+            <thead><tr><th>{tr('Nome')}</th><th>{tr('Cliente')}</th><th>{tr('Fornitore')}</th><th>{tr('Stato')}</th><th>{tr('Tipo')}</th><th>{tr('Mq')}</th><th>{tr('Città')}</th><th>{tr('Area')}</th></tr></thead>
             <tbody>
               {data.map((s: any) => (
                 <tr key={s.id}>
@@ -654,7 +654,7 @@ export const Reports: React.FC = () => {
                   <td>{s.client?.name || '-'}</td>
                   <td>{s.company?.name || '-'}</td>
                   <td>{s.status}</td>
-                  <td>{s.type === 'shop_in_shop' ? 'Shop in Shop' : s.type === 'dedicated' ? 'Dedicated' : '-'}</td>
+                  <td>{s.type === 'shop_in_shop' ? tr('Shop in shop') : s.type === 'dedicated' ? tr('Dedicato') : '-'}</td>
                   <td>{s.sqm || '-'}</td>
                   <td>{s.city || '-'}</td>
                   <td>{s.area || '-'}</td>
@@ -666,7 +666,7 @@ export const Reports: React.FC = () => {
       case 'projects':
         return (
           <table className="rpt-table">
-            <thead><tr><th>#</th><th>Name</th><th>Supplier</th><th>Client</th><th>Status</th><th>Country</th><th>Type</th><th>Value</th></tr></thead>
+            <thead><tr><th>#</th><th>{tr('Nome')}</th><th>{tr('Fornitore')}</th><th>{tr('Cliente')}</th><th>{tr('Stato')}</th><th>{tr('Paese')}</th><th>{tr('Tipo')}</th><th>{tr('Valore')}</th></tr></thead>
             <tbody>
               {data.map((p: any) => (
                 <tr key={p.id}>
@@ -686,7 +686,7 @@ export const Reports: React.FC = () => {
       case 'claims':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Date</th><th>Client</th><th>Company</th><th>Status</th><th>Comments</th></tr></thead>
+            <thead><tr><th>{tr('Data')}</th><th>{tr('Cliente')}</th><th>{tr('Fornitore')}</th><th>{tr('Stato')}</th><th>{tr('Commenti')}</th></tr></thead>
             <tbody>
               {data.map((c: any) => (
                 <tr key={c.id}>
@@ -703,7 +703,7 @@ export const Reports: React.FC = () => {
       case 'orders':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Date</th><th>Supplier</th><th>Client</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead>
+            <thead><tr><th>{tr('Data')}</th><th>{tr('Fornitore')}</th><th>{tr('Cliente')}</th><th>{tr('Stato')}</th><th>{tr('Pagamento')}</th><th>{tr('Totale')}</th></tr></thead>
             <tbody>
               {data.map((o: any) => (
                 <tr key={o.id}>
@@ -721,7 +721,7 @@ export const Reports: React.FC = () => {
       case 'company-visits':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Date</th><th>Company</th><th>Subject</th><th>Status</th><th>Participants</th></tr></thead>
+            <thead><tr><th>{tr('Data')}</th><th>{tr('Fornitore')}</th><th>{tr('Oggetto')}</th><th>{tr('Stato')}</th><th>{tr('Partecipanti')}</th></tr></thead>
             <tbody>
               {data.map((v: any) => (
                 <tr key={v.id}>
@@ -738,7 +738,7 @@ export const Reports: React.FC = () => {
       case 'tasks':
         return (
           <table className="rpt-table">
-            <thead><tr><th>Title</th><th>Status</th><th>Due Date</th><th>Assigned To</th><th>Client</th><th>Company</th></tr></thead>
+            <thead><tr><th>{tr('Titolo')}</th><th>{tr('Stato')}</th><th>{tr('Scadenza')}</th><th>{tr('Assegnata a')}</th><th>{tr('Cliente')}</th><th>{tr('Fornitore')}</th></tr></thead>
             <tbody>
               {data.map((t: any) => (
                 <tr key={t.id}>
@@ -760,7 +760,7 @@ export const Reports: React.FC = () => {
     <div className="rpt-page">
       <div className="rpt-header">
         <h1>{t('page.reports')}</h1>
-        <p className="rpt-subtitle">Export filtered data as PDF or Excel</p>
+        <p className="rpt-subtitle">{tr('Esporta i dati filtrati in PDF o Excel')}</p>
       </div>
 
       {error && <div className="rpt-alert rpt-alert-error">{error}</div>}
@@ -788,7 +788,7 @@ export const Reports: React.FC = () => {
         {renderFilters()}
         <div className="rpt-filter-group rpt-filter-actions">
           <button className="rpt-btn rpt-btn-apply" onClick={handleApplyFilters} disabled={loading}>
-            {loading ? 'Loading...' : 'Apply Filters'}
+            {loading ? tr('Caricamento...') : tr('Applica filtri')}
           </button>
         </div>
       </div>
@@ -796,10 +796,10 @@ export const Reports: React.FC = () => {
       {/* Summary */}
       <div className="rpt-summary">
         <span>
-          {data.length} record{data.length !== 1 ? 's' : ''} found
+          {data.length !== 1 ? tr('{n} record trovati', { n: data.length }) : tr('{n} record trovato', { n: data.length })}
           {activeTab === 'visits' && data.length > 0 && (
             <span style={{ marginLeft: '0.75rem', color: selectedIds.size < data.length ? '#AF6047' : '#5f6330', fontWeight: 600 }}>
-              · {selectedIds.size} selezionat{selectedIds.size === 1 ? 'a' : 'e'}
+              · {selectedIds.size === 1 ? tr('{n} selezionata', { n: selectedIds.size }) : tr('{n} selezionate', { n: selectedIds.size })}
             </span>
           )}
         </span>
@@ -809,7 +809,7 @@ export const Reports: React.FC = () => {
             onClick={() => handleExport('pdf')}
             disabled={exporting || emailExporting || data.length === 0 || (activeTab === 'visits' && selectedIds.size === 0)}
           >
-            {exporting ? '...' : 'Export PDF'}
+            {exporting ? '...' : tr('Esporta PDF')}
           </button>
           {activeTab === 'visits' && (
             <button
@@ -817,9 +817,9 @@ export const Reports: React.FC = () => {
               onClick={handleEmailExport}
               disabled={exporting || emailExporting || selectedIds.size === 0}
               style={{ background: emailExporting ? '#999' : '#2E7D32', color: 'white' }}
-              title="Condividi PDF (apre il share sheet di sistema)"
+              title={tr('Condividi PDF (apre il share sheet di sistema)')}
             >
-              {emailExporting ? '⏳…' : '✉️ Condividi'}
+              {emailExporting ? '⏳…' : '✉️ ' + tr('Condividi')}
             </button>
           )}
           {activeTab === 'visits' && (
@@ -828,9 +828,9 @@ export const Reports: React.FC = () => {
               onClick={handleOutlookDraftMulti}
               disabled={exporting || emailExporting || outlookExporting || selectedIds.size === 0}
               style={{ background: outlookExporting ? '#999' : '#0F6CBD', color: 'white' }}
-              title="Crea una bozza in Outlook con il PDF delle visite selezionate allegato"
+              title={tr('Crea una bozza in Outlook con il PDF delle visite selezionate allegato')}
             >
-              {outlookExporting ? '⏳…' : '📧 Bozza Outlook'}
+              {outlookExporting ? '⏳…' : '📧 ' + tr('Bozza Outlook')}
             </button>
           )}
           <button
@@ -838,14 +838,14 @@ export const Reports: React.FC = () => {
             onClick={() => handleExport('excel')}
             disabled={exporting || emailExporting || data.length === 0 || (activeTab === 'visits' && selectedIds.size === 0)}
           >
-            {exporting ? '...' : 'Export Excel'}
+            {exporting ? '...' : tr('Esporta Excel')}
           </button>
         </div>
       </div>
 
       {/* Data table */}
       <div className="rpt-table-wrap">
-        {loading ? <div className="rpt-loading">Loading data...</div> : renderTable()}
+        {loading ? <div className="rpt-loading">{tr('Caricamento dati...')}</div> : renderTable()}
       </div>
     </div>
   );

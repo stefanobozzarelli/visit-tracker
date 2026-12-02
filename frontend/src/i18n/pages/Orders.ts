@@ -1,0 +1,43 @@
+import type { Dict } from '../texts';
+
+export const en: Dict = {
+  "Errore nel caricamento degli ordini": "Error loading orders",
+  "Caricamento...": "Loading...",
+  "Cerca per fornitore, cliente, ID ordine...": "Search by supplier, client, order ID...",
+  "Tutti gli stati": "All Statuses",
+  "Bozza": "Draft",
+  "Confermato": "Confirmed",
+  "Spedito": "Shipped",
+  "Mostra spediti": "Show shipped",
+  "{n} ordini": "{n} orders",
+  "Totale:": "Total:",
+  "Ordine n.": "Order #",
+  "Fornitore": "Supplier",
+  "Cliente": "Client",
+  "Data": "Date",
+  "Pagamento": "Payment",
+  "Importo": "Amount",
+  "Stato": "Status",
+  "Nessun ordine trovato": "No orders found",
+};
+
+export const zh: Dict = {
+  "Errore nel caricamento degli ordini": "加载订单出错",
+  "Caricamento...": "加载中...",
+  "Cerca per fornitore, cliente, ID ordine...": "按供应商、客户、订单号搜索...",
+  "Tutti gli stati": "所有状态",
+  "Bozza": "草稿",
+  "Confermato": "已确认",
+  "Spedito": "已发货",
+  "Mostra spediti": "显示已发货",
+  "{n} ordini": "{n} 个订单",
+  "Totale:": "合计：",
+  "Ordine n.": "订单号",
+  "Fornitore": "供应商",
+  "Cliente": "客户",
+  "Data": "日期",
+  "Pagamento": "付款方式",
+  "Importo": "金额",
+  "Stato": "状态",
+  "Nessun ordine trovato": "未找到订单",
+};
