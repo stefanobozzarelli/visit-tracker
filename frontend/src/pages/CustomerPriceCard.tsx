@@ -92,6 +92,7 @@ export const CustomerPriceCard: React.FC = () => {
   const [filter, setFilter] = useState('');
   // Only the rows whose kind of price is still to be checked
   const [onlyToVerify, setOnlyToVerify] = useState(false);
+  const [openHistory, setOpenHistory] = useState<string | null>(null); // retail row whose price history is open
   const [supplier, setSupplier] = useState('');
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
   const [editing, setEditing] = useState<any | null>(null);       // row being edited / created
@@ -150,6 +151,7 @@ export const CustomerPriceCard: React.FC = () => {
     .map(g => ({
       id: `list:${g.key}`, key: g.key, article_key: g.article_key, company_id: g.company_id, company_name: g.company_name,
       article: g.description, article_code: g.article_code, unit: g.unit, price_type: 'retail', list: g.list,
+      periods: pricePeriods(g.history || []),
       price: g.list.price, date: g.list.last_date,
       supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null, list_name: g.list_name,
     })), [card]);
@@ -382,11 +384,12 @@ export const CustomerPriceCard: React.FC = () => {
           <SupplierGroups rows={visible(retailList)} empty={tr('Nessun prezzo retail fatturato.')} render={(rows) => (
             <table className="cp-table cp-table-card">
               <thead>
-                <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th>{tr('Primo fatturato')}</th><th>{tr('Ultimo fatturato')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Nuovo prezzo da confermare')}</th></tr>
+                <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th>{tr('Primo fatturato')}</th><th>{tr('Ultimo fatturato')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Nuovo prezzo da confermare')}</th><th>{tr('Storico')}</th></tr>
               </thead>
               <tbody>
                 {rows.map(r => (
-                  <tr key={r.id} className={r.list.pending ? 'cp-conflict' : ''}>
+                  <React.Fragment key={r.id}>
+                  <tr className={r.list.pending ? 'cp-conflict' : ''}>
                     <td className="nowrap">{r.article_code || '—'}</td>
                     <td className="cp-strong">{r.article || '—'}</td>
                     <td className="num cp-price-strong"><InvoiceLink id={r.list.invoice_id}>{fmtPrice(r.list.price)}</InvoiceLink></td>
@@ -408,7 +411,37 @@ export const CustomerPriceCard: React.FC = () => {
                         </>
                       ) : <span className="cp-muted">—</span>}
                     </td>
+                    <td className="nowrap">
+                      <button className="cp-linkbtn" onClick={() => setOpenHistory(openHistory === r.id ? null : r.id)}>
+                        {openHistory === r.id ? tr('Chiudi') : r.periods.length === 1 ? tr('1 prezzo') : tr('{n} prezzi', { n: r.periods.length })}
+                      </button>
+                    </td>
                   </tr>
+                  {openHistory === r.id && (
+                    <tr className="cp-history-row">
+                      <td colSpan={9}>
+                        <table className="cp-table">
+                          <thead><tr><th className="num">{tr('Prezzo')}</th><th>{tr('Dal')}</th><th>{tr('Ultima fatturazione')}</th><th className="num">{tr('Fatture')}</th><th className="num">{tr('Variazione')}</th></tr></thead>
+                          <tbody>
+                            {r.periods.map((p: any, i: number) => {
+                              const prev = r.periods[i + 1];
+                              const change = prev ? (p.price / prev.price - 1) * 100 : null;
+                              return (
+                                <tr key={i}>
+                                  <td className="num cp-price-strong"><InvoiceLink id={p.last_invoice_id}>{fmtPrice(p.price)}</InvoiceLink>{Math.abs(p.price - Number(r.list.price)) <= 0.005 && <span className="cp-muted"> · {tr('listino')}</span>}</td>
+                                  <td className="nowrap"><InvoiceLink id={p.first_invoice_id}>{fmtDate(p.first_date)}</InvoiceLink>{p.first_invoice_number && <span className="cp-muted"> · {tr('n. {n}', { n: p.first_invoice_number })}</span>}</td>
+                                  <td className="nowrap"><InvoiceLink id={p.last_invoice_id}>{fmtDate(p.last_date)}</InvoiceLink>{p.last_invoice_number && <span className="cp-muted"> · {tr('n. {n}', { n: p.last_invoice_number })}</span>}</td>
+                                  <td className="num">{p.invoices}</td>
+                                  <td className="num">{change != null ? `${change > 0 ? '+' : ''}${fmtNum(Math.round(change * 10) / 10)}%` : '—'}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
@@ -775,6 +808,22 @@ const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, y
     </div>
   );
 };
+
+/* Retail price history: consecutive invoices at the same price form one period
+   (first and last invoice at that price), newest period first. */
+function pricePeriods(history: any[]) {
+  const out: any[] = [];
+  for (const h of [...history].filter(h => h.price != null).reverse()) { // oldest first
+    const last = out[out.length - 1];
+    if (last && Math.abs(Number(last.price) - Number(h.price)) <= 0.005) {
+      Object.assign(last, { last_date: h.date, last_invoice_id: h.invoice_id, last_invoice_number: h.invoice_number, invoices: last.invoices + 1 });
+    } else {
+      out.push({ price: Number(h.price), first_date: h.date, last_date: h.date, first_invoice_id: h.invoice_id, first_invoice_number: h.invoice_number,
+        last_invoice_id: h.invoice_id, last_invoice_number: h.invoice_number, invoices: 1 });
+    }
+  }
+  return out.reverse();
+}
 
 const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
   const [open, setOpen] = useState(false);
