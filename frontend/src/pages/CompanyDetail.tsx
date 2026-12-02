@@ -7,8 +7,7 @@ import { METADATA_SECTION } from '../utils/visitMetadata';
 import { fmtEur, fmtNum } from '../utils/numberFormat';
 import '../styles/ClientDetail.css';
 import '../styles/CompanyDetail.css';
-import { GeneralConditionsPanel } from '../components/GeneralConditionsPanel';
-import { CompanyExclusives } from '../components/CompanyExclusives';
+import { COMPANY_SECTIONS } from './CompanySection';
 
 const formatDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('it-IT') : '-');
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
@@ -256,6 +255,18 @@ export const CompanyDetail: React.FC = () => {
         </div>
       </div>
 
+      {/* Supplier card: one row per section */}
+      <div className="cd-card cd-hub">
+        <div className="cd-hub-rows">
+          {COMPANY_SECTIONS.filter(s => !s.revenue || canViewRevenue).map(s => (
+            <button key={s.key} className="cd-hub-row" onClick={() => navigate(`/companies/${id}/${s.key}`)}>
+              <span><strong>{s.title}</strong><small>{s.sub}</small></span>
+              <span className="cd-hub-arrow">›</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="cd-right-col">
         {/* Revenue */}
         {canViewRevenue && (
@@ -309,16 +320,6 @@ export const CompanyDetail: React.FC = () => {
             )}
           </div>
         )}
-
-        {/* General conditions (e.g. Cersaie 2027), shown in every client of this supplier */}
-        {id && (
-          <div className="cd-card">
-            <GeneralConditionsPanel companyIds={[id]} editable title="Condizioni generali" />
-          </div>
-        )}
-
-        {/* Exclusives granted to clients */}
-        {id && <CompanyExclusives companyId={id} />}
 
         {/* Clients */}
         <div className="cd-card">
