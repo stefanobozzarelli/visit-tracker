@@ -10,7 +10,7 @@ import { Project } from '../entities/Project';
  *   uses them, the 3rd letter is replaced by the next letters of the name
  *   (Abk = ABK, so Abk Stone = ABS). Saved on the company, so it never changes.
  * - YY: year of the project's registration date (or of today when missing).
- * - NNN: progressive per company and year, starting from 300.
+ * - NNN: one progressive shared by all companies and years, starting from 300.
  *
  * The internal project_number stays as it is.
  */
@@ -76,22 +76,32 @@ export class ProjectCodeService {
     return count;
   }
 
-  /** Next free code for this company and year, e.g. ABS-26-300. */
+  /** Next free code, e.g. ABS-26-300: the number is shared by all companies. */
   async nextCode(companyId: string, registrationDate?: Date | string | null): Promise<string | null> {
     const prefix = await this.getPrefix(companyId);
     if (!prefix) return null;
-    const base = `${prefix}-${yearOf(registrationDate)}-`;
-    const rows: { project_code: string }[] = await this.projects()
-      .createQueryBuilder('p')
-      .select('p.project_code', 'project_code')
-      .where('p.project_code LIKE :base', { base: `${base}%` })
-      .getRawMany();
-    let max = PROJECT_CODE_START - 1;
-    for (const r of rows) {
-      const tail = r.project_code.slice(base.length);
-      if (/^\d+$/.test(tail)) max = Math.max(max, parseInt(tail, 10));
-    }
-    return `${base}${max + 1}`;
+    const [row] = await AppDataSource.query(
+      `SELECT MAX(substring(project_code from '^[A-Z]{3}-[0-9]{2}-([0-9]+)$')::int) AS max FROM projects`,
+    );
+    const max = Math.max(PROJECT_CODE_START - 1, Number(row?.max) || 0);
+    return `${prefix}-${yearOf(registrationDate)}-${max + 1}`;
+  }
+
+  /**
+   * One time: the first version numbered each company and year from 300.
+   * Gives every automatic code a new number from the shared progressive.
+   */
+  async renumberSharedOnce(): Promise<number> {
+    await AppDataSource.query(`CREATE TABLE IF NOT EXISTS app_migrations (name varchar PRIMARY KEY, ran_at timestamptz DEFAULT now())`);
+    const name = 'project_codes_shared_progressive';
+    const done = await AppDataSource.query(`SELECT 1 FROM app_migrations WHERE name = $1`, [name]);
+    if (done.length) return 0;
+    const cleared = await AppDataSource.query(
+      `UPDATE projects SET project_code = NULL WHERE project_code ~ '^[A-Z]{3}-[0-9]{2}-[0-9]+$' RETURNING id`,
+    );
+    await this.backfill();
+    await AppDataSource.query(`INSERT INTO app_migrations (name) VALUES ($1) ON CONFLICT DO NOTHING`, [name]);
+    return Array.isArray(cleared[0]) ? cleared[0].length : cleared.length;
   }
 
   /** Gives a code to the project if it has a supplier and no code yet. Retries on a clash. */
