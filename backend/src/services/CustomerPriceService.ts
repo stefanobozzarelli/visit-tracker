@@ -5,20 +5,10 @@ import { CustomerPriceImport } from '../entities/CustomerPriceImport';
 import { parseCustomerWorkbook, matchCompany, normalizeSize, normalizeThickness, toIsoDate, toNumber, ParsedItem, ParsedNote } from './CustomerPriceParser';
 
 /**
- * From this day the purchases of a client are read from the invoices loaded in
- * Amministrazione; the Excel files hold the history before it.
+ * Kept for the API: the invoices loaded in Amministrazione count from any date
+ * (Stefano, 2026-12-02), next to the Excel history.
  */
 export const INVOICE_START = '2027-01-01';
-
-/**
- * Invoices before INVOICE_START count too when the client has no Excel
- * purchases for that supplier (nothing to double count), e.g. Wilcon/Novabell.
- * Needs the aliases inv (invoices) and c (companies) and $1 = INVOICE_START.
- */
-const INVOICE_DATE_OK = `(inv.invoice_date >= $1 OR NOT EXISTS (
-  SELECT 1 FROM customer_price_items x
-   WHERE x.kind = 'purchase' AND x.client_id::text = inv.client_id::text
-     AND (x.company_id::text = inv.company_id::text OR (x.company_id IS NULL AND LOWER(x.supplier_name) = LOWER(c.name)))))`;
 
 const KINDS = ['purchase', 'net_price', 'offer', 'cited'];
 const NOTE_KINDS = ['trip', 'quotation', 'project', 'sample', 'complaint', 'conditions', 'contact', 'other'];
@@ -62,7 +52,7 @@ function buildSearchText(i: Partial<CustomerPriceItem>, companyName?: string | n
     .filter(Boolean).join(' ').toLowerCase();
 }
 
-/** One purchased article from the invoices (from INVOICE_START), in the same shape as an Excel row. */
+/** One purchased article from the invoices, in the same shape as an Excel row. */
 interface InvoicePurchase {
   key: string;
   client_id: string;
@@ -92,10 +82,10 @@ export class CustomerPriceService {
 
   // ---------------- invoices (from 2027) ----------------
 
-  /** Invoice lines (from INVOICE_START, or any date without Excel purchases) grouped by client + supplier + article. */
+  /** Invoice lines of any date grouped by client + supplier + article. */
   private async invoicePurchases(f: { client_id?: string; company_id?: string; words?: string[]; limit?: number; scope?: Scope }): Promise<InvoicePurchase[]> {
-    const params: any[] = [INVOICE_START];
-    const where = [INVOICE_DATE_OK, `inv.client_id IS NOT NULL`, `inv.status = 'processed'`, `li.is_down_payment = false`];
+    const params: any[] = [];
+    const where = [`inv.client_id IS NOT NULL`, `inv.status = 'processed'`, `li.is_down_payment = false`];
     where.push(...scopeSql(f.scope, params, 'inv.client_id', 'inv.company_id'));
     if (f.client_id) { params.push(f.client_id); where.push(`inv.client_id::text = $${params.length}`); }
     if (f.company_id) { params.push(f.company_id); where.push(`inv.company_id::text = $${params.length}`); }
@@ -148,7 +138,7 @@ export class CustomerPriceService {
 
   /** Clients that have a card, with what it holds. */
   async overview(scope?: Scope) {
-    const params: any[] = [INVOICE_START];
+    const params: any[] = [];
     const itScope = scopeSql(scope, params, 'i.client_id', 'i.company_id');
     const ntScope = scopeSql(scope, params, 'n.client_id', 'n.company_id');
     const invScope = scopeSql(scope, params, 'inv.client_id', 'inv.company_id');
@@ -169,7 +159,7 @@ export class CustomerPriceService {
        inv AS (SELECT inv.client_id::text AS client_id, COUNT(DISTINCT inv.id)::int AS invoices, MAX(inv.invoice_date) AS last_date,
                       ARRAY_AGG(DISTINCT c.name) AS suppliers
                  FROM invoices inv JOIN companies c ON c.id::text = inv.company_id::text
-                WHERE ${INVOICE_DATE_OK} AND inv.client_id IS NOT NULL AND inv.status = 'processed'${and(invScope)}
+                WHERE inv.client_id IS NOT NULL AND inv.status = 'processed'${and(invScope)}
                 GROUP BY inv.client_id)
        SELECT cl.id::text AS id, cl.name, cl.country, cl.city,
               COALESCE(it.purchases, 0) AS purchases, COALESCE(it.net_prices, 0) AS net_prices, COALESCE(it.offers, 0) AS offers,

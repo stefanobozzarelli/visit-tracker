@@ -100,7 +100,7 @@ export const CustomerPrices: React.FC = () => {
       <header className="cp-hero">
         <h1 className="cp-title">{t('menu.customer-prices')}</h1>
         <p className="cp-subtitle">
-          {tr('Quanto pagano i clienti ogni prodotto: storico dai file Excel e, dal {date}, dalle fatture caricate in Amministrazione.', { date: fmtDate(overview?.invoice_start || '2027-01-01') })}
+          {tr('Quanto pagano i clienti ogni prodotto: storico dai file Excel e dalle fatture caricate in Amministrazione.')}
         </p>
       </header>
 
