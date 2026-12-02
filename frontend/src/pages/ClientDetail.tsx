@@ -6,6 +6,7 @@ import { Client, ClientContact, Visit, TodoItem, Company, Project, Claim, Showro
 import { METADATA_SECTION } from '../utils/visitMetadata';
 import { ClientReferrals } from '../components/ClientReferrals';
 import { CLIENT_SECTIONS, canViewRevenue } from './ClientSection';
+import { ChangeHistory } from '../components/ChangeHistory';
 import '../styles/ClientDetail.css';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -277,6 +278,8 @@ export const ClientDetail: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {id && <ChangeHistory clientId={id} />}
 
       {/* Sections */}
       <div className="cd-right-col">

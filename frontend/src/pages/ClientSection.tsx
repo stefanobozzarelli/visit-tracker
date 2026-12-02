@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
-import { METADATA_SECTION } from '../utils/visitMetadata';
+import { METADATA_SECTION, decodeMetadata } from '../utils/visitMetadata';
 import { SamplesPanel } from '../components/SamplesPanel';
 import { fmtNum } from '../utils/numberFormat';
 import '../styles/ClientDetail.css';
@@ -176,11 +176,16 @@ export const ClientSection: React.FC = () => {
         return <div className="cd-list">{shown.map(v => {
           const reports = (v.reports || []).filter((r: any) => r.section !== METADATA_SECTION);
           const names = [...new Set(reports.map((r: any) => r.company?.name || companyName(r.company_id)).filter(Boolean))];
-          const summary = reports.map((r: any) => String(r.content || '').replace(/<[^>]+>/g, ' ').trim()).find(Boolean) || '';
+          const meta = decodeMetadata(v.reports || []);
+          const summary = meta?.outcome || reports.map((r: any) => String(r.content || '').replace(/<[^>]+>/g, ' ').trim()).find(Boolean) || '';
+          const place = meta?.location || v.trip?.destination || '';
           return (
             <Row key={v.id} onClick={() => navigate(`/visits/${v.id}`)}
-              title={<>{fmtDate(v.visit_date)} · {MEETING[v.meeting_type] || 'Incontro'}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
-              sub={<>{names.length ? `${names.join(', ')} · ` : ''}{summary ? (summary.length > 160 ? summary.slice(0, 160) + '…' : summary) : `${reports.length} report`}</>} />
+              title={<>{fmtDate(v.visit_date)} · {MEETING[v.meeting_type] || 'Incontro'}{place ? ` · ${place}` : ''}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</>}
+              sub={<>
+                {v.trip ? <><button className="cs-inline-link" onClick={e => { e.stopPropagation(); navigate(`/trips/${v.trip.id}`); }}>Viaggio: {v.trip.name}</button> · </> : 'Fuori viaggio · '}
+                {names.length ? `${names.join(', ')} · ` : ''}{summary ? (summary.length > 160 ? summary.slice(0, 160) + '…' : summary) : `${reports.length} report`}
+              </>} />
           );
         })}</div>;
       case 'documenti':

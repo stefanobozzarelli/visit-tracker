@@ -7,6 +7,7 @@ import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
+import { ChangeHistory } from '../components/ChangeHistory';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -425,6 +426,8 @@ export const OfferDetail: React.FC = () => {
           </div>
         )}
       </div>
+
+      {id && <ChangeHistory entityType="offers" entityId={id} />}
     </div>
   );
 };

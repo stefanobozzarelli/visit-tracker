@@ -4,6 +4,7 @@ import { apiService } from '../services/api';
 import { Project } from '../types';
 import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { SamplesPanel } from '../components/SamplesPanel';
+import { ChangeHistory } from '../components/ChangeHistory';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 const formatMonthYear = (d?: string, note?: string, yearOnly?: boolean) => {
@@ -379,6 +380,8 @@ export const ProjectDetail: React.FC = () => {
 
       {/* Samples section */}
       {id && <SamplesPanel projectId={id} />}
+
+      {id && <ChangeHistory entityType="projects" entityId={id} />}
 
       {/* Attachments section */}
       <div style={{ marginBottom: '2rem' }}>
