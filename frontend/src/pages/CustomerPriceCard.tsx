@@ -2,15 +2,44 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { fmtNum } from '../utils/numberFormat';
-import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge } from './customerPriceShared';
+import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
 
 /* ========================================
    PREZZI CLIENTI — the card of one client, the same for every client:
-   Acquistato · Listini netti · Offerte · Note
+   Riepilogo · Prezzi in vigore · Acquistato · Listini · Offerte e progetti ·
+   Prezzi nei testi · Relazioni e note
    ======================================== */
 
-type Tab = 'purchase' | 'net_price' | 'offer' | 'notes' | 'imports';
+type Tab = 'summary' | 'current' | 'purchase' | 'net_price' | 'offer' | 'cited' | 'notes' | 'imports';
+
+/* Prezzo in vigore: for every article (supplier + series + article + finish + size + thickness)
+   the price with the most recent date; on the same date the invoiced price wins over an offer,
+   an offer over a quotation, a quotation over the price list. Rows without a date are the oldest. */
+const PRIORITY = (r: any) => (r.kind === 'purchase' || r.kind === 'invoice' ? 4
+  : r.kind === 'offer' ? (/^QUOTAZ/i.test(r.price_source || '') ? 2 : 3) : 1);
+
+const articleKey = (r: any) => [supplierOf(r), r.series, r.article, r.finish, r.size, r.thickness].map(v => String(v || '').toUpperCase().trim()).join('|');
+
+interface CurrentPrice { key: string; current: any; others: any[]; conflict: boolean }
+
+function currentPrices(rows: any[]): CurrentPrice[] {
+  const groups = new Map<string, any[]>();
+  for (const r of rows) {
+    if (r.price == null) continue;
+    const k = articleKey(r);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  return [...groups.entries()].map(([key, list]) => {
+    list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || PRIORITY(b) - PRIORITY(a));
+    const [current, ...others] = list;
+    const conflict = !!current.date && others.some(o => o.date === current.date && Number(o.price) !== Number(current.price));
+    return { key, current, others, conflict };
+  }).sort((a, b) => [a.current.series, a.current.article, a.current.finish, a.current.size].join(' ').localeCompare([b.current.series, b.current.article, b.current.finish, b.current.size].join(' ')));
+}
+
+const pct = (cur: number, prev: number) => (prev > 0 ? ((cur - prev) / prev) * 100 : null);
 
 interface Card {
   client: { id: string; name: string; country: string; city: string | null };
@@ -46,7 +75,8 @@ export const CustomerPriceCard: React.FC = () => {
   const navigate = useNavigate();
   const [card, setCard] = useState<Card | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<Tab>('purchase');
+  const [tab, setTab] = useState<Tab>('summary');
+  const [noteKind, setNoteKind] = useState('');
   const [filter, setFilter] = useState('');
   const [supplier, setSupplier] = useState('');
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
@@ -87,11 +117,14 @@ export const CustomerPriceCard: React.FC = () => {
     purchase: purchases,
     net_price: (card?.items || []).filter(i => i.kind === 'net_price'),
     offer: (card?.items || []).filter(i => i.kind === 'offer'),
+    cited: (card?.items || []).filter(i => i.kind === 'cited'),
   }), [card, purchases]);
+
+  const current = useMemo(() => currentPrices([...byKind.purchase, ...byKind.offer, ...byKind.net_price]), [byKind]);
 
   const suppliers = useMemo(() => {
     const s = new Set<string>();
-    [...byKind.purchase, ...byKind.net_price, ...byKind.offer].forEach(r => s.add(supplierOf(r)));
+    [...byKind.purchase, ...byKind.net_price, ...byKind.offer, ...byKind.cited].forEach(r => s.add(supplierOf(r)));
     return [...s].sort();
   }, [byKind]);
 
@@ -109,8 +142,12 @@ export const CustomerPriceCard: React.FC = () => {
     const qtyYear = thisYear ? purchases.reduce((a, r) => a + (Number(r.quantities?.[thisYear]) || 0), 0) : 0;
     const priced = purchases.filter(r => r.price != null);
     const avg = priced.length ? priced.reduce((a, r) => a + Number(r.price), 0) / priced.length : null;
-    return { lastDate, thisYear, qtyYear, avg };
-  }, [purchases, years]);
+    const notes = card?.notes || [];
+    const lastTrip = notes.filter(n => n.kind === 'trip' && n.note_date).map(n => n.note_date).sort().pop() || null;
+    const lastOffer = [...notes.filter(n => n.kind === 'quotation' || n.kind === 'project').map(n => n.note_date),
+      ...(card?.items || []).filter(i => i.kind === 'offer').map(i => i.date)].filter(Boolean).sort().pop() || null;
+    return { lastDate, thisYear, qtyYear, avg, lastTrip, lastOffer };
+  }, [purchases, years, card]);
 
   const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(''), 4000); };
 
@@ -134,11 +171,14 @@ export const CustomerPriceCard: React.FC = () => {
   if (!card) return <div className="cp-page"><div className="cp-empty">Caricamento…</div></div>;
 
   const canEdit = card.can_edit;
-  const tabs: { key: Tab; label: string; n: number }[] = [
+  const tabs: { key: Tab; label: string; n: number | null }[] = [
+    { key: 'summary', label: 'Riepilogo', n: null },
+    { key: 'current', label: 'Prezzi in vigore', n: current.length },
     { key: 'purchase', label: 'Acquistato', n: byKind.purchase.length },
-    { key: 'net_price', label: 'Listini netti', n: byKind.net_price.length },
-    { key: 'offer', label: 'Offerte', n: byKind.offer.length },
-    { key: 'notes', label: 'Quotazioni e note', n: card.notes.length },
+    { key: 'net_price', label: 'Listini', n: byKind.net_price.length },
+    { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length },
+    { key: 'cited', label: 'Prezzi nei testi', n: byKind.cited.length },
+    { key: 'notes', label: 'Relazioni e note', n: card.notes.length },
     ...(canEdit ? [{ key: 'imports' as Tab, label: 'File caricati', n: card.imports.length }] : []),
   ];
 
@@ -156,17 +196,17 @@ export const CustomerPriceCard: React.FC = () => {
         {canEdit && (
           <div className="cp-head-actions">
             <button className="cp-btn" onClick={() => setImporting(true)}>Carica Excel</button>
-            <button className="cp-btn cp-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' ? tab : 'purchase', unit: 'm2' })}>+ Aggiungi riga</button>
+            <button className="cp-btn cp-btn-primary" onClick={() => setEditing({ kind: tab === 'net_price' || tab === 'offer' || tab === 'cited' ? tab : 'purchase', unit: 'm2' })}>+ Aggiungi riga</button>
           </div>
         )}
       </header>
 
       <div className="cp-stats">
         <div className="cp-stat"><span>Articoli acquistati</span><strong>{fmtNum(byKind.purchase.length)}</strong></div>
-        <div className="cp-stat"><span>Fornitori</span><strong>{fmtNum(suppliers.length)}</strong></div>
         <div className="cp-stat"><span>Ultima spedizione</span><strong>{fmtDate(kpi.lastDate)}</strong></div>
         <div className="cp-stat"><span>{kpi.thisYear ? `Quantità ${kpi.thisYear}` : 'Quantità'}</span><strong>{kpi.thisYear ? `${fmtNum(kpi.qtyYear)} m²` : '—'}</strong></div>
-        <div className="cp-stat"><span>Prezzo medio pagato</span><strong>{fmtPrice(kpi.avg)}</strong></div>
+        <div className="cp-stat"><span>Ultima visita</span><strong>{fmtDate(kpi.lastTrip)}</strong></div>
+        <div className="cp-stat"><span>Ultima offerta</span><strong>{fmtDate(kpi.lastOffer)}</strong></div>
       </div>
 
       {message && <div className="cp-ok">{message}</div>}
@@ -174,12 +214,12 @@ export const CustomerPriceCard: React.FC = () => {
       <nav className="cp-tabs">
         {tabs.map(t => (
           <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>
-            {t.label}<span>{t.n}</span>
+            {t.label}{t.n !== null && <span>{t.n}</span>}
           </button>
         ))}
       </nav>
 
-      {tab !== 'notes' && tab !== 'imports' && (
+      {tab !== 'notes' && tab !== 'imports' && tab !== 'summary' && (
         <div className="cp-toolbar">
           <input className="cp-input cp-grow" placeholder="Filtra: serie, colore, formato…" value={filter} onChange={e => setFilter(e.target.value)} />
           <div className="cp-chips">
@@ -189,13 +229,31 @@ export const CustomerPriceCard: React.FC = () => {
         </div>
       )}
 
+      {tab === 'summary' && <Summary purchases={purchases} years={years} />}
+
+      {tab === 'current' && (
+        <>
+          <p className="cp-muted cp-hint">Per ogni articolo il prezzo con la data più recente. A parità di data vale il fatturato, poi l'offerta, la quotazione e il listino. In giallo: stessa data con prezzi diversi, da verificare.</p>
+          <SupplierGroups rows={current.filter(c => (!supplier || supplierOf(c.current) === supplier) && matches(c.current, words)).map(c => ({ ...c.current, _cp: c }))} empty="Nessun prezzo registrato." render={(rows) => (
+            <table className="cp-table cp-table-card">
+              <thead>
+                <tr><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo</th><th className="num">Speciale</th><th>Data</th><th>Fonte</th><th>Dettagli</th><th>Storico</th></tr>
+              </thead>
+              <tbody>
+                {rows.map(r => <CurrentRow key={r._cp.key} cp={r._cp} />)}
+              </tbody>
+            </table>
+          )} />
+        </>
+      )}
+
       {tab === 'purchase' && (
         <SupplierGroups rows={visible(byKind.purchase)} empty="Nessun acquisto registrato." render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
               <tr>
                 <th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th>
-                <th className="num">Prezzo</th><th className="num">Progetto</th><th>Ultima sped.</th>
+                <th className="num">Prezzo</th><th className="num">Speciale</th><th>Data prezzo</th>
                 {years.map(y => <th key={y} className="num cp-year">{y}</th>)}
                 <th className="num">Totale</th>{canEdit && <th />}
               </tr>
@@ -204,7 +262,7 @@ export const CustomerPriceCard: React.FC = () => {
               {rows.map(r => (
                 <tr key={r.id}>
                   <td className="cp-strong">{r.series || '—'}</td>
-                  <td>{r.article || '—'}{r.kind === 'invoice' && <div className="cp-muted">{r.article_code ? `${r.article_code} · ` : ''}<SourceBadge kind="invoice" /></div>}</td>
+                  <td>{r.article || '—'}{r.kind === 'invoice' ? <div className="cp-muted">{r.article_code ? `${r.article_code} · ` : ''}<SourceBadge kind="invoice" /></div> : r.article_code && <div className="cp-muted">{r.article_code}</div>}</td>
                   <td>{r.finish || '—'}</td>
                   <td className="nowrap">{r.size || '—'}</td>
                   <td className="nowrap">{r.thickness || '—'}</td>
@@ -228,7 +286,7 @@ export const CustomerPriceCard: React.FC = () => {
         <SupplierGroups rows={visible(byKind.net_price)} empty="Nessun listino netto per questo cliente." render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>
-              <tr><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo netto</th><th className="num">Progetto</th><th>Data</th><th>Note</th>{canEdit && <th />}</tr>
+              <tr><th>Serie</th><th>Articolo</th><th>Finitura</th><th>Formato</th><th>Spess.</th><th className="num">Prezzo netto</th><th className="num">Speciale</th><th>Data</th><th>Note</th>{canEdit && <th />}</tr>
             </thead>
             <tbody>
               {rows.map(r => (
@@ -265,10 +323,10 @@ export const CustomerPriceCard: React.FC = () => {
                   <td>{r.finish || '—'}</td>
                   <td className="nowrap">{r.size || '—'}</td>
                   <td className="nowrap">{r.thickness || '—'}</td>
-                  <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
+                  <td className="num cp-price-strong">{fmtPrice(r.price)}{r.project_price != null && <div className="cp-muted">speciale {fmtPrice(r.project_price)}</div>}</td>
                   <td className="nowrap">{r.quantity_text || '—'}</td>
                   <td className="num">{r.total_amount != null ? fmtPrice(r.total_amount) : '—'}</td>
-                  <td>{r.offer_type ? <span className={`cp-badge ${/progett/i.test(r.offer_type) ? 'cp-badge-project' : 'cp-badge-retail'}`}>{r.offer_type}</span> : '—'}</td>
+                  <td>{r.offer_type ? <span className={`cp-badge ${/progett/i.test(r.offer_type) ? 'cp-badge-project' : 'cp-badge-retail'}`}>{r.offer_type}</span> : '—'}{/^QUOTAZ/i.test(r.price_source || '') && <div className="cp-muted">quotazione</div>}</td>
                   <td>{r.project_name || '—'}{(r.project_number || r.project_phase) && <div className="cp-muted">{[r.project_number && `n. ${r.project_number}`, r.project_phase].filter(Boolean).join(' · ')}</div>}</td>
                   <td className="nowrap">{fmtDate(r.delivery_date)}</td>
                   <td className="cp-wrap">{r.notes || ''}</td>
@@ -280,20 +338,61 @@ export const CustomerPriceCard: React.FC = () => {
         )} />
       )}
 
-      {tab === 'notes' && (
-        <section className="cp-notes">
-          {canEdit && <button className="cp-btn" onClick={() => setEditingNote({ kind: 'quotation', title: '', content: '' })}>+ Nuova nota</button>}
-          {!card.notes.length && <div className="cp-empty">Nessuna quotazione o nota.</div>}
-          {(['quotation', 'project', 'other'] as const).map(k => [NOTE_KIND_LABELS[k], card.notes.filter(n => (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === k)] as [string, any[]]).filter(([, list]) => list.length).map(([kind, notes]) => (
-            <div key={kind} className="cp-notes-group">
-              <h3>{kind}</h3>
-              <div className="cp-notes-grid">
-                {notes.map(n => <NoteCard key={n.id} note={n} canEdit={canEdit} onEdit={() => setEditingNote(n)} onDelete={() => removeNote(n)} />)}
-              </div>
-            </div>
-          ))}
-        </section>
+      {tab === 'cited' && (
+        <SupplierGroups rows={visible(byKind.cited).sort((a, b) => (b.date || '').localeCompare(a.date || ''))} empty="Nessun prezzo citato nei testi." render={(rows) => (
+          <table className="cp-table cp-table-card">
+            <thead>
+              <tr><th>Data</th><th className="num">Prezzo</th><th>Testo originale</th><th>Fonte</th>{canEdit && <th />}</tr>
+            </thead>
+            <tbody>
+              {rows.map(r => (
+                <tr key={r.id}>
+                  <td className="nowrap">{fmtDate(r.date)}</td>
+                  <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
+                  <td className="cp-wrap cp-cited">{[r.series, r.article, r.finish, r.size].filter(Boolean).length > 0 && <div className="cp-strong">{[r.series, r.article, r.finish, r.size].filter(Boolean).join(' · ')}</div>}{r.notes || '—'}</td>
+                  <td className="nowrap"><span className="cp-badge cp-badge-cited">{sourceLabel(r)}</span></td>
+                  {canEdit && <td className="cp-actions"><RowActions onEdit={() => setEditing(r)} onDelete={() => removeItem(r)} /></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )} />
       )}
+
+      {tab === 'notes' && (() => {
+        const noteWords = words;
+        const kinds = Object.keys(NOTE_KIND_LABELS).filter(k => card.notes.some(n => (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === k));
+        const noteSuppliers = [...new Set(card.notes.map(n => n.company_name || n.supplier_name).filter(Boolean))].sort() as string[];
+        const list = card.notes.filter(n => (!noteKind || (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === noteKind)
+          && (!supplier || (n.company_name || n.supplier_name) === supplier)
+          && (!noteWords.length || noteWords.every(w => `${n.title} ${n.content}`.toLowerCase().includes(w))));
+        return (
+          <section className="cp-notes">
+            <div className="cp-toolbar">
+              <input className="cp-input cp-grow" placeholder="Cerca nei testi…" value={filter} onChange={e => setFilter(e.target.value)} />
+              {canEdit && <button className="cp-btn" onClick={() => setEditingNote({ kind: noteKind || 'trip', title: '', content: '', note_date: new Date().toISOString().slice(0, 10) })}>+ Nuova nota</button>}
+            </div>
+            <div className="cp-chips">
+              <button className={`cp-chip cp-chip-btn ${!noteKind ? 'active' : ''}`} onClick={() => setNoteKind('')}>Tutte<span className="cp-chip-n">{card.notes.length}</span></button>
+              {kinds.map(k => (
+                <button key={k} className={`cp-chip cp-chip-btn ${noteKind === k ? 'active' : ''}`} onClick={() => setNoteKind(noteKind === k ? '' : k)}>
+                  {NOTE_KIND_LABELS[k]}<span className="cp-chip-n">{card.notes.filter(n => (NOTE_KIND_LABELS[n.kind] ? n.kind : 'other') === k).length}</span>
+                </button>
+              ))}
+            </div>
+            {noteSuppliers.length > 1 && (
+              <div className="cp-chips">
+                <button className={`cp-chip cp-chip-btn ${!supplier ? 'active' : ''}`} onClick={() => setSupplier('')}>Tutti i brand</button>
+                {noteSuppliers.map(s => <button key={s} className={`cp-chip cp-chip-btn ${supplier === s ? 'active' : ''}`} onClick={() => setSupplier(supplier === s ? '' : s)}>{s}</button>)}
+              </div>
+            )}
+            {!list.length && <div className="cp-empty">{card.notes.length ? 'Nessuna nota con questi filtri.' : 'Nessuna relazione o nota.'}</div>}
+            <div className="cp-timeline">
+              {list.map(n => <NoteCard key={n.id} note={n} canEdit={canEdit} onEdit={() => setEditingNote(n)} onDelete={() => removeNote(n)} />)}
+            </div>
+          </section>
+        );
+      })()}
 
       {tab === 'imports' && canEdit && (
         <section className="cp-imports">
@@ -303,7 +402,7 @@ export const CustomerPriceCard: React.FC = () => {
             <div key={imp.id} className="cp-import-row">
               <div>
                 <div className="cp-strong">{imp.filename}</div>
-                <div className="cp-muted">{fmtDate(imp.created_at)} · {imp.uploaded_by_name || ''} · {fmtNum(imp.summary?.purchase || 0)} acquisti, {fmtNum(imp.summary?.net_price || 0)} listini, {fmtNum(imp.summary?.offer || 0)} offerte, {fmtNum(imp.summary?.notes || 0)} note</div>
+                <div className="cp-muted">{fmtDate(imp.created_at)} · {imp.uploaded_by_name || ''} · {fmtNum(imp.summary?.purchase || 0)} acquisti, {fmtNum(imp.summary?.net_price || 0)} listini, {fmtNum(imp.summary?.offer || 0)} offerte{imp.summary?.cited ? `, ${fmtNum(imp.summary.cited)} prezzi nei testi` : ''}, {fmtNum(imp.summary?.notes || 0)} note</div>
                 {imp.summary?.unmatched_suppliers?.length > 0 && <div className="cp-muted">Fornitori non riconosciuti: {imp.summary.unmatched_suppliers.join(', ')}</div>}
               </div>
               <button className="cp-btn cp-btn-danger" onClick={() => removeImport(imp)}>Elimina</button>
@@ -336,7 +435,7 @@ export const CustomerPriceCard: React.FC = () => {
           clientName={card.client.name}
           companies={companies}
           onClose={() => setImporting(false)}
-          onDone={(s) => { setImporting(false); load(); flash(`Importati ${s.purchase} acquisti, ${s.net_price} listini, ${s.offer} offerte e ${s.notes} note`); }}
+          onDone={(s) => { setImporting(false); load(); flash(`Importati ${s.purchase} acquisti, ${s.net_price} listini, ${s.offer} offerte, ${s.cited || 0} prezzi nei testi e ${s.notes} note`); }}
         />
       )}
     </div>
@@ -344,6 +443,152 @@ export const CustomerPriceCard: React.FC = () => {
 };
 
 // ---------------- pieces ----------------
+
+/** Statistics computed from the purchases: m² and € by brand and year, m² by series. */
+const Summary: React.FC<{ purchases: any[]; years: string[] }> = ({ purchases, years }) => {
+  const [allSeries, setAllSeries] = useState(false);
+  const data = useMemo(() => {
+    const brands = new Map<string, { m2: Record<string, number>; eur: Record<string, number> }>();
+    const series = new Map<string, { brand: string; series: string; m2: Record<string, number> }>();
+    for (const r of purchases) {
+      const b = supplierOf(r);
+      if (!brands.has(b)) brands.set(b, { m2: {}, eur: {} });
+      const sk = `${b}|${r.series || r.article || '—'}`;
+      if (!series.has(sk)) series.set(sk, { brand: b, series: r.series || r.article || '—', m2: {} });
+      for (const [y, q] of Object.entries(r.quantities || {})) {
+        const n = Number(q) || 0;
+        brands.get(b)!.m2[y] = (brands.get(b)!.m2[y] || 0) + n;
+        if (r.price != null) brands.get(b)!.eur[y] = (brands.get(b)!.eur[y] || 0) + n * Number(r.price);
+        series.get(sk)!.m2[y] = (series.get(sk)!.m2[y] || 0) + n;
+      }
+    }
+    const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+    const brandRows = [...brands.entries()].map(([name, v]) => ({ name, ...v, total: total(v.m2), totalEur: total(v.eur) })).sort((a, b) => b.total - a.total);
+    const sum = (key: 'm2' | 'eur') => {
+      const o: Record<string, number> = {};
+      brandRows.forEach(b => years.forEach(y => { o[y] = (o[y] || 0) + (b[key][y] || 0); }));
+      return o;
+    };
+    const seriesRows = [...series.values()].map(s => ({ ...s, total: total(s.m2) })).filter(s => s.total > 0).sort((a, b) => b.total - a.total);
+    return { brandRows, m2: sum('m2'), eur: sum('eur'), seriesRows };
+  }, [purchases, years]);
+
+  if (!purchases.length) return <div className="cp-empty">Nessun acquisto registrato: il riepilogo si calcola dal fatturato.</div>;
+  const grand = Object.values(data.m2).reduce((a, b) => a + b, 0);
+  const grandEur = Object.values(data.eur).reduce((a, b) => a + b, 0);
+  const Var: React.FC<{ cur: number; prev?: number }> = ({ cur, prev }) => {
+    const v = prev === undefined ? null : pct(cur, prev);
+    if (v === null) return null;
+    return <span className={`cp-var ${v > 0.5 ? 'up' : v < -0.5 ? 'down' : ''}`}>{v > 0 ? '+' : ''}{v.toFixed(1)}%</span>;
+  };
+  const series = allSeries ? data.seriesRows : data.seriesRows.slice(0, 12);
+  const maxSeries = data.seriesRows[0]?.total || 1;
+
+  return (
+    <div className="cp-summary">
+      <section className="cp-group">
+        <div className="cp-group-head"><h3>m² per brand e anno</h3><span className="cp-muted">totale {fmtNum(Math.round(grand))} m²</span></div>
+        <div className="cp-table-wrap">
+          <table className="cp-table cp-table-card cp-summary-table">
+            <thead><tr><th>Brand</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th><th>Quota</th></tr></thead>
+            <tbody>
+              {data.brandRows.map(b => (
+                <tr key={b.name}>
+                  <td className="cp-strong">{b.name}</td>
+                  {years.map((y, i) => <td key={y} className="num">{b.m2[y] ? fmtNum(Math.round(b.m2[y])) : '·'}<Var cur={b.m2[y] || 0} prev={i ? b.m2[years[i - 1]] || 0 : undefined} /></td>)}
+                  <td className="num cp-strong">{fmtNum(Math.round(b.total))}</td>
+                  <td className="cp-share"><span style={{ width: `${grand ? (b.total / grand) * 100 : 0}%` }} /><em>{grand ? Math.round((b.total / grand) * 100) : 0}%</em></td>
+                </tr>
+              ))}
+              <tr className="cp-total-row">
+                <td>Totale</td>
+                {years.map((y, i) => <td key={y} className="num">{fmtNum(Math.round(data.m2[y] || 0))}<Var cur={data.m2[y] || 0} prev={i ? data.m2[years[i - 1]] || 0 : undefined} /></td>)}
+                <td className="num">{fmtNum(Math.round(grand))}</td><td />
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="cp-group">
+        <div className="cp-group-head"><h3>Valore indicativo € per brand e anno</h3><span className="cp-muted">m² × prezzo netto dell'articolo</span></div>
+        <div className="cp-table-wrap">
+          <table className="cp-table cp-table-card cp-summary-table">
+            <thead><tr><th>Brand</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th></tr></thead>
+            <tbody>
+              {data.brandRows.map(b => (
+                <tr key={b.name}>
+                  <td className="cp-strong">{b.name}</td>
+                  {years.map(y => <td key={y} className="num">{b.eur[y] ? fmtPrice(Math.round(b.eur[y])).replace(/,00(?=\D*$)/, '') : '·'}</td>)}
+                  <td className="num cp-strong">{fmtPrice(Math.round(b.totalEur)).replace(/,00(?=\D*$)/, '')}</td>
+                </tr>
+              ))}
+              <tr className="cp-total-row">
+                <td>Totale</td>
+                {years.map(y => <td key={y} className="num">{fmtPrice(Math.round(data.eur[y] || 0)).replace(/,00(?=\D*$)/, '')}</td>)}
+                <td className="num">{fmtPrice(Math.round(grandEur)).replace(/,00(?=\D*$)/, '')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="cp-group">
+        <div className="cp-group-head"><h3>m² per serie</h3><span className="cp-muted">{data.seriesRows.length} serie</span></div>
+        <div className="cp-table-wrap">
+          <table className="cp-table cp-table-card cp-summary-table">
+            <thead><tr><th>Brand</th><th>Serie</th>{years.map(y => <th key={y} className="num">{y}</th>)}<th className="num">Totale</th><th /></tr></thead>
+            <tbody>
+              {series.map(s => (
+                <tr key={`${s.brand}|${s.series}`}>
+                  <td className="cp-muted">{s.brand}</td>
+                  <td className="cp-strong">{s.series}</td>
+                  {years.map((y, i) => <td key={y} className="num">{s.m2[y] ? fmtNum(Math.round(s.m2[y])) : '·'}<Var cur={s.m2[y] || 0} prev={i && s.m2[years[i - 1]] ? s.m2[years[i - 1]] : undefined} /></td>)}
+                  <td className="num cp-strong">{fmtNum(Math.round(s.total))}</td>
+                  <td className="cp-share"><span style={{ width: `${(s.total / maxSeries) * 100}%` }} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {data.seriesRows.length > 12 && <button className="cp-linkbtn" onClick={() => setAllSeries(!allSeries)}>{allSeries ? 'Mostra le prime 12' : `Mostra tutte le ${data.seriesRows.length} serie`}</button>}
+      </section>
+    </div>
+  );
+};
+
+const CurrentRow: React.FC<{ cp: CurrentPrice }> = ({ cp }) => {
+  const [open, setOpen] = useState(false);
+  const r = cp.current;
+  const details = [r.offer_type, r.project_name, r.quantity_text].filter(Boolean).join(' · ');
+  return (
+    <>
+      <tr className={cp.conflict ? 'cp-conflict' : ''} title={cp.conflict ? 'Stessa data con prezzi diversi nelle fonti: verificare' : undefined}>
+        <td className="cp-strong">{r.series || '—'}</td>
+        <td>{r.article || '—'}</td>
+        <td>{r.finish || '—'}</td>
+        <td className="nowrap">{r.size || '—'}</td>
+        <td className="nowrap">{r.thickness || '—'}</td>
+        <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
+        <td className="num">{r.project_price != null ? fmtPrice(r.project_price) : ''}</td>
+        <td className="nowrap">{fmtDate(r.date)}</td>
+        <td><span className={`cp-badge cp-badge-${r.kind}`}>{sourceLabel(r)}</span></td>
+        <td className="cp-wrap">{details}{r.notes && <div className="cp-muted cp-note-inline" title={r.notes}>{r.notes}</div>}</td>
+        <td className="nowrap">{cp.others.length ? <button className="cp-linkbtn" onClick={() => setOpen(!open)}>{open ? 'Chiudi' : `${cp.others.length} ${cp.others.length === 1 ? 'altro' : 'altri'}`}</button> : <span className="cp-muted">—</span>}</td>
+      </tr>
+      {open && cp.others.map(o => (
+        <tr key={o.id} className="cp-history-row">
+          <td colSpan={5} className="cp-muted">{[o.series, o.article, o.finish, o.size].filter(Boolean).join(' · ')}</td>
+          <td className="num">{fmtPrice(o.price)}</td>
+          <td className="num">{o.project_price != null ? fmtPrice(o.project_price) : ''}</td>
+          <td className="nowrap">{fmtDate(o.date)}</td>
+          <td><span className={`cp-badge cp-badge-${o.kind}`}>{sourceLabel(o)}</span></td>
+          <td className="cp-wrap cp-muted" colSpan={2}>{[o.offer_type, o.project_name, o.quantity_text, o.notes].filter(Boolean).join(' · ')}</td>
+        </tr>
+      ))}
+    </>
+  );
+};
 
 const SupplierGroups: React.FC<{ rows: any[]; empty: string; render: (rows: any[]) => React.ReactNode }> = ({ rows, empty, render }) => {
   if (!rows.length) return <div className="cp-empty">{empty}</div>;
@@ -373,11 +618,15 @@ const NoteCard: React.FC<{ note: any; canEdit: boolean; onEdit: () => void; onDe
   const [open, setOpen] = useState(false);
   const long = note.content.length > 600;
   return (
-    <article className="cp-note">
+    <article className={`cp-note cp-note-${note.kind}`}>
       <header>
         <div>
+          <div className="cp-note-meta">
+            {note.note_date && <time>{fmtDate(note.note_date)}</time>}
+            <span className={`cp-badge cp-badge-note`}>{NOTE_KIND_LABELS[note.kind] || 'Note'}</span>
+            {(note.company_name || note.supplier_name) && <span className="cp-chip">{note.company_name || note.supplier_name}</span>}
+          </div>
           <h4>{note.title}</h4>
-          {note.company_name && <span className="cp-chip">{note.company_name}</span>}
         </div>
         {canEdit && <RowActions onEdit={onEdit} onDelete={onDelete} />}
       </header>
@@ -411,7 +660,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
     setSaving(true); setErr('');
     try {
       const body: any = {};
-      for (const k of ['kind', 'company_id', 'series', 'article', 'finish', 'size', 'thickness', 'price', 'project_price', 'unit', 'date',
+      for (const k of ['kind', 'company_id', 'series', 'article', 'finish', 'size', 'thickness', 'article_code', 'price_source', 'price', 'project_price', 'unit', 'date',
         'quantities', 'quantity_text', 'total_amount', 'offer_type', 'project_name', 'project_number', 'project_phase', 'delivery_date', 'notes']) {
         if (f[k] !== undefined) body[k] = f[k];
       }
@@ -433,6 +682,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
             <option value="purchase">{KIND_LABELS.purchase}</option>
             <option value="net_price">{KIND_LABELS.net_price}</option>
             <option value="offer">{KIND_LABELS.offer}</option>
+            <option value="cited">{KIND_LABELS.cited}</option>
           </select>
         </Field>
         <Field label="Fornitore">
@@ -446,10 +696,11 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
         <Field label="Finitura"><input value={f.finish || ''} onChange={set('finish')} /></Field>
         <Field label="Formato"><input value={f.size || ''} onChange={set('size')} placeholder="60x120" /></Field>
         <Field label="Spessore"><input value={f.thickness || ''} onChange={set('thickness')} placeholder="9 mm" /></Field>
+        <Field label="Codice articolo"><input value={f.article_code || ''} onChange={set('article_code')} /></Field>
         <Field label="Unità"><input value={f.unit || ''} onChange={set('unit')} placeholder="m2" /></Field>
         <Field label="Prezzo €"><input inputMode="decimal" value={f.price ?? ''} onChange={set('price')} /></Field>
-        <Field label="Prezzo progetto €"><input inputMode="decimal" value={f.project_price ?? ''} onChange={set('project_price')} /></Field>
-        <Field label={f.kind === 'purchase' ? 'Ultima spedizione' : 'Data'}><input type="date" value={f.date || ''} onChange={set('date')} /></Field>
+        <Field label="Prezzo speciale / progetto €"><input inputMode="decimal" value={f.project_price ?? ''} onChange={set('project_price')} /></Field>
+        <Field label={f.kind === 'purchase' ? 'Data ultimo prezzo' : 'Data'}><input type="date" value={f.date || ''} onChange={set('date')} /></Field>
 
         {f.kind === 'purchase' && (
           <div className="cp-field wide">
@@ -470,6 +721,12 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
 
         {f.kind === 'offer' && (
           <>
+            <Field label="Fonte">
+              <select value={/^QUOTAZ/i.test(f.price_source || '') ? 'QUOTAZIONE' : 'OFFERTA'} onChange={e => setF({ ...f, price_source: e.target.value })}>
+                <option value="OFFERTA">Offerta</option>
+                <option value="QUOTAZIONE">Quotazione</option>
+              </select>
+            </Field>
             <Field label="Quantità"><input value={f.quantity_text || ''} onChange={set('quantity_text')} placeholder="8000 m2" /></Field>
             <Field label="Totale €"><input inputMode="decimal" value={f.total_amount ?? ''} onChange={set('total_amount')} /></Field>
             <Field label="Tipo offerta"><input value={f.offer_type || ''} onChange={set('offer_type')} placeholder="Retail / Progetto" /></Field>
@@ -479,7 +736,7 @@ const ItemModal: React.FC<{ item: any; companies: { id: string; name: string }[]
             <Field label="Consegna prevista"><input type="date" value={f.delivery_date || ''} onChange={set('delivery_date')} /></Field>
           </>
         )}
-        <Field label="Note" wide><textarea rows={2} value={f.notes || ''} onChange={set('notes')} /></Field>
+        <Field label={f.kind === 'cited' ? 'Testo originale' : 'Note'} wide><textarea rows={f.kind === 'cited' ? 4 : 2} value={f.notes || ''} onChange={set('notes')} /></Field>
       </div>
       {err && <div className="cp-alert">{err}</div>}
       <footer className="cp-modal-foot">
@@ -495,7 +752,7 @@ const NoteModal: React.FC<{ note: any; companies: { id: string; name: string }[]
   const [err, setErr] = useState('');
   const save = async () => {
     try {
-      const r = await apiService.saveCustomerPriceNote(clientId, { kind: f.kind, title: f.title, content: f.content, company_id: f.company_id || null }, note.id);
+      const r = await apiService.saveCustomerPriceNote(clientId, { kind: f.kind, title: f.title, content: f.content, company_id: f.company_id || null, note_date: f.note_date || null }, note.id);
       if (!r.success) throw new Error(r.error);
       onSaved();
     } catch (e: any) { setErr(e?.response?.data?.error || e.message || 'Errore'); }
@@ -514,6 +771,7 @@ const NoteModal: React.FC<{ note: any; companies: { id: string; name: string }[]
             {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
+        <Field label="Data"><input type="date" value={f.note_date || ''} onChange={e => setF({ ...f, note_date: e.target.value })} /></Field>
         <Field label="Titolo" wide><input value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></Field>
         <Field label="Testo" wide><textarea rows={12} value={f.content} onChange={e => setF({ ...f, content: e.target.value })} /></Field>
       </div>
@@ -544,7 +802,7 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
       const r = await apiService.previewCustomerPriceImport(clientId, f);
       if (!r.success) throw new Error(r.error);
       setPreview(r.data);
-      setSheets(new Set(r.data.sheets.filter((s: any) => s.type !== 'empty').map((s: any) => s.name)));
+      setSheets(new Set(r.data.sheets.filter((s: any) => s.type !== 'empty' && s.type !== 'skipped').map((s: any) => s.name)));
       setMap(Object.fromEntries(r.data.suppliers.map((s: any) => [s.name, s.company_id || ''])));
     } catch (e: any) { setErr(e?.response?.data?.error || e.message || 'File non leggibile'); }
     finally { setBusy(false); }
@@ -575,7 +833,7 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
           onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) choose(f); }}>
           <input ref={input} type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={e => e.target.files?.[0] && choose(e.target.files[0])} />
           <strong>{busy ? 'Lettura del file…' : 'Trascina qui il file Excel del cliente o clicca per sceglierlo'}</strong>
-          <span className="cp-muted">Fogli riconosciuti: FATTURATO (acquistato), LISTINO … (listini netti), OFFERTE … (offerte). Gli altri fogli diventano note.</span>
+          <span className="cp-muted">Modello scheda cliente: ANAGRAFICA, FATTURATO, PREZZI &lt;brand&gt;, PROGETTI, VIAGGI, QUOTAZIONI, CAMPIONI, CONTESTAZIONI, CONDIZIONI, NOTE. Si leggono anche file liberi (FATTURATO, LISTINO …, OFFERTE …).</span>
         </div>
       )}
       {preview && (
@@ -584,15 +842,23 @@ const ImportModal: React.FC<{ clientId: string; clientName: string; companies: {
             <div className="cp-stat"><span>Acquistato</span><strong>{preview.totals.purchase}</strong></div>
             <div className="cp-stat"><span>Listini netti</span><strong>{preview.totals.net_price}</strong></div>
             <div className="cp-stat"><span>Offerte</span><strong>{preview.totals.offer}</strong></div>
+            {preview.totals.cited > 0 && <div className="cp-stat"><span>Prezzi nei testi</span><strong>{preview.totals.cited}</strong></div>}
             <div className="cp-stat"><span>Note</span><strong>{preview.totals.notes}</strong></div>
           </div>
+          {preview.format === 'card' && <p className="cp-ok">File riconosciuto: modello scheda cliente.</p>}
           <h3>Fogli da importare</h3>
           <div className="cp-sheet-list">
-            {preview.sheets.filter((s: any) => s.type !== 'empty').map((s: any) => (
+            {preview.sheets.map((s: any) => (s.type === 'empty' || s.type === 'skipped') ? (
+              <div key={s.name} className="cp-sheet cp-sheet-off">
+                <span />
+                <span className="cp-strong">{s.name}</span>
+                <span className="cp-muted">{s.label || 'Vuoto'}</span>
+              </div>
+            ) : (
               <label key={s.name} className="cp-sheet">
                 <input type="checkbox" checked={sheets.has(s.name)} onChange={() => toggle(s.name)} />
                 <span className="cp-strong">{s.name}</span>
-                <span className="cp-muted">{s.type === 'items' ? `${SHEET_TYPE[s.kind] || s.kind} · ${s.rows} righe${s.notes ? ' + note' : ''}` : 'Nota di testo'}</span>
+                <span className="cp-muted">{s.label || (s.type === 'items' ? `${SHEET_TYPE[s.kind] || s.kind} · ${s.rows} righe${s.notes ? ' + note' : ''}` : 'Nota di testo')}</span>
               </label>
             ))}
           </div>

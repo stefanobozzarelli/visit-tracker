@@ -7,13 +7,28 @@ export const KIND_LABELS: Record<string, string> = {
   purchase: 'Acquistato',
   net_price: 'Listino netto',
   offer: 'Offerta',
+  cited: 'Prezzo nel testo',
   invoice: 'Fattura',
 };
 
 export const NOTE_KIND_LABELS: Record<string, string> = {
+  trip: 'Viaggi',
   quotation: 'Quotazioni',
   project: 'Progetti',
-  other: 'Altro',
+  sample: 'Campioni',
+  complaint: 'Contestazioni',
+  conditions: 'Condizioni',
+  contact: 'Contatti',
+  other: 'Note',
+};
+
+/** Label of the price source written in the file (LISTINO, OFFERTA, TESTO QUOTAZIONI…). */
+export const sourceLabel = (r: { kind: string; price_source?: string | null; offer_type?: string | null }) => {
+  const s = (r.price_source || '').toUpperCase();
+  if (r.kind === 'invoice') return 'Fattura';
+  if (r.kind === 'cited') return s.startsWith('TESTO ') ? `Testo ${s.slice(6).toLowerCase()}` : 'Testo';
+  if (s.startsWith('QUOTAZ')) return 'Quotazione';
+  return KIND_LABELS[r.kind] || r.kind;
 };
 
 const eur = itNumberFormat({ style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
