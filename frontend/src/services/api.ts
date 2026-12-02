@@ -1874,6 +1874,17 @@ class ApiService {
     return response.data;
   }
 
+  /** Client retail price list: confirm a newer invoiced price, or keep the current one. */
+  async confirmCustomerListPrice(clientId: string, data: { company_id: string; article_key: string; price: number; date?: string | null; invoice_id?: string | null; invoice_number?: string | null }) {
+    const response = await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/list-prices/confirm`, data);
+    return response.data;
+  }
+
+  async ignoreCustomerListPrice(clientId: string, data: { company_id: string; article_key: string; until?: string | null }) {
+    const response = await this.api.post<ApiResponse<any>>(`/customer-prices/clients/${clientId}/list-prices/ignore`, data);
+    return response.data;
+  }
+
   async saveCustomerPriceItem(clientId: string, data: any, id?: string) {
     const response = id
       ? await this.api.put<ApiResponse<any>>(`/customer-prices/items/${id}`, data)

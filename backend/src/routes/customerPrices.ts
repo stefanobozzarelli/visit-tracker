@@ -106,6 +106,16 @@ router.delete('/imports/:id', adminOnly, async (req: Request, res: Response) => 
   try { await service.deleteImport(req.params.id); res.json({ success: true }); } catch (e) { fail(res, e); }
 });
 
+// ---- client retail price list: confirm or ignore a new invoiced price (admins) ----
+
+router.post('/clients/:clientId/list-prices/confirm', adminOnly, async (req: Request, res: Response) => {
+  try { await service.confirmListPrice(req.params.clientId, req.body || {}, (req.user as any).id); res.json({ success: true }); } catch (e) { fail(res, e, 400); }
+});
+
+router.post('/clients/:clientId/list-prices/ignore', adminOnly, async (req: Request, res: Response) => {
+  try { await service.ignoreListPrice(req.params.clientId, req.body || {}, (req.user as any).id); res.json({ success: true }); } catch (e) { fail(res, e, 400); }
+});
+
 // ---- rows and notes (admins) ----
 
 router.post('/clients/:clientId/items', adminOnly, async (req: Request, res: Response) => {

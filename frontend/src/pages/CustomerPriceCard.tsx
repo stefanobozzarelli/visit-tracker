@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { fmtNum } from '../utils/numberFormat';
 import { KIND_LABELS, NOTE_KIND_LABELS, fmtPrice, fmtDate, totalQty, SourceBadge, sourceLabel } from './customerPriceShared';
 import '../styles/CustomerPrices.css';
@@ -82,6 +83,7 @@ const matches = (r: any, words: string[]) => {
 
 export const CustomerPriceCard: React.FC = () => {
   const { clientId } = useParams<{ clientId: string }>();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [card, setCard] = useState<Card | null>(null);
   const [error, setError] = useState('');
@@ -141,15 +143,46 @@ export const CustomerPriceCard: React.FC = () => {
     return [...inv, ...excel];
   }, [card]);
 
-  // Supplier list price of the articles bought (from the price lists in Amministrazione)
-  const listed = useMemo(() => (card?.invoice_purchases || [])
-    .filter(g => g.list_price != null && Number(g.list_price) > 0)
+  // Client price list from the invoices.
+  // Retail: one list price per article, changed only when confirmed (first and last invoice at that price).
+  const retailList = useMemo(() => (card?.invoice_purchases || [])
+    .filter(g => g.price_type === 'retail' && g.list)
     .map(g => ({
-      id: `list:${g.key}`, company_name: g.company_name, article: g.description, article_code: g.article_code,
-      list_price: Number(g.list_price), list_name: g.list_name, price: g.price, unit: g.unit, date: g.date,
-      price_type: g.price_type, promo_name: g.promo_name,
-      discount: g.price != null ? (1 - Number(g.price) / Number(g.list_price)) * 100 : null,
+      id: `list:${g.key}`, key: g.key, article_key: g.article_key, company_id: g.company_id, company_name: g.company_name,
+      article: g.description, article_code: g.article_code, unit: g.unit, price_type: 'retail', list: g.list,
+      price: g.list.price, date: g.list.last_date,
+      supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null, list_name: g.list_name,
     })), [card]);
+  // Project, promotional and special prices (and those still to check): every invoice, each with its date
+  const specialLines = useMemo(() => (card?.invoice_purchases || [])
+    .filter(g => g.price_type !== 'retail')
+    .flatMap(g => (g.history || []).filter((h: any) => h.price != null).map((h: any, n: number) => ({
+      id: `sp:${g.key}:${n}`, company_name: g.company_name, article: g.description, article_code: g.article_code, unit: g.unit,
+      price_type: g.price_type, promo_name: g.promo_name, price: h.price, date: h.date, quantity: h.quantity,
+      invoice_id: h.invoice_id, invoice_number: h.invoice_number,
+      supplier_price: g.list_price != null && Number(g.list_price) > 0 ? Number(g.list_price) : null,
+    })))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '')), [card]);
+  const pendingCount = retailList.filter(r => r.list.pending).length;
+
+  // Opens the invoice a price comes from (only for who can see Amministrazione)
+  const canSeeInvoices = user?.role === 'master_admin' || user?.role === 'manager' || (user?.role === 'admin' && (user as any)?.can_view_revenue);
+  const InvoiceLink: React.FC<{ id?: string | null; children: React.ReactNode; title?: string }> = ({ id, children, title }) =>
+    id && canSeeInvoices
+      ? <button className="cp-linkbtn" title={title || tr('Apri la fattura')} onClick={() => navigate(`/amministrazione/fatturato?invoice=${id}`)}>{children}</button>
+      : <>{children}</>;
+
+  const confirmListPrice = async (r: any) => {
+    const p = r.list.pending;
+    await apiService.confirmCustomerListPrice(clientId!, { company_id: r.company_id, article_key: r.article_key, price: p.price, date: p.date, invoice_id: p.invoice_id, invoice_number: p.invoice_number });
+    load();
+  };
+  const ignoreListPrice = async (r: any) => {
+    await apiService.ignoreCustomerListPrice(clientId!, { company_id: r.company_id, article_key: r.article_key, until: r.list.pending?.date });
+    load();
+  };
+  const discountOf = (price: any, supplierPrice: number | null) =>
+    supplierPrice && price != null ? `${fmtNum(Math.round((1 - Number(price) / supplierPrice) * 1000) / 10)}%` : '';
 
   const byKind = useMemo(() => ({
     purchase: purchases,
@@ -231,7 +264,7 @@ export const CustomerPriceCard: React.FC = () => {
     { key: 'summary', label: 'Riepilogo', n: null },
     { key: 'current', label: 'Prezzi in vigore', n: current.length },
     { key: 'purchase', label: 'Acquistato', n: byKind.purchase.length },
-    { key: 'net_price', label: 'Listini', n: byKind.net_price.length + listed.length },
+    { key: 'net_price', label: 'Listini', n: byKind.net_price.length + retailList.length + specialLines.length },
     { key: 'offer', label: 'Offerte e progetti', n: byKind.offer.length + appOffers.length + appProjects.length },
     { key: 'cited', label: 'Prezzi nei testi', n: byKind.cited.length },
     { key: 'notes', label: 'Relazioni e note', n: card.notes.length },
@@ -342,30 +375,75 @@ export const CustomerPriceCard: React.FC = () => {
         )} />
       )}
 
-      {tab === 'net_price' && visible(listed).length > 0 && (
-        <SupplierGroups rows={visible(listed)} empty="" render={(rows) => (
-          <table className="cp-table cp-table-card">
-            <thead>
-              <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th className="num">{tr('Ultimo prezzo pagato')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Ultima fattura')}</th><th>{tr('Listino')}</th></tr>
-            </thead>
-            <tbody>
-              {rows.map(r => (
-                <tr key={r.id}>
-                  <td className="nowrap">{r.article_code || '—'}</td>
-                  <td className="cp-strong">{r.article || '—'}<div><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></div></td>
-                  <td className="num">{fmtPrice(r.list_price)}</td>
-                  <td className="num cp-price-strong">{fmtPrice(r.price)}</td>
-                  <td className="num">{r.discount != null ? `${fmtNum(Math.round(r.discount * 10) / 10)}%` : ''}</td>
-                  <td className="nowrap">{fmtDate(r.date)}</td>
-                  <td className="cp-wrap">{r.list_name || ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )} />
+      {tab === 'net_price' && (
+        <>
+          <h3 className="cp-block-title">{tr('Listino retail del cliente')}{pendingCount > 0 && <span className="cp-badge cp-badge-offer" style={{ marginLeft: 8 }}>{tr('{n} prezzi da confermare', { n: pendingCount })}</span>}</h3>
+          <p className="cp-muted cp-hint">{tr('Il prezzo di listino resta fermo: se una fattura ha un prezzo retail diverso, va confermato. Clic sul prezzo per aprire la fattura.')}</p>
+          <SupplierGroups rows={visible(retailList)} empty={tr('Nessun prezzo retail fatturato.')} render={(rows) => (
+            <table className="cp-table cp-table-card">
+              <thead>
+                <tr><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th className="num">{tr('Prezzo di listino')}</th><th>{tr('Primo fatturato')}</th><th>{tr('Ultimo fatturato')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Nuovo prezzo da confermare')}</th></tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.id} className={r.list.pending ? 'cp-conflict' : ''}>
+                    <td className="nowrap">{r.article_code || '—'}</td>
+                    <td className="cp-strong">{r.article || '—'}</td>
+                    <td className="num cp-price-strong"><InvoiceLink id={r.list.invoice_id}>{fmtPrice(r.list.price)}</InvoiceLink></td>
+                    <td className="nowrap">{fmtDate(r.list.first_date)}</td>
+                    <td className="nowrap"><InvoiceLink id={r.list.last_invoice_id}>{fmtDate(r.list.last_date)}</InvoiceLink>{r.list.last_invoice_number && <div className="cp-muted">{tr('n. {n}', { n: r.list.last_invoice_number })}</div>}</td>
+                    <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}{r.list_name && <div className="cp-muted">{r.list_name}</div>}</td>
+                    <td className="num">{discountOf(r.list.price, r.supplier_price)}</td>
+                    <td>
+                      {r.list.pending ? (
+                        <>
+                          <InvoiceLink id={r.list.pending.invoice_id}><strong>{fmtPrice(r.list.pending.price)}</strong></InvoiceLink>
+                          <span className="cp-muted"> · {fmtDate(r.list.pending.date)}{r.list.pending.invoice_number ? ` · ${tr('n. {n}', { n: r.list.pending.invoice_number })}` : ''}</span>
+                          {canEdit && (
+                            <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                              <button className="cp-btn cp-btn-primary" onClick={() => confirmListPrice(r)}>{tr('Conferma')}</button>
+                              <button className="cp-btn" onClick={() => ignoreListPrice(r)}>{tr('Ignora')}</button>
+                            </div>
+                          )}
+                        </>
+                      ) : <span className="cp-muted">—</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )} />
+
+          <h3 className="cp-block-title">{tr('Prezzi progetto, promozionali e speciali')}</h3>
+          <p className="cp-muted cp-hint">{tr('Tutti i prezzi fatturati, uno per fattura. Clic sul prezzo per aprire la fattura.')}</p>
+          <SupplierGroups rows={visible(specialLines)} empty={tr('Nessun prezzo progetto o speciale fatturato.')} render={(rows) => (
+            <table className="cp-table cp-table-card">
+              <thead>
+                <tr><th>{tr('Data')}</th><th>{tr('Codice')}</th><th>{tr('Articolo')}</th><th>{tr('Tipo di prezzo')}</th><th className="num">{tr('Prezzo')}</th><th className="num">{tr('Quantità')}</th><th className="num">{tr('Listino fornitore')}</th><th className="num">{tr('Sconto')}</th><th>{tr('Fattura')}</th></tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.id}>
+                    <td className="nowrap">{fmtDate(r.date)}</td>
+                    <td className="nowrap">{r.article_code || '—'}</td>
+                    <td className="cp-strong">{r.article || '—'}</td>
+                    <td><PriceTypeBadge type={r.price_type} promo={r.promo_name} /></td>
+                    <td className="num cp-price-strong"><InvoiceLink id={r.invoice_id}>{fmtPrice(r.price)}</InvoiceLink></td>
+                    <td className="num nowrap">{r.quantity ? `${fmtNum(r.quantity)} ${r.unit || ''}` : ''}</td>
+                    <td className="num">{r.supplier_price != null ? fmtPrice(r.supplier_price) : '—'}</td>
+                    <td className="num">{discountOf(r.price, r.supplier_price)}</td>
+                    <td className="nowrap"><InvoiceLink id={r.invoice_id}>{r.invoice_number ? tr('n. {n}', { n: r.invoice_number }) : '—'}</InvoiceLink></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )} />
+
+          {byKind.net_price.length > 0 && <h3 className="cp-block-title">{tr('Dagli Excel caricati')}</h3>}
+        </>
       )}
 
-      {tab === 'net_price' && (byKind.net_price.length > 0 || visible(listed).length === 0) && (
+      {tab === 'net_price' && byKind.net_price.length > 0 && (
         <SupplierGroups rows={visible(byKind.net_price)} empty={tr('Nessun listino netto per questo cliente.')} render={(rows) => (
           <table className="cp-table cp-table-card">
             <thead>

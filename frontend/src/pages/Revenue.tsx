@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import '../styles/Revenue.css';
@@ -125,6 +125,17 @@ export const InvoicesTab: React.FC = () => {
   const [filterClient, setFilterClient] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [filterToVerify, setFilterToVerify] = useState(false);
+
+  // Invoice opened from another page (e.g. a price in Prezzi clienti): /amministrazione/fatturato?invoice=<id>
+  const [searchParams, setSearchParams] = useSearchParams();
+  const focusId = searchParams.get('invoice');
+  const [focusInvoice, setFocusInvoice] = useState<InvoiceItem | null>(null);
+  const loadFocus = useCallback(async () => {
+    if (!focusId) { setFocusInvoice(null); return; }
+    try { const res = await apiService.getInvoice(focusId); setFocusInvoice(res.data || null); } catch { setFocusInvoice(null); }
+  }, [focusId]);
+  useEffect(() => { loadFocus(); }, [loadFocus]);
+  const closeFocus = () => { searchParams.delete('invoice'); setSearchParams(searchParams, { replace: true }); };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -316,6 +327,21 @@ export const InvoicesTab: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {focusInvoice && (
+        <div className="revenue-card" style={{ borderColor: 'var(--color-info)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <h3 className="card-section-title" style={{ margin: 0 }}>
+              {tr('Fattura')} {focusInvoice.invoice_number || tr('N/D')} · {focusInvoice.company?.name || ''} · {focusInvoice.client?.name || ''} · {formatDate(focusInvoice.invoice_date)}
+            </h3>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {focusInvoice.original_filename && <button className="suggestion-btn" onClick={() => handleDownload(focusInvoice.id)}>{tr('Scarica PDF')}</button>}
+              <button className="suggestion-btn" onClick={closeFocus}>{tr('Chiudi')}</button>
+            </div>
+          </div>
+          <InvoiceDetail invoice={focusInvoice} clients={clients} onUpdate={async () => { await loadFocus(); await loadData(); }} />
+        </div>
+      )}
 
       {/* Filters */}
       <div className="revenue-filters">
