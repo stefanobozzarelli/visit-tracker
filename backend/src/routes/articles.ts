@@ -3,6 +3,8 @@ import { authMiddleware } from '../middleware/auth';
 import { expandCompanyGroups } from '../middleware/companyGroups';
 import { ArticleService, SalesFilters, articleCompanies } from '../services/ArticleService';
 import { AppDataSource } from '../config/database';
+import multer from 'multer';
+import { MAX_UPLOAD_BYTES } from '../config/uploads';
 
 const router = Router();
 const service = new ArticleService();
@@ -135,6 +137,16 @@ router.get('/:id', async (req: Request, res: Response) => {
     if (!data) return res.status(404).json({ success: false, error: 'Article not found' });
     res.json({ success: true, data });
   } catch (e) { fail(res, e); }
+});
+
+// Yearly eliminations read from the supplier's PDF or e-mail: returns the codes found, nothing is saved
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES } });
+router.post('/eliminations/extract', upload.single('file'), async (req: Request, res: Response) => {
+  try {
+    const companyId = String(req.body?.company_id || '');
+    if (!companyId) return res.status(400).json({ success: false, error: 'company_id is required' });
+    res.json({ success: true, data: await service.extractEliminations(companyId, (req as any).file || null, String(req.body?.text || '')) });
+  } catch (e) { fail(res, e, 400); }
 });
 
 // Yearly eliminations: one state and year for a list of codes of one supplier

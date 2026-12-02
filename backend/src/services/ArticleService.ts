@@ -1,5 +1,6 @@
 import { AppDataSource } from '../config/database';
-import { normalizeCode } from './PriceListParser';
+import { normalizeCode, pdfText } from './PriceListParser';
+import Anthropic from '@anthropic-ai/sdk';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -666,6 +667,95 @@ export class ArticleService {
       );
     }
     return { updated: ids.length, not_found: keys.filter(k => !found.has(k)).map(k => byKey.get(k)!) };
+  }
+
+  /**
+   * Reads the elimination list a supplier sends (PDF, e-mail or pasted text) and finds the
+   * articles in its price list: single codes, and whole series ("serie intera") expanded to
+   * every code of that series. Nothing is saved: the result fills the yearly eliminations form.
+   */
+  async extractEliminations(companyId: string, file: { buffer: Buffer; originalname: string; mimetype: string } | null, pasted: string) {
+    let text = String(pasted || '');
+    if (file) {
+      const isPdf = /pdf/i.test(file.mimetype) || /\.pdf$/i.test(file.originalname);
+      const fileText = isPdf ? (await pdfText(file.buffer)).text : file.buffer.toString('utf8');
+      text = `${fileText}\n${text}`;
+    }
+    // E-mail files: keep the readable part (drop HTML tags and base64 blocks)
+    text = text.replace(/<[^>]+>/g, ' ').replace(/^[A-Za-z0-9+/=]{60,}$/gm, '').replace(/[ \t]+/g, ' ').trim();
+    if (text.length < 5) throw new Error('Nessun testo leggibile: se il PDF è una scansione, incolla i codici a mano');
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) throw new Error('Lettura automatica non disponibile: manca la chiave AI');
+    const ai = new Anthropic({ apiKey });
+    const resp = await ai.messages.create({
+      model: 'claude-opus-5',
+      max_tokens: 16000,
+      messages: [{
+        role: 'user',
+        content: `A tile and bathroom supplier sent this list of products that leave its collection. Extract every product or series being discontinued.
+
+TEXT:
+<<<
+${text.slice(0, 60000)}
+>>>
+
+Return ONLY valid JSON:
+{
+  "year": number or null,
+  "status": "eliminato" or "eliminazione_programmata",
+  "entries": [
+    { "kind": "code", "code": "article code exactly as written", "description": "string or null", "replaced_by": "replacement code or null" },
+    { "kind": "series", "series": "series / collection name", "detail": "finish, size or colour limits if not the whole series, else null" }
+  ]
+}
+"year": the year the eliminations take effect, if stated. "status": "eliminato" if already out of the collection, "eliminazione_programmata" if leaving at a future date or until stock lasts.
+Use "series" only when the text says a whole series or collection is discontinued (for example "serie intera", "intera collezione", "tutti gli articoli della serie"). Never invent codes.`,
+      }],
+    });
+    const raw = resp.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Non sono riuscito a leggere la lista');
+    const parsed = JSON.parse(m[0]);
+    const entries: any[] = Array.isArray(parsed.entries) ? parsed.entries : [];
+
+    // Single codes: same matching as the yearly eliminations (other spellings and aliases included)
+    const codeEntries = entries.filter(e => e?.kind === 'code' && e.code);
+    const keys = [...new Set(codeEntries.map(e => normalizeCode(String(e.code))).filter(Boolean))];
+    const found = new Map<string, string>(); // normalized key -> article code
+    if (keys.length) {
+      const rows: any[] = await AppDataSource.query(
+        `SELECT a.code, a.normalized_code AS key, a.match_code FROM articles a
+          WHERE a.company_id::text = $1 AND (a.normalized_code = ANY($2::text[]) OR a.match_code = ANY($2::text[]))
+         UNION
+         SELECT a.code, al.normalized_code, NULL FROM article_aliases al JOIN articles a ON a.id = al.article_id
+          WHERE al.company_id::text = $1 AND al.normalized_code = ANY($2::text[])`,
+        [companyId, keys]);
+      for (const r of rows) { found.set(r.key, r.code); if (r.match_code) found.set(r.match_code, r.code); }
+    }
+    const codes = codeEntries.map(e => ({
+      code: String(e.code), description: e.description || null, replaced_by: e.replaced_by || null,
+      article_code: found.get(normalizeCode(String(e.code))) || null,
+    }));
+
+    // Whole series: every article of the supplier whose description or price-list columns name the series
+    const series: { series: string; detail: string | null; articles: { code: string; description: string | null }[] }[] = [];
+    for (const e of entries.filter(x => x?.kind === 'series' && x.series)) {
+      const name = String(e.series).trim();
+      const rx = '\\m' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\M';
+      const rows: any[] = await AppDataSource.query(
+        `SELECT a.code, a.description FROM articles a
+          WHERE a.company_id::text = $1
+            AND (a.description ~* $2 OR EXISTS (SELECT 1 FROM jsonb_each_text(COALESCE(a.extra, '{}'::jsonb)) x WHERE x.value ~* $2))
+          ORDER BY a.code LIMIT 5000`,
+        [companyId, rx]);
+      series.push({ series: name, detail: e.detail || null, articles: rows });
+    }
+    const year = Number(parsed.year);
+    return {
+      year: Number.isInteger(year) && year >= 1990 && year <= 2100 ? year : null,
+      status: parsed.status === 'eliminazione_programmata' ? 'eliminazione_programmata' : 'eliminato',
+      codes, series,
+    };
   }
 
   /**

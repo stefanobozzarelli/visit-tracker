@@ -121,6 +121,27 @@ const EliminationsForm: React.FC<{ companies: any[]; defaultCompanyId: string }>
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ updated: number; not_found: string[] } | null>(null);
   const [error, setError] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [reading, setReading] = useState(false);
+  const [extracted, setExtracted] = useState<any | null>(null);
+  const [openSeries, setOpenSeries] = useState<string | null>(null);
+
+  // Reads the PDF / e-mail of the supplier (or the text pasted below) and fills the list of codes
+  const readList = async (useText: boolean) => {
+    setReading(true); setError(''); setResult(null); setExtracted(null);
+    try {
+      const r = await apiService.extractArticleEliminations(companyId, useText ? null : file, useText ? codes : '');
+      const d = r.data;
+      const list: string[] = [];
+      for (const c of d.codes || []) list.push(c.article_code || c.code);
+      for (const sr of d.series || []) for (const a of sr.articles || []) list.push(a.code);
+      setCodes([...new Set(list)].join('\n'));
+      if (d.status) setStatus(d.status);
+      if (d.year) setYear(String(d.year));
+      setExtracted(d);
+    } catch (e) { setError(errorText(e)); }
+    setReading(false);
+  };
 
   const count = codes.split(/[\n,;\t]+/).map(c => c.trim()).filter(Boolean).length;
   const save = async () => {
@@ -151,6 +172,38 @@ const EliminationsForm: React.FC<{ companies: any[]; defaultCompanyId: string }>
           <input type="number" min={1990} max={2100} value={year} onChange={e => setYear(e.target.value)} placeholder="Anno" style={{ width: 90 }} />
         )}
       </div>
+      <div className="elim-read">
+        <strong>Leggi la lista dell'azienda</strong>
+        <span className="pl-muted">Carica il PDF o la mail (.eml) che manda l'azienda: l'app trova i codici, e se c'è scritto "serie intera" prende dal listino tutti gli articoli di quella serie. Puoi anche incollare il testo della mail qui sotto e premere "Leggi il testo incollato".</span>
+        <div className="elim-read-row">
+          <input type="file" accept=".pdf,.eml,.txt,application/pdf,message/rfc822,text/plain" onChange={e => setFile(e.target.files?.[0] || null)} />
+          <button className="admin-btn admin-btn-primary" disabled={!companyId || !file || reading} onClick={() => readList(false)}>{reading ? 'Lettura in corso…' : 'Leggi il file'}</button>
+          <button className="admin-btn admin-btn-secondary" disabled={!companyId || !codes.trim() || reading} onClick={() => readList(true)}>Leggi il testo incollato</button>
+          {!companyId && <span className="pl-muted">Scegli prima l'azienda</span>}
+        </div>
+      </div>
+      {extracted && (() => {
+        const matched = (extracted.codes || []).filter((c: any) => c.article_code);
+        const missing = (extracted.codes || []).filter((c: any) => !c.article_code);
+        return (
+          <div className="pl-message elim-summary">
+            <div>Dalla lista: <strong>{matched.length}</strong> codici trovati nel listino{missing.length ? `, ${missing.length} non trovati` : ''}{(extracted.series || []).length ? `, ${(extracted.series || []).length} serie intere` : ''}. Controlla qui sotto e premi Aggiorna.</div>
+            {(extracted.series || []).map((sr: any) => (
+              <div key={sr.series} className="elim-series">
+                <button className="elim-series-btn" onClick={() => setOpenSeries(o => (o === sr.series ? null : sr.series))}>
+                  {openSeries === sr.series ? '▾' : '▸'} Serie {sr.series}: {sr.articles.length} articoli dal listino{sr.detail ? ` (nota: ${sr.detail})` : ''}
+                </button>
+                {sr.articles.length === 0 && <span className="client-suggestion-error"> nessun articolo con questo nome nel listino</span>}
+                {openSeries === sr.series && <div className="elim-series-list">{sr.articles.map((a: any) => <div key={a.code}><span className="article-code">{a.code}</span> {a.description || ''}</div>)}</div>}
+              </div>
+            ))}
+            {missing.length > 0 && <div>Non trovati nel listino: <span className="article-code">{missing.map((c: any) => c.code).join(', ')}</span></div>}
+            {(extracted.codes || []).some((c: any) => c.replaced_by) && (
+              <div className="pl-muted">Sostituzioni indicate: {(extracted.codes || []).filter((c: any) => c.replaced_by).map((c: any) => `${c.code} → ${c.replaced_by}`).join(', ')}</div>
+            )}
+          </div>
+        );
+      })()}
       <textarea
         value={codes} onChange={e => setCodes(e.target.value)} rows={8}
         placeholder={'Es.\n0013288\n0013290\nPIE612GR'}
