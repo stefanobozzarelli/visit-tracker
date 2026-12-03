@@ -39,6 +39,62 @@ router.delete('/rates/:id', async (req: Request, res: Response) => {
   } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
 });
 
+// ─── Commission Scales (scala provvigionale) ────────────
+
+router.get('/schedules', async (_req: Request, res: Response) => {
+  try { res.json({ success: true, data: await commissionService.getSchedules() }); }
+  catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.get('/schedules/:companyId', async (req: Request, res: Response) => {
+  try { res.json({ success: true, data: await commissionService.getSchedule(req.params.companyId) }); }
+  catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.put('/schedules/:companyId', async (req: Request, res: Response) => {
+  try { res.json({ success: true, data: await commissionService.saveSchedule(req.params.companyId, req.body || {}) }); }
+  catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.delete('/schedules/:companyId', async (req: Request, res: Response) => {
+  try { await commissionService.deleteSchedule(req.params.companyId); res.json({ success: true }); }
+  catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.get('/schedules/:companyId/articles', async (req: Request, res: Response) => {
+  try {
+    const data = await commissionService.getScheduleArticles(req.params.companyId, {
+      search: (req.query.search as string) || undefined,
+      only_sold: req.query.only_sold === 'true',
+      category: (req.query.category as string) || undefined,
+      page: Number(req.query.page) || 1,
+      limit: Number(req.query.limit) || 100,
+    });
+    res.json({ success: true, data });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.put('/schedules/articles/:articleId/category', async (req: Request, res: Response) => {
+  try {
+    await commissionService.setArticleCategory(req.params.articleId, req.body?.category_id || null);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.put('/invoices/:invoiceId/country-extra', async (req: Request, res: Response) => {
+  try {
+    const data = await commissionService.setCountryExtra(req.params.invoiceId, req.body?.value || null);
+    res.json({ success: true, data });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
+router.post('/schedules/:companyId/recalculate', async (req: Request, res: Response) => {
+  try {
+    const count = await commissionService.recalculateCompany(req.params.companyId);
+    res.json({ success: true, data: { recalculated: count } });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
 // ─── Sub-Agents ──────────────────────────────────────────
 
 router.get('/sub-agents', async (req: Request, res: Response) => {

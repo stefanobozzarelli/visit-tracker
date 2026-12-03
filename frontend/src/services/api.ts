@@ -1587,6 +1587,44 @@ class ApiService {
     const response = await this.api.post<ApiResponse<any>>('/commissions/rates', data);
     return response.data;
   }
+  async getCommissionSchedules() {
+    const response = await this.api.get<ApiResponse<any>>('/commissions/schedules');
+    return response.data;
+  }
+  async getCommissionSchedule(companyId: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/commissions/schedules/${companyId}`);
+    return response.data;
+  }
+  async saveCommissionSchedule(companyId: string, data: any) {
+    const response = await this.api.put<ApiResponse<any>>(`/commissions/schedules/${companyId}`, data);
+    return response.data;
+  }
+  async deleteCommissionSchedule(companyId: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/commissions/schedules/${companyId}`);
+    return response.data;
+  }
+  async getCommissionScheduleArticles(companyId: string, params: { search?: string; only_sold?: boolean; category?: string; page?: number; limit?: number }) {
+    const q = new URLSearchParams();
+    if (params.search) q.set('search', params.search);
+    if (params.only_sold) q.set('only_sold', 'true');
+    if (params.category) q.set('category', params.category);
+    if (params.page) q.set('page', String(params.page));
+    if (params.limit) q.set('limit', String(params.limit));
+    const response = await this.api.get<ApiResponse<any>>(`/commissions/schedules/${companyId}/articles?${q.toString()}`);
+    return response.data;
+  }
+  async setArticleCommissionCategory(articleId: string, categoryId: string | null) {
+    const response = await this.api.put<ApiResponse<any>>(`/commissions/schedules/articles/${articleId}/category`, { category_id: categoryId });
+    return response.data;
+  }
+  async setCommissionCountryExtra(invoiceId: string, value: string | null) {
+    const response = await this.api.put<ApiResponse<any>>(`/commissions/invoices/${invoiceId}/country-extra`, { value });
+    return response.data;
+  }
+  async recalculateCompanyCommissions(companyId: string) {
+    const response = await this.api.post<ApiResponse<any>>(`/commissions/schedules/${companyId}/recalculate`);
+    return response.data;
+  }
   async deleteCommissionRate(id: string) {
     const response = await this.api.delete<ApiResponse<any>>(`/commissions/rates/${id}`);
     return response.data;

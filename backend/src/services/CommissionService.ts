@@ -6,6 +6,10 @@ import { InvoiceCommission } from '../entities/InvoiceCommission';
 import { InvoiceSubAgentCommission } from '../entities/InvoiceSubAgentCommission';
 import { Invoice } from '../entities/Invoice';
 import { SubAgentExpense } from '../entities/SubAgentExpense';
+import { CommissionSchedule } from '../entities/CommissionSchedule';
+import { InvoiceLineItem } from '../entities/InvoiceLineItem';
+import { Article } from '../entities/Article';
+import { lineCategory, lineDiscount, lineRate, autoCategory } from './commissionSchedule';
 
 export class CommissionService {
   private rateRepo = AppDataSource.getRepository(CommissionRate);
@@ -14,6 +18,9 @@ export class CommissionService {
   private commissionRepo = AppDataSource.getRepository(InvoiceCommission);
   private subCommissionRepo = AppDataSource.getRepository(InvoiceSubAgentCommission);
   private invoiceRepo = AppDataSource.getRepository(Invoice);
+  private scheduleRepo = AppDataSource.getRepository(CommissionSchedule);
+  private lineRepo = AppDataSource.getRepository(InvoiceLineItem);
+  private articleRepo = AppDataSource.getRepository(Article);
 
   // ─── Rate Hierarchy Lookup ──────────────────────────────
 
@@ -114,10 +121,21 @@ export class CommissionService {
     const clientId = invoice.client_id;
     const companyId = invoice.company_id;
 
-    // Get Primula's commission rate
-    const ratePercent = await this.getEffectiveRate(companyId, country || undefined, clientId || undefined);
-    const invoiceTotal = Number(invoice.total_amount) || 0;
-    const grossCommission = Math.round(invoiceTotal * ratePercent) / 100;
+    // Get Primula's commission rate: line by line from the company's scale, when it has one
+    // (a rate set on the single client still wins), else the single % of commission_rates
+    const fromScale = await this.scheduleCommission(invoice);
+    let ratePercent: number;
+    let grossCommission: number;
+    let breakdown: any = null;
+    if (fromScale) {
+      ratePercent = fromScale.rate_percent;
+      grossCommission = fromScale.gross;
+      breakdown = fromScale.breakdown;
+    } else {
+      ratePercent = await this.getEffectiveRate(companyId, country || undefined, clientId || undefined);
+      const invoiceTotal = Number(invoice.total_amount) || 0;
+      grossCommission = Math.round(invoiceTotal * ratePercent) / 100;
+    }
 
     // Get sub-agent rates
     const subAgentRates = await this.getEffectiveSubAgentRates(companyId, country || undefined, clientId || undefined);
@@ -155,6 +173,7 @@ export class CommissionService {
         commission.gross_commission = grossCommission;
         commission.net_commission = netCommission;
       }
+      commission.breakdown = breakdown;
     } else {
       commission = this.commissionRepo.create({
         invoice_id: invoiceId,
@@ -162,6 +181,7 @@ export class CommissionService {
         gross_commission: grossCommission,
         net_commission: netCommission,
         commission_status: 'aggiunta',
+        breakdown,
       });
     }
     await this.commissionRepo.save(commission);
@@ -176,6 +196,170 @@ export class CommissionService {
     }
 
     return commission;
+  }
+
+  // ─── Commission Scale (scala provvigionale) ────────────
+
+  /**
+   * Commission of an invoice from its company's scale: each line gets the % of its product
+   * family and discount tier (plus the country extra). Null when the company has no active
+   * scale, the client has its own rate, or the invoice has no lines.
+   */
+  async scheduleCommission(invoice: Invoice): Promise<{ rate_percent: number; gross: number; breakdown: any } | null> {
+    const schedule = await this.scheduleRepo.findOne({ where: { company_id: invoice.company_id } });
+    if (!schedule || !schedule.active || !(schedule.categories || []).length) return null;
+    if (invoice.client_id) {
+      const clientRate = await this.rateRepo.createQueryBuilder('r')
+        .where('r.company_id = :cid', { cid: invoice.company_id })
+        .andWhere('r.client_id = :clid', { clid: invoice.client_id })
+        .getOne();
+      if (clientRate) return null;
+    }
+    const items = await this.lineRepo.find({
+      where: { invoice_id: invoice.id },
+      relations: ['article'],
+      order: { line_number: 'ASC' },
+    });
+    const goods = items.filter(i => !i.is_down_payment);
+    if (!goods.length) return null;
+
+    const country = invoice.client?.country || null;
+    const clientName = invoice.client?.name || null;
+    const existing = await this.commissionRepo.findOne({ where: { invoice_id: invoice.id } });
+    const extraOverride = existing?.country_extra || null;
+    let base = 0;
+    let gross = 0;
+    const lines = goods.map(item => {
+      const code = item.article?.code || item.article_code || '';
+      const description = item.article?.description || item.description || '';
+      const { category, manual } = lineCategory(schedule, item.article?.commission_category, code, description);
+      const discount = lineDiscount(item);
+      const r = lineRate(schedule, category, discount, country, clientName, extraOverride);
+      const amount = Math.round(Number(item.line_total || 0) * r.rate) / 100;
+      base += Number(item.line_total || 0);
+      gross += amount;
+      return {
+        line_id: item.id,
+        code: item.article_code || item.article?.code || null,
+        description: item.description,
+        line_total: Number(item.line_total || 0),
+        category_id: category?.id || null,
+        category: category?.name || null,
+        manual_category: manual,
+        discount,
+        tier: r.tier,
+        over_steps: r.over_steps,
+        base_rate: r.base_rate,
+        extra: r.extra,
+        rate: r.rate,
+        amount,
+      };
+    });
+    gross = Math.round(gross * 100) / 100;
+    const ratePercent = base > 0 ? Math.round((gross / base) * 10000) / 100 : 0;
+    return {
+      rate_percent: Math.min(ratePercent, 999.99),
+      gross,
+      breakdown: {
+        schedule_id: schedule.id,
+        base: Math.round(base * 100) / 100,
+        country_extra: extraOverride,
+        country_rules: (schedule.country_rules || []).map(r => ({ country: r.country, extra_points: Number(r.extra_points) || 0 })),
+        lines,
+      },
+    };
+  }
+
+  async getSchedules(): Promise<CommissionSchedule[]> {
+    return this.scheduleRepo.find({ relations: ['company'], order: { created_at: 'ASC' } });
+  }
+
+  async getSchedule(companyId: string): Promise<CommissionSchedule | null> {
+    return this.scheduleRepo.findOne({ where: { company_id: companyId }, relations: ['company'] });
+  }
+
+  async saveSchedule(companyId: string, data: Partial<CommissionSchedule>): Promise<CommissionSchedule> {
+    let schedule = await this.scheduleRepo.findOne({ where: { company_id: companyId } });
+    if (!schedule) schedule = this.scheduleRepo.create({ company_id: companyId });
+    const fields: (keyof CommissionSchedule)[] = ['title', 'subtitle', 'active', 'tiers', 'categories', 'over_step', 'over_minus', 'country_rules', 'notes'];
+    for (const f of fields) if (data[f] !== undefined) (schedule as any)[f] = data[f];
+    const cats = schedule.categories || [];
+    if (cats.length && !cats.some(c => c.is_default)) cats[cats.length - 1].is_default = true;
+    return this.scheduleRepo.save(schedule);
+  }
+
+  async deleteSchedule(companyId: string): Promise<void> {
+    await this.scheduleRepo.delete({ company_id: companyId });
+  }
+
+  /** Articles of the company with their product family (by hand or recognised) and sales. */
+  async getScheduleArticles(companyId: string, opts: { search?: string; only_sold?: boolean; category?: string; page?: number; limit?: number }) {
+    const schedule = await this.scheduleRepo.findOne({ where: { company_id: companyId } });
+    if (!schedule) return { rows: [], total: 0, counts: {} };
+    const params: any[] = [companyId];
+    let where = 'a.company_id = $1';
+    if (opts.search) {
+      params.push(`%${opts.search}%`);
+      where += ` AND (a.code ILIKE $${params.length} OR a.description ILIKE $${params.length})`;
+    }
+    if (opts.only_sold) where += ' AND s.article_id IS NOT NULL';
+    const raw: any[] = await AppDataSource.query(`
+      SELECT a.id, a.code, a.description, a.list_price, a.commission_category,
+             COALESCE(s.qty, 0) AS qty, COALESCE(s.revenue, 0) AS revenue
+        FROM articles a
+        LEFT JOIN (
+          SELECT li.article_id, SUM(li.quantity) AS qty, SUM(li.line_total) AS revenue
+            FROM invoice_line_items li
+            JOIN invoices i ON i.id = li.invoice_id
+           WHERE i.status = 'processed' AND li.is_down_payment = false AND li.article_id IS NOT NULL
+           GROUP BY li.article_id
+        ) s ON s.article_id = a.id
+       WHERE ${where}
+       ORDER BY COALESCE(s.revenue, 0) DESC, a.code ASC`, params);
+    const counts: Record<string, number> = {};
+    let rows = raw.map(r => {
+      const { category, manual } = lineCategory(schedule, r.commission_category, r.code, r.description || '');
+      const id = category?.id || '';
+      counts[id] = (counts[id] || 0) + 1;
+      return {
+        id: r.id, code: r.code, description: r.description, list_price: r.list_price,
+        qty: Number(r.qty), revenue: Number(r.revenue),
+        category_id: category?.id || null, manual,
+        auto_category_id: autoCategory(schedule, r.code, r.description || '')?.id || null,
+      };
+    });
+    if (opts.category === '_manual') rows = rows.filter(r => r.manual);
+    else if (opts.category) rows = rows.filter(r => r.category_id === opts.category);
+    const limit = Math.min(Math.max(opts.limit || 100, 1), 500);
+    const page = Math.max(opts.page || 1, 1);
+    return { rows: rows.slice((page - 1) * limit, page * limit), total: rows.length, counts };
+  }
+
+  /** Country extra chosen on a single invoice (null = automatic), then recalculated. */
+  async setCountryExtra(invoiceId: string, value: string | null): Promise<InvoiceCommission | null> {
+    const commission = await this.commissionRepo.findOne({ where: { invoice_id: invoiceId } });
+    if (!commission) return null;
+    commission.country_extra = value || null;
+    await this.commissionRepo.save(commission);
+    await this.calculateInvoiceCommission(invoiceId);
+    return this.getInvoiceCommission(invoiceId);
+  }
+
+  /** Product family chosen by hand for an article (null = back to automatic). */
+  async setArticleCategory(articleId: string, categoryId: string | null): Promise<void> {
+    await this.articleRepo.update({ id: articleId }, { commission_category: categoryId || null });
+  }
+
+  /** Recompute the commissions of the processed invoices of a company not yet invoiced/paid. */
+  async recalculateCompany(companyId: string): Promise<number> {
+    // Commissions already invoiced or paid are left as they are
+    const rows: { id: string }[] = await AppDataSource.query(`
+      SELECT i.id FROM invoices i
+        LEFT JOIN invoice_commissions c ON c.invoice_id = i.id
+       WHERE i.company_id = $1 AND i.status = 'processed'
+         AND (c.id IS NULL OR c.commission_status IN ('aggiunta', 'controllata'))`, [companyId]);
+    for (const r of rows) await this.calculateInvoiceCommission(r.id);
+    return rows.length;
   }
 
   // ─── Commission Rate CRUD ──────────────────────────────

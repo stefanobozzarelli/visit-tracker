@@ -81,6 +81,11 @@ export class Article {
   @Column({ type: 'jsonb', nullable: true })
   extra: Record<string, any> | null;
 
+  // Product family of the company's commission scale chosen by hand (id of a
+  // CommissionSchedule category); null = recognised automatically from code/description
+  @Column({ type: 'varchar', nullable: true })
+  commission_category: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
