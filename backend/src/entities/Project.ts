@@ -131,6 +131,14 @@ export class Project {
   @Column({ nullable: true })
   quantity: string;
 
+  /** Provisional products (before the final offer): [{ item, quantity }]. item/quantity above mirror them. */
+  @Column({ type: 'jsonb', nullable: true })
+  provisional_items: { item: string; quantity: string }[] | null;
+
+  /** True once the final offer holds the products: the provisional list is closed */
+  @Column({ type: 'boolean', default: false })
+  provisional_closed: boolean;
+
   @Column({ type: 'text', nullable: true })
   note: string;
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { tr } from '../i18n';
 import '../styles/Samples.css';
+import { ProjectPicker } from './ProjectPicker';
 
 /**
  * "Campioni": list + add/edit of the samples of one project or one client.
@@ -122,10 +123,12 @@ export const SamplesPanel: React.FC<Props> = (props) => {
         {!fromProject && (
           <>
             <label>{tr('Progetto')}
-              <select value={form.project_id} onChange={set('project_id')}>
-                <option value="">{tr('Nessun progetto')}</option>
-                {props.projects!.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
-              </select>
+              <ProjectPicker
+                value={form.project_id}
+                onChange={id => set('project_id')({ target: { value: id } } as any)}
+                emptyLabel={tr('Nessun progetto')}
+                options={props.projects!.map(p => ({ id: p.id, label: p.label }))}
+              />
             </label>
             <label>{tr('Azienda')}
               <select value={form.company_id} onChange={set('company_id')} disabled={!!form.project_id}>

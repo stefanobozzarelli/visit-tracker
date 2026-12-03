@@ -141,3 +141,12 @@
   .pd-title { font-size: 1.35rem; }
   .pd-fields { grid-template-columns: 1fr; }
 }
+
+/* Provisional products */
+.pd-provisional { display: flex; flex-direction: column; gap: 0.4rem; }
+.pd-provisional-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.8rem; background: #fbf8f5; border: 1px solid #efe6df; border-radius: 10px; }
+.pd-provisional-item { font-weight: 600; color: #3a2a2c; }
+.pd-provisional-qty { color: #5c4d3c; white-space: nowrap; }
+.pd-provisional.closed .pd-provisional-row { opacity: 0.55; text-decoration: line-through; text-decoration-color: rgba(111,48,58,0.35); }
+.pd-provisional-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.pd-provisional-note { font-size: 0.8rem; color: var(--color-text-tertiary, #937D64); }
