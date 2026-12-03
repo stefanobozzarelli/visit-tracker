@@ -81,6 +81,13 @@ router.put('/schedules/articles/:articleId/category', async (req: Request, res: 
   } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
 });
 
+router.put('/invoices/:invoiceId/country-extra', async (req: Request, res: Response) => {
+  try {
+    const data = await commissionService.setCountryExtra(req.params.invoiceId, req.body?.value || null);
+    res.json({ success: true, data });
+  } catch (e) { res.status(500).json({ success: false, error: (e as Error).message }); }
+});
+
 router.post('/schedules/:companyId/recalculate', async (req: Request, res: Response) => {
   try {
     const count = await commissionService.recalculateCompany(req.params.companyId);

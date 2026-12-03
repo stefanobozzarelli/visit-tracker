@@ -1617,6 +1617,10 @@ class ApiService {
     const response = await this.api.put<ApiResponse<any>>(`/commissions/schedules/articles/${articleId}/category`, { category_id: categoryId });
     return response.data;
   }
+  async setCommissionCountryExtra(invoiceId: string, value: string | null) {
+    const response = await this.api.put<ApiResponse<any>>(`/commissions/invoices/${invoiceId}/country-extra`, { value });
+    return response.data;
+  }
   async recalculateCompanyCommissions(companyId: string) {
     const response = await this.api.post<ApiResponse<any>>(`/commissions/schedules/${companyId}/recalculate`);
     return response.data;

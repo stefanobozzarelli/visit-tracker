@@ -133,6 +133,17 @@ export const CommissionInvoices: React.FC = () => {
     setSavingOverride(false);
   };
 
+  // Country extra of the commission scale chosen on one invoice ('' = automatic)
+  const handleCountryExtra = async (invoiceId: string, value: string) => {
+    try {
+      const res = await apiService.setCommissionCountryExtra(invoiceId, value || null);
+      if (res.data) setExpandedDetail(res.data);
+      await loadData();
+    } catch (err) {
+      console.error('Errore extra paese:', err);
+    }
+  };
+
   const handleRecalculate = async (invoiceId: string) => {
     try {
       await apiService.recalculateCommission(invoiceId);
@@ -306,6 +317,21 @@ export const CommissionInvoices: React.FC = () => {
                             {expandedDetail.breakdown?.lines?.length > 0 && (
                               <>
                                 <strong className="cs-breakdown-title">{tr('Provvigione riga per riga (scala provvigionale)')}</strong>
+                                {expandedDetail.breakdown.country_rules?.length > 0 && (
+                                  <label className="cs-extra-choice">
+                                    {tr('Extra paese')}
+                                    <select
+                                      value={expandedDetail.country_extra || ''}
+                                      onChange={e => handleCountryExtra(comm.invoice_id, e.target.value)}
+                                    >
+                                      <option value="">{tr('Automatico (paese del cliente)')}</option>
+                                      {expandedDetail.breakdown.country_rules.map((r: any) => (
+                                        <option key={r.country} value={r.country}>{tr('Applica extra {country} (+{n})', { country: r.country, n: r.extra_points })}</option>
+                                      ))}
+                                      <option value="skip">{tr('Nessun extra')}</option>
+                                    </select>
+                                  </label>
+                                )}
                                 <table className="admin-sub-table">
                                   <thead>
                                     <tr>

@@ -103,6 +103,9 @@ export function lineRate(
   discount: number | null,
   country?: string | null,
   clientName?: string | null,
+  // Choice made on the single invoice: null = automatic (client's country, exclusions),
+  // 'skip' = no country extra, a country name = that country's extra whatever the client
+  extraOverride?: string | null,
 ): LineRate {
   let base = 0;
   let tier: number | null = null;
@@ -139,8 +142,13 @@ export function lineRate(
     }
   }
   let extra = 0;
-  if (base > 0 && country) {
-    const rule = (schedule.country_rules || []).find(r => r.country && r.country.trim().toLowerCase() === country.trim().toLowerCase());
+  const findRule = (c: string) =>
+    (schedule.country_rules || []).find(r => r.country && r.country.trim().toLowerCase() === c.trim().toLowerCase());
+  if (base > 0 && extraOverride && extraOverride !== 'skip') {
+    const rule = findRule(extraOverride);
+    if (rule) extra = Number(rule.extra_points) || 0;
+  } else if (base > 0 && !extraOverride && country) {
+    const rule = findRule(country);
     if (rule) {
       const name = String(clientName || '').toLowerCase();
       const excluded = (rule.excluded_clients || []).some(x => x && name.includes(String(x).trim().toLowerCase()));

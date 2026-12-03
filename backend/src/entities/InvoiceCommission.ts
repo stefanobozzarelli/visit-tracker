@@ -39,6 +39,11 @@ export class InvoiceCommission {
   @Column({ type: 'jsonb', nullable: true })
   breakdown: any | null;
 
+  // Country extra of the commission scale chosen on this invoice: null = automatic,
+  // 'skip' = none, a country name = that country's extra (e.g. a Chinese order invoiced elsewhere)
+  @Column({ type: 'varchar', nullable: true })
+  country_extra: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 

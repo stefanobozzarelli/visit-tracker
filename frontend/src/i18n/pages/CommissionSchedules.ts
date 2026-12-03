@@ -72,6 +72,10 @@ export const en: Dict = {
   'prezzo netto': 'net price',
   'fascia {n}': 'tier {n}',
   'di cui extra paese +{n}': 'incl. country extra +{n}',
+  'Extra paese': 'Country extra',
+  'Automatico (paese del cliente)': "Automatic (client's country)",
+  'Applica extra {country} (+{n})': 'Apply {country} extra (+{n})',
+  'Nessun extra': 'No extra',
 };
 
 export const zh: Dict = {
@@ -143,4 +147,8 @@ export const zh: Dict = {
   'prezzo netto': '净价',
   'fascia {n}': '第 {n} 档',
   'di cui extra paese +{n}': '含国家额外 +{n}',
+  'Extra paese': '国家额外',
+  'Automatico (paese del cliente)': '自动（客户所在国家）',
+  'Applica extra {country} (+{n})': '应用 {country} 额外 (+{n})',
+  'Nessun extra': '无额外',
 };

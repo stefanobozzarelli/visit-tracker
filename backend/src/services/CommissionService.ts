@@ -225,6 +225,8 @@ export class CommissionService {
 
     const country = invoice.client?.country || null;
     const clientName = invoice.client?.name || null;
+    const existing = await this.commissionRepo.findOne({ where: { invoice_id: invoice.id } });
+    const extraOverride = existing?.country_extra || null;
     let base = 0;
     let gross = 0;
     const lines = goods.map(item => {
@@ -232,7 +234,7 @@ export class CommissionService {
       const description = item.article?.description || item.description || '';
       const { category, manual } = lineCategory(schedule, item.article?.commission_category, code, description);
       const discount = lineDiscount(item);
-      const r = lineRate(schedule, category, discount, country, clientName);
+      const r = lineRate(schedule, category, discount, country, clientName, extraOverride);
       const amount = Math.round(Number(item.line_total || 0) * r.rate) / 100;
       base += Number(item.line_total || 0);
       gross += amount;
@@ -258,7 +260,13 @@ export class CommissionService {
     return {
       rate_percent: Math.min(ratePercent, 999.99),
       gross,
-      breakdown: { schedule_id: schedule.id, base: Math.round(base * 100) / 100, lines },
+      breakdown: {
+        schedule_id: schedule.id,
+        base: Math.round(base * 100) / 100,
+        country_extra: extraOverride,
+        country_rules: (schedule.country_rules || []).map(r => ({ country: r.country, extra_points: Number(r.extra_points) || 0 })),
+        lines,
+      },
     };
   }
 
@@ -325,6 +333,16 @@ export class CommissionService {
     const limit = Math.min(Math.max(opts.limit || 100, 1), 500);
     const page = Math.max(opts.page || 1, 1);
     return { rows: rows.slice((page - 1) * limit, page * limit), total: rows.length, counts };
+  }
+
+  /** Country extra chosen on a single invoice (null = automatic), then recalculated. */
+  async setCountryExtra(invoiceId: string, value: string | null): Promise<InvoiceCommission | null> {
+    const commission = await this.commissionRepo.findOne({ where: { invoice_id: invoiceId } });
+    if (!commission) return null;
+    commission.country_extra = value || null;
+    await this.commissionRepo.save(commission);
+    await this.calculateInvoiceCommission(invoiceId);
+    return this.getInvoiceCommission(invoiceId);
   }
 
   /** Product family chosen by hand for an article (null = back to automatic). */
