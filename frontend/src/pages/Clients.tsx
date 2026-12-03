@@ -35,6 +35,8 @@ export const Clients: React.FC = () => {
   // Data
   const [clients, setClients] = useState<Client[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
+  // Business card picked for a contact not saved yet (uploaded right after the contact is created)
+  const [pendingBusinessCard, setPendingBusinessCard] = useState<File | null>(null);
   const [todos, setTodos] = useState<TodoItem[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [userAreaCompanyIds, setUserAreaCompanyIds] = useState<string[]>([]);

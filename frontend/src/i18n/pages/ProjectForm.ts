@@ -134,6 +134,10 @@ export const en: Dict = {
   'Novembre': 'November',
   'Dicembre': 'December',
   "Progetto": "Project",
+  'Prodotti provvisori': 'Provisional products',
+  "I prodotti definitivi saranno quelli dell'offerta": 'The final products will be those in the offer',
+  'Aggiungi prodotto': 'Add product',
+  'Togli riga': 'Remove row',
 };
 
 export const zh: Dict = {
@@ -270,4 +274,8 @@ export const zh: Dict = {
   'Novembre': '11月',
   'Dicembre': '12月',
   "Progetto": "项目",
+  'Prodotti provvisori': '临时产品',
+  "I prodotti definitivi saranno quelli dell'offerta": '最终产品以报价为准',
+  'Aggiungi prodotto': '添加产品',
+  'Togli riga': '删除行',
 };

@@ -95,6 +95,12 @@ export const en: Dict = {
   'Apri il progetto': 'Open the project',
   'Calcolato dalle fatture collegate': 'Calculated from the linked invoices',
   'Inserito a mano': 'Entered by hand',
+  'Prodotti provvisori': 'Provisional products',
+  "Lista chiusa: i prodotti definitivi sono nell'offerta.": 'List closed: the final products are in the offer.',
+  "C'è un'offerta accettata: puoi chiudere la lista dei prodotti provvisori.": 'There is an accepted offer: you can close the provisional products list.',
+  "Si chiude quando l'offerta definitiva contiene i prodotti.": 'Close it when the final offer holds the products.',
+  'Riapri lista': 'Reopen list',
+  'Chiudi lista': 'Close list',
 };
 
 export const zh: Dict = {
@@ -192,4 +198,10 @@ export const zh: Dict = {
   'Apri il progetto': '打开项目',
   'Calcolato dalle fatture collegate': '根据关联发票计算',
   'Inserito a mano': '手动输入',
+  'Prodotti provvisori': '临时产品',
+  "Lista chiusa: i prodotti definitivi sono nell'offerta.": '清单已关闭：最终产品见报价。',
+  "C'è un'offerta accettata: puoi chiudere la lista dei prodotti provvisori.": '已有已接受的报价：可以关闭临时产品清单。',
+  "Si chiude quando l'offerta definitiva contiene i prodotti.": '最终报价包含这些产品后即可关闭。',
+  'Riapri lista': '重新打开清单',
+  'Chiudi lista': '关闭清单',
 };

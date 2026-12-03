@@ -45,6 +45,7 @@ export const ProjectDetail: React.FC = () => {
   const navigate = useNavigate();
   const [project, setProject] = useState<Project | null>(null);
   const [offers, setOffers] = useState<any[]>([]);
+  const [savingProvisional, setSavingProvisional] = useState(false);
   const [offersTotal, setOffersTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -230,6 +231,21 @@ export const ProjectDetail: React.FC = () => {
   const linkStyle: React.CSSProperties = { color: 'var(--pd-link)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, background: 'none', border: 'none', padding: 0 };
 
   const P = '#6F303A';      // Tibetan Red
+  const provisional: { item: string; quantity: string }[] = Array.isArray(project.provisional_items) && project.provisional_items.length
+    ? project.provisional_items
+    : (project.item || project.quantity ? [{ item: project.item || '', quantity: project.quantity || '' }] : []);
+  const hasFinalOffer = offers.some(o => o.status === 'accepted');
+  const toggleProvisional = async () => {
+    try {
+      setSavingProvisional(true);
+      const res = await apiService.updateProject(project.id, { provisional_closed: !project.provisional_closed });
+      if (res?.success && res.data) setProject(res.data);
+      else setProject({ ...project, provisional_closed: !project.provisional_closed });
+    } catch (e: any) {
+      alert(e?.response?.data?.error || e.message);
+    } finally { setSavingProvisional(false); }
+  };
+
   const SPICE = '#AF6047';  // Spice Route
   const SUDAN = '#A46F37';  // Sudan Brown
   const TIGER = '#937D64';  // Tiger's Eye
@@ -310,8 +326,6 @@ export const ProjectDetail: React.FC = () => {
             <Field label={tr('Tipo progetto')} value={project.project_type || ''} />
             <Field label={tr('Dettaglio tipo progetto')} value={project.detail_of_project_type || ''} />
             <Field label={tr('Area destinata')} value={project.designated_area || ''} />
-            {project.item && <Field label={tr('Articolo')} value={project.item} />}
-            {project.quantity && <Field label={tr('Quantità')} value={project.quantity} />}
           </div>
         </Card>
 
@@ -323,6 +337,31 @@ export const ProjectDetail: React.FC = () => {
             <Field label={tr('Arrivo stimato')} value={formatMonthYear(project.estimated_arrival_date, project.estimated_arrival_note, project.estimated_arrival_year_only)} />
           </div>
         </Card>
+
+        {provisional.length > 0 && (
+          <Card title={tr('Prodotti provvisori')} accent={AQUA} icon="≡" wide>
+            <div className={`pd-provisional${project.provisional_closed ? ' closed' : ''}`}>
+              {provisional.map((r, i) => (
+                <div className="pd-provisional-row" key={i}>
+                  <span className="pd-provisional-item">{r.item || '—'}</span>
+                  <span className="pd-provisional-qty">{r.quantity || ''}</span>
+                </div>
+              ))}
+            </div>
+            <div className="pd-provisional-foot">
+              {project.provisional_closed ? (
+                <span className="pd-provisional-note">{tr('Lista chiusa: i prodotti definitivi sono nell\'offerta.')}</span>
+              ) : hasFinalOffer ? (
+                <span className="pd-provisional-note">{tr('C\'è un\'offerta accettata: puoi chiudere la lista dei prodotti provvisori.')}</span>
+              ) : (
+                <span className="pd-provisional-note">{tr('Si chiude quando l\'offerta definitiva contiene i prodotti.')}</span>
+              )}
+              <button className="pd-btn pd-btn-sm" onClick={toggleProvisional} disabled={savingProvisional}>
+                {project.provisional_closed ? tr('Riapri lista') : tr('Chiudi lista')}
+              </button>
+            </div>
+          </Card>
+        )}
 
         {project.note && (
           <Card title={tr('Note')} accent={SUDAN} icon="✎" wide>

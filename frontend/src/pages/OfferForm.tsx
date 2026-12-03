@@ -1,3 +1,4 @@
+import { ProjectPicker } from '../components/ProjectPicker';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiService } from '../services/api';
@@ -322,16 +323,20 @@ export const OfferForm: React.FC = () => {
 
         <div className="ofrf-form-group">
           <label>{tr('Progetto (facoltativo)')}</label>
-          <select name="project_id" value={formData.project_id} onChange={handleChange} disabled={isLoading}>
-            <option value="">{tr('-- Nessun progetto --')}</option>
-            {projects
+          <ProjectPicker
+            name="project_id"
+            value={formData.project_id}
+            onChange={id => handleChange({ target: { name: 'project_id', value: id } } as React.ChangeEvent<HTMLSelectElement>)}
+            disabled={isLoading}
+            emptyLabel={tr('-- Nessun progetto --')}
+            options={projects
               .filter(p => !formData.client_id || p.client_id === formData.client_id || !p.client_id)
-              .map(p => (
-                <option key={p.id} value={p.id}>
-                  #{p.project_number}{p.project_code ? ` (${p.project_code})` : ''} - {p.project_name || tr('Senza titolo')} | {p.client?.name || '-'} | {p.supplier?.name || '-'} | {p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}
-                </option>
-              ))}
-          </select>
+              .map(p => ({
+                id: p.id,
+                label: `#${p.project_number}${p.project_code ? ` (${p.project_code})` : ''} - ${p.project_name || tr('Senza titolo')} | ${p.client?.name || '-'} | ${p.supplier?.name || '-'} | ${p.registration_date ? new Date(p.registration_date).toLocaleDateString('it-IT') : '-'}`,
+                search: `${p.architect_designer || ''} ${p.developer || ''} ${p.country || ''}`,
+              }))}
+          />
           {formData.client_id && (
             <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)', marginTop: '0.25rem' }}>
               {tr('Mostra i progetti del cliente selezionato. Togli il cliente per vederli tutti.')}

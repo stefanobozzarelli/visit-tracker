@@ -10,6 +10,7 @@ import { fmtNum, itNumberFormat } from '../utils/numberFormat';
 import { LifecycleBadge } from '../utils/articleLifecycle';
 import { tr } from '../i18n';
 import { priceTypeName, PriceTypeBadge, PriceTypeSelect } from '../utils/priceTypes';
+import { ProjectPicker } from '../components/ProjectPicker';
 
 type Tab = 'invoices' | 'statistics' | 'assistant';
 
@@ -713,10 +714,14 @@ const InvoiceDetail: React.FC<{ invoice: InvoiceItem; clients: any[]; onUpdate?:
                       <input value={editData.promo_name} onChange={e => setEditData({ ...editData, promo_name: e.target.value })} placeholder={tr('Nome promozione')} style={{ width: '100%', marginTop: 4 }} />
                     )}
                     {refs.projects.length > 0 && (
-                      <select value={editData.project_id} onChange={e => setEditData({ ...editData, project_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title={tr('Progetto collegato')}>
-                        <option value="">{tr('Nessun progetto')}</option>
-                        {refs.projects.map(p => <option key={p.id} value={p.id}>{projectLabel(p.id)}</option>)}
-                      </select>
+                      <ProjectPicker
+                        value={editData.project_id}
+                        onChange={id => setEditData({ ...editData, project_id: id })}
+                        style={{ width: '100%', marginTop: 4 }}
+                        title={tr('Progetto collegato')}
+                        emptyLabel={tr('Nessun progetto')}
+                        options={refs.projects.map(p => ({ id: p.id, label: projectLabel(p.id) }))}
+                      />
                     )}
                     {refs.offers.length > 0 && (
                       <select value={editData.offer_id} onChange={e => setEditData({ ...editData, offer_id: e.target.value })} style={{ width: '100%', marginTop: 4 }} title={tr('Offerta collegata')}>

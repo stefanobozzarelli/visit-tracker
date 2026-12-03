@@ -42,6 +42,7 @@ interface FormData {
   contractor: string;
   item: string;
   quantity: string;
+  provisional_items: { item: string; quantity: string }[];
   note: string;
   estimated_order_date: string;
   estimated_delivery_date: string;
@@ -58,7 +59,7 @@ const emptyForm: FormData = {
   supplier_id: '', client_id: '', country: '', registration_date: '',
   project_name: '', status: 'ATTIVO', project_development: '', project_registration: '', company_registration_code: '',
   project_address: '', project_type: '', detail_of_project_type: '', designated_area: '',
-  architect_designer: '', architect_client_ids: [], developer: '', developer_client_id: '', contractor: '', item: '', quantity: '',
+  architect_designer: '', architect_client_ids: [], developer: '', developer_client_id: '', contractor: '', item: '', quantity: '', provisional_items: [{ item: '', quantity: '' }],
   note: '', estimated_order_date: '', estimated_delivery_date: '',
   estimated_arrival_date: '', estimated_order_note: '', estimated_delivery_note: '', estimated_arrival_note: '',
   project_value: '', project_value_manual: false, total_value_shipped: '',
@@ -194,6 +195,9 @@ export const ProjectForm: React.FC = () => {
             contractor: p.contractor || '',
             item: p.item || '',
             quantity: p.quantity || '',
+            provisional_items: Array.isArray(p.provisional_items) && p.provisional_items.length
+              ? p.provisional_items.map((r: any) => ({ item: r.item || '', quantity: r.quantity || '' }))
+              : [{ item: p.item || '', quantity: p.quantity || '' }],
             note: p.note || '',
             estimated_order_date: toMonthInput(p.estimated_order_date, p.estimated_order_year_only),
             estimated_order_note: p.estimated_order_note || '',
@@ -317,6 +321,7 @@ export const ProjectForm: React.FC = () => {
       setSaving(true);
       setError('');
       const payload: any = { ...form };
+      delete payload.item; delete payload.quantity; // the backend fills them from provisional_items
       payload.project_value_manual = !!form.project_value_manual;
       if (form.project_value_manual) {
         // Manual override: persist the entered value
@@ -755,16 +760,27 @@ export const ProjectForm: React.FC = () => {
               </div>
             </div>
             <div className="pf-separator" />
-            <div className="pf-grid pf-grid-3">
-              <div className="pf-field">
-                <label>{tr('Articolo / Prodotto')}</label>
-                <input value={form.item} onChange={e => handleChange('item', e.target.value)} placeholder={tr('Nome o linea del prodotto')} />
+            <div className="pf-field pf-provisional">
+              <div className="pf-provisional-head">
+                <label>{tr('Prodotti provvisori')}</label>
+                <span className="pf-provisional-hint">{tr('I prodotti definitivi saranno quelli dell\'offerta')}</span>
               </div>
-              <div className="pf-field">
-                <label>{tr('Quantità')}</label>
-                <input value={form.quantity} onChange={e => handleChange('quantity', e.target.value)} placeholder={tr('Q.tà')} />
-              </div>
-              <div className="pf-field" />
+              {form.provisional_items.map((row, i) => (
+                <div className="pf-provisional-row" key={i}>
+                  <input value={row.item} placeholder={tr('Nome o linea del prodotto')}
+                    onChange={e => setForm(f => ({ ...f, provisional_items: f.provisional_items.map((r, k) => k === i ? { ...r, item: e.target.value } : r) }))} />
+                  <input value={row.quantity} placeholder={tr('Q.tà')} className="pf-provisional-qty"
+                    onChange={e => setForm(f => ({ ...f, provisional_items: f.provisional_items.map((r, k) => k === i ? { ...r, quantity: e.target.value } : r) }))} />
+                  {form.provisional_items.length > 1 ? (
+                    <button type="button" className="pf-provisional-del" title={tr('Togli riga')}
+                      onClick={() => setForm(f => ({ ...f, provisional_items: f.provisional_items.filter((_, k) => k !== i) }))}>✕</button>
+                  ) : <span className="pf-provisional-slot" />}
+                  {i === form.provisional_items.length - 1 ? (
+                    <button type="button" className="pf-provisional-add" title={tr('Aggiungi prodotto')}
+                      onClick={() => setForm(f => ({ ...f, provisional_items: [...f.provisional_items, { item: '', quantity: '' }] }))}>+</button>
+                  ) : <span className="pf-provisional-slot" />}
+                </div>
+              ))}
             </div>
           </div>
         </div>

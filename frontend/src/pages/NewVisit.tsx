@@ -12,6 +12,7 @@ import '../styles/restyle/FormChrome.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
+import { ProjectPicker } from '../components/ProjectPicker';
 
 export const NewVisit: React.FC = () => {
   const navigate = useNavigate();
@@ -921,12 +922,13 @@ export const NewVisit: React.FC = () => {
             </div>
             <div className="form-group">
               <label>{tr('Progetto (facoltativo)')}</label>
-              <select value={formData.projectId} onChange={(e) => setFormData(prev => ({ ...prev, projectId: e.target.value }))} disabled={!formData.clientId}>
-                <option value="">{formData.clientId ? tr('Nessun progetto') : tr('Scegli prima il cliente')}</option>
-                {clientProjects.map(p => (
-                  <option key={p.id} value={p.id}>{p.project_code ? `${p.project_code} · ` : ''}{p.project_name || tr('Progetto #{n}', { n: p.project_number })}</option>
-                ))}
-              </select>
+              <ProjectPicker
+                value={formData.projectId}
+                onChange={id => setFormData(prev => ({ ...prev, projectId: id }))}
+                disabled={!formData.clientId}
+                emptyLabel={formData.clientId ? tr('Nessun progetto') : tr('Scegli prima il cliente')}
+                options={clientProjects.map(p => ({ id: p.id, label: `${p.project_code ? `${p.project_code} · ` : ''}${p.project_name || tr('Progetto #{n}', { n: p.project_number })}` }))}
+              />
             </div>
           </div>
 

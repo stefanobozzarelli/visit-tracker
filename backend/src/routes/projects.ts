@@ -184,7 +184,7 @@ router.get('/', async (req: Request, res: Response) => {
     if (project_type) qb = qb.andWhere('p.project_type = :project_type', { project_type });
     if (search) {
       qb = qb.andWhere(
-        '(LOWER(p.project_name) LIKE LOWER(:search) OR LOWER(p.project_code) LIKE LOWER(:search) OR LOWER(p.company_registration_code) LIKE LOWER(:search) OR LOWER(p.architect_designer) LIKE LOWER(:search) OR LOWER(p.developer) LIKE LOWER(:search) OR LOWER(p.contractor) LIKE LOWER(:search) OR LOWER(p.item) LIKE LOWER(:search))',
+        '(LOWER(p.project_name) LIKE LOWER(:search) OR LOWER(p.project_code) LIKE LOWER(:search) OR LOWER(p.company_registration_code) LIKE LOWER(:search) OR LOWER(p.architect_designer) LIKE LOWER(:search) OR LOWER(p.developer) LIKE LOWER(:search) OR LOWER(p.contractor) LIKE LOWER(:search) OR LOWER(p.item) LIKE LOWER(:search) OR LOWER(CAST(p.provisional_items AS text)) LIKE LOWER(:search))',
         { search: `%${search}%` }
       );
     }
@@ -224,6 +224,18 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 });
 
+/** Cleans the provisional products and mirrors them on item/quantity (search, exports). */
+function normalizeProvisional(body: any) {
+  if (!body || !('provisional_items' in body)) return;
+  const rows = Array.isArray(body.provisional_items) ? body.provisional_items : [];
+  const clean = rows
+    .map((r: any) => ({ item: String(r?.item ?? '').trim(), quantity: String(r?.quantity ?? '').trim() }))
+    .filter((r: any) => r.item || r.quantity);
+  body.provisional_items = clean.length ? clean : null;
+  body.item = clean.map((r: any) => r.item).filter(Boolean).join('; ') || null;
+  body.quantity = clean.map((r: any) => r.quantity).filter(Boolean).join('; ') || null;
+}
+
 // POST create project
 router.post('/', async (req: Request, res: Response) => {
   try {
@@ -240,11 +252,11 @@ router.post('/', async (req: Request, res: Response) => {
 
     // project_code is always generated here, never taken from the request
     const { architect_client_ids, project_code: _ignoredCode, ...bodyData } = req.body;
+    normalizeProvisional(bodyData);
     const projectData = { ...bodyData, project_number: nextNumber };
     const project = new Project();
     Object.assign(project, projectData);
     const saved = await repo().save(project);
-    await projectCodeService.ensureCode(saved.id);
 
     // Update architect_clients relation
     if (architect_client_ids !== undefined) {
@@ -255,6 +267,10 @@ router.post('/', async (req: Request, res: Response) => {
       saved.architect_clients = archClients;
       await repo().save(saved);
     }
+
+    // The code is given last: saving the in-memory entity above would write its
+    // empty project_code back over a code assigned earlier
+    await projectCodeService.ensureCode(saved.id);
 
     // Reload with relations
     const result = await repo().findOne({ where: { id: (saved as any).id }, relations: ['supplier', 'client', 'developer_client', 'architect_clients'] });
@@ -274,6 +290,7 @@ router.put('/:id', async (req: Request, res: Response) => {
     }
 
     const { architect_client_ids, ...updateBody } = req.body;
+    normalizeProvisional(updateBody);
     if ('project_code' in updateBody) {
       // Manual change of the project code (the UI asks twice before sending it)
       const current = await repo().findOne({ where: { id: req.params.id } });

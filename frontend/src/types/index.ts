@@ -417,6 +417,8 @@ export interface Project {
   contractor?: string;
   item?: string;
   quantity?: string;
+  provisional_items?: { item: string; quantity: string }[] | null;
+  provisional_closed?: boolean;
   note?: string;
   estimated_order_date?: string;
   estimated_delivery_date?: string;
