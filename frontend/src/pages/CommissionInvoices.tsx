@@ -301,6 +301,48 @@ export const CommissionInvoices: React.FC = () => {
                                 {tr('Nessuna provvigione subagente per questa fattura.')}
                               </p>
                             )}
+
+                            {/* Line by line detail from the company's commission scale */}
+                            {expandedDetail.breakdown?.lines?.length > 0 && (
+                              <>
+                                <strong className="cs-breakdown-title">{tr('Provvigione riga per riga (scala provvigionale)')}</strong>
+                                <table className="admin-sub-table">
+                                  <thead>
+                                    <tr>
+                                      <th>{tr('ARTICOLO')}</th>
+                                      <th>{tr('FAMIGLIA')}</th>
+                                      <th className="num">{tr('SCONTO')}</th>
+                                      <th>{tr('FASCIA')}</th>
+                                      <th className="num">{tr('TASSO %')}</th>
+                                      <th className="num">{tr('IMPONIBILE')}</th>
+                                      <th className="num">{tr('IMPORTO')}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {expandedDetail.breakdown.lines.map((l: any) => (
+                                      <tr key={l.line_id}>
+                                        <td>
+                                          <strong>{l.code || '-'}</strong>
+                                          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>{l.description}</div>
+                                        </td>
+                                        <td>{l.category || '-'}{l.manual_category ? ` (${tr('a mano')})` : ''}</td>
+                                        <td className="num">{l.discount === null || l.discount === undefined ? tr('non noto') : formatPercent(l.discount)}</td>
+                                        <td>
+                                          {l.tier === null || l.tier === undefined ? tr('prezzo netto') : tr('fascia {n}', { n: l.tier })}
+                                          {l.over_steps > 0 ? ` −${l.over_steps}` : ''}
+                                        </td>
+                                        <td className="num">
+                                          {formatPercent(l.rate)}
+                                          {l.extra ? <div style={{ fontSize: '0.72rem', color: 'var(--color-text-tertiary)' }}>{tr('di cui extra paese +{n}', { n: l.extra })}</div> : null}
+                                        </td>
+                                        <td className="num">{formatCurrency(l.line_total)}</td>
+                                        <td className="num">{formatCurrency(l.amount)}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

@@ -35,6 +35,10 @@ export class InvoiceCommission {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  // Line by line detail when computed from the company's commission scale
+  @Column({ type: 'jsonb', nullable: true })
+  breakdown: any | null;
+
   @CreateDateColumn()
   created_at: Date;
 

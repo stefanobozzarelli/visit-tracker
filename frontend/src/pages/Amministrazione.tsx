@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { InvoicesTab, StatisticsTab, AssistantTab } from './Revenue';
 import { CommissionDashboard } from './CommissionDashboard';
 import { CommissionRates } from './CommissionRates';
+import { CommissionSchedules } from './CommissionSchedules';
 import { SubAgents } from './SubAgents';
 import { CommissionInvoices } from './CommissionInvoices';
 import { CommissionSummaryDashboard } from './CommissionSummaryDashboard';
@@ -17,7 +18,7 @@ import { useT, tr } from '../i18n';
 
 type TopTab = 'fatturato' | 'provvigioni';
 type RevenueSubTab = 'invoices' | 'statistics' | 'articles' | 'pricelists' | 'assistant';
-type CommissionSubTab = 'dashboard' | 'aziende' | 'subagenti' | 'fatture' | 'summary';
+type CommissionSubTab = 'dashboard' | 'aziende' | 'scale' | 'subagenti' | 'fatture' | 'summary';
 
 const canAccess = (user: any) =>
   user?.role === 'master_admin' || user?.role === 'manager' || (user?.role === 'admin' && user?.can_view_revenue);
@@ -117,6 +118,7 @@ export const Amministrazione: React.FC = () => {
               { key: 'dashboard' as CommissionSubTab, label: 'Dashboard' },
               { key: 'summary' as CommissionSubTab, label: 'Dashboard Riepilogativa' },
               { key: 'aziende' as CommissionSubTab, label: 'Aziende' },
+              { key: 'scale' as CommissionSubTab, label: 'Scale provvigionali' },
               { key: 'subagenti' as CommissionSubTab, label: 'Subagenti' },
               { key: 'fatture' as CommissionSubTab, label: 'Fatture' },
             ]).map(tab => (
@@ -132,6 +134,7 @@ export const Amministrazione: React.FC = () => {
           {commissionSubTab === 'dashboard' && <CommissionDashboard />}
           {commissionSubTab === 'summary' && <CommissionSummaryDashboard />}
           {commissionSubTab === 'aziende' && <CommissionRates />}
+          {commissionSubTab === 'scale' && <CommissionSchedules />}
           {commissionSubTab === 'subagenti' && <SubAgents />}
           {commissionSubTab === 'fatture' && <CommissionInvoices />}
         </>

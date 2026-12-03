@@ -34,6 +34,8 @@ import commercialTermsRoutes from './routes/commercialTerms';
 import { changeLogMiddleware } from './middleware/changeLog';
 import { editConflictMiddleware } from './middleware/editConflict';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
+import { antoniolupiSchedule } from './services/commissionSchedule';
+import { CommissionSchedule } from './entities/CommissionSchedule';
 
 require('dotenv').config();
 
@@ -152,6 +154,17 @@ runPreMigrations().then(() => AppDataSource.initialize())
       await qr.query(`
         UPDATE users SET role = 'master_admin' WHERE email = 'stefanobozzarelli@gmail.com' AND role != 'master_admin';
       `).catch(() => {});
+      // Antoniolupi commission scale (from PROVVIGIONI ANTONIOLUPI.xlsx): created once,
+      // later changes are made in the app
+      await (async () => {
+        const [lupi] = await qr.query(`SELECT id FROM companies WHERE lower(replace(name, ' ', '')) = 'antoniolupi' LIMIT 1`);
+        if (!lupi) return;
+        const [has] = await qr.query(`SELECT id FROM commission_schedules WHERE company_id = $1`, [lupi.id]);
+        if (has) return;
+        const repo = AppDataSource.getRepository(CommissionSchedule);
+        await repo.save(repo.create({ ...antoniolupiSchedule(), company_id: lupi.id }));
+        console.log('Commission scale: Antoniolupi scale created');
+      })().catch((e: any) => console.log('Commission scale seed note:', e.message));
       // Unique index for commission_rates (handles NULLs)
       await qr.query(`
         CREATE UNIQUE INDEX IF NOT EXISTS idx_commission_rates_unique

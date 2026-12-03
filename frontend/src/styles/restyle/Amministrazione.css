@@ -248,3 +248,45 @@
 .adm-own .admin-status-select { max-width: 128px; }
 #root .adm-own table.adm-rows .adm-icons :is(.admin-btn-icon, .btn-icon) { width: 30px; height: 30px; }
 .adm-own .invoice-cell-primary { white-space: nowrap; }
+
+/* ---------- Provvigioni: scale provvigionali ---------- */
+.adm-own.cs-page .cs-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.adm-own.cs-page .cs-field > span,
+.adm-own.cs-page .cs-tier-head > span:first-child {
+  font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary);
+}
+.adm-own.cs-page .cs-company { min-width: 240px; }
+.adm-own.cs-page :is(input[type="text"], input[type="number"], input:not([type]), select, textarea) {
+  padding: 0.45rem 0.65rem; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; font: inherit; font-size: 0.875rem; box-sizing: border-box;
+}
+.adm-own.cs-page textarea { width: 100%; resize: vertical; }
+.adm-own.cs-page .cs-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.adm-own.cs-page .cs-input-sm { width: 4.6rem; }
+.adm-own.cs-page .cs-grow { flex: 1 1 200px; min-width: 0; }
+.adm-own.cs-page .cs-inline { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; font-size: 0.875rem; }
+.adm-own.cs-page .cs-inline.cs-tight { gap: 0.3rem; flex-wrap: nowrap; margin-bottom: 0; }
+.adm-own.cs-page .cs-check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; color: var(--color-text-secondary); cursor: pointer; }
+.adm-own.cs-page .cs-muted { color: var(--color-text-tertiary); font-size: 0.8rem; }
+.adm-own.cs-page .cs-message { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-radius: 10px; background: rgba(148, 204, 207, 0.25); color: var(--adm-teal); font-size: 0.85rem; }
+.adm-own.cs-page .cs-link { background: none; border: none; padding: 0; color: var(--adm-red); cursor: pointer; font: inherit; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
+.adm-own.cs-page .cs-table { width: 100%; border-collapse: separate; border-spacing: 0 0.35rem; margin-bottom: 0.5rem; }
+.adm-own.cs-page .cs-table th { text-align: left; padding: 0.3rem 0.5rem; vertical-align: bottom; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary); }
+.adm-own.cs-page .cs-table td { padding: 0.45rem 0.5rem; background: #FBF8F5; vertical-align: top; }
+.adm-own.cs-page .cs-table td:first-child { border-left: 4px solid var(--adm-aqua); border-radius: 10px 0 0 10px; }
+.adm-own.cs-page .cs-table td:last-child { border-radius: 0 10px 10px 0; }
+.adm-own.cs-page .cs-table .cs-kw-row td { background: #fff; border: 1px dashed var(--color-border); border-radius: 10px; }
+.adm-own.cs-page .cs-tier-head { display: flex; flex-direction: column; gap: 0.25rem; }
+.adm-own.cs-page .cs-name { min-width: 220px; }
+.adm-own.cs-page .cs-chip { margin-top: 0.3rem; display: inline-block; }
+.adm-own.cs-page .cs-section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.adm-own.cs-page .cs-section h3 { font-size: 0.95rem; margin: 0 0 0.6rem; }
+.adm-own.cs-page .cs-note { display: grid; grid-template-columns: minmax(160px, 260px) 1fr auto; gap: 0.5rem; align-items: start; margin-bottom: 0.5rem; }
+.adm-own.cs-page .cs-desc { font-size: 0.82rem; color: var(--color-text-secondary); max-width: 520px; }
+.adm-own.cs-page .cs-cat-select { max-width: 320px; }
+.adm-own.cs-page .cs-cat-select.manual { border-color: var(--adm-red); color: var(--adm-red); font-weight: 600; }
+@media (max-width: 640px) {
+  .adm-own.cs-page .cs-note { grid-template-columns: 1fr auto; }
+  .adm-own.cs-page .cs-note textarea { grid-column: 1 / -1; grid-row: 2; }
+}
+/* Line by line commission detail under an invoice */
+.adm-own .cs-breakdown-title { font-size: var(--text-sm); display: block; margin: 0.9rem 0 0.5rem; }
