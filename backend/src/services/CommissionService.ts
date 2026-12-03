@@ -724,7 +724,7 @@ export class CommissionService {
   // Calculate expense allocation by country/company based on commission share
   private async getSubAgentExpenseAllocation(subAgentId: string, filters?: { start_date?: string; end_date?: string }) {
     // Fetch all expenses for this sub-agent within the date range
-    const expenseQb = AppDataSource.getRepository('sub_agent_expense')
+    const expenseQb = AppDataSource.getRepository(SubAgentExpense)
       .createQueryBuilder('se')
       .where('se.sub_agent_id = :sid', { sid: subAgentId });
 
@@ -875,7 +875,7 @@ export class CommissionService {
   // ─── Sub-Agent Expenses ─────────────────────────────────
 
   async getSubAgentExpenses(subAgentId: string) {
-    return AppDataSource.getRepository('sub_agent_expense')
+    return AppDataSource.getRepository(SubAgentExpense)
       .find({ where: { sub_agent_id: subAgentId }, order: { expense_date: 'DESC' } })
       .catch(() => []);
   }
