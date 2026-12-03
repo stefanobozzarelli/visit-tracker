@@ -1,5 +1,5 @@
-const CACHE_NAME = 'visit-tracker-v10';
-const API_CACHE_NAME = 'visit-tracker-api-v10';
+const CACHE_NAME = 'visit-tracker-v11';
+const API_CACHE_NAME = 'visit-tracker-api-v11';
 
 // Files to cache on install
 const STATIC_ASSETS = [
