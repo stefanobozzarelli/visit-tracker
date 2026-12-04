@@ -1,6 +1,8 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  "Clicca per filtrare la lista": "Click to filter the list",
+  "Clicca di nuovo per togliere il filtro": "Click again to remove the filter",
   "Da fare": "To Do",
   "In corso": "In Progress",
   "In attesa": "Waiting",
@@ -69,6 +71,8 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  "Clicca per filtrare la lista": "点击筛选列表",
+  "Clicca di nuovo per togliere il filtro": "再次点击取消筛选",
   "Da fare": "待办",
   "In corso": "进行中",
   "In attesa": "等待中",

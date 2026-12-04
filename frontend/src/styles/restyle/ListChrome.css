@@ -35,6 +35,16 @@
 }
 .lc-page .lc-kpi-body { min-width: 0; }
 .lc-page .pd-kpi strong.lc-alert { color: var(--pantone-spice-route, #AF6047); }
+/* Riquadri cliccabili che filtrano la lista (es. Attività) */
+.lc-page button.lc-kpi-click { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+.lc-page button.lc-kpi-click:hover { border-color: var(--pd-accent); box-shadow: var(--shadow-sm); }
+.lc-page button.lc-kpi-click:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 2px; }
+.lc-page button.lc-kpi-click.active {
+  border-color: var(--pd-accent);
+  background: color-mix(in srgb, var(--pd-accent) 9%, #fff);
+  box-shadow: 0 0 0 2px var(--pd-accent);
+}
+.lc-page button.lc-kpi-click.active .lc-kpi-body span { color: var(--pd-accent); }
 
 /* Filters box */
 .lc-page .lc-filters {

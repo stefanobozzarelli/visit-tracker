@@ -83,6 +83,8 @@ export const Tasks: React.FC = () => {
   const [overdue, setOverdue] = useState(false);
   const [thisWeek, setThisWeek] = useState(false);
   const [next7Days, setNext7Days] = useState(false);
+  // Filtro dai riquadri in alto (Attività aperte / Scadute / In scadenza / Completate)
+  const [kpiFilter, setKpiFilter] = useState<'' | 'open' | 'overdue' | 'week' | 'completed'>('');
   const [showCompleted, setShowCompleted] = useState(false);
   const [localSearch, setLocalSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
@@ -326,8 +328,25 @@ export const Tasks: React.FC = () => {
       list = list.filter(t => (t.priority || 1) === pv);
     }
 
-    // Show completed toggle (ignorato se il filtro stato chiede proprio i completati)
-    if (!showCompleted && statusFilter !== 'completed') {
+    // Filtro dai riquadri: stesse regole usate per contarli
+    if (kpiFilter) {
+      const now = new Date(new Date().toDateString());
+      const endOfWeek = new Date(now);
+      endOfWeek.setDate(endOfWeek.getDate() + (7 - endOfWeek.getDay()));
+      list = list.filter(t => {
+        const done = normalizeStatus(t.status) === 'completed';
+        if (kpiFilter === 'completed') return done;
+        if (done) return false;
+        if (kpiFilter === 'open') return true;
+        if (!t.due_date) return false;
+        const d = new Date(t.due_date);
+        if (kpiFilter === 'overdue') return d < now;
+        return d >= now && d <= endOfWeek;
+      });
+    }
+
+    // Show completed toggle (ignorato se il filtro stato o il riquadro chiedono proprio i completati)
+    if (!showCompleted && statusFilter !== 'completed' && kpiFilter !== 'completed') {
       list = list.filter(t => normalizeStatus(t.status) !== 'completed');
     }
 
@@ -344,7 +363,7 @@ export const Tasks: React.FC = () => {
     }
 
     return list;
-  }, [todos, nlpResults, statusFilter, priorityFilter, showCompleted, localSearch, getClientName, getCompanyName, getUserName]);
+  }, [todos, nlpResults, statusFilter, priorityFilter, showCompleted, kpiFilter, localSearch, getClientName, getCompanyName, getUserName]);
 
   // ---- Export ----
   const handleExport = async (format: 'pdf' | 'excel') => {
@@ -402,34 +421,58 @@ export const Tasks: React.FC = () => {
 
       {/* KPI row */}
       <div className="pd-kpis">
-        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
+        <button
+          type="button"
+          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'open' ? ' active' : ''}`}
+          aria-pressed={kpiFilter === 'open'}
+          title={kpiFilter === 'open' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
+          onClick={() => setKpiFilter(kpiFilter === 'open' ? '' : 'open')}
+          style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
           <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
           <div className="lc-kpi-body">
             <strong>{kpis.open}</strong>
             <span>{tr('Attività aperte')}</span>
           </div>
-        </div>
-        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-spice-route)' }}>
+        </button>
+        <button
+          type="button"
+          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'overdue' ? ' active' : ''}`}
+          aria-pressed={kpiFilter === 'overdue'}
+          title={kpiFilter === 'overdue' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
+          onClick={() => setKpiFilter(kpiFilter === 'overdue' ? '' : 'overdue')}
+          style={{ ['--pd-accent' as any]: 'var(--pantone-spice-route)' }}>
           <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
           <div className="lc-kpi-body">
             <strong className={kpis.overdue > 0 ? 'lc-alert' : undefined}>{kpis.overdue}</strong>
             <span>{tr('Scadute')}</span>
           </div>
-        </div>
-        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-sudan-brown)' }}>
+        </button>
+        <button
+          type="button"
+          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'week' ? ' active' : ''}`}
+          aria-pressed={kpiFilter === 'week'}
+          title={kpiFilter === 'week' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
+          onClick={() => setKpiFilter(kpiFilter === 'week' ? '' : 'week')}
+          style={{ ['--pd-accent' as any]: 'var(--pantone-sudan-brown)' }}>
           <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
           <div className="lc-kpi-body">
             <strong>{kpis.dueThisWeek}</strong>
             <span>{tr('In scadenza questa settimana')}</span>
           </div>
-        </div>
-        <div className="pd-kpi lc-kpi" style={{ ['--pd-accent' as any]: 'var(--pantone-palm)' }}>
+        </button>
+        <button
+          type="button"
+          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'completed' ? ' active' : ''}`}
+          aria-pressed={kpiFilter === 'completed'}
+          title={kpiFilter === 'completed' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
+          onClick={() => setKpiFilter(kpiFilter === 'completed' ? '' : 'completed')}
+          style={{ ['--pd-accent' as any]: 'var(--pantone-palm)' }}>
           <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
           <div className="lc-kpi-body">
             <strong>{kpis.completed}</strong>
             <span>{tr('Completate')}</span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Filter toolbar */}
@@ -511,7 +554,7 @@ export const Tasks: React.FC = () => {
           <div className="tasks-filter-divider" />
 
           {/* Show warning if filters are active */}
-          {(clientId || companyId || assignedToUserId || statusFilter || priorityFilter || categoryFilter || overdue || thisWeek || next7Days) && (
+          {(clientId || companyId || assignedToUserId || statusFilter || priorityFilter || categoryFilter || overdue || thisWeek || next7Days || kpiFilter) && (
             <button
               type="button"
               className="tasks-chip tasks-chip-reset"
@@ -526,6 +569,7 @@ export const Tasks: React.FC = () => {
                 setOverdue(false);
                 setThisWeek(false);
                 setNext7Days(false);
+                setKpiFilter('');
                 setLocalSearch('');
               }}
             >
