@@ -42,6 +42,13 @@
   background: linear-gradient(180deg, var(--pantone-tibetan-red), var(--pantone-spice-route) 50%, var(--pantone-sudan-brown));
 }
 .pd-hero-main { min-width: 0; }
+/* Responsive header: title block keeps a readable width; when the action
+   buttons don't fit beside it (iPad portrait, split view, phone) they wrap
+   onto their own line below instead of overlapping the title. */
+.pd-hero { flex-wrap: wrap; }
+.pd-hero > .pd-hero-main,
+.pd-hero > .fc-hero-main { flex: 1 1 0; min-width: min(22rem, 100%); }
+.pd-hero > * { max-width: 100%; }
 .pd-hero-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
 .pd-chip {
   font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px;
