@@ -7,6 +7,7 @@ import '../styles/ProjectDetail.css';
 import '../styles/ProjectForm.css';
 import '../styles/restyle/FormPages.css';
 import { tr } from '../i18n';
+import { SupplierPicker } from '../components/SupplierPicker';
 
 const PROJECT_STATUSES = ['ATTIVO', 'COMPLETATO', 'SOSPESO', 'CANCELLATO'];
 const PROJECT_DEVELOPMENT = [
@@ -135,6 +136,7 @@ export const ProjectForm: React.FC = () => {
   const [countryToDelete, setCountryToDelete] = useState<string | null>(null);
   const [quickAddTarget, setQuickAddTarget] = useState<'developer' | 'architect' | null>(null);
   const [quickAddForm, setQuickAddForm] = useState({ name: '', country: '', addToAnagrafica: true });
+  const [quickAddCompanyIds, setQuickAddCompanyIds] = useState<string[]>([]);
   const [quickAddSaving, setQuickAddSaving] = useState(false);
   const [quickAddError, setQuickAddError] = useState('');
   const [linkedClientIds, setLinkedClientIds] = useState<string[]>([]);
@@ -276,12 +278,13 @@ export const ProjectForm: React.FC = () => {
   const handleQuickAdd = async () => {
     if (!quickAddForm.name.trim()) { setQuickAddError(tr('Nome obbligatorio')); return; }
     if (quickAddForm.addToAnagrafica && !quickAddForm.country.trim()) { setQuickAddError(tr('Paese obbligatorio')); return; }
+    if (quickAddForm.addToAnagrafica && quickAddCompanyIds.length === 0) { setQuickAddError(tr('Scegli almeno un fornitore per il cliente')); return; }
     setQuickAddSaving(true);
     setQuickAddError('');
     try {
       if (quickAddForm.addToAnagrafica) {
         const role = quickAddTarget === 'developer' ? 'developer' : 'architetto-designer';
-        const res = await apiService.createClient(quickAddForm.name.trim(), quickAddForm.country.trim(), undefined, role);
+        const res = await apiService.createClient(quickAddForm.name.trim(), quickAddForm.country.trim(), undefined, role, quickAddCompanyIds);
         if (res.success && res.data) {
           const newClient = res.data;
           setClients(prev => [...prev, newClient].sort((a, b) => a.name.localeCompare(b.name)));
@@ -303,6 +306,7 @@ export const ProjectForm: React.FC = () => {
       }
       setQuickAddTarget(null);
       setQuickAddForm({ name: '', country: '', addToAnagrafica: true });
+      setQuickAddCompanyIds([]);
     } catch {
       setQuickAddError(tr('Errore di rete'));
     } finally {
@@ -928,9 +932,17 @@ export const ProjectForm: React.FC = () => {
                   value={quickAddForm.country}
                   onChange={e => setQuickAddForm(prev => ({ ...prev, country: e.target.value }))}
                   placeholder={tr('es. Italia, Cina…')}
+                  list="quickadd-countries"
                   style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d4d1cc', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAdd(); } }}
                 />
+                {/* Suggest the country names already in use, so the same country is not written two ways */}
+                <datalist id="quickadd-countries">
+                  {Array.from(new Set(clients.map((c: any) => c.country).filter(Boolean))).sort().map((c: any) => <option key={c} value={c} />)}
+                </datalist>
+                <div style={{ marginTop: '0.75rem' }}>
+                  <SupplierPicker selected={quickAddCompanyIds} onChange={setQuickAddCompanyIds} />
+                </div>
               </div>
             )}
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>

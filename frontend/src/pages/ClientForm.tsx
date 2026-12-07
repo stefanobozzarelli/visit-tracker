@@ -121,8 +121,17 @@ export const ClientForm: React.FC = () => {
     return companies.filter(c => userAreaCompanyIds.includes(c.id));
   }, [companies, userAreaCompanyIds, isAdmin]);
 
+  // Only one supplier available: tick it, so a new client is never left without one
+  useEffect(() => {
+    if (formSuppliers.length === 1 && selectedCompanyIds.length === 0 && !isEdit) setSelectedCompanyIds([formSuppliers[0].id]);
+  }, [formSuppliers]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedCompanyIds.length === 0) {
+      setError(tr('Scegli almeno un fornitore per il cliente'));
+      return;
+    }
     try {
       setSaving(true);
       if (isEdit) {

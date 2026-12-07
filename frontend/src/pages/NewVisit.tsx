@@ -13,6 +13,7 @@ import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
 import { ProjectPicker } from '../components/ProjectPicker';
+import { SupplierPicker } from '../components/SupplierPicker';
 
 export const NewVisit: React.FC = () => {
   const navigate = useNavigate();
@@ -39,6 +40,7 @@ export const NewVisit: React.FC = () => {
 
   const [showNewClientForm, setShowNewClientForm] = useState(false);
   const [newClientData, setNewClientData] = useState({ name: '', country: '' });
+  const [newClientCompanyIds, setNewClientCompanyIds] = useState<string[]>([]);
   const [isAddingNewCountry, setIsAddingNewCountry] = useState(false);
   const [newCountryInput, setNewCountryInput] = useState('');
 
@@ -406,15 +408,20 @@ export const NewVisit: React.FC = () => {
       setError(tr('Inserisci nome e paese del cliente'));
       return;
     }
+    if (newClientCompanyIds.length === 0) {
+      setError(tr('Scegli almeno un fornitore per il cliente'));
+      return;
+    }
 
     try {
-      const response = await apiService.createClient(newClientData.name, newClientData.country);
+      const response = await apiService.createClient(newClientData.name, newClientData.country, undefined, undefined, newClientCompanyIds);
       if (response.success) {
         const updatedClients = [...clients, response.data].sort((a, b) => a.name.localeCompare(b.name));
         setClients(updatedClients);
         setFormData({ ...formData, clientId: response.data.id });
         setShowNewClientForm(false);
         setNewClientData({ name: '', country: '' });
+        setNewClientCompanyIds([]);
         setSuccess(tr('Cliente creato correttamente'));
       }
     } catch (err) {
@@ -867,6 +874,7 @@ export const NewVisit: React.FC = () => {
                     </select>
                   )}
                 </div>
+                <SupplierPicker selected={newClientCompanyIds} onChange={setNewClientCompanyIds} />
                 <div className="fc-actions-inline">
                   <button type="button" onClick={handleCreateClient} className="pd-btn pd-btn-primary">
                     {tr('Crea cliente')}
@@ -876,6 +884,7 @@ export const NewVisit: React.FC = () => {
                     onClick={() => {
                       setShowNewClientForm(false);
                       setNewClientData({ name: '', country: '' });
+                      setNewClientCompanyIds([]);
                     }}
                     className="pd-btn"
                   >
