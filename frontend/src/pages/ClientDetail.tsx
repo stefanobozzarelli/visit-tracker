@@ -294,7 +294,7 @@ export const ClientDetail: React.FC = () => {
       <section className="pd-panel" style={{ '--pd-accent': P } as React.CSSProperties}>
         <div className="pd-panel-head"><h2>{tr('Scheda cliente')}</h2></div>
         <div className="cdx-hub">
-          {CLIENT_SECTIONS.filter(s => s.key !== 'fatture' || canViewRevenue(user)).map(s => (
+          {CLIENT_SECTIONS.filter(s => s.key !== 'viaggi' && (s.key !== 'fatture' || canViewRevenue(user))).map(s => (
             <button key={s.key} className="pd-row" onClick={() => navigate(`/clients/${id}/${s.key}`)}>
               <div><strong>{tr(s.title)}</strong><small>{tr(s.sub)}</small></div>
               <span className="pd-row-go">›</span>
