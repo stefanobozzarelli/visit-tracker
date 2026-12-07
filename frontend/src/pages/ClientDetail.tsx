@@ -307,46 +307,6 @@ export const ClientDetail: React.FC = () => {
         </div>
       </section>
 
-      {/* Visits to this client (all of them, newest first) */}
-      <section className="pd-panel" style={{ '--pd-accent': TIGER } as React.CSSProperties}>
-        <div className="pd-panel-head">
-          <h2>{tr('Visite')}<span className="cdx-count">({clientVisits.length})</span></h2>
-          <div className="cdx-actions">
-            <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
-            {clientVisits.length > VISITS_SHOWN && (
-              <button className="pd-btn pd-btn-sm" onClick={() => setShowAllVisits(s => !s)}>
-                {showAllVisits ? tr('Mostra meno') : tr('Mostra tutte ({n})', { n: clientVisits.length })}
-              </button>
-            )}
-          </div>
-        </div>
-        {clientVisits.length === 0 ? (
-          <p className="pd-empty">{tr('Ancora nessuna visita a questo cliente')}</p>
-        ) : (
-          <div className="pd-list">
-            {(showAllVisits ? clientVisits : clientVisits.slice(0, VISITS_SHOWN)).map(v => {
-              const reports = (v.reports || []).filter(r => r.section !== METADATA_SECTION);
-              const names = [...new Set(reports.map(r => (r as any).company?.name || getCompanyName(r.company_id)).filter(n => n && n !== '-'))];
-              const trip = (v as any).trip;
-              return (
-                <button key={v.id} className="pd-row" onClick={() => navigate(`/visits/${v.id}`)}>
-                  <div>
-                    <strong>{formatDate(v.visit_date)} · {tr(MEETING[v.meeting_type || ''] || 'Incontro')}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</strong>
-                    <small>
-                      {trip?.name ? `${tr('Viaggio:')} ${trip.name}` : tr('Fuori viaggio')}
-                      {names.length > 0 && ` · ${names.join(', ')}`}
-                    </small>
-                  </div>
-                  <span className="pd-row-amount">
-                    <span className="pd-status ok"><i />{tr('{n} report', { n: reports.length })}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
       <div className="cdx-panels">
         {/* Tasks */}
         <section className="pd-panel" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
@@ -550,6 +510,46 @@ export const ClientDetail: React.FC = () => {
           })}
         </section>
       )}
+
+      {/* Visits to this client (all of them, newest first) */}
+      <section className="pd-panel" style={{ '--pd-accent': SUDAN } as React.CSSProperties}>
+        <div className="pd-panel-head">
+          <h2>{tr('Visite')}<span className="cdx-count">({clientVisits.length})</span></h2>
+          <div className="cdx-actions">
+            <button className="pd-btn pd-btn-primary pd-btn-sm" onClick={() => navigate(`/visits/new?client=${encodeURIComponent(client.name)}&returnTo=/clients/${id}`)}>{tr('+ Crea')}</button>
+            {clientVisits.length > VISITS_SHOWN && (
+              <button className="pd-btn pd-btn-sm" onClick={() => setShowAllVisits(s => !s)}>
+                {showAllVisits ? tr('Mostra meno') : tr('Mostra tutte ({n})', { n: clientVisits.length })}
+              </button>
+            )}
+          </div>
+        </div>
+        {clientVisits.length === 0 ? (
+          <p className="pd-empty">{tr('Ancora nessuna visita a questo cliente')}</p>
+        ) : (
+          <div className="pd-list">
+            {(showAllVisits ? clientVisits : clientVisits.slice(0, VISITS_SHOWN)).map(v => {
+              const reports = (v.reports || []).filter(r => r.section !== METADATA_SECTION);
+              const names = [...new Set(reports.map(r => (r as any).company?.name || getCompanyName(r.company_id)).filter(n => n && n !== '-'))];
+              const trip = (v as any).trip;
+              return (
+                <button key={v.id} className="pd-row" onClick={() => navigate(`/visits/${v.id}`)}>
+                  <div>
+                    <strong>{formatDate(v.visit_date)} · {tr(MEETING[v.meeting_type || ''] || 'Incontro')}{v.visited_by_user?.name ? ` · ${v.visited_by_user.name}` : ''}</strong>
+                    <small>
+                      {trip?.name ? `${tr('Viaggio:')} ${trip.name}` : tr('Fuori viaggio')}
+                      {names.length > 0 && ` · ${names.join(', ')}`}
+                    </small>
+                  </div>
+                  <span className="pd-row-amount">
+                    <span className="pd-status ok"><i />{tr('{n} report', { n: reports.length })}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {id && <ChangeHistory clientId={id} />}
 
