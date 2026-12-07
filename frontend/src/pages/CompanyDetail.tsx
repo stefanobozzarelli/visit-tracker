@@ -59,6 +59,7 @@ export const CompanyDetail: React.FC = () => {
   const [commAll, setCommAll] = useState<any>(null);
   const [commYear, setCommYear] = useState<any>(null);
   const [showAllClients, setShowAllClients] = useState(false);
+  const [showAllVisits, setShowAllVisits] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const year = new Date().getFullYear();
@@ -403,13 +404,17 @@ export const CompanyDetail: React.FC = () => {
         <section className="pd-panel" style={accent(AQUA)}>
           <div className="pd-panel-head">
             <h2>{tr('Visite ai clienti')}<span className="cdx-count">({supplierVisits.length})</span></h2>
-            <button className="pd-btn pd-btn-sm" onClick={() => navigate('/visits')}>{tr('Vedi tutte')}</button>
+            {supplierVisits.length > 6 && (
+              <button className="pd-btn pd-btn-sm" onClick={() => setShowAllVisits(s => !s)}>
+                {showAllVisits ? tr('Mostra meno') : tr('Mostra tutte ({n})', { n: supplierVisits.length })}
+              </button>
+            )}
           </div>
           {supplierVisits.length === 0 ? (
             <p className="pd-empty">{tr('Nessuna visita con report per questo fornitore')}</p>
           ) : (
             <div className="pd-list">
-              {supplierVisits.slice(0, 6).map(({ v, reps }) => (
+              {(showAllVisits ? supplierVisits : supplierVisits.slice(0, 6)).map(({ v, reps }) => (
                 <button key={v.id} className="pd-row" onClick={() => navigate(`/visits/${v.id}?highlight=${v.id}`)}>
                   <div>
                     <strong>{formatDate(v.visit_date)} · {v.client?.name || '-'}</strong>

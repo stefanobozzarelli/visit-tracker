@@ -59,6 +59,10 @@ export const en: Dict = {
   'Retro:': 'Back:',
   'Scheda cliente': 'Client card',
   'Vedi': 'View',
+  // Visits panel (also used in CompanyDetail)
+  'Visite': 'Visits',
+  'Mostra tutte ({n})': 'Show all ({n})',
+  'Ancora nessuna visita a questo cliente': 'No visits to this client yet',
 };
 
 export const zh: Dict = {
@@ -119,4 +123,8 @@ export const zh: Dict = {
   'Retro:': '背面：',
   'Scheda cliente': '客户档案',
   'Vedi': '查看',
+  // Visits panel (also used in CompanyDetail)
+  'Visite': '拜访',
+  'Mostra tutte ({n})': '显示全部 ({n})',
+  'Ancora nessuna visita a questo cliente': '尚未拜访过该客户',
 };
