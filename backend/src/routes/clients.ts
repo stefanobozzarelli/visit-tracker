@@ -63,18 +63,28 @@ router.post('/', async (req: Request, res: Response) => {
     const client = await clientService.createClient(data);
 
     // Set client-company associations if provided
-    const companyIds: string[] = (req.body as any).company_ids || [];
-    if (companyIds.length > 0) {
+    let companyIds: string[] = (req.body as any).company_ids || [];
+    const privileged = userRole === 'admin' || userRole === 'manager' || userRole === 'master_admin';
+    if (!privileged) {
+      const userAreas = await permissionService.getUserAreas(userId);
+      const userCompanyIds = userAreas.companies.map(c => c.id);
       // Non-admin: validate they only flag their own companies
-      if (userRole !== 'admin' && userRole !== 'manager' && userRole !== 'master_admin') {
-        const userAreas = await permissionService.getUserAreas(userId);
-        const userCompanyIds = userAreas.companies.map(c => c.id);
-        const invalid = companyIds.filter(id => !userCompanyIds.includes(id));
-        if (invalid.length > 0) {
-          return res.status(403).json({ success: false, error: 'You can only assign companies from your areas' });
-        }
+      const invalid = companyIds.filter(id => !userCompanyIds.includes(id));
+      if (invalid.length > 0) {
+        await clientService.deleteClient(client.id);
+        return res.status(403).json({ success: false, error: 'You can only assign companies from your areas' });
       }
+      // No supplier chosen and the user has only one: link it, so colleagues of that supplier see the client too
+      if (companyIds.length === 0 && userCompanyIds.length === 1) companyIds = userCompanyIds;
+    }
+    if (companyIds.length > 0) {
       await permissionService.setClientCompanies(client.id, companyIds);
+    }
+
+    // Whoever creates a client always sees it (an explicit grant, visible and removable
+    // in the admin permissions page), even if its supplier or country is outside their areas.
+    if (!privileged && userId) {
+      await permissionService.addOverride(userId, client.id, 'grant', userId);
     }
 
     // Reload client with associations

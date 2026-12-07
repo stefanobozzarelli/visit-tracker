@@ -60,6 +60,8 @@ export const Clients: React.FC = () => {
   const [localSearch, setLocalSearch] = useSessionState('clients__search', '');
   const [countryFilter, setCountryFilter] = useSessionState('clients__country', '');
   const [roleFilter, setRoleFilter] = useSessionState('clients__role', '');
+  // Admin check: clients linked to no supplier are invisible to everyone but admins
+  const [supplierFilter, setSupplierFilter] = useSessionState('clients__supplier', '');
 
   // UI
   const [activeTab, setActiveTab] = useSessionState<'list' | 'duplicates'>('clients__tab', 'list');
@@ -202,12 +204,18 @@ export const Clients: React.FC = () => {
     return companies.filter(c => userAreaCompanyIds.includes(c.id));
   }, [companies, userAreaCompanyIds, isAdmin]);
 
+  // Only one supplier available: tick it, so a new client is never left without one
+  useEffect(() => {
+    if (formCompanies.length === 1 && selectedCompanyIds.length === 0) setSelectedCompanyIds([formCompanies[0].id]);
+  }, [formCompanies]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ---- Visible clients ----
   const visibleClients = useMemo(() => {
     let list = [...clients];
 
     if (countryFilter) list = list.filter(c => c.country === countryFilter);
     if (roleFilter) list = list.filter(c => (c as any).role === roleFilter);
+    if (supplierFilter === 'none') list = list.filter(c => !((c as any).clientCompanies || []).length);
 
     if (localSearch.trim()) {
       const q = localSearch.toLowerCase();
@@ -229,11 +237,15 @@ export const Clients: React.FC = () => {
     });
 
     return list;
-  }, [clients, countryFilter, roleFilter, localSearch]);
+  }, [clients, countryFilter, roleFilter, supplierFilter, localSearch]);
 
   // ---- Form handlers ----
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedCompanyIds.length === 0) {
+      setError(tr('Scegli almeno un fornitore per il cliente'));
+      return;
+    }
     try {
       const res = await apiService.createClient(formData.name, formData.country, formData.notes, formData.role, selectedCompanyIds, formData.city, formData.has_showroom);
       if (res.success && res.data) {
@@ -589,6 +601,17 @@ export const Clients: React.FC = () => {
             <option value="architetto-designer">{tr('Architetto/Designer')}</option>
             <option value="other">{tr('Altro')}</option>
           </select>
+          {isAdmin && (
+            <select
+              className={supplierFilter ? 'active' : undefined}
+              value={supplierFilter}
+              onChange={e => setSupplierFilter(e.target.value)}
+              title={tr('I clienti senza fornitore li vedono solo gli amministratori')}
+            >
+              <option value="">{tr('Con e senza fornitore')}</option>
+              <option value="none">{tr('Senza fornitore')}</option>
+            </select>
+          )}
         </div>
       </div>
 
