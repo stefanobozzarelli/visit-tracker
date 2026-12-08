@@ -156,7 +156,7 @@ export const Companies: React.FC = () => {
       if (editingId) {
         await apiService.updateCompany(editingId, { ...formData, group_members: formData.group_members.length ? formData.group_members : null } as any);
         setSuccess(tr('Fornitore aggiornato'));
-        if (back) { navigate(back); return; }
+        if (back) { navigate(back, { state: searchParams.get('focus') ? { focusId: searchParams.get('focus') } : undefined }); return; }
         setFocusId(savedId);
       } else {
         await apiService.createCompany(formData.name, formData.country, formData.industry);
@@ -239,7 +239,7 @@ export const Companies: React.FC = () => {
 
   const resetForm = () => {
     if (searchParams.get('edit')) {
-      const next = new URLSearchParams(searchParams); next.delete('edit'); next.delete('back');
+      const next = new URLSearchParams(searchParams); next.delete('edit'); next.delete('back'); next.delete('focus');
       setSearchParams(next, { replace: true });
     }
     setFormData({ name: '', country: '', industry: '', rapporto: '', group_members: [], price_list_sources: [] });
@@ -339,7 +339,7 @@ export const Companies: React.FC = () => {
             )}
             <div className="co-form-actions">
               <button type="submit" className="pd-btn pd-btn-primary">{editingId ? tr('Salva modifiche') : tr('Crea fornitore')}</button>
-              <button type="button" className="pd-btn" onClick={() => { if (back && editParam) navigate(back); else resetForm(); }}>{tr('Annulla')}</button>
+              <button type="button" className="pd-btn" onClick={() => { if (back && editParam) navigate(back, { state: searchParams.get('focus') ? { focusId: searchParams.get('focus') } : undefined }); else resetForm(); }}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>

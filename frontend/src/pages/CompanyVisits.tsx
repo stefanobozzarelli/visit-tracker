@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useFocusCard } from '../hooks/useFocusCard';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company, CompanyVisit, User } from '../types';
@@ -40,6 +41,10 @@ export const CompanyVisits: React.FC = () => {
 
   // UI
   const [loading, setLoading] = useState(true);
+  // Back from editing the supplier of a meeting: open the list on that meeting
+  const location = useLocation();
+  useFocusCard((location.state as any)?.focusId, !loading,
+    () => navigate(location.pathname + location.search, { replace: true, state: null }));
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -272,7 +277,7 @@ export const CompanyVisits: React.FC = () => {
             const participants = getParticipantsDisplay(visit);
             const statusConf = STATUS_CONFIG[visit.status as VisitStatus];
             return (
-              <div key={visit.id} className="lr-card" onDoubleClick={() => navigate(`/company-visits/${visit.id}`)}>
+              <div key={visit.id} data-card-id={visit.id} className="lr-card" onDoubleClick={() => navigate(`/company-visits/${visit.id}`)}>
                 <div className="lr-main">
                   <div className="lr-top">
                     <span className="lr-code">{formatDate(visit.date)}</span>

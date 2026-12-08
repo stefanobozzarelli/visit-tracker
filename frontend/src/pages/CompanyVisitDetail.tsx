@@ -296,7 +296,7 @@ export const CompanyVisitDetail: React.FC = () => {
                   <button
                     type="button"
                     className="pd-btn pd-btn-sm"
-                    onClick={() => navigate(`/companies?edit=${visit.company_id}&back=${encodeURIComponent(`/company-visits/${id}`)}`)}
+                    onClick={() => navigate(`/companies?edit=${visit.company_id}&back=${encodeURIComponent('/company-visits')}&focus=${id}`)}
                     title={tr('Modifica anagrafica fornitore')}
                   >
                     ✎ {tr('Modifica anagrafica')}
