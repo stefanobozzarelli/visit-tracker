@@ -374,11 +374,11 @@ export const Dashboard: React.FC = () => {
                     <div className="dash-task-kpi-meta-row">
                       {(t.client?.name || getClientName(t.client_id)) !== '-' && <span className="dash-task-kpi-meta-tag client">{t.client?.name || getClientName(t.client_id)}</span>}
                       {(t.company?.name || getCompanyName(t.company_id)) !== '-' && <span className="dash-task-kpi-meta-tag company">{t.company?.name || getCompanyName(t.company_id)}</span>}
+                      {t.assigned_to_user?.name && (
+                        <span className="dash-task-kpi-assignee">→ {t.assigned_to_user.name}</span>
+                      )}
                     </div>
                   </div>
-                  {t.assigned_to_user?.name && (
-                    <span className="dash-task-kpi-assignee">→ {t.assigned_to_user.name}</span>
-                  )}
                 </li>
               ))}
             </ul>
@@ -410,12 +410,12 @@ export const Dashboard: React.FC = () => {
                     <div className="dash-task-kpi-meta-row">
                       {(t.client?.name || getClientName(t.client_id)) !== '-' && <span className="dash-task-kpi-meta-tag client">{t.client?.name || getClientName(t.client_id)}</span>}
                       {(t.company?.name || getCompanyName(t.company_id)) !== '-' && <span className="dash-task-kpi-meta-tag company">{t.company?.name || getCompanyName(t.company_id)}</span>}
+                      {t.assigned_to_user?.name && (
+                        <span className="dash-task-kpi-assignee">→ {t.assigned_to_user.name}</span>
+                      )}
+                      <span className="dash-task-kpi-date">{formatDate(t.due_date)}</span>
                     </div>
                   </div>
-                  {t.assigned_to_user?.name && (
-                    <span className="dash-task-kpi-assignee">→ {t.assigned_to_user.name}</span>
-                  )}
-                  <span className="dash-task-kpi-date">{formatDate(t.due_date)}</span>
                 </li>
               ))}
             </ul>
