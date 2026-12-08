@@ -12,6 +12,7 @@ import '../styles/Visits.css';
 import { fmtNum } from '../utils/numberFormat';
 import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
+import { useAuth } from '../context/AuthContext';
 
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
@@ -103,6 +104,9 @@ const VISIT_STATUS_CONFIG: Record<VisitStatus, { label: string; color: string }>
 export const VisitDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // Supplier details are changed by administrators only (as in the Suppliers page)
+  const canEditSuppliers = user?.role === 'admin' || user?.role === 'master_admin';
   const location = useLocation();
   const [visit, setVisit] = useState<Visit | null>(null);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -420,7 +424,21 @@ export const VisitDetail: React.FC = () => {
       <div className="pd-grid">
         <Card title={tr('Dettagli incontro')} accent={P} icon="◆">
           <div className="pd-fields">
-            <Field label={tr('Cliente')} value={visit.client?.name || ''} />
+            <Field label={tr('Cliente')} value={visit.client?.name || ''}>
+              <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span>{visit.client?.name || '—'}</span>
+                {visit.client_id && (
+                  <button
+                    type="button"
+                    className="pd-btn pd-btn-sm"
+                    onClick={() => navigate(`/contacts/${visit.client_id}/edit?back=${encodeURIComponent(`/visits/${id}`)}`)}
+                    title={tr('Modifica anagrafica cliente')}
+                  >
+                    ✎ {tr('Modifica anagrafica')}
+                  </button>
+                )}
+              </span>
+            </Field>
             <Field label={tr('Visitato da')} value={visit.visited_by_user?.name || ''} />
             <Field label={tr('Tipo di incontro')} value={meetingLabel} />
             {visit.client?.country && <Field label={tr('Paese')} value={visit.client.country} />}
@@ -535,6 +553,15 @@ export const VisitDetail: React.FC = () => {
               >
                 {tr('+ Ordine')}
               </button>
+              {canEditSuppliers && report.company_id && (
+                <button
+                  onClick={() => navigate(`/companies?edit=${report.company_id}&back=${encodeURIComponent(`/visits/${id}`)}`)}
+                  className="pd-btn pd-btn-sm"
+                  title={tr('Modifica anagrafica fornitore')}
+                >
+                  ✎ {tr('Anagrafica fornitore')}
+                </button>
+              )}
               {reportOpportunities[report.id]?.length > 0 ? (
                 <button
                   onClick={() => navigate(`/opportunities/${reportOpportunities[report.id][0].id}`)}

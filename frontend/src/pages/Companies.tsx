@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSessionState, useScrollRestore } from '../hooks/useSessionState';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useFocusCard } from '../hooks/useFocusCard';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Company } from '../types';
@@ -34,6 +35,11 @@ const CompanyChecks: React.FC<{
 export const Companies: React.FC = () => {
   const { t } = useT();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?edit=<id>&back=<page>: edit a supplier opened from another page (e.g. a client meeting)
+  const editParam = searchParams.get('edit');
+  const back = (() => { const b = searchParams.get('back') || ''; return b.startsWith('/') && !b.startsWith('//') ? b : ''; })();
+  const [focusId, setFocusId] = useState<string | null>(null);
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
 
@@ -66,8 +72,16 @@ export const Companies: React.FC = () => {
   }, [success]);
 
   useScrollRestore('companies', !isLoading);
+  // After saving, the list opens on the supplier just changed
+  useFocusCard(focusId, !isLoading && !showForm, () => setFocusId(null));
 
   useEffect(() => { loadData(); }, []);
+
+  useEffect(() => {
+    if (!editParam || isLoading || !isAdmin) return;
+    const c = companies.find(x => x.id === editParam);
+    if (c && editingId !== c.id) handleEdit(c);
+  }, [editParam, isLoading, companies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     try {
@@ -138,9 +152,12 @@ export const Companies: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const savedId = editingId;
       if (editingId) {
         await apiService.updateCompany(editingId, { ...formData, group_members: formData.group_members.length ? formData.group_members : null } as any);
         setSuccess(tr('Fornitore aggiornato'));
+        if (back) { navigate(back); return; }
+        setFocusId(savedId);
       } else {
         await apiService.createCompany(formData.name, formData.country, formData.industry);
         // Update rapporto and group separately if set
@@ -171,6 +188,7 @@ export const Companies: React.FC = () => {
     });
     setEditingId(company.id);
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const apiError = (err: any) => err?.response?.data?.error || (err as Error).message;
@@ -220,6 +238,10 @@ export const Companies: React.FC = () => {
   };
 
   const resetForm = () => {
+    if (searchParams.get('edit')) {
+      const next = new URLSearchParams(searchParams); next.delete('edit'); next.delete('back');
+      setSearchParams(next, { replace: true });
+    }
     setFormData({ name: '', country: '', industry: '', rapporto: '', group_members: [], price_list_sources: [] });
     setEditingId(null);
     setShowForm(false);
@@ -317,7 +339,7 @@ export const Companies: React.FC = () => {
             )}
             <div className="co-form-actions">
               <button type="submit" className="pd-btn pd-btn-primary">{editingId ? tr('Salva modifiche') : tr('Crea fornitore')}</button>
-              <button type="button" className="pd-btn" onClick={resetForm}>{tr('Annulla')}</button>
+              <button type="button" className="pd-btn" onClick={() => { if (back && editParam) navigate(back); else resetForm(); }}>{tr('Annulla')}</button>
             </div>
           </form>
         </div>
@@ -383,6 +405,7 @@ export const Companies: React.FC = () => {
             return (
               <div
                 key={company.id}
+                data-card-id={company.id}
                 className={`lr-card${kind === 'group' ? ' co-card-group' : kind === 'member' ? ' co-card-member' : ''}`}
                 onDoubleClick={() => navigate(`/companies/${company.id}`)}
               >

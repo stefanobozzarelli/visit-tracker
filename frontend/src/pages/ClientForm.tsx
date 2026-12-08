@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, ClientContact, Company } from '../types';
@@ -14,6 +14,14 @@ const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '', wechat: '', no
 export const ClientForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  // Opened from another page (e.g. a client meeting): go back there when done
+  const back = (() => { const b = searchParams.get('back') || ''; return b.startsWith('/') && !b.startsWith('//') ? b : ''; })();
+  // Back to the list, opened on the client just saved
+  const leave = (focusId?: string) => {
+    if (back) navigate(back);
+    else navigate('/contacts', { state: focusId ? { focusId } : undefined });
+  };
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
   const isEdit = !!id;
@@ -118,14 +126,16 @@ export const ClientForm: React.FC = () => {
     }
     try {
       setSaving(true);
+      let savedId = id;
       if (isEdit) {
         await apiService.updateClient(id!, { ...formData, company_ids: selectedCompanyIds });
         setSuccess(tr('Cliente aggiornato'));
       } else {
-        await apiService.createClient(formData.name, formData.country, formData.notes, formData.role, selectedCompanyIds, formData.city, formData.has_showroom);
+        const r: any = await apiService.createClient(formData.name, formData.country, formData.notes, formData.role, selectedCompanyIds, formData.city, formData.has_showroom);
+        savedId = r?.data?.id;
         setSuccess(tr('Cliente creato'));
       }
-      setTimeout(() => navigate('/contacts'), 1500);
+      setTimeout(() => leave(savedId), 700);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -225,7 +235,7 @@ export const ClientForm: React.FC = () => {
 
   return (
     <div className="pd-page fc-page cf-page">
-      <button type="button" className="pd-back" onClick={() => navigate('/contacts')}>
+      <button type="button" className="pd-back" onClick={() => leave(id)}>
         {tr('← Indietro')}
       </button>
 
@@ -360,7 +370,7 @@ export const ClientForm: React.FC = () => {
           <button
             type="button"
             className="pd-btn"
-            onClick={() => navigate('/contacts')}
+            onClick={() => leave(id)}
             disabled={saving}
           >
             {tr('Annulla')}
