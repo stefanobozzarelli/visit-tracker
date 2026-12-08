@@ -19,7 +19,7 @@ export const ClientForm: React.FC = () => {
   const back = (() => { const b = searchParams.get('back') || ''; return b.startsWith('/') && !b.startsWith('//') ? b : ''; })();
   // Back to the list, opened on the client just saved
   const leave = (focusId?: string) => {
-    if (back) navigate(back);
+    if (back) navigate(back, { state: searchParams.get('focus') ? { focusId: searchParams.get('focus') } : undefined });
     else navigate('/contacts', { state: focusId ? { focusId } : undefined });
   };
   const { user } = useAuth();

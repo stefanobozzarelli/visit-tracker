@@ -8,6 +8,7 @@ import '../styles/ProjectDetail.css';
 import '../styles/Visits.css';
 import { fmtNum } from '../utils/numberFormat';
 import { tr } from '../i18n';
+import { useAuth } from '../context/AuthContext';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
@@ -41,6 +42,9 @@ const Field: React.FC<{ label: string; value: string }> = ({ label, value }) => 
 export const CompanyVisitDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // Supplier details are changed by administrators only (as in the Suppliers page)
+  const canEditSuppliers = user?.role === 'admin' || user?.role === 'master_admin';
   const [visit, setVisit] = useState<CompanyVisit | null>(null);
   const [offers, setOffers] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
@@ -284,7 +288,22 @@ export const CompanyVisitDetail: React.FC = () => {
       <div className="pd-grid">
         <Card title={tr('Dettagli incontro')} accent={P} icon="◆">
           <div className="pd-fields">
-            <Field label={tr('Fornitore')} value={visit.company?.name || ''} />
+            <div className="pd-field">
+              <span className="pd-field-label">{tr('Fornitore')}</span>
+              <span className="pd-field-value" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span>{visit.company?.name || '—'}</span>
+                {canEditSuppliers && visit.company_id && (
+                  <button
+                    type="button"
+                    className="pd-btn pd-btn-sm"
+                    onClick={() => navigate(`/companies?edit=${visit.company_id}&back=${encodeURIComponent('/company-visits')}&focus=${id}`)}
+                    title={tr('Modifica anagrafica fornitore')}
+                  >
+                    ✎ {tr('Modifica anagrafica')}
+                  </button>
+                )}
+              </span>
+            </div>
             <Field label={tr('Data')} value={formatDate(visit.date)} />
             <Field label={tr('Tipo di incontro')} value={meetingLabel} />
             <Field label={tr('Zona / Area commerciale')} value={v.zone || ''} />

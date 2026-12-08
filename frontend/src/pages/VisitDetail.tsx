@@ -431,7 +431,7 @@ export const VisitDetail: React.FC = () => {
                   <button
                     type="button"
                     className="pd-btn pd-btn-sm"
-                    onClick={() => navigate(`/contacts/${visit.client_id}/edit?back=${encodeURIComponent(`/visits/${id}`)}`)}
+                    onClick={() => navigate(`/contacts/${visit.client_id}/edit?back=${encodeURIComponent('/visits')}&focus=${id}`)}
                     title={tr('Modifica anagrafica cliente')}
                   >
                     ✎ {tr('Modifica anagrafica')}
@@ -555,7 +555,7 @@ export const VisitDetail: React.FC = () => {
               </button>
               {canEditSuppliers && report.company_id && (
                 <button
-                  onClick={() => navigate(`/companies?edit=${report.company_id}&back=${encodeURIComponent(`/visits/${id}`)}`)}
+                  onClick={() => navigate(`/companies?edit=${report.company_id}&back=${encodeURIComponent('/visits')}&focus=${id}`)}
                   className="pd-btn pd-btn-sm"
                   title={tr('Modifica anagrafica fornitore')}
                 >

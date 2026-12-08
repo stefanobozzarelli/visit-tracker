@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useFocusCard } from '../hooks/useFocusCard';
 import { useSessionState, useScrollRestore } from '../hooks/useSessionState';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
@@ -124,6 +125,10 @@ export const Visits: React.FC = () => {
   const moreRef = useRef<HTMLDivElement>(null);
 
   useScrollRestore('visits', !loading);
+  // Back from editing the client of a meeting: open the list on that meeting
+  const location = useLocation();
+  useFocusCard((location.state as any)?.focusId, !loading,
+    () => navigate(location.pathname + location.search, { replace: true, state: null }));
 
   // Close menu on click outside
   useEffect(() => {
@@ -738,6 +743,7 @@ export const Visits: React.FC = () => {
             return (
               <div
                 id={`visit-${visit.id}`}
+                data-card-id={visit.id}
                 key={visit.id}
                 className={`lr-card${needsAttention ? ' lr-attention' : ''}${highlightId === visit.id ? ' highlighted' : ''}${openMoreId === visit.id ? ' vl-menu-open' : ''}`}
                 onDoubleClick={() => navigate(`/visits/${visit.id}`)}
