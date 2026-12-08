@@ -12,6 +12,7 @@ import '../styles/restyle/ListRows.css';
 import '../styles/Clients.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT, tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 
 // ---- Helpers ----
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
@@ -53,8 +54,6 @@ export const Clients: React.FC = () => {
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [contactForm, setContactForm] = useState({ name: '', role: '', email: '', phone: '', wechat_id: '' });
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [isAddingCountry, setIsAddingCountry] = useState(false);
-  const [newCountryInput, setNewCountryInput] = useState('');
 
   // Filters — persisted across back navigation
   const [localSearch, setLocalSearch] = useSessionState('clients__search', '');
@@ -181,21 +180,12 @@ export const Clients: React.FC = () => {
     return { total, withContacts, notVisited, withOpenFollowups };
   }, [clients, clientEnrichment]);
 
-  // ---- Countries for filter and form ----
+  // ---- Countries for the filter: the ones the clients actually have ----
   const countries = useMemo(() => {
     const countrySet = new Set(clients.map(c => c.country).filter(Boolean));
-    // Include user's area countries (so they can create clients in their assigned countries even if no clients exist yet)
     for (const c of userAreaCountries) countrySet.add(c);
-    // For admin/manager: include all common countries so they can assign any country
-    if (isAdmin || user?.role === 'manager') {
-      ['China', 'South Korea', 'Japan', 'Taiwan', 'Hong Kong', 'Singapore', 'Thailand', 'Vietnam', 'Malaysia', 'Indonesia', 'Philippines', 'India', 'Cambodia', 'Myanmar', 'Laos', 'Australia', 'New Zealand', 'Mongolia', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Pakistan', 'UAE', 'Saudi Arabia', 'Qatar', 'Bahrain', 'Kuwait', 'Oman', 'Italy', 'USA', 'UK', 'Germany', 'France', 'Spain', 'Brazil', 'Mexico', 'Canada', 'Russia', 'Turkey'].forEach(c => countrySet.add(c));
-    }
-    // Also include formData.country if it's set but not in the list (for new countries being added)
-    if (formData.country && !countrySet.has(formData.country)) {
-      countrySet.add(formData.country);
-    }
     return Array.from(countrySet).sort();
-  }, [clients, userAreaCountries, formData.country, isAdmin, user?.role]);
+  }, [clients, userAreaCountries]);
 
   // ---- Companies filtered for form (non-admin sees only their area companies) ----
   const formCompanies = useMemo(() => {
@@ -273,7 +263,9 @@ export const Clients: React.FC = () => {
   const confirmDelete = async () => {
     if (!deleteConfirm || !deleteChecked) return;
     try {
-      await apiService.deleteClient(deleteConfirm.id);
+      const goneId = deleteConfirm.id;
+      await apiService.deleteClient(goneId);
+      setClients(prev => prev.filter(c => c.id !== goneId));
       setSuccess(tr('Cliente eliminato'));
       setDeleteConfirm(null);
       loadData();
@@ -430,41 +422,12 @@ export const Clients: React.FC = () => {
               </div>
               <div className="clients-form-group">
                 <label>{tr('Paese *')}</label>
-                {isAddingCountry ? (
-                  <div className="clients-country-add">
-                    <input
-                      type="text"
-                      value={newCountryInput}
-                      onChange={e => setNewCountryInput(e.target.value)}
-                      placeholder={tr('Nome del nuovo paese...')}
-                      autoFocus
-                    />
-                    <button type="button" className="clients-country-btn" onClick={() => {
-                      if (newCountryInput.trim()) {
-                        setFormData({ ...formData, country: newCountryInput.trim() });
-                        setIsAddingCountry(false);
-                        setNewCountryInput('');
-                      }
-                    }}>OK</button>
-                    <button type="button" className="clients-country-btn cancel" onClick={() => { setIsAddingCountry(false); setNewCountryInput(''); }}>X</button>
-                  </div>
-                ) : (
-                  <select
-                    value={formData.country}
-                    onChange={e => {
-                      if (e.target.value === '__add_new__') {
-                        setIsAddingCountry(true);
-                      } else {
-                        setFormData({ ...formData, country: e.target.value });
-                      }
-                    }}
-                    required
-                  >
-                    <option value="">{tr('Seleziona paese...')}</option>
-                    {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                    <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
-                  </select>
-                )}
+                <CountrySelect
+                  value={formData.country}
+                  onChange={country => setFormData(f => ({ ...f, country }))}
+                  limitTo={isAdmin || user?.role === 'manager' ? undefined : userAreaCountries}
+                  required
+                />
               </div>
               <div className="clients-form-group">
                 <label>{tr('Città')}</label>

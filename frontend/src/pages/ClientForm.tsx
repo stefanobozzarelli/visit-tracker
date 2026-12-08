@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, ClientContact, Company } from '../types';
 import { tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 import '../styles/ProjectDetail.css';
 import '../styles/restyle/FormChrome.css';
 import '../styles/ClientForm.css';
@@ -25,8 +26,6 @@ export const ClientForm: React.FC = () => {
   // Form
   const [formData, setFormData] = useState({ name: '', country: '', city: '', notes: '', role: 'cliente', has_showroom: false });
   const [selectedCompanyIds, setSelectedCompanyIds] = useState<string[]>([]);
-  const [isAddingCountry, setIsAddingCountry] = useState(false);
-  const [newCountryInput, setNewCountryInput] = useState('');
 
   // Contact editing
   const [showContactForm, setShowContactForm] = useState(false);
@@ -98,21 +97,6 @@ export const ClientForm: React.FC = () => {
     }
   };
 
-  // Countries for filter and form
-  const countries = useMemo(() => {
-    const countrySet = new Set<string>();
-    // Include user's area countries
-    for (const c of userAreaCountries) countrySet.add(c);
-    // For admin/manager: include all common countries
-    if (isAdmin || user?.role === 'manager') {
-      ['China', 'South Korea', 'Japan', 'Taiwan', 'Hong Kong', 'Singapore', 'Thailand', 'Vietnam', 'Malaysia', 'Indonesia', 'Philippines', 'India', 'Cambodia', 'Myanmar', 'Laos', 'Australia', 'New Zealand', 'Mongolia', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Pakistan', 'UAE', 'Saudi Arabia', 'Qatar', 'Bahrain', 'Kuwait', 'Oman', 'Italy', 'USA', 'UK', 'Germany', 'France', 'Spain', 'Brazil', 'Mexico', 'Canada', 'Russia', 'Turkey'].forEach(c => countrySet.add(c));
-    }
-    // Also include formData.country if set but not in the list
-    if (formData.country && !countrySet.has(formData.country)) {
-      countrySet.add(formData.country);
-    }
-    return Array.from(countrySet).sort();
-  }, [userAreaCountries, formData.country, isAdmin, user?.role]);
 
   // Suppliers filtered for form (non-admin sees only their area suppliers)
   const formSuppliers = useMemo(() => {
@@ -294,60 +278,12 @@ export const ClientForm: React.FC = () => {
               </div>
               <div className="fc-field">
                 <label>{tr('Paese *')}</label>
-                {isAddingCountry ? (
-                  <div className="fc-inline">
-                    <input
-                      type="text"
-                      value={newCountryInput}
-                      onChange={e => setNewCountryInput(e.target.value)}
-                      placeholder={tr('Nome del nuovo paese...')}
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      className="pd-btn pd-btn-primary pd-btn-sm"
-                      onClick={() => {
-                        if (newCountryInput.trim()) {
-                          setFormData({ ...formData, country: newCountryInput.trim() });
-                          setIsAddingCountry(false);
-                          setNewCountryInput('');
-                        }
-                      }}
-                    >
-                      OK
-                    </button>
-                    <button
-                      type="button"
-                      className="pd-btn pd-btn-sm"
-                      onClick={() => {
-                        setIsAddingCountry(false);
-                        setNewCountryInput('');
-                      }}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ) : (
-                  <select
-                    value={formData.country}
-                    onChange={e => {
-                      if (e.target.value === '__add_new__') {
-                        setIsAddingCountry(true);
-                      } else {
-                        setFormData({ ...formData, country: e.target.value });
-                      }
-                    }}
-                    required
-                  >
-                    <option value="">{tr('Seleziona paese...')}</option>
-                    {countries.map(c => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                    <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
-                  </select>
-                )}
+                <CountrySelect
+                  value={formData.country}
+                  onChange={country => setFormData(f => ({ ...f, country }))}
+                  limitTo={isAdmin || user?.role === 'manager' ? undefined : userAreaCountries}
+                  required
+                />
               </div>
               <div className="fc-field">
                 <label>{tr('Città')}</label>

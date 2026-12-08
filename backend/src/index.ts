@@ -199,6 +199,25 @@ runPreMigrations().then(() => AppDataSource.initialize())
         CREATE INDEX IF NOT EXISTS idx_articles_company_match_nozeros
         ON articles (company_id, ltrim(match_code, '0'));
       `).catch(() => {});
+      // One name per country (Dec 2026): "Thailandia" was a second Thailand, the Italian
+      // spellings of Italy on suppliers become "Italy" like everywhere else. Safe to re-run.
+      await (async () => {
+        const fixes: [string, string[]][] = [['Thailand', ['thailandia', 'tailandia']], ['Italy', ['italia']]];
+        for (const [to, from] of fixes) {
+          const all = [...from, to.toLowerCase()];
+          await qr.query(`UPDATE clients SET country = $1 WHERE lower(trim(country)) = ANY($2) AND country <> $1`, [to, all]);
+          await qr.query(`UPDATE companies SET country = $1 WHERE lower(trim(country)) = ANY($2) AND country <> $1`, [to, all]);
+          await qr.query(`UPDATE company_visits SET zone = $1 WHERE lower(trim(zone)) = ANY($2) AND zone <> $1`, [to, all]);
+          // user areas: drop the old spelling where the user already has the right one
+          await qr.query(`DELETE FROM user_countries a WHERE lower(trim(a.country)) = ANY($2) AND a.country <> $1
+                            AND EXISTS (SELECT 1 FROM user_countries b WHERE b.user_id = a.user_id AND b.country = $1)`, [to, all]);
+          await qr.query(`UPDATE user_countries SET country = $1 WHERE lower(trim(country)) = ANY($2) AND country <> $1`, [to, all]);
+          for (const table of ['commission_rates', 'sub_agent_commission_rates']) {
+            await qr.query(`UPDATE ${table} SET country = $1 WHERE lower(trim(country)) = ANY($2) AND country <> $1`, [to, all])
+              .catch((e: any) => console.log(`country names ${table}:`, e.message));
+          }
+        }
+      })().catch((e: any) => console.error('country names:', e.message));
       // Invoice lines processed before price lists existed: link them once, in the background
       setTimeout(async () => {
         try {
