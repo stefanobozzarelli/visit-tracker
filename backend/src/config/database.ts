@@ -21,6 +21,7 @@ import { InvoiceSubAgentCommission } from '../entities/InvoiceSubAgentCommission
 import { SubAgentExpense } from '../entities/SubAgentExpense';
 import { Project } from '../entities/Project';
 import { TodoAttachment } from '../entities/TodoAttachment';
+import { TodoUpdate } from '../entities/TodoUpdate';
 import { Claim } from '../entities/Claim';
 import { ClaimMovement } from '../entities/ClaimMovement';
 import { ClaimMovementAttachment } from '../entities/ClaimMovementAttachment';
@@ -80,7 +81,7 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_DATABASE || 'visit_tracker',
   synchronize: true,
   logging: isDevelopment,
-  entities: [User, Company, Client, ClientContact, Visit, VisitReport, VisitAttachment, UserPermission, TodoItem, TodoAttachment, CustomerOrder, CustomerOrderItem, Invoice, InvoiceLineItem, CommissionRate, CommissionSchedule, SubAgent, SubAgentCommissionRate, InvoiceCommission, InvoiceSubAgentCommission, SubAgentExpense, Project, Claim, ClaimMovement, ClaimMovementAttachment, CompanyVisit, CompanyVisitAttachment, VisitDirectAttachment, UserCompany, UserCountry, ClientCompany, Showroom, ShowroomPhotoAlbum, ShowroomPhoto, Offer, OfferItem, OfferAttachment, OfferItemAttachment, UserLoginLog, Opportunity, OpportunityAdvance, OpportunityAttachment, OpportunityAdvanceAttachment, Trip, ProjectAttachment, ProjectMovement, ProjectMovementAttachment, ClientRelationship, TodoistAdminTask, PriceList, Article, ArticlePrice, ArticleAlias, LeaveEntry, CompanyClosure, CustomHoliday, CustomerPriceItem, CustomerPriceNote, CustomerPriceImport, Sample, TripAttachment, ChangeLog, ClientCompanyTerms, ExclusiveSeries, GeneralCondition, OfferVersion, CustomerListPrice],
+  entities: [User, Company, Client, ClientContact, Visit, VisitReport, VisitAttachment, UserPermission, TodoItem, TodoAttachment, TodoUpdate, CustomerOrder, CustomerOrderItem, Invoice, InvoiceLineItem, CommissionRate, CommissionSchedule, SubAgent, SubAgentCommissionRate, InvoiceCommission, InvoiceSubAgentCommission, SubAgentExpense, Project, Claim, ClaimMovement, ClaimMovementAttachment, CompanyVisit, CompanyVisitAttachment, VisitDirectAttachment, UserCompany, UserCountry, ClientCompany, Showroom, ShowroomPhotoAlbum, ShowroomPhoto, Offer, OfferItem, OfferAttachment, OfferItemAttachment, UserLoginLog, Opportunity, OpportunityAdvance, OpportunityAttachment, OpportunityAdvanceAttachment, Trip, ProjectAttachment, ProjectMovement, ProjectMovementAttachment, ClientRelationship, TodoistAdminTask, PriceList, Article, ArticlePrice, ArticleAlias, LeaveEntry, CompanyClosure, CustomHoliday, CustomerPriceItem, CustomerPriceNote, CustomerPriceImport, Sample, TripAttachment, ChangeLog, ClientCompanyTerms, ExclusiveSeries, GeneralCondition, OfferVersion, CustomerListPrice],
   migrations: ['src/migrations/**/*.ts'],
   subscribers: ['src/subscribers/**/*.ts'],
 });

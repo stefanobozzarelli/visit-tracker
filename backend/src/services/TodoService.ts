@@ -1,6 +1,7 @@
 import { AppDataSource } from '../config/database';
 import { TodoItem } from '../entities/TodoItem';
 import { TodoAttachment } from '../entities/TodoAttachment';
+import { TodoUpdate } from '../entities/TodoUpdate';
 import { todoistService } from './TodoistService';
 
 interface TodoFilters {
@@ -19,6 +20,7 @@ interface TodoFilters {
 export class TodoService {
   private todoRepository = AppDataSource.getRepository(TodoItem);
   private attachmentRepository = AppDataSource.getRepository(TodoAttachment);
+  private updateRepository = AppDataSource.getRepository(TodoUpdate);
 
   async createTodo(
     title: string,
@@ -67,7 +69,11 @@ export class TodoService {
       .leftJoinAndSelect('todo.client', 'client')
       .leftJoinAndSelect('todo.company', 'company')
       .leftJoinAndSelect('todo.attachments', 'attachments')
-      .leftJoinAndSelect('todo.visit_report', 'visit_report');
+      .leftJoinAndSelect('todo.visit_report', 'visit_report')
+      // Sviluppi (only the author's id and name), for the latest one in the list and the search
+      .leftJoinAndSelect('todo.updates', 'updates')
+      .leftJoin('updates.created_by_user', 'update_user')
+      .addSelect(['update_user.id', 'update_user.name']);
 
     if (filters?.status) {
       query = query.where('todo.status = :status', { status: filters.status });
@@ -137,6 +143,10 @@ export class TodoService {
       .leftJoinAndSelect('todo.created_by_user', 'created_user')
       .leftJoinAndSelect('todo.client', 'client')
       .leftJoinAndSelect('todo.company', 'company')
+      // Sviluppi (only the author's id and name), for the latest one in the list and the search
+      .leftJoinAndSelect('todo.updates', 'updates')
+      .leftJoin('updates.created_by_user', 'update_user')
+      .addSelect(['update_user.id', 'update_user.name'])
       .where('todo.assigned_to_user_id = :userId OR todo.created_by_user_id = :userId', { userId });
 
     if (filters?.status) {
@@ -321,5 +331,42 @@ export class TodoService {
 
   async deleteAttachment(attachmentId: string): Promise<void> {
     await this.attachmentRepository.delete(attachmentId);
+  }
+
+  // --- Sviluppi (updates) ---
+
+  async getUpdates(todoId: string): Promise<TodoUpdate[]> {
+    return await this.updateRepository
+      .createQueryBuilder('u')
+      .leftJoin('u.created_by_user', 'user')
+      .addSelect(['user.id', 'user.name'])
+      .where('u.todo_id = :todoId', { todoId })
+      .orderBy('u.date', 'DESC')
+      .addOrderBy('u.created_at', 'DESC')
+      .getMany();
+  }
+
+  async addUpdate(todoId: string, userId: string, date: string, text: string): Promise<TodoUpdate> {
+    const saved = await this.updateRepository.save(
+      this.updateRepository.create({ todo_id: todoId, created_by_user_id: userId, date, text }),
+    );
+    return (await this.updateRepository
+      .createQueryBuilder('u')
+      .leftJoin('u.created_by_user', 'user')
+      .addSelect(['user.id', 'user.name'])
+      .where('u.id = :id', { id: saved.id })
+      .getOne()) as TodoUpdate;
+  }
+
+  async getUpdate(updateId: string): Promise<TodoUpdate | null> {
+    return await this.updateRepository.findOne({ where: { id: updateId } });
+  }
+
+  async editUpdate(updateId: string, date: string, text: string): Promise<void> {
+    await this.updateRepository.update(updateId, { date, text });
+  }
+
+  async deleteUpdate(updateId: string): Promise<void> {
+    await this.updateRepository.delete(updateId);
   }
 }

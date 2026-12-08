@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { SearchSelect } from '../components/SearchSelect';
+import { fmtDay } from '../components/TodoUpdatesPanel';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
@@ -358,7 +360,12 @@ export const Tasks: React.FC = () => {
         const client = getClientName(t.client_id).toLowerCase();
         const company = getCompanyName(t.company_id).toLowerCase();
         const assignee = getUserName(t.assigned_to_user_id).toLowerCase();
-        return title.includes(q) || client.includes(q) || company.includes(q) || assignee.includes(q);
+        const clientRel = (t.client?.name || '').toLowerCase();
+        const companyRel = (t.company?.name || '').toLowerCase();
+        const desc = (t.description || '').toLowerCase();
+        const sviluppi = (t.updates || []).map(u => u.text).join(' ').toLowerCase();
+        return title.includes(q) || client.includes(q) || company.includes(q) || clientRel.includes(q) || companyRel.includes(q)
+          || assignee.includes(q) || desc.includes(q) || sviluppi.includes(q);
       });
     }
 
@@ -481,28 +488,28 @@ export const Tasks: React.FC = () => {
           <input
             type="text"
             className="tasks-search-input"
-            placeholder={tr('Cerca attività...')}
+            placeholder={tr('Cerca attività, cliente, fornitore...')}
             value={localSearch}
             onChange={e => setLocalSearch(e.target.value)}
           />
 
-          <select
-            className={`tasks-filter-select${clientId ? ' active' : ''}`}
+          <SearchSelect
+            className="tasks-filter-select"
             value={clientId}
-            onChange={e => setClientId(e.target.value)}
-          >
-            <option value="">{tr('Tutti i clienti')}</option>
-            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            onChange={setClientId}
+            options={clients}
+            emptyLabel={tr('Tutti i clienti')}
+            placeholder={tr('Cerca cliente...')}
+          />
 
-          <select
-            className={`tasks-filter-select${companyId ? ' active' : ''}`}
+          <SearchSelect
+            className="tasks-filter-select"
             value={companyId}
-            onChange={e => setCompanyId(e.target.value)}
-          >
-            <option value="">{tr('Tutti i fornitori')}</option>
-            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            onChange={setCompanyId}
+            options={companies}
+            emptyLabel={tr('Tutti i fornitori')}
+            placeholder={tr('Cerca fornitore...')}
+          />
 
           <select
             className={`tasks-filter-select${statusFilter ? ' active' : ''}`}
@@ -676,6 +683,8 @@ export const Tasks: React.FC = () => {
                   const soonRow = isDueSoon(todo.due_date, todo.status);
                   const assigneeName = getUserName(todo.assigned_to_user_id);
                   const createdByName = (todo as any).created_by_user?.name;
+                  const lastUpdate = [...(todo.updates || [])].sort((a, b) =>
+                    (b.date || '').localeCompare(a.date || '') || (b.created_at || '').localeCompare(a.created_at || ''))[0];
 
                   const sourceLabel = ((todo as any).visit_report_id || (todo as any).visit_id) ? tr('Incontro') : (todo as any).claim_id ? tr('Reclamo') : (todo as any).company_visit_id ? tr('Incontro fornitore') : null;
 
@@ -720,6 +729,14 @@ export const Tasks: React.FC = () => {
                         </div>
                         {createdByName && (
                           <div className="task-created-by">{tr('creata da {name}', { name: createdByName })}</div>
+                        )}
+                        {lastUpdate && (
+                          <div className="task-last-update" title={lastUpdate.text}>
+                            <span className="task-last-update-date">{fmtDay(lastUpdate.date)}</span>
+                            {lastUpdate.created_by_user?.name && <span className="task-last-update-author">{lastUpdate.created_by_user.name}:</span>}
+                            {' '}{lastUpdate.text}
+                            {(todo.updates?.length || 0) > 1 && <span className="task-last-update-count"> · {tr('{n} sviluppi', { n: todo.updates!.length })}</span>}
+                          </div>
                         )}
                         {todo.todoist_deleted_at && (
                           <TodoistDeletedNotice

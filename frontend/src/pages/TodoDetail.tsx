@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { TodoItem, TodoAttachment } from '../types';
 import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
+import { TodoUpdatesPanel } from '../components/TodoUpdatesPanel';
 import { tr } from '../i18n';
 import '../styles/ProjectDetail.css';
 
@@ -94,6 +95,7 @@ export const TodoDetail: React.FC = () => {
         <section className="pd-card" style={accent('#A46F37')}>
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Descrizione')}</h3>
           <p className="pd-note">{todo.description || '-'}</p>
+          <TodoUpdatesPanel todoId={todo.id} />
         </section>
       </div>
 

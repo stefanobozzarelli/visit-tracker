@@ -314,7 +314,9 @@ export const MobileTasks: React.FC = () => {
         t.title?.toLowerCase().includes(q) ||
         t.client?.name?.toLowerCase().includes(q) ||
         t.company?.name?.toLowerCase().includes(q) ||
-        t.assigned_to_user?.name?.toLowerCase().includes(q)
+        t.assigned_to_user?.name?.toLowerCase().includes(q) ||
+        (t.description || '').toLowerCase().includes(q) ||
+        (t.updates || []).some((u) => (u.text || '').toLowerCase().includes(q))
       );
     }
 
