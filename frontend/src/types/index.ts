@@ -301,6 +301,18 @@ export interface TodoItem {
   client?: Client;
   company?: Company;
   attachments?: TodoAttachment[];
+  updates?: TodoUpdate[];
+}
+
+/** "Sviluppo" of a task: a dated note on how it is going, with who wrote it */
+export interface TodoUpdate {
+  id: string;
+  todo_id: string;
+  date: string; // YYYY-MM-DD
+  text: string;
+  created_by_user_id: string;
+  created_at: string;
+  created_by_user?: { id: string; name: string };
 }
 
 export interface CustomerOrderItem {

@@ -6,6 +6,8 @@ import { Client, Company, User, TodoAttachment } from '../types';
 import '../styles/ProjectDetail.css';
 import '../styles/restyle/FormChrome.css';
 import '../styles/TodoForm.css';
+import { TodoUpdatesPanel } from '../components/TodoUpdatesPanel';
+import { SearchSelect } from '../components/SearchSelect';
 import { tr } from '../i18n';
 
 export const TodoForm = () => {
@@ -321,6 +323,8 @@ export const TodoForm = () => {
               rows={4}
             />
           </div>
+
+          <TodoUpdatesPanel todoId={isEdit ? editId : null} />
           </section>
 
           <section className="pd-card fc-spice">
@@ -328,26 +332,14 @@ export const TodoForm = () => {
           <div className="fc-grid">
             <div className="fc-field">
               <label htmlFor="clientId">{tr('Cliente')}</label>
-              <select id="clientId" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-                <option value="">{tr('Seleziona cliente...')}</option>
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect id="clientId" value={clientId} onChange={setClientId} options={clients}
+                emptyLabel={tr('Seleziona cliente...')} placeholder={tr('Cerca cliente...')} />
             </div>
 
             <div className="fc-field">
               <label htmlFor="companyId">{tr('Fornitore')}</label>
-              <select id="companyId" value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
-                <option value="">{tr('Seleziona fornitore...')}</option>
-                {companies.map((company) => (
-                  <option key={company.id} value={company.id}>
-                    {company.name}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect id="companyId" value={companyId} onChange={setCompanyId} options={companies}
+                emptyLabel={tr('Seleziona fornitore...')} placeholder={tr('Cerca fornitore...')} />
             </div>
             <div className="fc-field">
               <label htmlFor="assignedToUserId">{tr('Assegnata a')} *</label>

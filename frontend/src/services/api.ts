@@ -991,6 +991,30 @@ class ApiService {
     return response.data;
   }
 
+  // Todo sviluppi (dated updates)
+  async getTodoUpdates(todoId: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/todos/${todoId}/updates`);
+    return response.data;
+  }
+
+  async addTodoUpdate(todoId: string, data: { date: string; text: string }) {
+    const response = await this.api.post<ApiResponse<any>>(`/todos/${todoId}/updates`, data);
+    this.memoryCache.clear();
+    return response.data;
+  }
+
+  async editTodoUpdate(todoId: string, updateId: string, data: { date: string; text: string }) {
+    const response = await this.api.put<ApiResponse<any>>(`/todos/${todoId}/updates/${updateId}`, data);
+    this.memoryCache.clear();
+    return response.data;
+  }
+
+  async deleteTodoUpdate(todoId: string, updateId: string) {
+    const response = await this.api.delete<ApiResponse<any>>(`/todos/${todoId}/updates/${updateId}`);
+    this.memoryCache.clear();
+    return response.data;
+  }
+
   async getTodosByClaimId(claimId: string) {
     const response = await this.api.get<ApiResponse<any>>(`/todos/by-claim/${claimId}`);
     return response.data;

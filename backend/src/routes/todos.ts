@@ -580,4 +580,89 @@ router.delete('/:id/attachments/:attachmentId', authMiddleware, async (req: Requ
   }
 });
 
+// ---- Sviluppi (dated updates on a task, with who wrote them) ----
+
+const isManagerRole = (role: string) => role === 'master_admin' || role === 'admin' || role === 'manager';
+const canSeeTodo = (req: Request, todo: any) => {
+  const userId = String((req.user as any).id);
+  return isManagerRole((req.user as any).role) ||
+    String(todo.assigned_to_user_id) === userId || String(todo.created_by_user_id) === userId;
+};
+const isDay = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/**
+ * GET /api/todos/:id/updates
+ * Sviluppi of a task, newest first
+ */
+router.get('/:id/updates', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const todo = await todoService.getTodoById(req.params.id);
+    if (!todo) return res.status(404).json({ success: false, error: 'Todo not found' });
+    if (!canSeeTodo(req, todo)) return res.status(403).json({ success: false, error: 'Unauthorized' });
+    res.json({ success: true, data: await todoService.getUpdates(req.params.id) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+/**
+ * POST /api/todos/:id/updates
+ * Add a sviluppo: { date: 'YYYY-MM-DD', text }
+ */
+router.post('/:id/updates', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const { date, text } = req.body || {};
+    if (!isDay(date) || typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ success: false, error: 'Date and text are required' });
+    }
+    const todo = await todoService.getTodoById(req.params.id);
+    if (!todo) return res.status(404).json({ success: false, error: 'Todo not found' });
+    if (!canSeeTodo(req, todo)) return res.status(403).json({ success: false, error: 'Unauthorized' });
+    const update = await todoService.addUpdate(req.params.id, (req.user as any).id, date, text.trim());
+    res.json({ success: true, data: update });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+/**
+ * PUT /api/todos/:id/updates/:updateId
+ * Edit a sviluppo (its author or an admin/manager)
+ */
+router.put('/:id/updates/:updateId', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const { date, text } = req.body || {};
+    if (!isDay(date) || typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ success: false, error: 'Date and text are required' });
+    }
+    const update = await todoService.getUpdate(req.params.updateId);
+    if (!update || update.todo_id !== req.params.id) return res.status(404).json({ success: false, error: 'Update not found' });
+    if (!isManagerRole((req.user as any).role) && String(update.created_by_user_id) !== String((req.user as any).id)) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    await todoService.editUpdate(update.id, date, text.trim());
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+/**
+ * DELETE /api/todos/:id/updates/:updateId
+ * Delete a sviluppo (its author or an admin/manager)
+ */
+router.delete('/:id/updates/:updateId', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const update = await todoService.getUpdate(req.params.updateId);
+    if (!update || update.todo_id !== req.params.id) return res.status(404).json({ success: false, error: 'Update not found' });
+    if (!isManagerRole((req.user as any).role) && String(update.created_by_user_id) !== String((req.user as any).id)) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    await todoService.deleteUpdate(update.id);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
 export default router;

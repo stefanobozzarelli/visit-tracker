@@ -1,0 +1,31 @@
+/* Sviluppi of a task (TodoUpdatesPanel): form, task detail */
+.tu-panel { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed var(--color-border); }
+.tu-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.tu-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--color-text-tertiary); }
+.tu-hint { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--color-text-tertiary); }
+.tu-error { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--pantone-spice-route, #AF6047); }
+.tu-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.tu-item {
+  padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(148, 204, 207, 0.12);
+  border-left: 3px solid var(--pantone-aqua-splash, #94CCCF);
+}
+.tu-meta { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-size: 0.78rem; }
+.tu-date { font-weight: 700; color: var(--pantone-tibetan-red, #6F303A); }
+.tu-author { color: var(--color-text-tertiary); }
+.tu-actions { margin-left: auto; display: inline-flex; gap: 0.25rem; }
+.tu-actions button {
+  border: none; background: transparent; cursor: pointer; padding: 0.1rem 0.35rem; border-radius: 6px;
+  color: var(--color-text-tertiary); font-size: 0.85rem;
+}
+.tu-actions button:hover { background: rgba(111, 48, 58, 0.08); color: var(--pantone-tibetan-red, #6F303A); }
+.tu-text { margin: 0.25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; color: var(--color-text-primary); line-height: 1.5; }
+.tu-form { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem; align-items: start; }
+.tu-form input[type="date"], .tu-form textarea {
+  width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid var(--color-border);
+  border-radius: 10px; font: inherit; font-size: 0.9rem; background: #fff; color: var(--color-text-primary);
+}
+.tu-form textarea { resize: vertical; min-height: 2.6rem; }
+.tu-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 0.4rem; }
+@media (max-width: 640px) {
+  .tu-form { grid-template-columns: 1fr; }
+}

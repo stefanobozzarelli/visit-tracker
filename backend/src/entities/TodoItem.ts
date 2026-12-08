@@ -5,6 +5,7 @@ import { Company } from './Company';
 import { VisitReport } from './VisitReport';
 import { Visit } from './Visit';
 import { TodoAttachment } from './TodoAttachment';
+import { TodoUpdate } from './TodoUpdate';
 import { Claim } from './Claim';
 import { CompanyVisit } from './CompanyVisit';
 
@@ -111,4 +112,7 @@ export class TodoItem {
 
   @OneToMany(() => TodoAttachment, attachment => attachment.todo, { cascade: true })
   attachments: TodoAttachment[];
+
+  @OneToMany(() => TodoUpdate, update => update.todo)
+  updates: TodoUpdate[];
 }
