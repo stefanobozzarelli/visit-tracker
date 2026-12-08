@@ -61,6 +61,8 @@ export const en: Dict = {
   "Partecipanti": "Participants",
   "Allegati": "Attachments",
   "Offerte": "Offers",
+  'Modifica anagrafica fornitore': 'Edit supplier details',
+  'Modifica anagrafica': 'Edit details',
 };
 
 export const zh: Dict = {
@@ -124,4 +126,6 @@ export const zh: Dict = {
   "Partecipanti": "参与者",
   "Allegati": "附件",
   "Offerte": "报价",
+  'Modifica anagrafica fornitore': '编辑供应商资料',
+  'Modifica anagrafica': '编辑资料',
 };
