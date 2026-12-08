@@ -7,6 +7,7 @@ import '../styles/ProjectDetail.css';
 import '../styles/ProjectForm.css';
 import '../styles/restyle/FormPages.css';
 import { tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 import { SupplierPicker } from '../components/SupplierPicker';
 
 const PROJECT_STATUSES = ['ATTIVO', 'COMPLETATO', 'SOSPESO', 'CANCELLATO'];
@@ -928,18 +929,10 @@ export const ProjectForm: React.FC = () => {
             {quickAddForm.addToAnagrafica && (
               <div style={{ marginBottom: '1.25rem' }}>
                 <label style={{ fontSize: '0.8rem', display: 'block', marginBottom: '0.3rem' }}>{tr('Paese *')}</label>
-                <input
+                <CountrySelect
                   value={quickAddForm.country}
-                  onChange={e => setQuickAddForm(prev => ({ ...prev, country: e.target.value }))}
-                  placeholder={tr('es. Italia, Cina…')}
-                  list="quickadd-countries"
-                  style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #d4d1cc', borderRadius: 8, fontSize: '0.85rem', boxSizing: 'border-box' }}
-                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAdd(); } }}
+                  onChange={country => setQuickAddForm(prev => ({ ...prev, country }))}
                 />
-                {/* Suggest the country names already in use, so the same country is not written two ways */}
-                <datalist id="quickadd-countries">
-                  {Array.from(new Set(clients.map((c: any) => c.country).filter(Boolean))).sort().map((c: any) => <option key={c} value={c} />)}
-                </datalist>
                 <div style={{ marginTop: '0.75rem' }}>
                   <SupplierPicker selected={quickAddCompanyIds} onChange={setQuickAddCompanyIds} />
                 </div>

@@ -8,6 +8,7 @@ import '../styles/ProjectDetail.css';
 import '../styles/restyle/ListRows.css';
 import '../styles/Companies.css';
 import { useT, tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 
 const SECTOR_OPTIONS = ['Tiles', 'Slabs', 'Bathroom Furniture'];
 const RAPPORTO_OPTIONS = ['AGENZIA', 'PROCACCERIA', 'OCCASIONALE', 'CHIUSO'];
@@ -261,7 +262,7 @@ export const Companies: React.FC = () => {
               </div>
               <div className="co-form-group">
                 <label>{tr('Paese *')}</label>
-                <input type="text" value={formData.country} onChange={e => setFormData({ ...formData, country: e.target.value })} required />
+                <CountrySelect value={formData.country} onChange={country => setFormData(f => ({ ...f, country }))} required />
               </div>
               <div className="co-form-group">
                 <label>{tr('Settore')}</label>

@@ -42,6 +42,9 @@ class ApiService {
   // ---- In-memory SWR cache for instant navigation ----
   private memoryCache = new Map<string, { data: any; timestamp: number }>();
   private pendingRefreshes = new Set<string>();
+  // Bumped on every successful save/delete: answers to GETs sent before it are
+  // stale and must not go back into the cache (lists show changes at once)
+  private cacheGen = 0;
   private readonly MEMORY_CACHE_TTL = 5 * 60 * 1000; // 5 min
 
   private getCacheKey(url: string, params?: Record<string, any>): string {
@@ -62,9 +65,10 @@ class ApiService {
       // Background refresh (fire-and-forget, deduplicated)
       if (!this.pendingRefreshes.has(cacheKey)) {
         this.pendingRefreshes.add(cacheKey);
+        const gen = this.cacheGen;
         this.api.get<T>(url, options)
           .then(res => {
-            this.memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+            if (gen === this.cacheGen) this.memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
           })
           .catch(() => {})
           .finally(() => this.pendingRefreshes.delete(cacheKey));
@@ -73,8 +77,9 @@ class ApiService {
     }
 
     // Cache miss → normal network request
+    const gen = this.cacheGen;
     const response = await this.api.get<T>(url, options);
-    this.memoryCache.set(cacheKey, { data: response.data, timestamp: Date.now() });
+    if (gen === this.cacheGen) this.memoryCache.set(cacheKey, { data: response.data, timestamp: Date.now() });
     return response;
   }
 
@@ -130,6 +135,7 @@ class ApiService {
         // Instead we let the request fail fast via timeout.
         // Simultaneous edits: say when this record was opened
         const method = (config.method || '').toLowerCase();
+        (config as any)._cacheGen = this.cacheGen;
         if (method === 'put' || method === 'patch') {
           const rec = recordOf(config.url);
           const at = rec && loadedAt.get(rec.key);
@@ -157,7 +163,14 @@ class ApiService {
             loadedAt.set(rec.key, serverTime);
           }
         }
-        if (response.config.method === 'get' && (response.status === 200 || response.status === 304)) {
+        const method = (response.config.method || '').toLowerCase();
+        if (method && method !== 'get') {
+          // Something was saved or deleted: lists read before it are out of date
+          this.cacheGen++;
+          this.memoryCache.clear();
+        }
+        if (method === 'get' && (response.status === 200 || response.status === 304)
+            && (response.config as any)._cacheGen === this.cacheGen) {
           const url = response.config.url || '';
 
           // Populate in-memory cache (instant for SWR)

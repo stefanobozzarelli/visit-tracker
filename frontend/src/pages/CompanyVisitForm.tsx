@@ -10,6 +10,7 @@ import '../styles/restyle/FormChrome.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
@@ -218,17 +219,7 @@ export const CompanyVisitForm: React.FC = () => {
     }
   };
 
-  // Countries for the zone selector
   const isAdminLevel = user?.role === 'admin' || user?.role === 'manager' || user?.role === 'master_admin';
-  const zoneCountries = useMemo(() => {
-    const set = new Set<string>();
-    for (const c of userAreaCountries) set.add(c);
-    if (isAdminLevel) {
-      ['China', 'South Korea', 'Japan', 'Taiwan', 'Hong Kong', 'Singapore', 'Thailand', 'Vietnam', 'Malaysia', 'Indonesia', 'Philippines', 'India', 'Cambodia', 'Myanmar', 'Laos', 'Australia', 'New Zealand', 'Mongolia', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Pakistan', 'UAE', 'Saudi Arabia', 'Qatar', 'Bahrain', 'Kuwait', 'Oman', 'Italy', 'USA', 'UK', 'Germany', 'France', 'Spain', 'Brazil', 'Mexico', 'Canada', 'Russia', 'Turkey'].forEach(c => set.add(c));
-    }
-    if (zone && !set.has(zone)) set.add(zone);
-    return Array.from(set).sort();
-  }, [userAreaCountries, zone, isAdminLevel]);
 
   // ---- Participants toggle ----
   const toggleParticipant = (userId: string) => {
@@ -428,12 +419,12 @@ export const CompanyVisitForm: React.FC = () => {
               </div>
               <div className="form-group">
                 <label>{tr('Zona / Area commerciale')}</label>
-                <select value={zone} onChange={e => setZone(e.target.value)}>
-                  <option value="">{tr('Nessuna zona (tutte le aree)')}</option>
-                  {zoneCountries.map(c => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                <CountrySelect
+                  value={zone}
+                  onChange={setZone}
+                  limitTo={isAdminLevel ? undefined : userAreaCountries}
+                  emptyLabel={tr('Nessuna zona (tutte le aree)')}
+                />
               </div>
             </div>
 

@@ -12,6 +12,7 @@ import '../styles/restyle/FormChrome.css';
 import '../styles/VisitForms.css';
 import { MeetingTypeChoice, VisitStatusChoice } from '../components/VisitChoices';
 import { tr } from '../i18n';
+import { CountrySelect } from '../components/CountrySelect';
 import { ProjectPicker } from '../components/ProjectPicker';
 import { SupplierPicker } from '../components/SupplierPicker';
 
@@ -41,8 +42,6 @@ export const NewVisit: React.FC = () => {
   const [showNewClientForm, setShowNewClientForm] = useState(false);
   const [newClientData, setNewClientData] = useState({ name: '', country: '' });
   const [newClientCompanyIds, setNewClientCompanyIds] = useState<string[]>([]);
-  const [isAddingNewCountry, setIsAddingNewCountry] = useState(false);
-  const [newCountryInput, setNewCountryInput] = useState('');
 
   const [showNewCompanyForm, setShowNewCompanyForm] = useState(false);
   const [newCompanyData, setNewCompanyData] = useState({ name: '', country: '', industry: '' });
@@ -119,23 +118,6 @@ export const NewVisit: React.FC = () => {
     }
   }, [editId, isEditMode]);
 
-  // Countries for the new-client dropdown:
-  // - sales_rep: their assigned countries (from userAreaCountries), sorted
-  // - admin/manager: all countries from existing clients + assigned countries
-  const countries = useMemo(() => {
-    const countrySet = new Set<string>();
-    // Always include the user's assigned countries
-    for (const c of userAreaCountries) countrySet.add(c);
-    // Admin/manager also see all countries already present in client list
-    if (isAdmin || user?.role === 'manager') {
-      for (const c of clients.map((cl: any) => cl.country).filter(Boolean)) countrySet.add(c);
-    }
-    // Always include a country that was manually typed (so it stays in the select)
-    if (newClientData.country && !countrySet.has(newClientData.country)) {
-      countrySet.add(newClientData.country);
-    }
-    return Array.from(countrySet).sort();
-  }, [userAreaCountries, clients, newClientData.country, isAdmin, user?.role]);
 
   const loadData = async () => {
     try {
@@ -826,53 +808,11 @@ export const NewVisit: React.FC = () => {
                 </div>
                 <div className="form-group">
                   <label>{tr('Paese')}</label>
-                  {isAddingNewCountry ? (
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <input
-                        type="text"
-                        placeholder={tr('Nome del nuovo paese...')}
-                        value={newCountryInput}
-                        onChange={(e) => setNewCountryInput(e.target.value)}
-                        autoFocus
-                        style={{ flex: 1 }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (newCountryInput.trim()) {
-                            setNewClientData({ ...newClientData, country: newCountryInput.trim() });
-                            setIsAddingNewCountry(false);
-                            setNewCountryInput('');
-                          }
-                        }}
-                        className="pd-btn pd-btn-primary"
-                      >
-                        OK
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setIsAddingNewCountry(false); setNewCountryInput(''); }}
-                        className="pd-btn"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ) : (
-                    <select
-                      value={newClientData.country}
-                      onChange={(e) => {
-                        if (e.target.value === '__add_new__') {
-                          setIsAddingNewCountry(true);
-                        } else {
-                          setNewClientData({ ...newClientData, country: e.target.value });
-                        }
-                      }}
-                    >
-                      <option value="">{tr('Seleziona paese...')}</option>
-                      {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                      <option value="__add_new__">{tr('+ Aggiungi nuovo paese...')}</option>
-                    </select>
-                  )}
+                  <CountrySelect
+                    value={newClientData.country}
+                    onChange={country => setNewClientData(d => ({ ...d, country }))}
+                    limitTo={isAdmin || user?.role === 'manager' ? undefined : userAreaCountries}
+                  />
                 </div>
                 <SupplierPicker selected={newClientCompanyIds} onChange={setNewClientCompanyIds} />
                 <div className="fc-actions-inline">
@@ -1057,11 +997,9 @@ export const NewVisit: React.FC = () => {
                     </div>
                     <div className="form-group">
                       <label>{tr('Paese')}</label>
-                      <input
-                        type="text"
-                        placeholder={tr('Paese')}
+                      <CountrySelect
                         value={newCompanyData.country}
-                        onChange={(e) => setNewCompanyData({ ...newCompanyData, country: e.target.value })}
+                        onChange={country => setNewCompanyData(d => ({ ...d, country }))}
                       />
                     </div>
                     <div className="form-group">
