@@ -192,3 +192,9 @@
   .lr-tabs { display: flex; }
   .lr-tab { flex: 1; }
 }
+
+/* The card just saved, when the list opens again on it */
+.lr-card.lr-card-focus {
+  box-shadow: 0 0 0 3px var(--pantone-aqua-splash, #94CCCF), 0 6px 18px rgba(111, 48, 58, 0.12);
+  transition: box-shadow 0.4s ease;
+}

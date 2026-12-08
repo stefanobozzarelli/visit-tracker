@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useFocusCard } from '../hooks/useFocusCard';
 import { useSessionState, useScrollRestore } from '../hooks/useSessionState';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
@@ -30,6 +31,7 @@ const daysSince = (d: string) => Math.floor((Date.now() - new Date(d).getTime())
 export const Clients: React.FC = () => {
   const { t } = useT();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'master_admin';
 
@@ -66,6 +68,9 @@ export const Clients: React.FC = () => {
   const [activeTab, setActiveTab] = useSessionState<'list' | 'duplicates'>('clients__tab', 'list');
   const [loading, setLoading] = useState(true);
   useScrollRestore('clients', !loading);
+  // Back from editing a client: open the list on that client
+  useFocusCard((location.state as any)?.focusId, !loading,
+    () => navigate(location.pathname + location.search, { replace: true, state: null }));
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [openMoreId, setOpenMoreId] = useState<string | null>(null);
@@ -600,7 +605,7 @@ export const Clients: React.FC = () => {
             const place = [client.city, client.country].filter(Boolean).join(', ');
 
             return (
-              <div key={client.id} className="lr-card" onDoubleClick={() => navigate(`/clients/${client.id}`)}>
+              <div key={client.id} data-card-id={client.id} className="lr-card" onDoubleClick={() => navigate(`/clients/${client.id}`)}>
                 <div className="lr-main">
                   <div className="lr-top">
                     <span className={`client-role-badge ${roleConf.className}`}>{tr(roleConf.label)}</span>

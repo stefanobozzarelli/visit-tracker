@@ -89,6 +89,10 @@ export const en: Dict = {
   "Offerte": "Offers",
   "Paese": "Country",
   "Cliente": "Client",
+  'Modifica anagrafica cliente': 'Edit client details',
+  'Modifica anagrafica': 'Edit details',
+  'Modifica anagrafica fornitore': 'Edit supplier details',
+  'Anagrafica fornitore': 'Supplier details',
 };
 
 export const zh: Dict = {
@@ -180,4 +184,8 @@ export const zh: Dict = {
   "Offerte": "报价",
   "Paese": "国家",
   "Cliente": "客户",
+  'Modifica anagrafica cliente': '编辑客户资料',
+  'Modifica anagrafica': '编辑资料',
+  'Modifica anagrafica fornitore': '编辑供应商资料',
+  'Anagrafica fornitore': '供应商资料',
 };
