@@ -412,7 +412,17 @@ export const Offers: React.FC = () => {
                     <span className={`rsl-status ${statusCfg.tone}`}><i />{t('offers.status.' + statusKey)}</span>
                   </div>
                   <div className="rsl-card-title">{offer.client?.name || getClientName(offer.client_id || '')}</div>
-                  {offer.notes && <div className="rsl-card-sub">{offer.notes.length > 90 ? offer.notes.substring(0, 90) + '…' : offer.notes}</div>}
+                  {offer.title && (
+                    <button
+                      type="button"
+                      className="rsl-offer-name"
+                      onClick={e => { e.stopPropagation(); setLinesOffer(offer); }}
+                      onDoubleClick={e => e.stopPropagation()}
+                      title={t('Vedi la lista completa dell\'offerta')}
+                    >
+                      {offer.title}
+                    </button>
+                  )}
                 </div>
                 <dl className="rsl-card-facts">
                   <div><dt>{t('common.supplier')}</dt><dd>{offer.company?.name || getCompanyName(offer.company_id || '')}</dd></div>
@@ -445,8 +455,8 @@ export const Offers: React.FC = () => {
                     title={t('Vedi la lista completa dell\'offerta')}
                   >
                     <div className="rsl-offer-title">
-                      <span>{t('Titolo')}</span>
-                      <em className={offer.title ? '' : 'none'}>{offer.title || t('Vedi righe')}</em>
+                      <span>{t('Note')}</span>
+                      <em className={offer.notes ? '' : 'none'} title={offer.notes || ''}>{offer.notes || t('Vedi righe')}</em>
                     </div>
                     {offerShowsTotal(offer) && (
                       <div>
