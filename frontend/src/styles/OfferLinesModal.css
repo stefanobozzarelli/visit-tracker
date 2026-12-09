@@ -1,0 +1,36 @@
+/* Window with the full list of an offer's lines (opened from the offers list) */
+.olm-overlay {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(40, 28, 30, 0.45);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.olm-box {
+  width: min(860px, 100%); max-height: calc(100vh - 2rem); display: flex; flex-direction: column;
+  background: #fff; border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  border-top: 5px solid var(--pantone-tibetan-red, #6F303A); overflow: hidden;
+}
+.olm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.3rem 0.8rem; border-bottom: 1px solid var(--color-border); }
+.olm-head h3 { margin: 0.2rem 0 0; font-size: 1.15rem; font-weight: 700; color: var(--color-text-primary); }
+.olm-kicker { font-size: 0.78rem; color: var(--color-text-tertiary); }
+.olm-close { border: none; background: none; font-size: 1rem; cursor: pointer; color: var(--color-text-tertiary); padding: 0.25rem; }
+.olm-close:hover { color: var(--pantone-tibetan-red, #6F303A); }
+.olm-body { overflow: auto; padding: 0.6rem 1.3rem 1rem; }
+.olm-empty { color: var(--color-text-tertiary); margin: 1rem 0; }
+.olm-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.olm-table th {
+  text-align: left; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  color: var(--color-text-tertiary); padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--color-border);
+  position: sticky; top: 0; background: #fff;
+}
+.olm-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--color-border); vertical-align: top; color: var(--color-text-secondary); }
+.olm-table tbody tr:last-child td { border-bottom: none; }
+.olm-table td strong { color: var(--color-text-primary); font-weight: 600; }
+.olm-table td small { display: block; font-size: 0.72rem; color: var(--color-text-tertiary); margin-top: 0.1rem; }
+.olm-table td small.olm-inline { display: inline; }
+.olm-table td small.olm-note { font-style: italic; }
+.olm-num { text-align: right !important; white-space: nowrap; }
+.olm-strong { font-weight: 700; color: var(--color-text-primary) !important; }
+.olm-notes { margin: 0.9rem 0 0; padding: 0.6rem 0.8rem; background: #F7F3EE; border-radius: 8px; font-size: 0.82rem; color: var(--color-text-secondary); white-space: pre-wrap; }
+.olm-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.8rem 1.3rem; border-top: 1px solid var(--color-border); background: #FCFAF8; }
+.olm-total span { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-text-tertiary); }
+.olm-total strong { font-size: 1.05rem; }
+.olm-actions { display: flex; gap: 0.5rem; }

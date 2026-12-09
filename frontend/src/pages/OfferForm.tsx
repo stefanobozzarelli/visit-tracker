@@ -52,6 +52,8 @@ export const OfferForm: React.FC = () => {
     visit_id: '',
     company_visit_id: '',
     notes: '',
+    title: '',
+    show_total: 'auto', // auto | yes | no
   });
 
   const [offer, setOffer] = useState<Offer | null>(null);
@@ -164,6 +166,8 @@ export const OfferForm: React.FC = () => {
               visit_id: existing.visit_id || '',
               company_visit_id: existing.company_visit_id || '',
               notes: existing.notes || '',
+              title: existing.title || '',
+              show_total: existing.show_total === true ? 'yes' : existing.show_total === false ? 'no' : 'auto',
             });
           } else {
             setError(tr('Offerta non trovata'));
@@ -218,6 +222,8 @@ export const OfferForm: React.FC = () => {
         visit_id: formData.visit_id || undefined,
         company_visit_id: formData.company_visit_id || undefined,
         notes: formData.notes || undefined,
+        title: formData.title.trim() || null,
+        show_total: formData.show_total === 'yes' ? true : formData.show_total === 'no' ? false : null,
       };
 
       if (isEditMode && offer) {
@@ -274,6 +280,12 @@ export const OfferForm: React.FC = () => {
       <section className="pd-card" style={accent(P)}>
         <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli offerta')}</h3>
 
+        <div className="ofrf-form-group">
+          <label>{tr('Titolo')}</label>
+          <input type="text" name="title" value={formData.title} onChange={handleChange} maxLength={200}
+            placeholder={tr('Es. Heritage range, prezzo speciale')} disabled={isLoading} />
+        </div>
+
         <div className="ofrf-form-row">
           <div className="ofrf-form-group">
             <label>{tr('Cliente')}</label>
@@ -317,6 +329,18 @@ export const OfferForm: React.FC = () => {
             <label>{tr('Valuta')}</label>
             <input type="text" name="currency" value={formData.currency} onChange={handleChange} placeholder="EUR" disabled={isLoading} />
           </div>
+        </div>
+
+        <div className="ofrf-form-row">
+          <div className="ofrf-form-group">
+            <label>{tr('Importo totale')}</label>
+            <select name="show_total" value={formData.show_total} onChange={handleChange} disabled={isLoading}>
+              <option value="auto">{tr('Automatico (solo se ci sono quantità)')}</option>
+              <option value="yes">{tr('Mostra')}</option>
+              <option value="no">{tr('Nascondi')}</option>
+            </select>
+          </div>
+          <div className="ofrf-form-group" />
         </div>
 
         <h4 className="fp-subtitle">{tr('Collegamenti')}</h4>

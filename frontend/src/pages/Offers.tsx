@@ -12,6 +12,8 @@ import '../styles/restyle/Offers.css';
 import { fmtNum } from '../utils/numberFormat';
 import { useT } from '../i18n';
 import { offerItemPriceType } from '../utils/priceTypes';
+import { offerShowsTotal } from '../utils/offerTotal';
+import { OfferLinesModal } from '../components/OfferLinesModal';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -67,6 +69,8 @@ export const Offers: React.FC = () => {
 
   // Delete modal
   const [deleteTarget, setDeleteTarget] = useState<Offer | null>(null);
+  // Window with all the lines of an offer
+  const [linesOffer, setLinesOffer] = useState<Offer | null>(null);
 
   // Clear alerts
   useEffect(() => {
@@ -184,7 +188,8 @@ export const Offers: React.FC = () => {
       const companyName = (o.company?.name || getCompanyName(o.company_id || '')).toLowerCase();
       const status = o.status.toLowerCase();
       const notes = (o.notes || '').toLowerCase();
-      return clientName.includes(q) || companyName.includes(q) || status.includes(q) || notes.includes(q);
+      const title = (o.title || '').toLowerCase();
+      return title.includes(q) || clientName.includes(q) || companyName.includes(q) || status.includes(q) || notes.includes(q);
     });
   }, [offers, nlpResults, localSearch, onlyToVerify, getClientName, getCompanyName]);
 
@@ -432,12 +437,24 @@ export const Offers: React.FC = () => {
                   <div><dt>{t('offers.valid-until')}</dt><dd>{offer.valid_until ? formatDate(offer.valid_until) : '-'}</dd></div>
                 </dl>
                 <div className="rsl-card-bottom">
-                  <div className="rsl-card-values">
-                    <div>
-                      <span>{t('common.total')}</span>
-                      <strong>{offer.total_amount != null ? `${offer.currency || '€'} ${fmtNum(offer.total_amount, { minimumFractionDigits: 2 })}` : '-'}</strong>
+                  <button
+                    type="button"
+                    className="rsl-card-values rsl-offer-summary"
+                    onClick={e => { e.stopPropagation(); setLinesOffer(offer); }}
+                    onDoubleClick={e => e.stopPropagation()}
+                    title={t('Vedi la lista completa dell\'offerta')}
+                  >
+                    <div className="rsl-offer-title">
+                      <span>{t('Titolo')}</span>
+                      <em className={offer.title ? '' : 'none'}>{offer.title || t('Vedi righe')}</em>
                     </div>
-                  </div>
+                    {offerShowsTotal(offer) && (
+                      <div>
+                        <span>{t('common.total')}</span>
+                        <strong>{`${offer.currency || '€'} ${fmtNum(offer.total_amount || 0, { minimumFractionDigits: 2 })}`}</strong>
+                      </div>
+                    )}
+                  </button>
                   <div className="rsl-actions" onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
                     <button className="rsl-btn primary" onClick={() => navigate(`/offers/${offer.id}`)}>
                       {t('common.view')}
@@ -457,6 +474,8 @@ export const Offers: React.FC = () => {
           })}
         </div>
       )}
+
+      {linesOffer && <OfferLinesModal offer={linesOffer} onClose={() => setLinesOffer(null)} />}
 
       {/* Delete modal */}
       {deleteTarget && (

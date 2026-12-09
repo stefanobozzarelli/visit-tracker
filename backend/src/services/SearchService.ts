@@ -737,6 +737,7 @@ RESPONSE ONLY JSON, no text!`,
         conditions.push(`project.project_name ILIKE :${key}_project`);
         // Offer fields
         conditions.push(`offer.notes ILIKE :${key}_notes`);
+        conditions.push(`offer.title ILIKE :${key}_title`);
         conditions.push(`offer.status::text ILIKE :${key}_status`);
         conditions.push(`offer.currency ILIKE :${key}_currency`);
         // Dates as text
@@ -746,6 +747,7 @@ RESPONSE ONLY JSON, no text!`,
         params[`${key}_company`] = likeValue;
         params[`${key}_project`] = likeValue;
         params[`${key}_notes`] = likeValue;
+        params[`${key}_title`] = likeValue;
         params[`${key}_status`] = likeValue;
         params[`${key}_currency`] = likeValue;
         params[`${key}_offer_date`] = likeValue;

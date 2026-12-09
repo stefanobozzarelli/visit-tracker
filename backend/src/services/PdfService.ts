@@ -4,6 +4,7 @@ import { PDFDocument as PDFLibDocument } from 'pdf-lib';
 import { Visit } from '../entities/Visit';
 import { S3Service } from './S3Service';
 import { fmtEur, fmtNum } from '../utils/numberFormat';
+import { offerShowsTotal } from '../utils/offerTotal';
 
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png']);
 const EMBEDDABLE_IMAGE_EXTS = IMAGE_EXTS; // pdfkit only supports JPG/PNG
@@ -1346,9 +1347,10 @@ export class PdfService {
   ): Promise<Buffer> {
     const headers = [
       { label: 'Date', width: 70 },
-      { label: 'Client', width: 120 },
-      { label: 'Supplier', width: 110 },
-      { label: 'Project', width: 120 },
+      { label: 'Client', width: 110 },
+      { label: 'Supplier', width: 95 },
+      { label: 'Title', width: 110 },
+      { label: 'Project', width: 100 },
       { label: 'Status', width: 70 },
       { label: 'Items', width: 45 },
       { label: 'Total', width: 80 },
@@ -1358,10 +1360,11 @@ export class PdfService {
       o.offer_date ? new Date(o.offer_date).toLocaleDateString('en-US') : '',
       o.client?.name || '',
       o.company?.name || '',
+      o.title || '',
       o.project?.project_name || '',
       o.status || '',
       String(o.items?.length || 0),
-      o.total_amount != null ? fmtNum(o.total_amount, { maximumFractionDigits: 2 }) : '0',
+      !offerShowsTotal(o) ? '-' : o.total_amount != null ? fmtNum(o.total_amount, { maximumFractionDigits: 2 }) : '0',
       o.valid_until ? new Date(o.valid_until).toLocaleDateString('en-US') : '',
     ]);
     return this._generateTablePdf(options.title || 'Offers Report', headers, rows, {

@@ -156,3 +156,22 @@
   .rsl-offers .rsl-card-values { text-align: left; }
   .rsl-offers .rsl-actions { justify-content: flex-start; }
 }
+
+/* Title + total of the offer: a click opens the window with all its lines */
+.rsl-offers .rsl-offer-summary {
+  border: 1px solid transparent; background: none; font-family: inherit; cursor: pointer;
+  padding: 0.3rem 0.5rem; margin: -0.3rem -0.5rem; border-radius: 10px; align-items: flex-end;
+  color: inherit; max-width: 360px;
+}
+.rsl-offers .rsl-offer-summary:hover { background: #F7F3EE; border-color: var(--color-border); }
+.rsl-offers .rsl-offer-summary:focus-visible { outline: 2px solid var(--pantone-aqua-splash, #94CCCF); outline-offset: 2px; }
+.rsl-offers .rsl-offer-title { min-width: 0; }
+.rsl-offers .rsl-offer-title em {
+  display: block; font-style: normal; font-weight: 600; font-size: 0.9rem; color: var(--pantone-tibetan-red, #6F303A);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 240px; text-decoration: underline;
+  text-decoration-color: rgba(111, 48, 58, 0.3); text-underline-offset: 3px;
+}
+.rsl-offers .rsl-offer-title em.none { color: var(--color-text-tertiary); font-weight: 500; }
+@media (max-width: 900px) {
+  .rsl-offers .rsl-offer-summary { margin: 0; align-items: flex-start; max-width: 100%; }
+}

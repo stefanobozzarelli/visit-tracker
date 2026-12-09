@@ -568,12 +568,14 @@ export interface Offer {
   project_id?: string;
   visit_id?: string;
   company_visit_id?: string;
+  title?: string | null;
   offer_date: string;
   valid_until?: string;
   status: OfferStatus;
   currency?: string;
   notes?: string;
   total_amount: number;
+  show_total?: boolean | null; // null = automatic (only when some line has a quantity)
   created_by_user_id: string;
   created_at: string;
   updated_at: string;

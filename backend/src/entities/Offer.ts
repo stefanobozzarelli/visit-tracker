@@ -36,6 +36,10 @@ export class Offer {
   @Column({ nullable: true })
   project_id: string; // link to project
 
+  // Short title of the offer (e.g. "Heritage range, special price"), searchable
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  title: string | null;
+
   @Column({ type: 'date' })
   offer_date: Date;
 
@@ -53,6 +57,10 @@ export class Offer {
 
   @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
   total_amount: number;
+
+  // Show the total amount: null = automatic (only when some line has a quantity), true/false = chosen by hand
+  @Column({ type: 'boolean', nullable: true })
+  show_total: boolean | null;
 
   @Column()
   created_by_user_id: string;
