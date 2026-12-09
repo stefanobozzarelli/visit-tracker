@@ -168,10 +168,18 @@
 .rsl-offers .rsl-offer-title { min-width: 0; }
 .rsl-offers .rsl-offer-title em {
   display: block; font-style: normal; font-weight: 600; font-size: 0.9rem; color: var(--pantone-tibetan-red, #6F303A);
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 240px; text-decoration: underline;
-  text-decoration-color: rgba(111, 48, 58, 0.3); text-underline-offset: 3px;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 260px;
+  color: var(--color-text-secondary); font-weight: 500; font-size: 0.8rem; line-height: 1.35;
 }
 .rsl-offers .rsl-offer-title em.none { color: var(--color-text-tertiary); font-weight: 500; }
 @media (max-width: 900px) {
   .rsl-offers .rsl-offer-summary { margin: 0; align-items: flex-start; max-width: 100%; }
 }
+
+/* Offer title under the client name: a click opens the window with all its lines */
+.rsl-offers .rsl-offer-name {
+  display: block; border: none; background: none; padding: 0; margin: 0.1rem 0 0; font-family: inherit; text-align: left;
+  font-size: 0.92rem; font-weight: 600; color: var(--pantone-tibetan-red, #6F303A); cursor: pointer; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-color: rgba(111, 48, 58, 0.3); text-underline-offset: 3px;
+}
+.rsl-offers .rsl-offer-name:hover { text-decoration-color: currentColor; }
