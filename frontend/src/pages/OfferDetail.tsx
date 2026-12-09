@@ -12,6 +12,7 @@ import { ChangeHistory } from '../components/ChangeHistory';
 import { OfferVersionsPanel } from '../components/OfferVersionsPanel';
 import { tr } from '../i18n';
 import { offerItemPriceType, PriceTypeBadge } from '../utils/priceTypes';
+import { offerShowsTotal } from '../utils/offerTotal';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 const formatFileSize = (bytes: number) => {
@@ -153,6 +154,21 @@ export const OfferDetail: React.FC = () => {
     }
   };
 
+  // Show / hide the total amount (chosen by hand; "automatic" is set from the edit form)
+  const [savingTotal, setSavingTotal] = useState(false);
+  const toggleShowTotal = async () => {
+    if (!id || !offer) return;
+    setSavingTotal(true);
+    try {
+      const r = await apiService.updateOffer(id, { show_total: !offerShowsTotal(offer) });
+      if (r.success && r.data) setOffer(r.data);
+    } catch {
+      setError(tr('Errore durante il salvataggio'));
+    } finally {
+      setSavingTotal(false);
+    }
+  };
+
   // Export
   const handleExport = async (format: 'pdf' | 'excel') => {
     setExporting(true);
@@ -176,6 +192,9 @@ export const OfferDetail: React.FC = () => {
   const statusCfg = STATUS_CONFIG[offer.status] || STATUS_CONFIG.draft;
   const items = offer.items || [];
   const attachments = offer.attachments || [];
+  const showTotal = offerShowsTotal(offer);
+  const hasDelivery = items.some(i => !!i.consegna_prevista);
+  const totalAuto = offer.show_total !== true && offer.show_total !== false;
   const totalLabel = `${offer.currency || '€'} ${fmtNum(offer.total_amount || 0, { minimumFractionDigits: 2 })}`;
   const accent = (c: string) => ({ '--pd-accent': c } as React.CSSProperties);
 
@@ -193,6 +212,7 @@ export const OfferDetail: React.FC = () => {
             <span className="pd-chip pd-chip-soft">{offer.currency || 'EUR'}</span>
           </div>
           <h1 className="pd-title">{offer.client?.name || tr('Dettagli offerta')}</h1>
+          {offer.title && <p className="od-hero-title">{offer.title}</p>}
           <p className="pd-subtitle">
             {[offer.company?.name, offer.project?.project_name].filter(Boolean).join(' · ') || tr('Dettagli offerta')}
           </p>
@@ -213,7 +233,7 @@ export const OfferDetail: React.FC = () => {
       <div className="pd-kpis">
         <div className="pd-kpi" style={accent(P)}>
           <span>{tr('Importo totale')}</span>
-          <strong>{totalLabel}</strong>
+          <strong>{showTotal ? totalLabel : <span className="od-total-off">{tr('Non mostrato')}</span>}</strong>
         </div>
         <div className="pd-kpi" style={accent(SPICE)}>
           <span>{tr('Righe')}</span>
@@ -264,6 +284,10 @@ export const OfferDetail: React.FC = () => {
         <section className="pd-card" style={accent(TIGER)}>
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Informazioni offerta')}</h3>
           <div className="pd-fields">
+            <div className="pd-field od-field-wide">
+              <span className="pd-field-label">{tr('Titolo')}</span>
+              <span className={`pd-field-value${offer.title ? '' : ' empty'}`} style={offer.title ? { fontWeight: 600 } : undefined}>{offer.title || '—'}</span>
+            </div>
             <div className="pd-field">
               <span className="pd-field-label">{tr('Data offerta')}</span>
               <span className="pd-field-value">{formatDate(offer.offer_date)}</span>
@@ -284,7 +308,14 @@ export const OfferDetail: React.FC = () => {
             </div>
             <div className="pd-field">
               <span className="pd-field-label">{tr('Importo totale')}</span>
-              <span className="pd-field-value" style={{ fontWeight: 700 }}>{totalLabel}</span>
+              <span className="pd-field-value od-total-field">
+                {showTotal ? <strong>{totalLabel}</strong> : <span className="od-total-off">{tr('Non mostrato')}</span>}
+                <label className="od-switch" title={totalAuto ? tr('Automatico: mostrato solo se le righe hanno quantità') : undefined}>
+                  <input type="checkbox" checked={showTotal} onChange={toggleShowTotal} disabled={savingTotal} />
+                  <span className="od-switch-track" aria-hidden><i /></span>
+                  <span className="od-switch-text">{showTotal ? tr('Mostrato') : tr('Nascosto')}{totalAuto ? ` · ${tr('automatico')}` : ''}</span>
+                </label>
+              </span>
             </div>
           </div>
         </section>
@@ -337,74 +368,89 @@ export const OfferDetail: React.FC = () => {
         {items.length === 0 ? (
           <p className="pd-empty">{tr('Nessuna riga. Clicca "+ Aggiungi riga" per aggiungere righe.')}</p>
         ) : (
-          <div className="off-table-wrap od-table-wrap">
-            <div className="off-table-scroll">
-            <table className="off-table" style={{ fontSize: '0.8125rem' }}>
+          <div className="od-items-wrap">
+            <table className="off-table od-items">
               <thead>
                 <tr>
-                  <th>{tr('Serie')}</th>
                   <th>{tr('Articolo')}</th>
-                  <th>{tr('Finitura')}</th>
-                  <th>{tr('Formato')}</th>
-                  <th>{tr('Sp. mm')}</th>
-                  <th>{tr('€ Unit.')}</th>
-                  <th>{tr('U.M.')}</th>
-                  <th>{tr('Q.tà')}</th>
-                  <th>{tr('Totale')}</th>
+                  <th className="od-num">{tr('€ Unit.')}</th>
+                  <th className="od-num">{tr('Q.tà')}</th>
+                  {showTotal && <th className="od-num">{tr('Totale')}</th>}
                   <th>{tr('Tipo')}</th>
-                  <th>{tr('Consegna')}</th>
-                  <th>{tr('Note')}</th>
-                  <th>{tr('Allegati')}</th>
-                  <th>{tr('Azioni')}</th>
+                  {hasDelivery && <th>{tr('Consegna')}</th>}
+                  <th className="od-actions-col" aria-label={tr('Azioni')} />
                 </tr>
               </thead>
               <tbody>
-                {items.map(item => (
-                  <tr key={item.id}>
-                    <td>{item.serie || '-'}</td>
-                    <td>{item.articolo || '-'}<LifecycleBadge article={(item as any).article} /></td>
-                    <td>{item.finitura || '-'}</td>
-                    <td>{item.formato || '-'}</td>
-                    <td>{item.spessore_mm != null ? item.spessore_mm : '-'}</td>
-                    <td>{fmtNum(item.prezzo_unitario || 0, { minimumFractionDigits: 2 })}</td>
-                    <td>{item.unita_misura || '-'}</td>
-                    <td>{fmtNum(item.quantita || 0)}</td>
-                    <td style={{ fontWeight: 600 }}>€ {fmtNum(item.total_amount || 0, { minimumFractionDigits: 2 })}</td>
-                    <td>
-                      <PriceTypeBadge type={offerItemPriceType(item)} />
-                      {item.promozionale && ((item as any).promo_name || (item as any).promo_from || (item as any).promo_to) && <div style={{ fontSize: '0.7rem', color: 'var(--color-text-tertiary)' }}>{[(item as any).promo_name, (item as any).promo_from && tr('dal {d}', { d: formatDate((item as any).promo_from) }), (item as any).promo_to && tr('al {d}', { d: formatDate((item as any).promo_to) })].filter(Boolean).join(' ')}</div>}
-                    </td>
-                    <td>{item.consegna_prevista ? formatDate(item.consegna_prevista) : '-'}</td>
-                    <td style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.note || ''}>{item.note || '-'}</td>
-                    <td>
-                      {item.attachments && item.attachments.length > 0 ? (
-                        <span
-                          className="off-item-att-badge"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => {
-                            item.attachments!.forEach(async (att) => {
-                              try {
-                                const res = await apiService.downloadOfferItemAttachment(id!, item.id, att.id);
-                                if (res.success && res.data?.url) window.open(res.data.url, '_blank');
-                              } catch {}
-                            });
-                          }}
-                        >
-                          📎 {item.attachments.length}
-                        </span>
-                      ) : '-'}
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '0.25rem' }}>
-                        <button type="button" className="off-action-btn primary" onClick={() => navigate(`/offers/${id}/items/${item.id}/edit`)}>{tr('Modifica')}</button>
-                        <button type="button" className="off-action-btn danger" onClick={() => handleDeleteItem(item.id)}>{tr('Elimina')}</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {items.map(item => {
+                  const details = [
+                    item.serie,
+                    item.finitura,
+                    item.formato,
+                    item.spessore_mm != null ? `${fmtNum(Number(item.spessore_mm))} mm` : null,
+                  ].filter(Boolean).join(' · ');
+                  const promo = item.promozionale && ((item as any).promo_name || (item as any).promo_from || (item as any).promo_to)
+                    ? [(item as any).promo_name, (item as any).promo_from && tr('dal {d}', { d: formatDate((item as any).promo_from) }), (item as any).promo_to && tr('al {d}', { d: formatDate((item as any).promo_to) })].filter(Boolean).join(' ')
+                    : '';
+                  return (
+                    <tr key={item.id} onDoubleClick={() => navigate(`/offers/${id}/items/${item.id}/edit`)}>
+                      <td className="od-art">
+                        <strong>{item.articolo || '-'}</strong><LifecycleBadge article={(item as any).article} />
+                        {details && <small>{details}</small>}
+                        {(item.note || (item.attachments && item.attachments.length > 0)) && (
+                          <small className="od-note">
+                            {item.note && <span title={item.note}>{item.note}</span>}
+                            {item.attachments && item.attachments.length > 0 && (
+                              <button
+                                type="button"
+                                className="off-item-att-badge od-att-badge"
+                                title={item.attachments.map(a => a.filename).join(', ')}
+                                onClick={() => {
+                                  item.attachments!.forEach(async (att) => {
+                                    try {
+                                      const res = await apiService.downloadOfferItemAttachment(id!, item.id, att.id);
+                                      if (res.success && res.data?.url) window.open(res.data.url, '_blank');
+                                    } catch {}
+                                  });
+                                }}
+                              >
+                                📎 {item.attachments.length}
+                              </button>
+                            )}
+                          </small>
+                        )}
+                      </td>
+                      <td className="od-num">
+                        {fmtNum(item.prezzo_unitario || 0, { minimumFractionDigits: 2 })}
+                        {item.unita_misura && <small> / {item.unita_misura}</small>}
+                      </td>
+                      <td className="od-num">{item.quantita ? fmtNum(item.quantita) : '-'}</td>
+                      {showTotal && <td className="od-num od-strong">€ {fmtNum(item.total_amount || 0, { minimumFractionDigits: 2 })}</td>}
+                      <td>
+                        <PriceTypeBadge type={offerItemPriceType(item)} />
+                        {promo && <small className="od-sub">{promo}</small>}
+                      </td>
+                      {hasDelivery && <td className="od-nowrap">{item.consegna_prevista ? formatDate(item.consegna_prevista) : '-'}</td>}
+                      <td className="od-actions-col">
+                        <div className="od-row-actions">
+                          <button type="button" className="od-icon-btn" title={tr('Modifica')} aria-label={tr('Modifica')} onClick={() => navigate(`/offers/${id}/items/${item.id}/edit`)}>✎</button>
+                          <button type="button" className="od-icon-btn danger" title={tr('Elimina')} aria-label={tr('Elimina')} onClick={() => handleDeleteItem(item.id)}>✕</button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
+              {showTotal && (
+                <tfoot>
+                  <tr>
+                    <td colSpan={3} className="od-num">{tr('Importo totale')}</td>
+                    <td className="od-num od-strong">{totalLabel}</td>
+                    <td colSpan={hasDelivery ? 3 : 2} />
+                  </tr>
+                </tfoot>
+              )}
             </table>
-            </div>
           </div>
         )}
       </section>

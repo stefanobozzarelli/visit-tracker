@@ -43,6 +43,13 @@ async function recalcLinkedProject(offerId: string): Promise<void> {
   }
 }
 
+const cleanTitle = (v: any): string | null => {
+  const t = v == null ? '' : String(v).trim();
+  return t ? t.slice(0, 200) : null;
+};
+// true / false chosen by hand, anything else = automatic
+const cleanShowTotal = (v: any): boolean | null => (v === true || v === 'true' ? true : v === false || v === 'false' ? false : null);
+
 // ─── Export endpoints (must be before /:id routes) ───────────────────────────
 
 /**
@@ -51,7 +58,7 @@ async function recalcLinkedProject(offerId: string): Promise<void> {
  */
 router.post('/export-pdf', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const { client_id, company_id, status } = req.body;
+    const { client_id, company_id, status, offer_id } = req.body;
     const userId = (req.user as any)?.id;
     const userRole = (req.user as any)?.role;
     const filters: any = {};
@@ -59,7 +66,13 @@ router.post('/export-pdf', authMiddleware, async (req: Request, res: Response) =
     if (company_id) filters.company_id = company_id;
     if (status) filters.status = status;
 
-    let offers = await offerService.getOffers(filters);
+    let offers: any[];
+    if (offer_id) {
+      const one = await offerService.getOfferById(String(offer_id));
+      offers = one ? [one] : [];
+    } else {
+      offers = await offerService.getOffers(filters);
+    }
     // Permission-based filtering for non-admin users
     if (userRole !== 'master_admin' && userRole !== 'admin' && userRole !== 'manager') {
       const visibleClientIds = await permissionService.getVisibleClients(userId);
@@ -82,7 +95,7 @@ router.post('/export-pdf', authMiddleware, async (req: Request, res: Response) =
  */
 router.post('/export-excel', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const { client_id, company_id, status } = req.body;
+    const { client_id, company_id, status, offer_id } = req.body;
     const userId = (req.user as any)?.id;
     const userRole = (req.user as any)?.role;
     const filters: any = {};
@@ -90,7 +103,13 @@ router.post('/export-excel', authMiddleware, async (req: Request, res: Response)
     if (company_id) filters.company_id = company_id;
     if (status) filters.status = status;
 
-    let offers = await offerService.getOffers(filters);
+    let offers: any[];
+    if (offer_id) {
+      const one = await offerService.getOfferById(String(offer_id));
+      offers = one ? [one] : [];
+    } else {
+      offers = await offerService.getOffers(filters);
+    }
     // Permission-based filtering for non-admin users
     if (userRole !== 'master_admin' && userRole !== 'admin' && userRole !== 'manager') {
       const visibleClientIds = await permissionService.getVisibleClients(userId);
@@ -115,7 +134,7 @@ router.post('/export-excel', authMiddleware, async (req: Request, res: Response)
  */
 router.post('/', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const { client_id, company_id, project_id, visit_id, company_visit_id, offer_date, valid_until, status, currency, notes } = req.body;
+    const { client_id, company_id, project_id, visit_id, company_visit_id, offer_date, valid_until, status, currency, notes, title, show_total } = req.body;
     const created_by_user_id = (req.user as any).id;
 
     const offer = await offerService.createOffer({
@@ -129,6 +148,8 @@ router.post('/', authMiddleware, async (req: Request, res: Response) => {
       status,
       currency,
       notes,
+      title: cleanTitle(title),
+      show_total: cleanShowTotal(show_total),
       created_by_user_id,
     });
 
@@ -205,6 +226,8 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
     fields.forEach(f => {
       if (req.body[f] !== undefined) updateData[f] = req.body[f];
     });
+    if (req.body.title !== undefined) updateData.title = cleanTitle(req.body.title);
+    if (req.body.show_total !== undefined) updateData.show_total = cleanShowTotal(req.body.show_total);
     if (req.body.offer_date) updateData.offer_date = new Date(req.body.offer_date);
     if (req.body.valid_until) updateData.valid_until = new Date(req.body.valid_until);
 
@@ -556,7 +579,8 @@ function offerSnapshot(o: any) {
     client: o.client?.name || null, company: o.company?.name || null,
     project: o.project ? [o.project.project_code, o.project.project_name].filter(Boolean).join(' · ') : null,
     offer_date: dayOf(o.offer_date), valid_until: dayOf(o.valid_until), status: o.status,
-    currency: o.currency || 'EUR', notes: o.notes || null, total_amount: Number(o.total_amount) || 0,
+    title: o.title || null, currency: o.currency || 'EUR', notes: o.notes || null, total_amount: Number(o.total_amount) || 0,
+    show_total: o.show_total ?? null,
     items: [...(o.items || [])]
       .sort((a: any, b: any) => String(a.created_at).localeCompare(String(b.created_at)))
       .map((i: any) => ({
