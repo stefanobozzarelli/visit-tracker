@@ -13,7 +13,7 @@ const AttivitaBar: React.FC = () => {
   const { t } = useT();
   return (
     <header className="attivita-bar">
-      <Link to="/tasks" className="attivita-bar-title">
+      <Link to="/attivita" className="attivita-bar-title">
         <img src="/icon-attivita-192.png" alt="" />
         <span>{t('page.tasks')}</span>
       </Link>
@@ -37,7 +37,7 @@ export const AppLayout: React.FC = () => {
   }
   if (isAttivitaApp()) {
     // After the login the app lands on the dashboard: in the Attività app go to Attività
-    if (location.pathname === '/dashboard') return <Navigate to="/tasks" replace />;
+    if (location.pathname === '/dashboard') return <Navigate to="/attivita" replace />;
     return (
       <div className="app-layout app-layout--attivita">
         <div className="app-layout-main">
