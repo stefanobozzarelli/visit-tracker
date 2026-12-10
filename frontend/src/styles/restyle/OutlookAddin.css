@@ -75,3 +75,36 @@
 .ol-done-row:hover { border-color: var(--pantone-spice-route, #AF6047); }
 .ol-done-row .ol-done-name { margin: 0; font-weight: 600; color: var(--color-text-primary); }
 .ol-done-go { font-size: 0.8rem; font-weight: 600; color: var(--pd-link, #8E4A36); }
+
+/* "Ingrandisci": same form in a big window opened by the panel */
+.ol-big {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 0.3rem;
+  border: 1px solid var(--color-border); background: #fff; border-radius: 999px;
+  padding: 0.3rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--pd-link, #8E4A36); cursor: pointer;
+}
+.ol-big:hover { border-color: var(--pantone-spice-route, #AF6047); }
+.ol-big span { font-size: 0.95rem; line-height: 1; }
+.ol-big-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+  background: #F6EBE6; border: 1px solid rgba(175, 96, 71, 0.3); border-radius: 12px; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem;
+}
+.ol-big-note p { margin: 0; font-size: 0.85rem; color: #8E4A36; font-weight: 600; }
+
+/* Big window: wider, two columns where it helps */
+.pd-page.fc-page.ol-page.ol-dialog { max-width: 980px; padding: 1.25rem 1.5rem 2rem; }
+.ol-dialog .pd-card { padding: 1.25rem 1.4rem; }
+.ol-dialog .fc-field textarea { min-height: 160px; }
+.ol-dialog .fc-field textarea.ol-title-input { min-height: 0; }
+.ol-dialog .ol-ai-text { font-size: 0.95rem; }
+
+/* Compact panel: the title wraps on two lines instead of being cut */
+.ol-page .fc-field textarea.ol-title-input { min-height: 0; resize: none; font-weight: 600; line-height: 1.35; }
+#root .ol-page:not(.ol-dialog) .fc-field input:not([type=checkbox]),
+#root .ol-page:not(.ol-dialog) .fc-field select,
+#root .ol-page:not(.ol-dialog) .fc-field textarea { font-size: 0.88rem; padding: 0.5rem 0.65rem; min-height: 38px; }
+.ol-page:not(.ol-dialog) .ol-ai-text { font-size: 0.85rem; }
+.ol-page:not(.ol-dialog) .pd-card { padding: 0.85rem; }
+/* Mobile.css forces 16px on narrow screens (no iPhone zoom): in the Outlook panel on a computer keep it small */
+@media (hover: hover) and (pointer: fine) {
+  #root .ol-page:not(.ol-dialog) .fc-field :is(input:not([type=checkbox]), select, textarea) { font-size: 0.88rem !important; }
+}
