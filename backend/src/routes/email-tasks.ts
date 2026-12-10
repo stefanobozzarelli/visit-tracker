@@ -64,7 +64,7 @@ Read the email and:
    - client_id / company_id: pick the id from the lists below only when the email clearly concerns that client or supplier (sender, signature, domain, names in the text). Never invent ids.
    - assigned_to_user_id: only if the email clearly says who must do it, else null.
 Write summary, titles and descriptions in ${LANG_NAME[p.lang] || 'Italian'}.
-Answer only by calling the propose_tasks tool.
+Answer only by calling the propose_tasks tool (no other text).
 
 CLIENTS (id<TAB>name):
 ${list(p.clients)}
@@ -115,7 +115,8 @@ router.post('/suggest', authMiddleware, async (req: Request, res: Response) => {
           model,
           max_tokens: 4000,
           tools: [TOOL as any],
-          tool_choice: { type: 'tool', name: TOOL.name },
+          // forced tool_choice is refused by the newer models: 'auto' + the prompt asks for the tool
+          tool_choice: { type: 'auto' },
           messages: [{ role: 'user', content: prompt }],
         });
         break;
@@ -127,8 +128,14 @@ router.post('/suggest', authMiddleware, async (req: Request, res: Response) => {
     }
     if (!response) throw lastError;
 
+    // Tool call expected; if the model answered in text, read the JSON in it
     const block = response.content.find((b: any) => b.type === 'tool_use');
-    const out = block?.input || {};
+    let out: any = block?.input;
+    if (!out) {
+      const text = response.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n');
+      const m = text.match(/\{[\s\S]*\}/);
+      try { out = m ? JSON.parse(m[0]) : {}; } catch { out = {}; }
+    }
     const ids = (rows: Named[]) => new Set(rows.map(r => String(r.id)));
     const clientIds = ids(clients), companyIds = ids(companies), userIds = ids(users);
     const okId = (v: any, set: Set<string>) => (v && set.has(String(v)) ? String(v) : null);
