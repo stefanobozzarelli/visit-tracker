@@ -132,6 +132,8 @@
   color: var(--pantone-tibetan-red, #6F303A); font-weight: 600;
 }
 
+.fc-page .fc-chip.fc-chip-locked { cursor: default; opacity: 0.7; }
+
 /* Buttons */
 .fc-page .pd-btn { font-family: inherit; gap: 0.35rem; }
 .fc-page .pd-btn:disabled { opacity: 0.55; cursor: not-allowed; }

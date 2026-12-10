@@ -1,6 +1,8 @@
 import type { Dict } from '../texts';
 
 export const en: Dict = {
+  'Puoi aggiungere solo i fornitori delle tue aree': 'You can only add suppliers from your areas',
+  'Fornitore seguito da un collega: resta collegato al cliente': 'Supplier followed by a colleague: it stays linked to the client',
   'Errore nel caricamento dei dati': 'Error loading data',
   'Cliente aggiornato': 'Client updated',
   'Cliente creato': 'Client created',
@@ -62,6 +64,8 @@ export const en: Dict = {
 };
 
 export const zh: Dict = {
+  'Puoi aggiungere solo i fornitori delle tue aree': '您只能添加您负责区域的供应商',
+  'Fornitore seguito da un collega: resta collegato al cliente': '由同事负责的供应商：仍与该客户关联',
   'Errore nel caricamento dei dati': '加载数据出错',
   'Cliente aggiornato': '客户已更新',
   'Cliente creato': '客户已创建',
