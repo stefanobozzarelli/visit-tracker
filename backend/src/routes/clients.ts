@@ -185,20 +185,25 @@ router.put('/:id', checkVisitPermission, async (req: Request, res: Response) => 
     const userId = (req.user as any)?.id;
     const userRole = (req.user as any)?.role;
 
-    const client = await clientService.updateClient(req.params.id, data);
-
-    // Update client-company associations if provided
-    const companyIds: string[] | undefined = (req.body as any).company_ids;
-    if (companyIds !== undefined) {
-      // Non-admin: validate they only flag their own companies
-      if (userRole !== 'admin' && userRole !== 'manager' && userRole !== 'master_admin') {
-        const userAreas = await permissionService.getUserAreas(userId);
-        const userCompanyIds = userAreas.companies.map(c => c.id);
-        const invalid = companyIds.filter(id => !userCompanyIds.includes(id));
-        if (invalid.length > 0) {
-          return res.status(403).json({ success: false, error: 'You can only assign companies from your areas' });
-        }
+    // Work out the client-company associations first, so a refused change saves nothing
+    const requestedIds: string[] | undefined = (req.body as any).company_ids;
+    let companyIds: string[] | undefined = requestedIds ? Array.from(new Set(requestedIds)) : undefined;
+    if (companyIds !== undefined && userRole !== 'admin' && userRole !== 'manager' && userRole !== 'master_admin') {
+      // Non-admin: they manage only the suppliers of their own areas. Suppliers of the client
+      // outside their areas (followed by colleagues) are not theirs to add or remove: keep them as they are.
+      const userAreas = await permissionService.getUserAreas(userId);
+      const userCompanyIds = userAreas.companies.map(c => c.id);
+      const currentIds = (await permissionService.getClientCompanies(req.params.id)).map(cc => cc.company_id);
+      const added = companyIds.filter(id => !currentIds.includes(id));
+      if (added.some(id => !userCompanyIds.includes(id))) {
+        return res.status(403).json({ success: false, error: 'You can only assign companies from your areas' });
       }
+      const othersKept = currentIds.filter(id => !userCompanyIds.includes(id));
+      companyIds = Array.from(new Set([...companyIds.filter(id => userCompanyIds.includes(id)), ...othersKept]));
+    }
+
+    await clientService.updateClient(req.params.id, data);
+    if (companyIds !== undefined) {
       await permissionService.setClientCompanies(req.params.id, companyIds);
     }
 

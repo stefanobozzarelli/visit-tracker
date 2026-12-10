@@ -113,6 +113,16 @@ export const ClientForm: React.FC = () => {
     return companies.filter(c => userAreaCompanyIds.includes(c.id));
   }, [companies, userAreaCompanyIds, isAdmin]);
 
+  // Suppliers of this client outside the user's areas (followed by colleagues): shown locked, kept on save
+  const lockedSuppliers = useMemo(() => {
+    if (isAdmin || user?.role === 'manager' || !isEdit) return [];
+    const shown = new Set(formSuppliers.map(c => c.id));
+    return selectedCompanyIds
+      .filter(cid => !shown.has(cid))
+      .map(cid => companies.find(c => c.id === cid))
+      .filter((c): c is Company => !!c);
+  }, [isAdmin, user?.role, isEdit, formSuppliers, selectedCompanyIds, companies]);
+
   // Only one supplier available: tick it, so a new client is never left without one
   useEffect(() => {
     if (formSuppliers.length === 1 && selectedCompanyIds.length === 0 && !isEdit) setSelectedCompanyIds([formSuppliers[0].id]);
@@ -137,7 +147,8 @@ export const ClientForm: React.FC = () => {
       }
       setTimeout(() => leave(savedId), 700);
     } catch (err) {
-      setError((err as Error).message);
+      const msg = (err as Error).message || '';
+      setError(msg.includes('companies from your areas') ? tr('Puoi aggiungere solo i fornitori delle tue aree') : msg);
     } finally {
       setSaving(false);
     }
@@ -350,6 +361,16 @@ export const ClientForm: React.FC = () => {
                   </label>
                 );
               })}
+              {lockedSuppliers.map(supplier => (
+                <label
+                  key={supplier.id}
+                  className="fc-chip selected fc-chip-locked"
+                  title={tr('Fornitore seguito da un collega: resta collegato al cliente')}
+                >
+                  <input type="checkbox" checked disabled readOnly />
+                  {supplier.name}
+                </label>
+              ))}
             </div>
           </section>
 
