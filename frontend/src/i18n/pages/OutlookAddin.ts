@@ -37,6 +37,11 @@ export const en: Dict = {
   'Vengono allegati a ogni attività creata.': 'They are attached to every task created.',
   'Crea {n} attività': 'Create {n} tasks',
   '{n} attività create': '{n} tasks created',
+  'Ingrandisci': 'Enlarge',
+  'Apri il modulo in una finestra grande': 'Open the form in a big window',
+  'Il modulo è aperto nella finestra grande.': 'The form is open in the big window.',
+  'Continua qui': 'Continue here',
+  'Non riesco ad aprire la finestra grande': 'Cannot open the big window',
 };
 
 export const zh: Dict = {
@@ -75,4 +80,9 @@ export const zh: Dict = {
   'Vengono allegati a ogni attività creata.': '附件将添加到每个创建的任务中。',
   'Crea {n} attività': '创建 {n} 个任务',
   '{n} attività create': '已创建 {n} 个任务',
+  'Ingrandisci': '放大',
+  'Apri il modulo in una finestra grande': '在大窗口中打开表单',
+  'Il modulo è aperto nella finestra grande.': '表单已在大窗口中打开。',
+  'Continua qui': '在此继续',
+  'Non riesco ad aprire la finestra grande': '无法打开大窗口',
 };

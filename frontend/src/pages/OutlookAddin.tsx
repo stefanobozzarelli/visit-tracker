@@ -5,7 +5,7 @@ import { Client, Company, User } from '../types';
 import { SearchSelect } from '../components/SearchSelect';
 import { tr, useT } from '../i18n';
 import {
-  loadOffice, readCurrentMail, onMailChanged, mailAsEml, attachmentFile, openOutside, cleanSubject, MailInfo,
+  loadOffice, loadOfficeDialog, canOpenBigWindow, readCurrentMail, onMailChanged, mailAsEml, attachmentFile, openOutside, cleanSubject, MailInfo,
 } from '../utils/officeMail';
 import '../styles/ProjectDetail.css';
 import '../styles/restyle/FormChrome.css';
@@ -66,6 +66,11 @@ const newDraft = (d: Partial<Draft>): Draft => ({
   key: `d${++draftSeq}`, selected: true, title: '', description: '', clientId: '', companyId: '',
   assignedTo: '', dueDate: '', priority: 1, category: 'work', ...d,
 });
+
+// The same page opened by the panel in a big window ("Ingrandisci"): it has no email of its own,
+// the panel sends it the email and the drafts, and gets back the drafts to create.
+const IS_DIALOG = (() => { try { return new URLSearchParams(window.location.search).get('dialog') === '1'; } catch { return false; } })();
+const DIALOG_BODY_MAX = 8000;
 
 const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -136,6 +141,9 @@ export const OutlookAddin: React.FC = () => {
     }
   }, [lang, me]);
 
+  const runAiRef = useRef(runAi);
+  runAiRef.current = runAi;
+
   const fillFromMail = useCallback((m: MailInfo | null, list: Client[], withAi = true) => {
     setMail(m);
     setCreated(null);
@@ -155,8 +163,27 @@ export const OutlookAddin: React.FC = () => {
     if (withAi) runAi(m);
   }, [me, runAi]);
 
-  // Office.js
-  useEffect(() => { loadOffice().then(setOffice); }, []);
+  // Office.js (panel), or the big window waiting for the panel's data
+  useEffect(() => {
+    if (!IS_DIALOG) { loadOffice().then(setOffice); return; }
+    loadOfficeDialog().then(O => {
+      setOffice(O);
+      if (!O) return;
+      O.context.ui.addHandlerAsync(O.EventType.DialogParentMessageReceived, (arg: any) => {
+        let msg: any = null;
+        try { msg = JSON.parse(arg.message); } catch { return; }
+        if (msg?.type !== 'state') return;
+        const m: MailInfo = { ...msg.mail, received: msg.mail.received ? new Date(msg.mail.received) : null };
+        setMail(m);
+        setDrafts(msg.drafts || []);
+        setSummary(msg.summary || '');
+        setWithEml(!!msg.withEml);
+        setAttIds(new Set(msg.attIds || []));
+        if (msg.ai === 'loading') runAiRef.current(m); else setAi(msg.ai || 'idle');
+      });
+      O.context.ui.messageParent(JSON.stringify({ type: 'ready' }));
+    });
+  }, []);
 
   // Lists (after login)
   useEffect(() => {
@@ -170,7 +197,7 @@ export const OutlookAddin: React.FC = () => {
 
   // Read the email once Office and the user are there
   useEffect(() => {
-    if (!office || !me) return;
+    if (!office || !me || IS_DIALOG) return;
     readCurrentMail(office).then(m => fillFromMail(m, clientsRef.current));
   }, [office, me]);  // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -186,7 +213,7 @@ export const OutlookAddin: React.FC = () => {
   const fillRef = useRef(fillFromMail);
   fillRef.current = fillFromMail;
   useEffect(() => {
-    if (!office) return;
+    if (!office || IS_DIALOG) return;
     onMailChanged(office, () => readCurrentMail(office).then(m => fillRef.current(m, clientsRef.current)));
   }, [office]);
 
@@ -214,9 +241,9 @@ export const OutlookAddin: React.FC = () => {
 
   const chosen = drafts.filter(d => d.selected && d.title.trim() && d.assignedTo);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chosen.length) return;
+  /** Creates the chosen Attività, each with the files of the email. */
+  const createAll = async (list: Draft[], eml: boolean, ids: Set<string>) => {
+    if (!list.length) return;
     setSaving(true);
     setError('');
     const done: { id: string; title: string }[] = [];
@@ -224,19 +251,20 @@ export const OutlookAddin: React.FC = () => {
     try {
       // Files of the email, read once and attached to every Attività created
       const files: File[] = [];
-      if (office && mail) {
-        if (withEml && mail.canSaveEml) {
-          const f = await mailAsEml(office, cleanSubject(mail.subject) || mail.subject);
+      const m = mailRef.current;
+      if (office && m && !IS_DIALOG) {
+        if (eml && m.canSaveEml) {
+          const f = await mailAsEml(office, cleanSubject(m.subject) || m.subject);
           if (f) files.push(f); else failed++;
         }
-        if (mail.canReadAttachments) {
-          for (const a of mail.attachments.filter(x => attIds.has(x.id))) {
+        if (m.canReadAttachments) {
+          for (const a of m.attachments.filter(x => ids.has(x.id))) {
             const f = await attachmentFile(office, a);
             if (f) files.push(f); else failed++;
           }
         }
       }
-      for (const d of chosen) {
+      for (const d of list) {
         const res = await apiService.createTodo(
           d.title.trim(), d.clientId, d.companyId, d.assignedTo, d.dueDate || undefined,
           undefined, undefined, undefined, undefined, d.priority, undefined, d.category, d.description.trim() || undefined,
@@ -255,6 +283,68 @@ export const OutlookAddin: React.FC = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chosen.length) return;
+    if (IS_DIALOG && office) {
+      // The panel creates them (it can read the email's files): send back what was decided here
+      setSaving(true);
+      office.context.ui.messageParent(JSON.stringify({ type: 'submit', drafts, withEml, attIds: [...attIds] }));
+      return;
+    }
+    await createAll(chosen, withEml, attIds);
+  };
+
+  // ---------- Big window ("Ingrandisci") ----------
+  const mailRef = useRef<MailInfo | null>(null);
+  mailRef.current = mail;
+  const stateRef = useRef({ drafts, summary, ai, withEml, attIds });
+  stateRef.current = { drafts, summary, ai, withEml, attIds };
+  const createRef = useRef(createAll);
+  createRef.current = createAll;
+  const dialogRef = useRef<any>(null);
+  const [bigOpen, setBigOpen] = useState(false);
+  const canBig = !IS_DIALOG && !!office && canOpenBigWindow(office);
+
+  const openBig = () => {
+    if (!office || !mail) return;
+    office.context.ui.displayDialogAsync(`${window.location.origin}/outlook?dialog=1`, { height: 85, width: 60 }, (r: any) => {
+      if (r.status !== 'succeeded') { setError(tr('Non riesco ad aprire la finestra grande')); return; }
+      const dlg = r.value;
+      dialogRef.current = dlg;
+      setBigOpen(true);
+      dlg.addEventHandler(office.EventType.DialogMessageReceived, (arg: any) => {
+        let msg: any = null;
+        try { msg = JSON.parse(arg.message); } catch { return; }
+        if (msg?.type === 'ready') {
+          const m = mailRef.current;
+          const st = stateRef.current;
+          if (!m) return;
+          dlg.messageChild(JSON.stringify({
+            type: 'state',
+            mail: { ...m, body: (m.body || '').slice(0, DIALOG_BODY_MAX) },
+            drafts: st.drafts, summary: st.summary, ai: st.ai, withEml: st.withEml, attIds: [...st.attIds],
+          }));
+        } else if (msg?.type === 'submit') {
+          dlg.close(); dialogRef.current = null; setBigOpen(false);
+          const list: Draft[] = msg.drafts || [];
+          const ids = new Set<string>(msg.attIds || []);
+          setDrafts(list); setWithEml(!!msg.withEml); setAttIds(ids);
+          createRef.current(list.filter(d => d.selected && d.title.trim() && d.assignedTo), !!msg.withEml, ids);
+        } else if (msg?.type === 'close') {
+          dlg.close(); dialogRef.current = null; setBigOpen(false);
+        }
+      });
+      // Closed with the window's own X
+      dlg.addEventHandler(office.EventType.DialogEventReceived, () => { dialogRef.current = null; setBigOpen(false); });
+    });
+  };
+  const closeBig = () => {
+    try { dialogRef.current?.close(); } catch { /* already closed */ }
+    dialogRef.current = null;
+    setBigOpen(false);
   };
 
   // ---------- Render ----------
@@ -283,6 +373,10 @@ export const OutlookAddin: React.FC = () => {
 
   if (office === undefined) {
     return <div className="pd-page fc-page ol-page todo-form-container"><p className="fc-hint">{tr('Caricamento...')}</p></div>;
+  }
+
+  if (office === null && IS_DIALOG) {
+    return <div className="pd-page fc-page ol-page todo-form-container"><p className="fc-hint">{tr("Apri un'email per creare un'attività.")}</p></div>;
   }
 
   // Opened in a normal browser: how to install the button in Outlook
@@ -343,6 +437,10 @@ export const OutlookAddin: React.FC = () => {
     );
   }
 
+  if (!mail && IS_DIALOG) {
+    return <div className="pd-page fc-page ol-page todo-form-container"><p className="fc-hint">{tr('Caricamento...')}</p></div>;
+  }
+
   if (!mail) {
     return <div className="pd-page fc-page ol-page todo-form-container"><p className="fc-hint">{tr("Apri un'email per creare un'attività.")}</p></div>;
   }
@@ -351,11 +449,22 @@ export const OutlookAddin: React.FC = () => {
   const many = drafts.length > 1;
 
   return (
-    <div className="pd-page fc-page ol-page todo-form-container">
+    <div className={`pd-page fc-page ol-page todo-form-container${IS_DIALOG ? ' ol-dialog' : ''}`}>
       <div className="ol-head">
         <span className="pd-chip pd-chip-code">{tr('Nuova attività')}</span>
         <span className="ol-from" title={mail.fromEmail}>{tr('da')} {mail.fromName || mail.fromEmail}</span>
+        {canBig && (
+          <button type="button" className="ol-big" onClick={openBig} title={tr('Apri il modulo in una finestra grande')}>
+            <span aria-hidden>⤢</span> {tr('Ingrandisci')}
+          </button>
+        )}
       </div>
+      {bigOpen && (
+        <div className="ol-big-note">
+          <p>{tr('Il modulo è aperto nella finestra grande.')}</p>
+          <button type="button" className="pd-btn pd-btn-sm" onClick={closeBig}>{tr('Continua qui')}</button>
+        </div>
+      )}
       {error && <div className="fc-alert fc-alert-error">{error}</div>}
 
       {/* What the AI understood */}
@@ -388,7 +497,7 @@ export const OutlookAddin: React.FC = () => {
               )}
               <div className="fc-field">
                 <label htmlFor={`t-${d.key}`}>{tr('Azione')} *</label>
-                <input id={`t-${d.key}`} type="text" value={d.title} onChange={e => setDraft(d.key, { title: e.target.value })} required={d.selected} placeholder={tr("Descrivi l'azione...")} />
+                <textarea id={`t-${d.key}`} className="ol-title-input" rows={2} value={d.title} onChange={e => setDraft(d.key, { title: e.target.value.replace(/\n/g, ' ') })} required={d.selected} placeholder={tr("Descrivi l'azione...")} />
               </div>
               <div className="fc-field">
                 <label htmlFor={`d-${d.key}`}>{tr('Descrizione')}</label>

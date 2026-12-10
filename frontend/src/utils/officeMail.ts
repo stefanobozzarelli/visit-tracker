@@ -21,8 +21,8 @@ export type MailInfo = {
 
 let officePromise: Promise<any | null> | null = null;
 
-/** Office.js, or null when the page is not opened inside Outlook. */
-export const loadOffice = (): Promise<any | null> => {
+/** Office.js once Office says it is ready (null when not inside an Office host). */
+const loadOfficeHost = (): Promise<any | null> => {
   if (officePromise) return officePromise;
   officePromise = new Promise(resolve => {
     // Office.js removes history.pushState/replaceState (old IE fix): keep them for React Router
@@ -40,13 +40,26 @@ export const loadOffice = (): Promise<any | null> => {
       if (!Office?.onReady) { window.clearTimeout(timer); done(null); return; }
       Office.onReady((info: any) => {
         window.clearTimeout(timer);
-        done(info?.host && Office.context?.mailbox ? Office : null);
+        done(info?.host ? Office : null);
       });
     };
     s.onerror = () => { window.clearTimeout(timer); done(null); };
     document.head.appendChild(s);
   });
   return officePromise;
+};
+
+/** Office.js with an open email (the Outlook panel), or null when the page is not opened inside Outlook. */
+export const loadOffice = (): Promise<any | null> =>
+  loadOfficeHost().then(Office => (Office?.context?.mailbox ? Office : null));
+
+/** Office.js inside the big window opened by the panel ("Ingrandisci"), or null. */
+export const loadOfficeDialog = (): Promise<any | null> =>
+  loadOfficeHost().then(Office => (Office?.context?.ui?.messageParent ? Office : null));
+
+/** The panel can open the big window and talk to it (Dialog API 1.2: messages in both directions). */
+export const canOpenBigWindow = (Office: any) => {
+  try { return !!Office?.context?.requirements?.isSetSupported('DialogApi', '1.2') && !!Office.context.ui?.displayDialogAsync; } catch { return false; }
 };
 
 const supports = (Office: any, v: string) => {
