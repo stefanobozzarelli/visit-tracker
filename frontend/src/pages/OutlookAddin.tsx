@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company, User } from '../types';
 import { SearchSelect } from '../components/SearchSelect';
-import { tr } from '../i18n';
+import { tr, useT } from '../i18n';
 import {
   loadOffice, readCurrentMail, onMailChanged, mailAsEml, attachmentFile, openOutside, cleanSubject, MailInfo,
 } from '../utils/officeMail';
@@ -43,22 +43,35 @@ const fmtDate = (d: Date | null) =>
   d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
 
 const MAX_BODY = 4000;
+const fromLine = (m: MailInfo) => (m.fromName && m.fromEmail ? `${m.fromName} <${m.fromEmail}>` : (m.fromName || m.fromEmail));
+/** "Email da / Ricevuta il / Oggetto" lines: where the Attività comes from */
+const mailHeader = (m: MailInfo) => [
+  fromLine(m) && `${tr('Email da')}: ${fromLine(m)}`,
+  m.received && `${tr('Ricevuta il')}: ${fmtDate(m.received)}`,
+  m.subject && `${tr('Oggetto')}: ${m.subject}`,
+].filter(Boolean).join('\n');
 const buildDescription = (m: MailInfo) => {
-  const from = m.fromName && m.fromEmail ? `${m.fromName} <${m.fromEmail}>` : (m.fromName || m.fromEmail);
-  const head = [
-    from && `${tr('Email da')}: ${from}`,
-    m.received && `${tr('Ricevuta il')}: ${fmtDate(m.received)}`,
-    m.subject && `${tr('Oggetto')}: ${m.subject}`,
-  ].filter(Boolean).join('\n');
+  const head = mailHeader(m);
   let body = (m.body || '').replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   if (body.length > MAX_BODY) body = body.slice(0, MAX_BODY).trimEnd() + '\n…';
   return body ? `${head}\n\n${body}` : head;
 };
 
+type Draft = {
+  key: string; selected: boolean; title: string; description: string; clientId: string; companyId: string;
+  assignedTo: string; dueDate: string; priority: number; category: string;
+};
+let draftSeq = 0;
+const newDraft = (d: Partial<Draft>): Draft => ({
+  key: `d${++draftSeq}`, selected: true, title: '', description: '', clientId: '', companyId: '',
+  assignedTo: '', dueDate: '', priority: 1, category: 'work', ...d,
+});
+
 const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 export const OutlookAddin: React.FC = () => {
   const { user, login } = useAuth();
+  const { lang } = useT();
   const isStefano = !!(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli'));
 
   // Office: undefined = loading, null = not inside Outlook
@@ -71,20 +84,18 @@ export const OutlookAddin: React.FC = () => {
   const clientsRef = useRef<Client[]>([]);
   clientsRef.current = clients;
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [clientId, setClientId] = useState('');
-  const [companyId, setCompanyId] = useState('');
-  const [assignedTo, setAssignedTo] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [priority, setPriority] = useState(1);
-  const [category, setCategory] = useState('work');
+  // Proposed Attività (one from the email; the AI may replace it with one or more)
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [summary, setSummary] = useState('');
+  const [ai, setAi] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const aiRun = useRef(0);
+
   const [withEml, setWithEml] = useState(true);
   const [attIds, setAttIds] = useState<Set<string>>(new Set());
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [created, setCreated] = useState<{ id: string; title: string; warn?: string } | null>(null);
+  const [created, setCreated] = useState<{ items: { id: string; title: string }[]; warn?: string } | null>(null);
 
   // inline login
   const [email, setEmail] = useState('');
@@ -94,20 +105,55 @@ export const OutlookAddin: React.FC = () => {
 
   useEffect(() => { document.title = `${tr('Crea attività')} · TradeFlow`; }, []);
 
-  const fillFromMail = useCallback((m: MailInfo | null, list: Client[]) => {
+  const me = user?.id || '';
+
+  /** The AI reads the email: summary + the Attività to create (falls back to the plain draft). */
+  const runAi = useCallback(async (m: MailInfo) => {
+    const run = ++aiRun.current;
+    setAi('loading');
+    try {
+      const r = await apiService.suggestTasksFromEmail({
+        subject: m.subject, from: fromLine(m), received: fmtDate(m.received), body: m.body, lang,
+      });
+      if (run !== aiRun.current) return;
+      setSummary(r.summary || '');
+      if (r.tasks.length) {
+        const ref = mailHeader(m);
+        const guess = matchClient(clientsRef.current, m.fromEmail);
+        setDrafts(r.tasks.map(t => newDraft({
+          title: t.title,
+          description: [t.description, ref].filter(Boolean).join('\n\n'),
+          clientId: t.client_id || guess,
+          companyId: t.company_id || '',
+          assignedTo: t.assigned_to_user_id || me,
+          dueDate: t.due_date || '',
+          priority: t.priority || 1,
+        })));
+      }
+      setAi('done');
+    } catch {
+      if (run === aiRun.current) setAi('error');
+    }
+  }, [lang, me]);
+
+  const fillFromMail = useCallback((m: MailInfo | null, list: Client[], withAi = true) => {
     setMail(m);
     setCreated(null);
     setError('');
-    if (!m) return;
-    setTitle(cleanSubject(m.subject) || m.subject);
-    setDescription(buildDescription(m));
-    setClientId(matchClient(list, m.fromEmail));
-    setCompanyId('');
-    setDueDate('');
-    setPriority(1);
+    setSummary('');
+    aiRun.current++;
+    setAi('idle');
+    if (!m) { setDrafts([]); return; }
+    setDrafts([newDraft({
+      title: cleanSubject(m.subject) || m.subject,
+      description: buildDescription(m),
+      clientId: matchClient(list, m.fromEmail),
+      assignedTo: me,
+    })]);
     setWithEml(true);
     setAttIds(new Set(m.attachments.map(a => a.id)));
-  }, []);
+    if (withAi) runAi(m);
+  }, [me, runAi]);
 
   // Office.js
   useEffect(() => { loadOffice().then(setOffice); }, []);
@@ -115,7 +161,6 @@ export const OutlookAddin: React.FC = () => {
   // Lists (after login)
   useEffect(() => {
     if (!user) return;
-    setAssignedTo(prev => prev || user.id);
     (async () => {
       try { const r = await apiService.getClients(); if (r.success && r.data) setClients(r.data); } catch { /* ignore */ }
       try { const r = await apiService.getCompanies(); if (r.success && r.data) setCompanies(r.data); } catch { /* ignore */ }
@@ -123,18 +168,27 @@ export const OutlookAddin: React.FC = () => {
     })();
   }, [user]);
 
-  // Read the email when Office and the clients are there (the client is guessed from the sender)
+  // Read the email once Office and the user are there
+  useEffect(() => {
+    if (!office || !me) return;
+    readCurrentMail(office).then(m => fillFromMail(m, clientsRef.current));
+  }, [office, me]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Clients arrived after the email: guess the client of drafts still without one
   const haveClients = clients.length > 0;
   useEffect(() => {
-    if (!office || !user) return;
-    readCurrentMail(office).then(m => fillFromMail(m, clientsRef.current));
-  }, [office, user, haveClients, fillFromMail]);
+    if (!haveClients || !mail) return;
+    const guess = matchClient(clients, mail.fromEmail);
+    if (guess) setDrafts(ds => ds.map(d => (d.clientId ? d : { ...d, clientId: guess })));
+  }, [haveClients]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pinned panel: another email opened
+  const fillRef = useRef(fillFromMail);
+  fillRef.current = fillFromMail;
   useEffect(() => {
     if (!office) return;
-    onMailChanged(office, () => readCurrentMail(office).then(m => fillFromMail(m, clientsRef.current)));
-  }, [office, fillFromMail]);
+    onMailChanged(office, () => readCurrentMail(office).then(m => fillRef.current(m, clientsRef.current)));
+  }, [office]);
 
   const userOptions = useMemo(() => (users.length ? users : user ? [user] : []), [users, user]);
 
@@ -145,45 +199,59 @@ export const OutlookAddin: React.FC = () => {
     try { await login(email, password); } catch { setLoginError(tr('Email o password non validi')); } finally { setLoginLoading(false); }
   };
 
+  const setDraft = (key: string, patch: Partial<Draft>) => setDrafts(ds => ds.map(d => (d.key === key ? { ...d, ...patch } : d)));
+  const removeDraft = (key: string) => setDrafts(ds => ds.filter(d => d.key !== key));
+  const addDraft = () => setDrafts(ds => [...ds, newDraft({
+    clientId: ds[0]?.clientId || '', assignedTo: me,
+    description: mail ? mailHeader(mail) : '',
+  })]);
+
   const toggleAtt = (id: string) => setAttIds(prev => {
     const n = new Set(prev);
     if (n.has(id)) n.delete(id); else n.add(id);
     return n;
   });
 
+  const chosen = drafts.filter(d => d.selected && d.title.trim() && d.assignedTo);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !assignedTo) return;
+    if (!chosen.length) return;
     setSaving(true);
     setError('');
+    const done: { id: string; title: string }[] = [];
+    let failed = 0;
     try {
-      const res = await apiService.createTodo(
-        title.trim(), clientId, companyId, assignedTo, dueDate || undefined,
-        undefined, undefined, undefined, undefined, priority, undefined, category, description.trim() || undefined,
-      );
-      const todoId = res?.data?.id;
-      if (!res?.success || !todoId) throw new Error('create failed');
-
-      // Attachments: the email itself (.eml) and the chosen files
-      let failed = 0;
+      // Files of the email, read once and attached to every Attività created
+      const files: File[] = [];
       if (office && mail) {
-        const files: (File | null)[] = [];
-        if (withEml && mail.canSaveEml) files.push(await mailAsEml(office, cleanSubject(mail.subject) || mail.subject));
-        if (mail.canReadAttachments) {
-          for (const a of mail.attachments.filter(x => attIds.has(x.id))) files.push(await attachmentFile(office, a));
+        if (withEml && mail.canSaveEml) {
+          const f = await mailAsEml(office, cleanSubject(mail.subject) || mail.subject);
+          if (f) files.push(f); else failed++;
         }
+        if (mail.canReadAttachments) {
+          for (const a of mail.attachments.filter(x => attIds.has(x.id))) {
+            const f = await attachmentFile(office, a);
+            if (f) files.push(f); else failed++;
+          }
+        }
+      }
+      for (const d of chosen) {
+        const res = await apiService.createTodo(
+          d.title.trim(), d.clientId, d.companyId, d.assignedTo, d.dueDate || undefined,
+          undefined, undefined, undefined, undefined, d.priority, undefined, d.category, d.description.trim() || undefined,
+        );
+        const todoId = res?.data?.id;
+        if (!res?.success || !todoId) throw new Error('create failed');
+        done.push({ id: todoId, title: d.title.trim() });
         for (const f of files) {
-          if (!f) { failed++; continue; }
           try { await apiService.uploadTodoAttachment(todoId, f); } catch { failed++; }
         }
       }
-      setCreated({
-        id: todoId,
-        title: title.trim(),
-        warn: failed ? tr('{n} allegati non sono stati salvati', { n: failed }) : undefined,
-      });
+      setCreated({ items: done, warn: failed ? tr('{n} allegati non sono stati salvati', { n: failed }) : undefined });
     } catch {
-      setError(tr("Errore nella creazione dell'attività"));
+      if (done.length) setCreated({ items: done, warn: tr("Errore nella creazione dell'attività") });
+      else setError(tr("Errore nella creazione dell'attività"));
     } finally {
       setSaving(false);
     }
@@ -256,13 +324,17 @@ export const OutlookAddin: React.FC = () => {
       <div className="pd-page fc-page ol-page todo-form-container">
         <section className="pd-card fc-palm ol-done">
           <div className="ol-done-icon" aria-hidden>✓</div>
-          <h2 className="ol-title">{tr('Attività creata')}</h2>
-          <p className="ol-done-name">{created.title}</p>
+          <h2 className="ol-title">{created.items.length === 1 ? tr('Attività creata') : tr('{n} attività create', { n: created.items.length })}</h2>
           {created.warn && <div className="fc-alert fc-alert-error">{created.warn}</div>}
-          <button type="button" className="pd-btn pd-btn-primary ol-full"
-            onClick={() => openOutside(office, `${window.location.origin}/todos/${created.id}`)}>
-            {tr('Apri in TradeFlow')}
-          </button>
+          <div className="ol-done-list">
+            {created.items.map(it => (
+              <button key={it.id} type="button" className="ol-done-row"
+                onClick={() => openOutside(office, `${window.location.origin}/todos/${it.id}`)}>
+                <span className="ol-done-name">{it.title}</span>
+                <span className="ol-done-go">{tr('Apri in TradeFlow')} →</span>
+              </button>
+            ))}
+          </div>
           <button type="button" className="pd-btn ol-full" onClick={() => fillFromMail(mail, clients)}>
             {tr("Crea un'altra attività da questa email")}
           </button>
@@ -276,6 +348,7 @@ export const OutlookAddin: React.FC = () => {
   }
 
   const showAtts = mail.canReadAttachments && mail.attachments.length > 0;
+  const many = drafts.length > 1;
 
   return (
     <div className="pd-page fc-page ol-page todo-form-container">
@@ -285,68 +358,95 @@ export const OutlookAddin: React.FC = () => {
       </div>
       {error && <div className="fc-alert fc-alert-error">{error}</div>}
 
+      {/* What the AI understood */}
+      <section className={`ol-ai ol-ai-${ai}`}>
+        <div className="ol-ai-head">
+          <span className="ol-ai-badge" aria-hidden>✦</span>
+          <span className="ol-ai-title">{tr("Sintesi dell'IA")}</span>
+          {(ai === 'done' || ai === 'error') && (
+            <button type="button" className="ol-ai-retry" onClick={() => runAi(mail)}>{tr('Rileggi')}</button>
+          )}
+        </div>
+        {ai === 'loading' && <p className="ol-ai-text ol-ai-wait"><span className="ol-dots" aria-hidden />{tr("L'IA sta leggendo l'email e prepara le attività…")}</p>}
+        {ai === 'done' && <p className="ol-ai-text">{summary || tr('Nessuna sintesi')}</p>}
+        {ai === 'done' && drafts.length > 1 && <p className="ol-ai-note">{tr('Proposte {n} attività: togli la spunta a quelle che non servono.', { n: drafts.length })}</p>}
+        {ai === 'error' && <p className="ol-ai-text">{tr("L'IA non ha risposto: il modulo è compilato con il testo dell'email.")}</p>}
+      </section>
+
       <form onSubmit={handleSubmit}>
         <div className="fc-stack">
-          <section className="pd-card fc-red">
-            <div className="fc-field">
-              <label htmlFor="ol-title">{tr('Azione')} *</label>
-              <input id="ol-title" type="text" value={title} onChange={e => setTitle(e.target.value)} required placeholder={tr("Descrivi l'azione...")} />
-            </div>
-            <div className="fc-field">
-              <label htmlFor="ol-desc">{tr('Descrizione')}</label>
-              <textarea id="ol-desc" rows={6} value={description} onChange={e => setDescription(e.target.value)} />
-            </div>
-          </section>
-
-          <section className="pd-card fc-spice">
-            <div className="fc-field">
-              <label htmlFor="ol-client">{tr('Cliente')}</label>
-              <SearchSelect id="ol-client" value={clientId} onChange={setClientId} options={clients}
-                emptyLabel={tr('Seleziona cliente...')} placeholder={tr('Cerca cliente...')} />
-            </div>
-            <div className="fc-field">
-              <label htmlFor="ol-company">{tr('Fornitore')}</label>
-              <SearchSelect id="ol-company" value={companyId} onChange={setCompanyId} options={companies}
-                emptyLabel={tr('Seleziona fornitore...')} placeholder={tr('Cerca fornitore...')} />
-            </div>
-            <div className="fc-field">
-              <label htmlFor="ol-assigned">{tr('Assegnata a')} *</label>
-              <select id="ol-assigned" value={assignedTo} onChange={e => setAssignedTo(e.target.value)} required>
-                {userOptions.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
-            </div>
-            <div className="fc-field">
-              <label htmlFor="ol-due">{tr('Scadenza')}</label>
-              <input id="ol-due" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
-            </div>
-          </section>
-
-          <section className="pd-card fc-sudan">
-            <div className="fc-field">
-              <label>{tr('Priorità')}</label>
-              <div className="priority-star-selector">
-                {[1, 2, 3].map(n => (
-                  <span key={n} className={`priority-star${n <= priority ? ' active' : ''}`} onClick={() => setPriority(n)}
-                    title={n === 1 ? tr('Bassa') : n === 2 ? tr('Media') : tr('Alta')}>
-                    {n <= priority ? '★' : '☆'}
-                  </span>
-                ))}
-                <span className="priority-label">{priority === 3 ? tr('Alta') : priority === 2 ? tr('Media') : tr('Bassa')}</span>
+          {drafts.map((d, i) => (
+            <section key={d.key} className={`pd-card ${['fc-red', 'fc-spice', 'fc-sudan', 'fc-tiger', 'fc-palm'][i % 5]}${d.selected ? '' : ' ol-off'}`}>
+              {many && (
+                <div className="ol-draft-head">
+                  <label className="ol-draft-pick">
+                    <input type="checkbox" checked={d.selected} onChange={e => setDraft(d.key, { selected: e.target.checked })} />
+                    <span>{tr('Attività {i} di {n}', { i: i + 1, n: drafts.length })}</span>
+                  </label>
+                  <button type="button" className="ol-draft-del" title={tr('Togli')} onClick={() => removeDraft(d.key)}>×</button>
+                </div>
+              )}
+              <div className="fc-field">
+                <label htmlFor={`t-${d.key}`}>{tr('Azione')} *</label>
+                <input id={`t-${d.key}`} type="text" value={d.title} onChange={e => setDraft(d.key, { title: e.target.value })} required={d.selected} placeholder={tr("Descrivi l'azione...")} />
               </div>
-            </div>
-            <div className="fc-field">
-              <label htmlFor="ol-cat">{tr('Categoria')}</label>
-              <select id="ol-cat" value={category} onChange={e => setCategory(e.target.value)}>
-                <option value="work">{tr('Lavoro')}</option>
-                <option value="personal">{tr('Personale')}</option>
-                {isStefano && <option value="architectural_lines">{tr('Linee architettoniche')}</option>}
-              </select>
-            </div>
-          </section>
+              <div className="fc-field">
+                <label htmlFor={`d-${d.key}`}>{tr('Descrizione')}</label>
+                <textarea id={`d-${d.key}`} rows={5} value={d.description} onChange={e => setDraft(d.key, { description: e.target.value })} />
+              </div>
+              <div className="fc-field">
+                <label htmlFor={`c-${d.key}`}>{tr('Cliente')}</label>
+                <SearchSelect id={`c-${d.key}`} value={d.clientId} onChange={v => setDraft(d.key, { clientId: v })} options={clients}
+                  emptyLabel={tr('Seleziona cliente...')} placeholder={tr('Cerca cliente...')} />
+              </div>
+              <div className="fc-field">
+                <label htmlFor={`f-${d.key}`}>{tr('Fornitore')}</label>
+                <SearchSelect id={`f-${d.key}`} value={d.companyId} onChange={v => setDraft(d.key, { companyId: v })} options={companies}
+                  emptyLabel={tr('Seleziona fornitore...')} placeholder={tr('Cerca fornitore...')} />
+              </div>
+              <div className="fc-grid">
+                <div className="fc-field">
+                  <label htmlFor={`a-${d.key}`}>{tr('Assegnata a')} *</label>
+                  <select id={`a-${d.key}`} value={d.assignedTo} onChange={e => setDraft(d.key, { assignedTo: e.target.value })} required={d.selected}>
+                    {!d.assignedTo && <option value="">{tr('Seleziona utente...')}</option>}
+                    {userOptions.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                </div>
+                <div className="fc-field">
+                  <label htmlFor={`s-${d.key}`}>{tr('Scadenza')}</label>
+                  <input id={`s-${d.key}`} type="date" value={d.dueDate} onChange={e => setDraft(d.key, { dueDate: e.target.value })} />
+                </div>
+              </div>
+              <div className="fc-grid">
+                <div className="fc-field">
+                  <label>{tr('Priorità')}</label>
+                  <div className="priority-star-selector">
+                    {[1, 2, 3].map(n => (
+                      <span key={n} className={`priority-star${n <= d.priority ? ' active' : ''}`} onClick={() => setDraft(d.key, { priority: n })}
+                        title={n === 1 ? tr('Bassa') : n === 2 ? tr('Media') : tr('Alta')}>
+                        {n <= d.priority ? '★' : '☆'}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="fc-field">
+                  <label htmlFor={`k-${d.key}`}>{tr('Categoria')}</label>
+                  <select id={`k-${d.key}`} value={d.category} onChange={e => setDraft(d.key, { category: e.target.value })}>
+                    <option value="work">{tr('Lavoro')}</option>
+                    <option value="personal">{tr('Personale')}</option>
+                    {isStefano && <option value="architectural_lines">{tr('Linee architettoniche')}</option>}
+                  </select>
+                </div>
+              </div>
+            </section>
+          ))}
+
+          <button type="button" className="pd-btn ol-full ol-add" onClick={addDraft}>+ {tr("Aggiungi un'altra attività")}</button>
 
           {(mail.canSaveEml || showAtts) && (
             <section className="pd-card fc-aqua">
               <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⎘</span>{tr('Allegati')}</h3>
+              {many && <p className="fc-hint ol-att-hint">{tr('Vengono allegati a ogni attività creata.')}</p>}
               {mail.canSaveEml && (
                 <label className="ol-check">
                   <input type="checkbox" checked={withEml} onChange={e => setWithEml(e.target.checked)} />
@@ -365,8 +465,8 @@ export const OutlookAddin: React.FC = () => {
         </div>
 
         <div className="ol-actions">
-          <button type="submit" className="pd-btn pd-btn-primary ol-full" disabled={saving || !title.trim() || !assignedTo}>
-            {saving ? tr('Creazione...') : tr('Crea attività')}
+          <button type="submit" className="pd-btn pd-btn-primary ol-full" disabled={saving || !chosen.length}>
+            {saving ? tr('Creazione...') : chosen.length > 1 ? tr('Crea {n} attività', { n: chosen.length }) : tr('Crea attività')}
           </button>
         </div>
       </form>

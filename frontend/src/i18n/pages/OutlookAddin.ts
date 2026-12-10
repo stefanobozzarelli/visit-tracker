@@ -26,6 +26,17 @@ export const en: Dict = {
   "Crea un'altra attività da questa email": 'Create another task from this email',
   "Apri un'email per creare un'attività.": 'Open an email to create a task.',
   'da': 'from',
+  "Sintesi dell'IA": 'AI summary',
+  'Rileggi': 'Read again',
+  "L'IA sta leggendo l'email e prepara le attività…": 'The AI is reading the email and preparing the tasks…',
+  'Nessuna sintesi': 'No summary',
+  'Proposte {n} attività: togli la spunta a quelle che non servono.': '{n} tasks proposed: untick the ones you don\'t need.',
+  "L'IA non ha risposto: il modulo è compilato con il testo dell'email.": 'The AI did not answer: the form is filled with the text of the email.',
+  'Attività {i} di {n}': 'Task {i} of {n}',
+  "Aggiungi un'altra attività": 'Add another task',
+  'Vengono allegati a ogni attività creata.': 'They are attached to every task created.',
+  'Crea {n} attività': 'Create {n} tasks',
+  '{n} attività create': '{n} tasks created',
 };
 
 export const zh: Dict = {
@@ -53,4 +64,15 @@ export const zh: Dict = {
   "Crea un'altra attività da questa email": '从此邮件再创建一个任务',
   "Apri un'email per creare un'attività.": '打开一封邮件以创建任务。',
   'da': '来自',
+  "Sintesi dell'IA": 'AI 摘要',
+  'Rileggi': '重新读取',
+  "L'IA sta leggendo l'email e prepara le attività…": 'AI 正在阅读邮件并准备任务…',
+  'Nessuna sintesi': '无摘要',
+  'Proposte {n} attività: togli la spunta a quelle che non servono.': '建议了 {n} 个任务：取消勾选不需要的任务。',
+  "L'IA non ha risposto: il modulo è compilato con il testo dell'email.": 'AI 未响应：表单已用邮件内容填写。',
+  'Attività {i} di {n}': '任务 {i} / {n}',
+  "Aggiungi un'altra attività": '再添加一个任务',
+  'Vengono allegati a ogni attività creata.': '附件将添加到每个创建的任务中。',
+  'Crea {n} attività': '创建 {n} 个任务',
+  '{n} attività create': '已创建 {n} 个任务',
 };
