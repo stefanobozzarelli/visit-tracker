@@ -1,0 +1,18 @@
+{
+  "id": "/attivita",
+  "name": "TradeFlow Attività",
+  "short_name": "Attività",
+  "description": "Attività di TradeFlow",
+  "start_url": "/attivita",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#6F303A",
+  "theme_color": "#6F303A",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/apple-touch-icon-attivita.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-attivita-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-attivita-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["productivity", "business"]
+}

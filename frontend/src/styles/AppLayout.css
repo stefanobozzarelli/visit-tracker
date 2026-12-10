@@ -55,3 +55,55 @@
     padding: 0.625rem 0.5rem;
   }
 }
+
+/* ---- Attività as a separate webapp: top bar instead of the sidebar ---- */
+.app-layout--attivita .app-layout-main {
+  margin-left: 0;
+  padding-top: 0;
+}
+
+.attivita-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 1.25rem 0.6rem;
+  background: var(--pantone-tibetan-red, #6F303A);
+  color: #fff;
+}
+
+.attivita-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.attivita-bar-title img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.attivita-bar .attivita-bar-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.attivita-bar .attivita-bar-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .attivita-bar { padding-left: 0.75rem; padding-right: 0.75rem; }
+}
