@@ -60,6 +60,49 @@ export class EmailService {
   }
 
   /**
+   * Reply to someone who forwarded an email to the TradeFlow address (routes/email-inbound.ts):
+   * which Attività were created, or why none was.
+   */
+  async sendInboundTasksResult(
+    to: string,
+    lang: string,
+    r: { subject: string; summary: string; tasks: { id: string; title: string; due_date: string | null }[]; error?: string }
+  ): Promise<void> {
+    const T: Record<string, Record<string, string>> = {
+      it: { ok: 'Attività create dalla tua email', none: 'Nessuna attività creata', err: 'Non sono riuscito a leggere la tua email. Riprova o crea l\'attività da TradeFlow.', summary: 'Sintesi', open: 'Apri in TradeFlow', due: 'scadenza', email: 'Email' },
+      en: { ok: 'Tasks created from your email', none: 'No task created', err: 'I could not read your email. Please try again or create the task in TradeFlow.', summary: 'Summary', open: 'Open in TradeFlow', due: 'due', email: 'Email' },
+      zh: { ok: '已根据您的邮件创建任务', none: '未创建任务', err: '无法读取您的邮件。请重试，或在 TradeFlow 中创建任务。', summary: '摘要', open: '在 TradeFlow 中打开', due: '截止', email: '邮件' },
+    };
+    const t = T[lang] || T.it;
+    const esc = (v: string) => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+    const frontendUrl = process.env.FRONTEND_URL || 'https://visit-tracker-pi.vercel.app';
+    const ok = r.tasks.length > 0;
+    const rows = r.tasks.map(x => `
+      <tr><td style="padding:10px 12px;border-bottom:1px solid #efe6df;">
+        <a href="${frontendUrl}/todos/${x.id}" style="color:#6F303A;font-weight:600;text-decoration:none;">${esc(x.title)}</a>
+        ${x.due_date ? `<span style="color:#8a7a70;font-size:13px;"> · ${t.due} ${esc(x.due_date)}</span>` : ''}
+      </td></tr>`).join('');
+    const html = `
+      <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#2b2420;">
+        <div style="background:#6F303A;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-size:18px;font-weight:700;">
+          ${ok ? t.ok : t.none}
+        </div>
+        <div style="border:1px solid #efe6df;border-top:0;border-radius:0 0 12px 12px;padding:16px 20px;">
+          <p style="margin:0 0 12px;color:#8a7a70;font-size:13px;">${t.email}: ${esc(r.subject)}</p>
+          ${r.error ? `<p style="margin:0 0 12px;">${t.err}</p>` : ''}
+          ${r.summary ? `<p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;color:#6B4A2E;">${t.summary}</p><p style="margin:0 0 14px;line-height:1.5;">${esc(r.summary)}</p>` : ''}
+          ${ok ? `<table style="width:100%;border-collapse:collapse;background:#fbf8f5;border-radius:10px;">${rows}</table>` : ''}
+          <p style="margin:16px 0 0;"><a href="${frontendUrl}/tasks" style="display:inline-block;background:#6F303A;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600;">${t.open}</a></p>
+        </div>
+      </div>`;
+    try {
+      await this.sendEmail(to, `${ok ? t.ok : t.none}: ${r.subject}`.slice(0, 200), html);
+    } catch (err: any) {
+      console.error('[EmailService] inbound result email error:', err?.message || err);
+    }
+  }
+
+  /**
    * Send task assignment notification email
    */
   async sendTaskAssignedEmail(

@@ -42,6 +42,11 @@ export const en: Dict = {
   'Il modulo è aperto nella finestra grande.': 'The form is open in the big window.',
   'Continua qui': 'Continue here',
   'Non riesco ad aprire la finestra grande': 'Cannot open the big window',
+  "Da Gmail o da altri account: inoltra l'email": 'From Gmail or other accounts: forward the email',
+  'Copia': 'Copy',
+  "Da qualsiasi casella (Gmail, Microsoft, altre) inoltra l'email a questo indirizzo. Sopra il messaggio puoi scrivere una nota, per esempio \"mandare offerta entro venerdì\".": 'From any mailbox (Gmail, Microsoft, others) forward the email to this address. Above the message you can write a note, for example "send offer by Friday".',
+  "L'IA legge l'email, crea le attività con gli allegati e ti risponde con un'email di riepilogo.": 'The AI reads the email, creates the tasks with the attachments and replies with a summary email.',
+  'Funziona solo dagli indirizzi collegati al tuo utente TradeFlow: le email da indirizzi sconosciuti vengono ignorate.': 'It only works from the addresses linked to your TradeFlow user: emails from unknown addresses are ignored.',
 };
 
 export const zh: Dict = {
@@ -85,4 +90,9 @@ export const zh: Dict = {
   'Il modulo è aperto nella finestra grande.': '表单已在大窗口中打开。',
   'Continua qui': '在此继续',
   'Non riesco ad aprire la finestra grande': '无法打开大窗口',
+  "Da Gmail o da altri account: inoltra l'email": '来自 Gmail 或其他账户：转发邮件',
+  'Copia': '复制',
+  "Da qualsiasi casella (Gmail, Microsoft, altre) inoltra l'email a questo indirizzo. Sopra il messaggio puoi scrivere una nota, per esempio \"mandare offerta entro venerdì\".": '从任何邮箱（Gmail、Microsoft 或其他）将邮件转发到此地址。可在邮件上方写备注，例如"周五前发送报价"。',
+  "L'IA legge l'email, crea le attività con gli allegati e ti risponde con un'email di riepilogo.": 'AI 会读取邮件，创建带附件的任务，并回复一封摘要邮件。',
+  'Funziona solo dagli indirizzi collegati al tuo utente TradeFlow: le email da indirizzi sconosciuti vengono ignorate.': '仅适用于与您的 TradeFlow 用户关联的地址：来自未知地址的邮件将被忽略。',
 };

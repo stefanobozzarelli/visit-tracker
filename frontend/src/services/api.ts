@@ -970,6 +970,11 @@ class ApiService {
    * Outlook panel: the AI reads the email and proposes a summary and the Attività to create.
    * Plain fetch on purpose: it can take ~30 s (axios here stops at 8 s) and must never be queued offline.
    */
+  async getInboundEmailInfo(): Promise<{ address: string | null }> {
+    const response = await this.api.get<ApiResponse<{ address: string | null }>>('/email-tasks/inbound-info');
+    return response.data.data || { address: null };
+  }
+
   async suggestTasksFromEmail(email: { subject: string; from: string; received: string; body: string; lang: string }) {
     const token = localStorage.getItem('token');
     const r = await fetch(`${API_BASE_URL}/email-tasks/suggest`, {

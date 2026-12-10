@@ -99,6 +99,12 @@ export const OutlookAddin: React.FC = () => {
   const [attIds, setAttIds] = useState<Set<string>>(new Set());
 
   const [saving, setSaving] = useState(false);
+  const [inboundAddr, setInboundAddr] = useState<string | null>(null);
+  // Guide page (outside Outlook): show the address for forwarded emails, if configured
+  useEffect(() => {
+    if (office !== null || !user) return;
+    apiService.getInboundEmailInfo().then(r => setInboundAddr(r.address)).catch(() => setInboundAddr(null));
+  }, [office, user]);
   const [error, setError] = useState('');
   const [created, setCreated] = useState<{ items: { id: string; title: string }[]; warn?: string } | null>(null);
 
@@ -409,6 +415,20 @@ export const OutlookAddin: React.FC = () => {
           </ol>
           <p className="fc-hint">{tr('Serve un account Microsoft (Microsoft 365 o Outlook.com): con account Gmail o IMAP aggiunti a Outlook i componenti aggiuntivi non sono disponibili.')}</p>
         </section>
+        {inboundAddr && (
+          <section className="pd-card fc-spice">
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>➜</span>{tr('Da Gmail o da altri account: inoltra l\'email')}</h3>
+            <p className="ol-forward-addr">
+              <a href={`mailto:${inboundAddr}`}>{inboundAddr}</a>
+              <button type="button" className="pd-btn pd-btn-sm" onClick={() => navigator.clipboard?.writeText(inboundAddr)}>{tr('Copia')}</button>
+            </p>
+            <ol className="ol-steps">
+              <li>{tr('Da qualsiasi casella (Gmail, Microsoft, altre) inoltra l\'email a questo indirizzo. Sopra il messaggio puoi scrivere una nota, per esempio "mandare offerta entro venerdì".')}</li>
+              <li>{tr("L'IA legge l'email, crea le attività con gli allegati e ti risponde con un'email di riepilogo.")}</li>
+            </ol>
+            <p className="fc-hint">{tr("Funziona solo dagli indirizzi collegati al tuo utente TradeFlow: le email da indirizzi sconosciuti vengono ignorate.")}</p>
+          </section>
+        )}
       </div>
     );
   }
