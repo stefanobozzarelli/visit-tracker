@@ -23,6 +23,7 @@ import statisticsRoutes from './routes/statistics';
 import tripRoutes from './routes/trips';
 import parseBookingRoutes from './routes/parse-booking';
 import emailTaskRoutes from './routes/email-tasks';
+import emailInboundRoutes, { ensureInboundWebhook } from './routes/email-inbound';
 import todoistRoutes from './routes/todoist';
 import mcpRoutes from './routes/mcp';
 import priceListRoutes from './routes/priceLists';
@@ -50,6 +51,8 @@ app.disable('x-powered-by');
 
 // Middleware
 // rawBody serve per verificare la firma HMAC dei webhook Todoist
+// Emails forwarded to TradeFlow (Brevo inbound webhook) can be large: own parser before the 100kb default
+app.use('/api/email-tasks/inbound', express.json({ limit: '25mb' }));
 app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
 app.use(cors({ exposedHeaders: ['X-Server-Time'] }));
 
@@ -83,6 +86,7 @@ app.use('/api/statistics', statisticsRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/parse-booking', parseBookingRoutes);
 app.use('/api/email-tasks', emailTaskRoutes);
+app.use('/api/email-tasks', emailInboundRoutes);
 app.use('/api/integrations/todoist', todoistRoutes);
 app.use('/api/leave', leaveRoutes);
 
@@ -278,6 +282,7 @@ runPreMigrations().then(() => AppDataSource.initialize())
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
+      ensureInboundWebhook();
     });
   })
   .catch(error => {

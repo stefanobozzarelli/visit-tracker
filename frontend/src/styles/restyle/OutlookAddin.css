@@ -108,3 +108,7 @@
 @media (hover: hover) and (pointer: fine) {
   #root .ol-page:not(.ol-dialog) .fc-field :is(input:not([type=checkbox]), select, textarea) { font-size: 0.88rem !important; }
 }
+
+/* Guide: address for forwarded emails */
+.ol-forward-addr { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; }
+.ol-forward-addr a { font-size: 1.05rem; font-weight: 700; color: var(--pantone-tibetan-red, #6F303A); overflow-wrap: anywhere; }
