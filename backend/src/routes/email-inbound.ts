@@ -7,6 +7,7 @@ import { getJwtSecret } from '../config/jwtSecret';
 import { suggestTasks } from './email-tasks';
 import { TodoService } from '../services/TodoService';
 import { EmailService } from '../services/EmailService';
+import { EmailTaskDraft } from '../entities/EmailTaskDraft';
 
 /**
  * Forwarded emails → Attività.
@@ -14,7 +15,8 @@ import { EmailService } from '../services/EmailService';
  * Any mailbox (Gmail, Microsoft, others) forwards an email to attivita@<INBOUND_EMAIL_DOMAIN>.
  * The domain's MX records point to Brevo (inbound1/inbound2.sendinblue.com), Brevo parses the email
  * and POSTs it to /api/email-tasks/inbound/<token>. We find the TradeFlow user from the sender address,
- * let Claude propose the tasks, create them with the email's attachments, and reply to the sender.
+ * let Claude propose the tasks, save them as a draft (EmailTaskDraft) with the email's attachments and
+ * email the sender a link to review and create them (frontend /email-proposte/:id).
  *
  * Env: INBOUND_EMAIL_DOMAIN (e.g. in.primulaitaly.com), BREVO_API_KEY, ANTHROPIC_API_KEY,
  * optional EMAIL_TASK_SENDERS = "other@gmail.com=user@primulaitaly.com, ..." for extra addresses.
@@ -169,32 +171,82 @@ async function handleItem(item: any): Promise<void> {
     }
   }
 
-  const header = `\n\n---\nEmail inoltrata a TradeFlow\nOggetto: ${subject}\nDa: ${fromAddr}${item?.SentAtDate ? `\nData: ${item.SentAtDate}` : ''}`;
-  const created: { id: string; title: string; due_date: string | null }[] = [];
-  for (const t of result.tasks) {
-    try {
-      const assignee = t.assigned_to_user_id || user.id;
-      const todo = await todoService.createTodo(
-        t.title, t.client_id || undefined, t.company_id || undefined, assignee, user.id,
-        t.due_date ? new Date(t.due_date) : undefined,
-        undefined, undefined, undefined, undefined, t.priority, undefined, 'work',
-        (t.description + header).trim(),
-      );
-      for (const f of files) await todoService.addAttachment(todo.id, user.id, f.name, f.size, f.key);
-      created.push({ id: todo.id, title: t.title, due_date: t.due_date });
-      if (assignee !== user.id) {
-        const [a]: { email: string; name: string }[] = await AppDataSource.query(`SELECT email, name FROM users WHERE id = $1`, [assignee]);
-        if (a?.email) emailService.sendTaskAssignedEmail(a.email, a.name, {
-          title: t.title, due_date: t.due_date || '', priority: t.priority, assigned_by: user.name,
-        }).catch(() => undefined);
-      }
-    } catch (err: any) {
-      console.error('[EmailInbound] create error:', err?.message || err);
+  // Nothing is created yet: the proposals wait for the user's review (/email-proposte/:id)
+  const draft = await draftRepo().save(draftRepo().create({
+    user_id: user.id, subject, from_address: fromAddr, sent_at: String(item?.SentAtDate || ''),
+    summary: result.summary, body: body.slice(0, 20000), tasks: result.tasks, attachments: files, status: 'pending',
+  }));
+  console.log(`[EmailInbound] draft ${draft.id}: ${result.tasks.length} proposal(s), ${files.length} attachment(s) for user ${user.id}`);
+  await emailService.sendInboundTasksResult(user.email, lang, {
+    subject, summary: result.summary, draftId: draft.id,
+    tasks: result.tasks.map((t: any) => ({ id: '', title: t.title, due_date: t.due_date })),
+  });
+}
+
+const draftRepo = () => AppDataSource.getRepository(EmailTaskDraft);
+
+const isManager = (u: any) => ['master_admin', 'admin', 'manager'].includes(u?.role);
+
+async function loadDraft(req: Request, res: Response): Promise<EmailTaskDraft | null> {
+  const d = await draftRepo().findOne({ where: { id: String(req.params.id) } }).catch(() => null);
+  const u: any = req.user;
+  if (!d || (d.user_id !== u?.id && !isManager(u))) { res.status(404).json({ success: false, error: 'Proposta non trovata' }); return null; }
+  return d;
+}
+
+/** Proposals waiting for review, newest first (current user). */
+router.get('/drafts', authMiddleware, async (req: Request, res: Response) => {
+  const rows = await draftRepo().find({ where: { user_id: (req.user as any).id, status: 'pending' }, order: { created_at: 'DESC' }, take: 50 });
+  res.json({ success: true, data: rows.map(d => ({ id: d.id, subject: d.subject, from_address: d.from_address, summary: d.summary, count: d.tasks.length, created_at: d.created_at })) });
+});
+
+router.get('/drafts/:id', authMiddleware, async (req: Request, res: Response) => {
+  const d = await loadDraft(req, res); if (!d) return;
+  res.json({ success: true, data: d });
+});
+
+router.post('/drafts/:id/discard', authMiddleware, async (req: Request, res: Response) => {
+  const d = await loadDraft(req, res); if (!d) return;
+  if (d.status === 'pending') { d.status = 'discarded'; await draftRepo().save(d); }
+  res.json({ success: true, data: { status: d.status } });
+});
+
+/**
+ * Creates the reviewed tasks. Body: { tasks: [{ title, description, due_date, priority, client_id, company_id,
+ * assigned_to_user_id, category? }], withAttachments?: boolean }
+ */
+router.post('/drafts/:id/confirm', authMiddleware, async (req: Request, res: Response) => {
+  const d = await loadDraft(req, res); if (!d) return;
+  if (d.status !== 'pending') return res.status(409).json({ success: false, error: 'Proposta già usata', data: { created: d.created } });
+  const me: any = req.user;
+  const list: any[] = (Array.isArray(req.body?.tasks) ? req.body.tasks : []).filter((t: any) => String(t?.title || '').trim()).slice(0, 10);
+  if (!list.length) return res.status(400).json({ success: false, error: 'Nessuna attività' });
+  const files: { name: string; size: number; key: string }[] = req.body?.withAttachments === false ? [] : (d.attachments || []);
+  const header = `\n\n---\nEmail inoltrata a TradeFlow\nOggetto: ${d.subject}\nDa: ${d.from_address}${d.sent_at ? `\nData: ${d.sent_at}` : ''}`;
+  const created: { id: string; title: string }[] = [];
+  for (const t of list) {
+    const assignee = t.assigned_to_user_id || me.id;
+    const prio = [1, 2, 3].includes(Number(t.priority)) ? Number(t.priority) : 1;
+    const due = typeof t.due_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.due_date) ? t.due_date : null;
+    const todo = await todoService.createTodo(
+      String(t.title).trim().slice(0, 200), t.client_id || undefined, t.company_id || undefined, assignee, me.id,
+      due ? new Date(due) : undefined,
+      undefined, undefined, undefined, undefined, prio, undefined, t.category || 'work',
+      (String(t.description || '') + header).trim(),
+    );
+    for (const f of files) await todoService.addAttachment(todo.id, me.id, f.name, f.size, f.key);
+    created.push({ id: todo.id, title: String(t.title).trim() });
+    if (assignee !== me.id) {
+      const [a]: { email: string; name: string }[] = await AppDataSource.query(`SELECT email, name FROM users WHERE id = $1`, [assignee]);
+      if (a?.email) emailService.sendTaskAssignedEmail(a.email, a.name, {
+        title: String(t.title), due_date: due || '', priority: prio, assigned_by: me.name,
+      }).catch(() => undefined);
     }
   }
-  console.log(`[EmailInbound] ${created.length} task(s), ${files.length} attachment(s) for user ${user.id}`);
-  await emailService.sendInboundTasksResult(user.email, lang, { subject, summary: result.summary, tasks: created, error: created.length ? undefined : 'create' });
-}
+  d.status = 'done'; d.created = created;
+  await draftRepo().save(d);
+  res.json({ success: true, data: { created } });
+});
 
 /** Brevo webhook. Answers at once (Brevo retries on slow answers) and works in the background. */
 router.post('/inbound/:token', (req: Request, res: Response) => {

@@ -970,6 +970,33 @@ class ApiService {
    * Outlook panel: the AI reads the email and proposes a summary and the Attività to create.
    * Plain fetch on purpose: it can take ~30 s (axios here stops at 8 s) and must never be queued offline.
    */
+  async getEmailDrafts(): Promise<any[]> {
+    const r = await this.api.get<ApiResponse<any[]>>('/email-tasks/drafts');
+    return r.data.data || [];
+  }
+
+  async getEmailDraft(id: string): Promise<any> {
+    const r = await this.api.get<ApiResponse<any>>(`/email-tasks/drafts/${id}`);
+    return r.data.data;
+  }
+
+  // fetch, not axios: the axios instance would queue a timed-out POST offline and create the tasks twice
+  async confirmEmailDraft(id: string, tasks: any[], withAttachments: boolean): Promise<{ id: string; title: string }[]> {
+    const token = localStorage.getItem('token');
+    const r = await fetch(`${API_BASE_URL}/email-tasks/drafts/${id}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ tasks, withAttachments }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) throw new Error(j.error || `HTTP ${r.status}`);
+    return j.data?.created || [];
+  }
+
+  async discardEmailDraft(id: string): Promise<void> {
+    await this.api.post(`/email-tasks/drafts/${id}/discard`, {});
+  }
+
   async getInboundEmailInfo(): Promise<{ address: string | null }> {
     const response = await this.api.get<ApiResponse<{ address: string | null }>>('/email-tasks/inbound-info');
     return response.data.data || { address: null };
