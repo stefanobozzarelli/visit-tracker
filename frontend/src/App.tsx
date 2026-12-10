@@ -68,14 +68,11 @@ const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-// Entry of the Attività app (Attività installed as a separate webapp, start_url of manifest-attivita.json)
-const AttivitaEntry: React.FC = () => {
-  enterAttivitaApp();
-  return <Navigate to="/tasks" replace />;
-};
-
-// Manifest/name/icons of this window (Attività app or TradeFlow), before anything renders
-applyAppHead();
+// Entry of the Attività app (Attività installed as a separate webapp, start_url of manifest-attivita.json).
+// /attivita is served by attivita.html (own manifest, Home-screen name and icon, read by Safari when
+// adding to the Home screen) and shows the Attività page without the sidebar.
+if (window.location.pathname.startsWith('/attivita')) enterAttivitaApp();
+else applyAppHead();
 
 const AppContent: React.FC = () => {
   return (
@@ -87,7 +84,6 @@ const AppContent: React.FC = () => {
 
         {/* Mobile routes — protected but NO sidebar */}
         <Route path="/m/tasks" element={<MobileTasks />} />
-        <Route path="/attivita" element={<AttivitaEntry />} />
         {/* Panel of the Outlook add-in "Crea attività" (public/outlook-addin/manifest.xml) */}
         <Route path="/outlook" element={<OutlookAddin />} />
 
@@ -134,6 +130,7 @@ const AppContent: React.FC = () => {
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
           <Route path="/opportunities/:id/edit" element={<OpportunityForm />} />
           <Route path="/tasks" element={<Tasks />} />
+          <Route path="/attivita" element={<Tasks />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/statistics" element={<Statistics />} />
           <Route path="/profile" element={<Profile />} />

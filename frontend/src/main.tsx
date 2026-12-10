@@ -112,7 +112,8 @@ async function precacheCurrentAssets() {
     const cache = await caches.open('visit-tracker-v9');
 
     // Cache the current page as /index.html
-    const htmlResponse = await fetch(window.location.href);
+    // The Attività app (/attivita) has its own HTML head: never cache it as the TradeFlow page
+    const htmlResponse = await fetch(window.location.pathname.startsWith('/attivita') ? '/' : window.location.href);
     if (htmlResponse.ok) {
       await cache.put(new Request('/index.html'), htmlResponse.clone());
       await cache.put(new Request('/'), htmlResponse.clone());

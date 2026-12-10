@@ -5,6 +5,10 @@
       "destination": "https://visit-tracker-backend-production.up.railway.app/api/:path*"
     },
     {
+      "source": "/attivita",
+      "destination": "/attivita.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -18,6 +22,18 @@
     },
     {
       "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/attivita.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/attivita",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
