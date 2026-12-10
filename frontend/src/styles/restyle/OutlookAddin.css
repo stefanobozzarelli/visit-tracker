@@ -83,7 +83,7 @@
   padding: 0.3rem 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--pd-link, #8E4A36); cursor: pointer;
 }
 .ol-big:hover { border-color: var(--pantone-spice-route, #AF6047); }
-.ol-big span { font-size: 0.95rem; line-height: 1; }
+.ol-big span[aria-hidden] { font-size: 0.95rem; line-height: 1; }
 .ol-big-note {
   display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
   background: #F6EBE6; border: 1px solid rgba(175, 96, 71, 0.3); border-radius: 12px; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem;
@@ -112,3 +112,27 @@
 /* Guide: address for forwarded emails */
 .ol-forward-addr { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; }
 .ol-forward-addr a { font-size: 1.05rem; font-weight: 700; color: var(--pantone-tibetan-red, #6F303A); overflow-wrap: anywhere; }
+/* Narrow Outlook pane (Mac/web ~260–300 px): everything stays inside the pane width.
+   #root is a flex row, so the page must be allowed to shrink below its content width. */
+.pd-page.fc-page.ol-page { width: 100%; min-width: 0; flex: 1 1 auto; box-sizing: border-box; overflow-x: hidden; }
+.ol-page *, .ol-page *::before, .ol-page *::after { box-sizing: border-box; }
+.ol-page :is(.pd-card, .ol-ai, .fc-stack, .fc-field, form) { min-width: 0; max-width: 100%; }
+.ol-page .fc-field :is(input, select, textarea), .ol-page .ss-wrap, .ol-page .ss-input { max-width: 100%; min-width: 0; }
+.ol-page .fc-grid > * { min-width: 0; }
+.ol-chip { white-space: nowrap; flex: none; }
+.ol-head .ol-from { flex: 1 1 auto; }
+.ol-ai-head { min-width: 0; }
+.ol-ai-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ol-ai-retry { flex: none; }
+.ol-ai-text, .ol-ai-note { overflow-wrap: anywhere; }
+.ol-draft-pick { min-width: 0; }
+.ol-draft-del { flex: none; }
+@media (max-width: 360px) {
+  .ol-page:not(.ol-dialog) .ol-big-label { display: none; }
+  .ol-page:not(.ol-dialog) .ol-big { padding: 0.3rem 0.55rem; }
+  .ol-page:not(.ol-dialog) .ol-chip { font-size: 0.72rem; padding: 0.2rem 0.55rem; }
+  .pd-page.fc-page.ol-page:not(.ol-dialog) { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .ol-page:not(.ol-dialog) .pd-card { padding: 0.75rem; }
+  .ol-page:not(.ol-dialog) .ol-ai { padding: 0.65rem 0.7rem; }
+  .ol-page:not(.ol-dialog) .fc-grid { grid-template-columns: minmax(0, 1fr); }
+}

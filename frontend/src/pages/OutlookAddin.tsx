@@ -471,11 +471,11 @@ export const OutlookAddin: React.FC = () => {
   return (
     <div className={`pd-page fc-page ol-page todo-form-container${IS_DIALOG ? ' ol-dialog' : ''}`}>
       <div className="ol-head">
-        <span className="pd-chip pd-chip-code">{tr('Nuova attività')}</span>
+        <span className="pd-chip pd-chip-code ol-chip">{tr('Nuova attività')}</span>
         <span className="ol-from" title={mail.fromEmail}>{tr('da')} {mail.fromName || mail.fromEmail}</span>
         {canBig && (
           <button type="button" className="ol-big" onClick={openBig} title={tr('Apri il modulo in una finestra grande')}>
-            <span aria-hidden>⤢</span> {tr('Ingrandisci')}
+            <span aria-hidden>⤢</span><span className="ol-big-label">{tr('Ingrandisci')}</span>
           </button>
         )}
       </div>
