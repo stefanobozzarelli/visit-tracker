@@ -57,6 +57,7 @@ import { Ferie } from './pages/Ferie';
 import { CustomerPrices } from './pages/CustomerPrices';
 import { CustomerPriceCard } from './pages/CustomerPriceCard';
 import { I18nProvider } from './i18n';
+import { enterAttivitaApp, applyAppHead } from './utils/appMode';
 import './styles/App.css';
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -65,6 +66,15 @@ const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) =
   useDataPreload();
   return <>{children}</>;
 };
+
+// Entry of the Attività app (Attività installed as a separate webapp, start_url of manifest-attivita.json)
+const AttivitaEntry: React.FC = () => {
+  enterAttivitaApp();
+  return <Navigate to="/tasks" replace />;
+};
+
+// Manifest/name/icons of this window (Attività app or TradeFlow), before anything renders
+applyAppHead();
 
 const AppContent: React.FC = () => {
   return (
@@ -76,6 +86,7 @@ const AppContent: React.FC = () => {
 
         {/* Mobile routes — protected but NO sidebar */}
         <Route path="/m/tasks" element={<MobileTasks />} />
+        <Route path="/attivita" element={<AttivitaEntry />} />
 
         {/* Protected routes — inside sidebar layout */}
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>

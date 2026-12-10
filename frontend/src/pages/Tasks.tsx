@@ -13,6 +13,7 @@ import '../styles/ProjectDetail.css';
 import '../styles/restyle/ListChrome.css';
 import '../styles/Tasks.css';
 import { useT, tr } from '../i18n';
+import { isAttivitaApp } from '../utils/appMode';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -414,6 +415,15 @@ export const Tasks: React.FC = () => {
           <p className="tasks-header-subtitle pd-subtitle">{tr('Gestisci follow-up, promemoria e azioni del team')}</p>
         </div>
         <div className="lc-hero-actions">
+          {!isAttivitaApp() && (
+            <button
+              className="pd-btn pd-btn-sm"
+              title={tr('Apri Attività come app a sé, da aggiungere alla schermata Home')}
+              onClick={() => window.open('/attivita', '_blank')}
+            >
+              {tr('App Attività')}
+            </button>
+          )}
           <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
           <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
           <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>
