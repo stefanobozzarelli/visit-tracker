@@ -1,0 +1,38 @@
+/* ============================================================================
+   Outlook add-in panel ("Crea attività" inside Outlook, /outlook).
+   Narrow pane (about 320–450 px): one column, small paddings. Uses pd-* / fc-*.
+   ============================================================================ */
+.pd-page.fc-page.ol-page { padding: 0.75rem 0.75rem 1.5rem; max-width: 560px; }
+.ol-page.ol-guide { max-width: 760px; padding-top: 1.5rem; }
+.ol-page .pd-card { padding: 1rem; }
+.ol-page .fc-stack { gap: 0.75rem; }
+.ol-page .fc-field { margin-bottom: 0.75rem; }
+.ol-page .fc-field textarea { min-height: 120px; font-size: 0.88rem; }
+
+.ol-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; min-width: 0; }
+.ol-from { font-size: 0.85rem; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.ol-title { margin: 0 0 0.4rem; font-size: 1.2rem; font-weight: 700; color: var(--pantone-tibetan-red, #6F303A); }
+.ol-full { width: 100%; justify-content: center; min-height: 44px; }
+.ol-actions { position: sticky; bottom: 0; padding: 0.6rem 0 0.2rem; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 35%); }
+
+.ol-login { max-width: 420px; margin: 1rem auto; }
+.ol-login .fc-hint { margin: 0 0 1rem; }
+
+.ol-check { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0; border-top: 1px solid #f0e9e3; cursor: pointer; font-size: 0.88rem; min-width: 0; }
+.ol-check:first-of-type { border-top: 0; }
+.ol-check input { accent-color: var(--pantone-tibetan-red, #6F303A); width: 18px; height: 18px; flex: none; }
+.ol-att-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); }
+.ol-att-size { flex: none; font-size: 0.78rem; color: var(--color-text-tertiary); }
+
+.ol-done { text-align: center; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.ol-done-icon {
+  width: 54px; height: 54px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center;
+  font-size: 1.6rem; color: #fff;
+  background: linear-gradient(135deg, var(--pantone-tibetan-red, #6F303A), var(--pantone-spice-route, #AF6047));
+}
+.ol-done-name { margin: 0 0 0.4rem; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+
+.ol-steps { margin: 0 0 1rem; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.75rem; line-height: 1.55; color: var(--color-text-primary); }
+.ol-steps a:not(.pd-btn) { color: var(--pd-link, #8E4A36); font-weight: 600; }
+.ol-steps .pd-btn { display: inline-flex; margin-left: 0.25rem; text-decoration: none; }
