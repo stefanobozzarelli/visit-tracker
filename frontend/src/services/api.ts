@@ -966,6 +966,25 @@ class ApiService {
     return response.data;
   }
 
+  /**
+   * Outlook panel: the AI reads the email and proposes a summary and the Attività to create.
+   * Plain fetch on purpose: it can take ~30 s (axios here stops at 8 s) and must never be queued offline.
+   */
+  async suggestTasksFromEmail(email: { subject: string; from: string; received: string; body: string; lang: string }) {
+    const token = localStorage.getItem('token');
+    const r = await fetch(`${API_BASE_URL}/email-tasks/suggest`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(email),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok || !json?.success) throw new Error(json?.error || `HTTP ${r.status}`);
+    return json.data as {
+      summary: string;
+      tasks: { title: string; description: string; due_date: string | null; priority: number; client_id: string | null; company_id: string | null; assigned_to_user_id: string | null }[];
+    };
+  }
+
   // Todo Attachments
   async uploadTodoAttachment(todoId: string, file: File) {
     const formData = new FormData();

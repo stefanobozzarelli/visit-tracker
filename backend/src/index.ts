@@ -22,6 +22,7 @@ import opportunityRoutes from './routes/opportunities';
 import statisticsRoutes from './routes/statistics';
 import tripRoutes from './routes/trips';
 import parseBookingRoutes from './routes/parse-booking';
+import emailTaskRoutes from './routes/email-tasks';
 import todoistRoutes from './routes/todoist';
 import mcpRoutes from './routes/mcp';
 import priceListRoutes from './routes/priceLists';
@@ -81,6 +82,7 @@ app.use('/api/opportunities', opportunityRoutes);
 app.use('/api/statistics', statisticsRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/parse-booking', parseBookingRoutes);
+app.use('/api/email-tasks', emailTaskRoutes);
 app.use('/api/integrations/todoist', todoistRoutes);
 app.use('/api/leave', leaveRoutes);
 
