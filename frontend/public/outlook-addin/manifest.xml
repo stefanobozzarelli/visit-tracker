@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TradeFlow for Outlook: "Crea attività" button on an open email.
+  Panel = https://visit-tracker-pi.vercel.app/outlook (frontend/src/pages/OutlookAddin.tsx).
+  Install: Outlook on the web → aka.ms/olksideload → My add-ins → Add a custom add-in → Add from file.
+  After changing this file raise <Version> and install it again.
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+           xsi:type="MailApp">
+  <Id>6e38eb6c-a6ce-4717-95cf-eb332eb8cc43</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Primula</ProviderName>
+  <DefaultLocale>it-IT</DefaultLocale>
+  <DisplayName DefaultValue="TradeFlow - Crea attività">
+    <Override Locale="en-US" Value="TradeFlow - Create task"/>
+    <Override Locale="zh-CN" Value="TradeFlow - 创建任务"/>
+  </DisplayName>
+  <Description DefaultValue="Crea un'attività TradeFlow dall'email aperta.">
+    <Override Locale="en-US" Value="Create a TradeFlow task from the open email."/>
+    <Override Locale="zh-CN" Value="从打开的邮件创建 TradeFlow 任务。"/>
+  </Description>
+  <IconUrl DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-128.png"/>
+  <SupportUrl DefaultValue="https://visit-tracker-pi.vercel.app/outlook"/>
+  <AppDomains>
+    <AppDomain>https://visit-tracker-pi.vercel.app</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://visit-tracker-pi.vercel.app/outlook"/>
+        <RequestedHeight>450</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.5">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <DesktopFormFactor>
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="tfMsgReadGroup">
+                  <Label resid="tfGroupLabel"/>
+                  <Control xsi:type="Button" id="tfMsgReadButton">
+                    <Label resid="tfButtonLabel"/>
+                    <Supertip>
+                      <Title resid="tfButtonLabel"/>
+                      <Description resid="tfButtonTip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="tfIcon16"/>
+                      <bt:Image size="32" resid="tfIcon32"/>
+                      <bt:Image size="80" resid="tfIcon80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="tfPaneUrl"/>
+                      <SupportsPinning>true</SupportsPinning>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+          <MobileFormFactor>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="tfMobileGroup">
+                <Label resid="tfGroupLabel"/>
+                <Control xsi:type="MobileButton" id="tfMobileButton">
+                  <Label resid="tfButtonLabel"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="tfIcon25"/>
+                    <bt:Image size="25" scale="2" resid="tfIcon50"/>
+                    <bt:Image size="25" scale="3" resid="tfIcon75"/>
+                    <bt:Image size="32" scale="1" resid="tfIcon32"/>
+                    <bt:Image size="32" scale="2" resid="tfIcon64"/>
+                    <bt:Image size="32" scale="3" resid="tfIcon96"/>
+                    <bt:Image size="48" scale="1" resid="tfIcon48"/>
+                    <bt:Image size="48" scale="2" resid="tfIcon96"/>
+                    <bt:Image size="48" scale="3" resid="tfIcon144"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="tfPaneUrl"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+          </MobileFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="tfIcon16" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-16.png"/>
+          <bt:Image id="tfIcon25" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-25.png"/>
+          <bt:Image id="tfIcon32" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-32.png"/>
+          <bt:Image id="tfIcon48" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-48.png"/>
+          <bt:Image id="tfIcon50" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-50.png"/>
+          <bt:Image id="tfIcon64" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-64.png"/>
+          <bt:Image id="tfIcon75" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-75.png"/>
+          <bt:Image id="tfIcon80" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-80.png"/>
+          <bt:Image id="tfIcon96" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-96.png"/>
+          <bt:Image id="tfIcon144" DefaultValue="https://visit-tracker-pi.vercel.app/outlook-addin/icon-144.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="tfPaneUrl" DefaultValue="https://visit-tracker-pi.vercel.app/outlook"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="tfGroupLabel" DefaultValue="TradeFlow">
+            <bt:Override Locale="en-US" Value="TradeFlow"/>
+            <bt:Override Locale="zh-CN" Value="TradeFlow"/>
+          </bt:String>
+          <bt:String id="tfButtonLabel" DefaultValue="Crea attività">
+            <bt:Override Locale="en-US" Value="Create task"/>
+            <bt:Override Locale="zh-CN" Value="创建任务"/>
+          </bt:String>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="tfButtonTip" DefaultValue="Crea un'attività TradeFlow da questa email.">
+            <bt:Override Locale="en-US" Value="Create a TradeFlow task from this email."/>
+            <bt:Override Locale="zh-CN" Value="从此邮件创建 TradeFlow 任务。"/>
+          </bt:String>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

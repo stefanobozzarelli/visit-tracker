@@ -424,6 +424,13 @@ export const Tasks: React.FC = () => {
               {tr('App Attività')}
             </button>
           )}
+          <button
+            className="pd-btn pd-btn-sm"
+            title={tr("Come installare in Outlook il pulsante per creare un'attività da un'email")}
+            onClick={() => window.open('/outlook', '_blank')}
+          >
+            {tr('Pulsante Outlook')}
+          </button>
           <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
           <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
           <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>

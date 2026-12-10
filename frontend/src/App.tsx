@@ -56,6 +56,7 @@ import { TripDetail } from './pages/TripDetail';
 import { Ferie } from './pages/Ferie';
 import { CustomerPrices } from './pages/CustomerPrices';
 import { CustomerPriceCard } from './pages/CustomerPriceCard';
+import { OutlookAddin } from './pages/OutlookAddin';
 import { I18nProvider } from './i18n';
 import { enterAttivitaApp, applyAppHead } from './utils/appMode';
 import './styles/App.css';
@@ -87,6 +88,8 @@ const AppContent: React.FC = () => {
         {/* Mobile routes — protected but NO sidebar */}
         <Route path="/m/tasks" element={<MobileTasks />} />
         <Route path="/attivita" element={<AttivitaEntry />} />
+        {/* Panel of the Outlook add-in "Crea attività" (public/outlook-addin/manifest.xml) */}
+        <Route path="/outlook" element={<OutlookAddin />} />
 
         {/* Protected routes — inside sidebar layout */}
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
