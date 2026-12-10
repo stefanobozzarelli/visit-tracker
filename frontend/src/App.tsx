@@ -56,6 +56,7 @@ import { TripDetail } from './pages/TripDetail';
 import { Ferie } from './pages/Ferie';
 import { CustomerPrices } from './pages/CustomerPrices';
 import { CustomerPriceCard } from './pages/CustomerPriceCard';
+import { EmailDraftReview } from './pages/EmailDraftReview';
 import { OutlookAddin } from './pages/OutlookAddin';
 import { I18nProvider } from './i18n';
 import { enterAttivitaApp, applyAppHead } from './utils/appMode';
@@ -130,6 +131,8 @@ const AppContent: React.FC = () => {
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
           <Route path="/opportunities/:id/edit" element={<OpportunityForm />} />
           <Route path="/tasks" element={<Tasks />} />
+          <Route path="/email-proposte" element={<EmailDraftReview />} />
+          <Route path="/email-proposte/:id" element={<EmailDraftReview />} />
           <Route path="/attivita" element={<Tasks />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/statistics" element={<Statistics />} />

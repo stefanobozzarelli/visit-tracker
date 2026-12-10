@@ -112,6 +112,10 @@ export const Tasks: React.FC = () => {
   const moreRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on click outside
+  // Emails forwarded to TradeFlow whose proposed Attività still wait for a review
+  const [emailDrafts, setEmailDrafts] = useState(0);
+  useEffect(() => { apiService.getEmailDrafts().then(r => setEmailDrafts(r.length)).catch(() => setEmailDrafts(0)); }, []);
+
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (openStatusId && statusRef.current && !statusRef.current.contains(e.target as Node)) {
@@ -422,6 +426,12 @@ export const Tasks: React.FC = () => {
               onClick={() => window.open('/attivita', '_blank')}
             >
               {tr('App Attività')}
+            </button>
+          )}
+          {emailDrafts > 0 && (
+            <button className="pd-btn pd-btn-sm tk-email-drafts" onClick={() => navigate('/email-proposte')}
+              title={tr('Attività proposte dalle email inoltrate a TradeFlow, da rivedere prima di crearle')}>
+              ✉ {tr('Proposte da email ({n})', { n: emailDrafts })}
             </button>
           )}
           <button

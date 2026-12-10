@@ -23,6 +23,7 @@ const TOOL = {
   input_schema: {
     type: 'object' as const,
     properties: {
+      analysis: { type: 'string', description: 'Think first (not shown to the user): who wrote each message of the thread and in which role (client, supplier/brand, colleague, the user), what has ALREADY been done or sent and by whom, what is still open and who must do it.' },
       summary: { type: 'string', description: 'What the email says and asks, 1-3 short sentences.' },
       tasks: {
         type: 'array',
@@ -42,7 +43,7 @@ const TOOL = {
         },
       },
     },
-    required: ['summary', 'tasks'],
+    required: ['analysis', 'summary', 'tasks'],
   },
 };
 
@@ -54,11 +55,16 @@ const buildPrompt = (p: {
 }) => `${p.forwarded ? `${p.me} forwarded this email to TradeFlow. The real sender, date and subject are usually in the forwarded part of the body ("Da:/From:", "Inviato:/Sent:", "Oggetto:/Subject:"); any note written by ${p.me} above it tells what to do and has priority.\n\n` : ''}You help ${p.me}, a sales agent who works for Italian design brands (bathroom, furniture, lighting) with clients mostly in Asia, to turn an email into tasks ("Attività") in the TradeFlow CRM.
 Today is ${p.today}.
 
-Read the email and:
-1. Write a short summary (1-3 sentences) of what it says and what is asked.
-2. Propose the concrete tasks that ${p.me} or the team must do because of this email: usually 1, sometimes 2-5 when there are clearly separate actions (e.g. send samples AND prepare an offer). If nothing needs to be done, propose one task to read/reply.
+Read the WHOLE email (including quoted/forwarded earlier messages) carefully and:
+1. In "analysis", reconstruct the thread: who wrote each message and their role (client, supplier/brand, colleague, ${p.me}), what has ALREADY been done, sent or decided and by whom, and what is still open.
+2. Write a short summary (1-3 sentences) of what it says and what is asked.
+3. Propose only the tasks that ${p.me} or the TradeFlow team still really have to do because of this email:
+   - Never propose something that someone already did: if the supplier already sent the proforma/offer/samples/credit note to the client, do NOT propose "send the proforma to the client". At most propose a follow-up only if there is a real reason (e.g. check the client received it, or a reply is awaited by a date).
+   - Never propose actions that belong to the client or the supplier, unless ${p.me} has to chase or check them; then write it as "Sollecitare/Verificare …".
+   - Use the facts of the email (products, quantities, amounts, references, deadlines). Do not invent.
+   - Usually 1 task, sometimes 2-5 when there are clearly separate open actions. If nothing is left to do, propose a single light task such as "Archiviare/nessuna azione: …" with priority 1, and say so in the summary.
    - title: short, starts with a verb (e.g. "Inviare offerta lavabi Bjhon a Rossi Arredi").
-   - description: the details needed to do it, taken from the email.
+   - description: what exactly to do and why, with the details from the email.
    - due_date: only if a date or deadline is written or clearly implied ("entro venerdì" → the date of that Friday), else null.
    - priority: 3 only if urgent, 2 if important, else 1.
    - client_id / company_id: pick the id from the lists below only when the email clearly concerns that client or supplier (sender, signature, domain, names in the text). Never invent ids.
@@ -117,7 +123,7 @@ export async function suggestTasks(p: {
     try {
       response = await client.messages.create({
         model,
-        max_tokens: 4000,
+        max_tokens: 6000,
         tools: [TOOL as any],
         // forced tool_choice is refused by the newer models: 'auto' + the prompt asks for the tool
         tool_choice: { type: 'auto' },

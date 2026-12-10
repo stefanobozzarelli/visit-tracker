@@ -938,3 +938,4 @@
   .tasks-page.lc-page .tasks-filter-select,
   .tasks-page.lc-page .tasks-nlp-input { font-size: 16px; }
 }
+.tk-email-drafts { background: #F6EBE6; border-color: rgba(175, 96, 71, 0.45); color: #6F303A; font-weight: 700; }
