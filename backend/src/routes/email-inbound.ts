@@ -27,7 +27,9 @@ const emailService = new EmailService();
 
 const MAX_ATTACHMENT = 15 * 1024 * 1024;
 const MAX_ATTACHMENTS = 10;
-const SPAM_LIMIT = 5;
+// Brevo's spam score: forwarded business emails (PDF, links, signatures) often score 5-8.
+// Senders are already limited to TradeFlow users and checked for SPF/DMARC, so only block clear spam.
+const SPAM_LIMIT = Number(process.env.INBOUND_SPAM_LIMIT) || 15;
 
 /** Secret part of the webhook URL (Brevo inbound webhooks are not signed). */
 export const inboundToken = () =>
@@ -128,14 +130,14 @@ async function handleItem(item: any): Promise<void> {
   }
   const fromAddr = String(item?.From?.Address || '');
   const spam = Number(item?.Spam?.Score ?? item?.SpamScore ?? 0);
-  if (spam > SPAM_LIMIT) return console.log(`[EmailInbound] skipped (spam ${spam})`);
+  if (spam > SPAM_LIMIT) return console.log(`[EmailInbound] skipped (spam ${spam}, from @${fromAddr.split('@')[1] || '?'})`);
 
   // Forged senders: refuse what the receiving server marked as failing SPF/DMARC
   const auth = JSON.stringify(item?.Headers?.['Authentication-Results'] || item?.Headers?.['authentication-results'] || '').toLowerCase();
   if (/dmarc=fail|spf=fail/.test(auth)) return console.log('[EmailInbound] skipped: SPF/DMARC fail');
 
   const user = await findUser(fromAddr);
-  if (!user) return console.log('[EmailInbound] skipped: sender is not a TradeFlow user');
+  if (!user) return console.log(`[EmailInbound] skipped: sender @${fromAddr.split('@')[1] || '?'} is not linked to a TradeFlow user`);
 
   const lang = ['it', 'en', 'zh'].includes(String(user.language)) ? String(user.language) : 'it';
   const subject = String(item?.Subject || '').trim() || '(senza oggetto)';
