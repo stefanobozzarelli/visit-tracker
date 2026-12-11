@@ -32,6 +32,7 @@ export const en: Dict = {
   'Creata dal pulsante Outlook': 'Created with the Outlook button',
   'Inoltrata a TradeFlow': 'Forwarded to TradeFlow',
   'Apri in Outlook': 'Open in Outlook',
+  '{name} (io)': '{name} (me)',
 };
 
 export const zh: Dict = {
@@ -65,4 +66,5 @@ export const zh: Dict = {
   'Creata dal pulsante Outlook': '通过 Outlook 按钮创建',
   'Inoltrata a TradeFlow': '已转发至 TradeFlow',
   'Apri in Outlook': '在 Outlook 中打开',
+  '{name} (io)': '{name}（我）',
 };
