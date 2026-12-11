@@ -365,7 +365,7 @@ export const Tasks: React.FC = () => {
   const selectView = (v: View) => { setView(v); setNlpResults(null); };
   const isSel = (v: View) => view.kind === v.kind && view.id === v.id;
 
-  /** Admins see every user under "Persone" (me first, then by name), with their open tasks. */
+  /** Admins see under "Persone" every user with open tasks (me first, then by name). */
   const people = useMemo(() => {
     const byId = new Map<string, { id: string; name: string }>();
     for (const u of users) if (!(u as any).leave_only) byId.set(u.id, { id: u.id, name: u.name });
@@ -375,7 +375,8 @@ export const Tasks: React.FC = () => {
         byId.set(x.assigned_to_user_id, { id: x.assigned_to_user_id, name: x.assigned_to_user?.name || '' });
       }
     }
-    const list = [...byId.values()].filter(u => u.name);
+    // Only people with at least one open task
+    const list = [...byId.values()].filter(u => u.name && todos.some(x => x.assigned_to_user_id === u.id && !isDone(x)));
     return [...list].sort((a, b) => (a.id === user?.id ? -1 : b.id === user?.id ? 1 : (a.name || '').localeCompare(b.name || '')));
   }, [users, todos, user?.id]);
 
