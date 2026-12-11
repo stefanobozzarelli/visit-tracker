@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchSelect } from '../components/SearchSelect';
 import { fmtDay } from '../components/TodoUpdatesPanel';
-import { EmailSource } from '../components/EmailSource';
+import { EmailSource, openEmailInOutlook, outlookReasonText } from '../components/EmailSource';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { TodoItem, Client, Company, User } from '../types';
@@ -123,7 +123,9 @@ export const Tasks: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [openMoreId, setOpenMoreId] = useState<string | null>(null);
   const [emailTodo, setEmailTodo] = useState<TodoItem | null>(null);
+  const [dueEditId, setDueEditId] = useState<string | null>(null);
   const moreRef = useRef<HTMLDivElement>(null);
+  const dueRef = useRef<HTMLDivElement>(null);
 
   // Emails forwarded to TradeFlow whose proposals still wait for a review
   const [emailDrafts, setEmailDrafts] = useState(0);
@@ -132,10 +134,11 @@ export const Tasks: React.FC = () => {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (openMoreId && moreRef.current && !moreRef.current.contains(e.target as Node)) setOpenMoreId(null);
+      if (dueEditId && dueRef.current && !dueRef.current.contains(e.target as Node)) setDueEditId(null);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [openMoreId]);
+  }, [openMoreId, dueEditId]);
 
   useEffect(() => {
     if (success) {
@@ -212,6 +215,26 @@ export const Tasks: React.FC = () => {
       setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
     }
+  };
+
+  /** Quick change of the due date from the list (null removes it). */
+  const handleDueChange = async (todoId: string, due: string | null) => {
+    setDueEditId(null);
+    const patch = (x: TodoItem) => (x.id === todoId ? { ...x, due_date: due || undefined } : x);
+    setTodos(prev => prev.map(patch));
+    setNlpResults(prev => prev && prev.map(patch));
+    try {
+      await apiService.updateTodo(todoId, { dueDate: due });
+      setSuccess(due ? tr('Scadenza aggiornata') : tr('Scadenza tolta'));
+    } catch {
+      setError(tr("Errore nell'aggiornamento della scadenza"));
+      loadTodos();
+    }
+  };
+
+  const openInOutlook = async (emailId: string) => {
+    const reason = await openEmailInOutlook(emailId);
+    if (reason) setError(outlookReasonText(reason));
   };
 
   const handleDelete = async (todoId: string) => {
@@ -433,7 +456,27 @@ export const Tasks: React.FC = () => {
                 <span className="df-who-ini">{getInitials(assigneeName)}</span>{assigneeName}
               </span>
             )}
-            {dueLabel && <span className={`df-due${dueClass}`}>{dueLabel}</span>}
+            <span className="df-due-wrap" ref={dueEditId === todo.id ? dueRef : undefined} onClick={e => e.stopPropagation()}>
+              <button
+                type="button"
+                className={dueLabel ? `df-due${dueClass}` : 'df-due-add'}
+                title={tr('Cambia scadenza')}
+                onClick={() => setDueEditId(dueEditId === todo.id ? null : todo.id)}
+              >{dueLabel || `+ ${tr('Scadenza')}`}</button>
+              {dueEditId === todo.id && (
+                <div className="df-due-pop">
+                  <button type="button" onClick={() => handleDueChange(todo.id, todayKey())}>{tr('Oggi')}</button>
+                  <button type="button" onClick={() => handleDueChange(todo.id, addDays(1))}>{tr('Domani')}</button>
+                  <button type="button" onClick={() => handleDueChange(todo.id, addDays(7))}>{tr('Tra una settimana')}</button>
+                  <input
+                    type="date"
+                    defaultValue={due}
+                    onChange={e => { if (e.target.value) handleDueChange(todo.id, e.target.value); }}
+                  />
+                  {due && <button type="button" className="danger" onClick={() => handleDueChange(todo.id, null)}>{tr('Togli scadenza')}</button>}
+                </div>
+              )}
+            </span>
             {status === 'in_progress' && <span className="df-pill">{tr('In corso')}</span>}
             {status === 'waiting' && <span className="df-pill wait">{tr('In attesa')}</span>}
             {(clientName || companyName) && <span className="df-chip">{[clientName, companyName].filter(Boolean).join(' · ')}</span>}
@@ -446,6 +489,14 @@ export const Tasks: React.FC = () => {
               >
                 ✉ {todo.source_email?.subject ? <span className="df-mail-subj">{todo.source_email.subject}</span> : tr('Email')}
               </button>
+            )}
+            {todo.source_email_id && (
+              <button
+                type="button"
+                className="df-chip df-outlook"
+                title={tr('Apri in Outlook')}
+                onClick={e => { e.stopPropagation(); openInOutlook(todo.source_email_id!); }}
+              >↗ Outlook</button>
             )}
             {sourceLabel && (
               <button

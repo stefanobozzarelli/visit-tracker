@@ -352,6 +352,7 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
     if (description !== undefined) updateData.description = description || null;
     if (status) updateData.status = status;
     if (dueDate) updateData.due_date = new Date(dueDate);
+    else if (dueDate === null) updateData.due_date = null; // explicit null clears the due date
     if (assignedToUserId) updateData.assigned_to_user_id = assignedToUserId;
     if (priority) updateData.priority = parseInt(priority, 10);
     if (category) updateData.category = category;

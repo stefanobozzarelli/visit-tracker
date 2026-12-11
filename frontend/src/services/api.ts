@@ -918,6 +918,12 @@ class ApiService {
     return response.data?.data?.id;
   }
 
+  /** Link to open a task's original email in Outlook on the web: { url } or { reason }. */
+  async getSourceEmailOutlookLink(id: string): Promise<{ url?: string; reason?: string }> {
+    const response = await this.api.get<ApiResponse<{ url?: string; reason?: string }>>(`/email-tasks/source-emails/${id}/outlook-link`, { timeout: 30000 });
+    return response.data?.data || { reason: 'error' };
+  }
+
   /** The original email of a task (subject, sender, date, text, Outlook link). */
   async getSourceEmail(id: string) {
     const response = await this.api.get<ApiResponse<any>>(`/email-tasks/source-emails/${id}`);
@@ -939,7 +945,7 @@ class ApiService {
     return response.data;
   }
 
-  async updateTodo(id: string, data: { title?: string; description?: string; status?: string; dueDate?: string; assignedToUserId?: string; clientId?: string; companyId?: string; priority?: number; category?: string }) {
+  async updateTodo(id: string, data: { title?: string; description?: string; status?: string; dueDate?: string | null; assignedToUserId?: string; clientId?: string; companyId?: string; priority?: number; category?: string }) {
     const response = await this.api.put<ApiResponse<any>>(`/todos/${id}`, data);
     this.memoryCache.clear();
     return response.data;
