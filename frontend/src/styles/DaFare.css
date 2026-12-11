@@ -116,6 +116,20 @@
 .df-menu button.danger { color: #B5484F; }
 .df-menu-sep { height: 1px; background: #F0EBE4; margin: 3px 4px; }
 
+/* Quick due date */
+.df-due-wrap { position: relative; display: inline-flex; }
+.df-due-wrap > button { border: none; background: none; padding: 1px 4px; margin: -1px -4px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: inherit; }
+.df-due-wrap > button:hover { background: #F3ECE3; }
+.df-due-add { color: #C2B8AE; font-weight: 500; }
+.df-due-pop { position: absolute; left: -4px; top: 24px; z-index: 40; background: #fff; border: 1px solid var(--color-border, #E6E0D7); border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12); padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 190px; }
+.df-due-pop button { border: none; background: none; text-align: left; padding: 7px 10px; border-radius: 7px; font-size: 0.84rem; cursor: pointer; font-family: inherit; color: var(--color-text, #2B2522); }
+.df-due-pop button:hover { background: #F6F1EA; }
+.df-due-pop button.danger { color: #B5484F; }
+.df-due-pop input { margin: 4px 6px; padding: 6px 8px; border: 1px solid var(--color-border, #E6E0D7); border-radius: 8px; font-family: inherit; font-size: 0.84rem; }
+.df-outlook { background: rgba(111, 48, 58, 0.08); color: var(--pantone-tibetan-red, #6F303A); cursor: pointer; }
+.df-outlook:hover { background: rgba(111, 48, 58, 0.16); }
+
 /* Right: original email */
 .df-mailpanel { border-left: 1px solid var(--color-border, #E6E0D7); background: #FBFAF7; padding: 20px; min-width: 0; }
 

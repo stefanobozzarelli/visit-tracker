@@ -18,3 +18,5 @@
 .es-att small { color: #8A8079; white-space: nowrap; }
 .es-btns { display: flex; gap: 8px; margin-top: 14px; }
 .es-btns a { text-decoration: none; }
+.es-note { margin-top: 10px; font-size: 0.8rem; color: #8A5A2B; background: #FBF3EA; border-radius: 8px; padding: 8px 10px; }
+.es-note a { color: var(--pantone-tibetan-red, #6F303A); font-weight: 600; }

@@ -44,6 +44,10 @@ export class EmailTaskDraft {
   @Column({ type: 'text', default: '' })
   web_link: string;
 
+  /** Message-ID of the forwarded email as received (to find it again in Outlook) */
+  @Column({ type: 'text', default: '' })
+  message_id: string;
+
   /** pending | done | discarded */
   @Column({ default: 'pending' })
   status: string;

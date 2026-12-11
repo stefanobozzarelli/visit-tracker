@@ -16,6 +16,32 @@ const fmtWhen = (s: string) => {
   return d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
+/**
+ * Opens the original email in Outlook on the web (a new tab opened at once, so the browser does not block it).
+ * Resolves to '' when opened, else the reason: 'not_connected' | 'not_found' | 'error'.
+ */
+export const openEmailInOutlook = async (emailId: string): Promise<string> => {
+  const win = window.open('about:blank', '_blank');
+  try {
+    const r = await apiService.getSourceEmailOutlookLink(emailId);
+    if (r.url) {
+      if (win) win.location.href = r.url; else window.open(r.url, '_blank');
+      return '';
+    }
+    win?.close();
+    return r.reason || 'error';
+  } catch {
+    win?.close();
+    return 'error';
+  }
+};
+
+/** Message for a reason returned by openEmailInOutlook. */
+export const outlookReasonText = (reason: string) =>
+  reason === 'not_connected' ? tr('Per aprirla in Outlook collega il tuo account Microsoft in Impostazioni → Outlook.')
+    : reason === 'not_found' ? tr("Non ho trovato l'email nella tua casella Outlook (forse è in una casella condivisa).")
+      : tr('Outlook non risponde, riprova tra poco.');
+
 const fmtSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 /**
@@ -30,6 +56,15 @@ export const EmailSource: React.FC<{
 }> = ({ emailId, todoId, attachments, onClose }) => {
   const [mail, setMail] = useState<SourceEmail | null>(null);
   const [error, setError] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [outlookMsg, setOutlookMsg] = useState('');
+
+  const openOutlook = async () => {
+    setOpening(true); setOutlookMsg('');
+    const reason = await openEmailInOutlook(emailId);
+    setOpening(false);
+    if (reason) setOutlookMsg(reason);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -72,9 +107,15 @@ export const EmailSource: React.FC<{
               <small>{fmtSize(att.file_size)}</small>
             </button>
           ))}
-          {mail.web_link && (
-            <div className="es-btns">
-              <a className="pd-btn pd-btn-primary pd-btn-sm" href={mail.web_link} target="_blank" rel="noreferrer">{tr('Apri in Outlook')}</a>
+          <div className="es-btns">
+            <button type="button" className="pd-btn pd-btn-primary pd-btn-sm" onClick={openOutlook} disabled={opening}>
+              {opening ? tr('Cerco in Outlook...') : tr('Apri in Outlook')}
+            </button>
+          </div>
+          {outlookMsg && (
+            <div className="es-note">
+              {outlookReasonText(outlookMsg)}
+              {outlookMsg === 'not_connected' && <> <a href="/settings">{tr('Vai a Impostazioni')}</a></>}
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import axios from 'axios';
 import crypto from 'crypto';
 import https from 'https';
 import { AppDataSource } from '../config/database';
@@ -8,6 +9,7 @@ import { suggestTasks } from './email-tasks';
 import { TodoService } from '../services/TodoService';
 import { EmailService } from '../services/EmailService';
 import { EmailTaskDraft } from '../entities/EmailTaskDraft';
+import { MicrosoftGraphService } from '../services/MicrosoftGraphService';
 
 /**
  * Forwarded emails → Attività.
@@ -226,6 +228,7 @@ async function handleItem(item: any): Promise<void> {
   const draft = await draftRepo().save(draftRepo().create({
     user_id: user.id, subject, from_address: fromAddr, sent_at: String(item?.SentAtDate || ''),
     summary: result.summary, body: body.slice(0, 20000), tasks: result.tasks, attachments: files, status: 'pending',
+    message_id: String(item?.Headers?.['Message-ID'] || item?.Headers?.['Message-Id'] || item?.MessageId || '').slice(0, 500),
   }));
   console.log(`[EmailInbound] draft ${draft.id}: ${result.tasks.length} proposal(s), ${files.length} attachment(s) for user ${user.id}`);
   await emailService.sendInboundTasksResult(user.email, lang, {
@@ -300,6 +303,18 @@ router.post('/drafts/:id/confirm', authMiddleware, async (req: Request, res: Res
   res.json({ success: true, data: { created } });
 });
 
+/** The source email, if the user may read it: its owner, a manager, or whoever has a task made from it. */
+async function loadSourceEmail(req: Request): Promise<EmailTaskDraft | null> {
+  const d = await draftRepo().findOne({ where: { id: String(req.params.id) } }).catch(() => null);
+  const u: any = req.user;
+  if (!d) return null;
+  if (d.user_id === u?.id || isManager(u)) return d;
+  const rows = await AppDataSource.query(
+    `SELECT 1 FROM todo_items WHERE source_email_id = $1 AND (assigned_to_user_id = $2 OR created_by_user_id = $2) LIMIT 1`, [d.id, u?.id],
+  );
+  return rows.length ? d : null;
+}
+
 /**
  * Saves the email an Outlook-button task comes from, so the task keeps a link to it.
  * Body: { subject, from_address, sent_at, body, web_link }. Returns { id } to pass as sourceEmailId.
@@ -318,20 +333,63 @@ router.post('/source-emails', authMiddleware, async (req: Request, res: Response
 
 /** The original email of a task: its owner, a manager, or whoever has a task made from it may read it. */
 router.get('/source-emails/:id', authMiddleware, async (req: Request, res: Response) => {
-  const d = await draftRepo().findOne({ where: { id: String(req.params.id) } }).catch(() => null);
-  const u: any = req.user;
-  let ok = !!d && (d.user_id === u?.id || isManager(u));
-  if (d && !ok) {
-    const rows = await AppDataSource.query(
-      `SELECT 1 FROM todo_items WHERE source_email_id = $1 AND (assigned_to_user_id = $2 OR created_by_user_id = $2) LIMIT 1`, [d.id, u?.id],
-    );
-    ok = rows.length > 0;
-  }
-  if (!d || !ok) return res.status(404).json({ success: false, error: 'Email non trovata' });
+  const d = await loadSourceEmail(req);
+  if (!d) return res.status(404).json({ success: false, error: 'Email non trovata' });
   res.json({ success: true, data: {
     id: d.id, subject: d.subject, from_address: d.from_address, sent_at: d.sent_at, body: d.body,
     source: d.source, web_link: d.web_link, created_at: d.created_at,
   } });
+});
+
+const msGraph = new MicrosoftGraphService();
+
+/** Subject without the FW:/RE:/I:/R: prefixes added when forwarding or replying. */
+const cleanSubject = (s: string) => {
+  let out = String(s || '').trim();
+  for (let i = 0; i < 5; i++) out = out.replace(/^\s*(fw|fwd|i|r|re|aw|wg|tr|rif)\s*:\s*/i, '');
+  return out.trim();
+};
+
+/**
+ * Link to open the original email in Outlook on the web. From the Outlook button the link is saved with the
+ * task; for a forwarded email it is looked up in the user's own mailbox (Microsoft account linked in
+ * Impostazioni → Outlook): first the original email by subject, else the forward itself by Message-ID.
+ * Answers { url } or { reason: 'not_connected' | 'not_found' | 'error' }.
+ */
+router.get('/source-emails/:id/outlook-link', authMiddleware, async (req: Request, res: Response) => {
+  const d = await loadSourceEmail(req);
+  const u: any = req.user;
+  if (!d) return res.status(404).json({ success: false, error: 'Email non trovata' });
+  if (d.web_link) return res.json({ success: true, data: { url: d.web_link } });
+  try {
+    if (!msGraph.isConfigured() || !(await msGraph.isConnected(u.id))) return res.json({ success: true, data: { reason: 'not_connected' } });
+    const token = await msGraph.getValidAccessToken(u);
+    const headers = { Authorization: `Bearer ${token}` };
+    const base = 'https://graph.microsoft.com/v1.0/me/messages';
+    const select = '$select=subject,webLink,receivedDateTime,from';
+    const subject = cleanSubject(d.subject).replace(/"/g, '').slice(0, 200);
+    const fwdFrom = String(d.from_address || '').toLowerCase();
+    const limit = new Date(d.created_at).getTime() + 60_000;
+    if (subject) {
+      const r = await axios.get(`${base}?$search=${encodeURIComponent(`"subject:${subject}"`)}&$top=25&${select}`, { headers, timeout: 15000 });
+      const list: any[] = (r.data?.value || []).filter((m: any) =>
+        cleanSubject(m.subject).toLowerCase() === subject.toLowerCase()
+        && String(m.from?.emailAddress?.address || '').toLowerCase() !== fwdFrom
+        && new Date(m.receivedDateTime).getTime() <= limit);
+      list.sort((a, b) => String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
+      if (list[0]?.webLink) return res.json({ success: true, data: { url: list[0].webLink } });
+    }
+    if (d.message_id) {
+      const id = d.message_id.replace(/'/g, "''");
+      const r = await axios.get(`${base}?$filter=${encodeURIComponent(`internetMessageId eq '${id}'`)}&$top=1&${select}`, { headers, timeout: 15000 });
+      const m = r.data?.value?.[0];
+      if (m?.webLink) return res.json({ success: true, data: { url: m.webLink } });
+    }
+    res.json({ success: true, data: { reason: 'not_found' } });
+  } catch (err: any) {
+    console.error('[EmailInbound] outlook link:', err?.response?.status || '', err?.message || err);
+    res.json({ success: true, data: { reason: 'error' } });
+  }
 });
 
 /** Brevo webhook. Answers at once (Brevo retries on slow answers) and works in the background. */
