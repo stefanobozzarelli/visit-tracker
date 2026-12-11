@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { useT, LANGUAGES, Lang } from '../i18n';
@@ -9,6 +9,11 @@ export const Profile: React.FC = () => {
   const { user } = useAuth();
   const { t, lang, setLang } = useT();
   const [langMsg, setLangMsg] = useState('');
+  const [inboundAddr, setInboundAddr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    apiService.getInboundEmailInfo().then(r => setInboundAddr(r.address)).catch(() => setInboundAddr(null));
+  }, []);
 
   const changeLanguage = async (l: Lang) => {
     setLangMsg('');
@@ -182,6 +187,20 @@ export const Profile: React.FC = () => {
             </div>
           </form>
         </section>
+
+        {/* Personal forwarding address: emails sent here become task proposals for this user */}
+        {inboundAddr && (
+          <section className="pd-card pd-card-wide profile-section" style={{ '--pd-accent': '#6F303A' } as React.CSSProperties}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>➜</span>{t('profile.inbound')}</h3>
+            <div className="profile-inbound">
+              <a href={`mailto:${inboundAddr}`}>{inboundAddr}</a>
+              <button type="button" className="pd-btn pd-btn-sm" onClick={() => {
+                navigator.clipboard?.writeText(inboundAddr); setCopied(true); setTimeout(() => setCopied(false), 1500);
+              }}>{copied ? t('profile.copied') : t('profile.copy')}</button>
+            </div>
+            <span className="profile-hint">{t('profile.inbound-hint')}</span>
+          </section>
+        )}
 
         {/* Language: saved on the user, so it follows them on every device */}
         <section className="pd-card pd-card-wide profile-section" style={{ '--pd-accent': '#94CCCF' } as React.CSSProperties}>

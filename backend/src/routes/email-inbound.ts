@@ -12,7 +12,10 @@ import { EmailTaskDraft } from '../entities/EmailTaskDraft';
 /**
  * Forwarded emails → Attività.
  *
- * Any mailbox (Gmail, Microsoft, others) forwards an email to attivita@<INBOUND_EMAIL_DOMAIN>.
+ * Any mailbox (Gmail, Microsoft, others) forwards an email to the user's personal address
+ * <users.inbound_alias>@<INBOUND_EMAIL_DOMAIN> (e.g. giulia@in.primulaitaly.com), or to the generic
+ * attivita@<INBOUND_EMAIL_DOMAIN>. The personal address decides whose proposal it is, so a shared
+ * mailbox (several people forwarding from the same address) works; with attivita@ the sender decides.
  * The domain's MX records point to Brevo (inbound1/inbound2.sendinblue.com), Brevo parses the email
  * and POSTs it to /api/email-tasks/inbound/<token>. We find the TradeFlow user from the sender address,
  * let Claude propose the tasks, save them as a draft (EmailTaskDraft) with the email's attachments and
@@ -37,6 +40,38 @@ export const inboundToken = () =>
 
 export const inboundDomain = () => (process.env.INBOUND_EMAIL_DOMAIN || '').trim().toLowerCase();
 export const inboundAddress = () => (inboundDomain() ? `attivita@${inboundDomain()}` : null);
+
+const RESERVED = ['attivita', 'postmaster', 'abuse', 'noreply', 'no-reply', 'admin', 'info'];
+
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 40);
+
+/** Gives every user without one a personal alias: first name, else name.surname, else name.surname2… */
+export async function ensureInboundAliases(): Promise<void> {
+  const rows: { id: string; name: string; email: string; inbound_alias: string | null }[] =
+    await AppDataSource.query(`SELECT id, name, email, inbound_alias FROM users ORDER BY created_at`);
+  const used = new Set(rows.map(r => r.inbound_alias).filter(Boolean) as string[]);
+  for (const r of rows) {
+    if (r.inbound_alias) continue;
+    const full = slug(r.name || '') || slug((r.email || '').split('@')[0]) || 'utente';
+    const first = full.split('.')[0];
+    let alias = [first, full].find(a => a && !used.has(a) && !RESERVED.includes(a));
+    for (let n = 2; !alias; n++) if (!used.has(`${full}${n}`)) alias = `${full}${n}`;
+    await AppDataSource.query(`UPDATE users SET inbound_alias = $1 WHERE id = $2 AND inbound_alias IS NULL`, [alias, r.id]);
+    used.add(alias);
+  }
+}
+
+const personalAddress = (alias: string | null | undefined) => (alias && inboundDomain() ? `${alias}@${inboundDomain()}` : null);
+
+/** Recipient aliases at our inbound domain (envelope recipients, To, Cc), without the generic attivita@. */
+function personalAliases(item: any): string[] {
+  const domain = inboundDomain();
+  const list: string[] = [];
+  const add = (v: any) => { const a = String(typeof v === 'string' ? v : v?.Address || '').trim().toLowerCase(); if (a) list.push(a); };
+  for (const k of ['Recipients', 'To', 'Cc']) (Array.isArray(item?.[k]) ? item[k] : []).forEach(add);
+  return [...new Set(list.filter(a => a.endsWith(`@${domain}`)).map(a => a.split('@')[0]).filter(a => a !== 'attivita'))];
+}
 
 const backendUrl = () => {
   if (process.env.BACKEND_PUBLIC_URL) return process.env.BACKEND_PUBLIC_URL.replace(/\/+$/, '');
@@ -69,6 +104,7 @@ function brevo(method: string, path: string, body?: any): Promise<{ status: numb
 export async function ensureInboundWebhook(): Promise<void> {
   const domain = inboundDomain();
   if (!domain || !process.env.BREVO_API_KEY) return;
+  ensureInboundAliases().catch(err => console.error('[EmailInbound] alias error:', err?.message || err));
   const url = `${backendUrl()}/api/email-tasks/inbound/${inboundToken()}`;
   try {
     const list = await brevo('GET', '/v3/webhooks?type=inbound');
@@ -136,8 +172,21 @@ async function handleItem(item: any): Promise<void> {
   const auth = JSON.stringify(item?.Headers?.['Authentication-Results'] || item?.Headers?.['authentication-results'] || '').toLowerCase();
   if (/dmarc=fail|spf=fail/.test(auth)) return console.log('[EmailInbound] skipped: SPF/DMARC fail');
 
-  const user = await findUser(fromAddr);
-  if (!user) return console.log(`[EmailInbound] skipped: sender @${fromAddr.split('@')[1] || '?'} is not linked to a TradeFlow user`);
+  // The sender must always be a known address (a TradeFlow user's, or one in EMAIL_TASK_SENDERS)
+  const sender = await findUser(fromAddr);
+  if (!sender) return console.log(`[EmailInbound] skipped: sender @${fromAddr.split('@')[1] || '?'} is not linked to a TradeFlow user`);
+
+  // Personal address (giulia@…) → that user, even from a shared mailbox; attivita@ → the sender's user
+  let user: UserRow | null = sender;
+  const aliases = personalAliases(item);
+  if (aliases.length) {
+    await ensureInboundAliases().catch(() => undefined);
+    const rows: UserRow[] = await AppDataSource.query(
+      `SELECT id, name, email, language FROM users WHERE inbound_alias = ANY($1) LIMIT 1`, [aliases],
+    );
+    user = rows[0] || null;
+    if (!user) return console.log(`[EmailInbound] skipped: no user for personal address ${aliases.join(', ')}`);
+  }
 
   const lang = ['it', 'en', 'zh'].includes(String(user.language)) ? String(user.language) : 'it';
   const subject = String(item?.Subject || '').trim() || '(senza oggetto)';
@@ -265,8 +314,18 @@ router.post('/inbound/:token', (req: Request, res: Response) => {
 });
 
 /** The address to forward emails to (shown in the app), or null if not configured. */
-router.get('/inbound-info', authMiddleware, (_req: Request, res: Response) => {
-  res.json({ success: true, data: { address: inboundAddress() } });
+router.get('/inbound-info', authMiddleware, async (req: Request, res: Response) => {
+  let personal: string | null = null;
+  try {
+    if (inboundDomain()) {
+      await ensureInboundAliases();
+      const rows = await AppDataSource.query(`SELECT inbound_alias FROM users WHERE id = $1`, [(req as any).user?.id]);
+      personal = personalAddress(rows[0]?.inbound_alias);
+    }
+  } catch (err: any) {
+    console.error('[EmailInbound] alias error:', err?.message || err);
+  }
+  res.json({ success: true, data: { address: personal || inboundAddress(), generic: inboundAddress() } });
 });
 
 export default router;

@@ -90,6 +90,10 @@ export class User {
   @Column({ type: 'varchar', nullable: true, select: false })
   leave_ics_token: string | null;
 
+  // Personal forwarding address: <inbound_alias>@<INBOUND_EMAIL_DOMAIN> (routes/email-inbound.ts)
+  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
+  inbound_alias: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
