@@ -201,8 +201,15 @@ export const Tasks: React.FC = () => {
   const handleStatusChange = async (todoId: string, newStatus: TaskStatus) => {
     setOpenMoreId(null);
     try {
-      setTodos(prev => prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
-      setNlpResults(prev => prev && prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
+      const closing = newStatus === 'completed';
+      const patch = (x: TodoItem): TodoItem => (x.id === todoId ? {
+        ...x, status: statusToApi(newStatus) as any,
+        completed_at: closing ? new Date().toISOString() : null,
+        completed_by_user_id: closing ? user?.id || null : null,
+        completed_by_user: closing && user ? { id: user.id, name: user.name } : null,
+      } : x);
+      setTodos(prev => prev.map(patch));
+      setNlpResults(prev => prev && prev.map(patch));
       await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
       setSuccess(newStatus === 'completed' ? tr('Chiusa') : tr('Riaperta'));
     } catch {
@@ -508,6 +515,12 @@ export const Tasks: React.FC = () => {
               {tr('Inserita {d}', { d: shortDate(todo.created_at) })}
               {creatorName && todo.created_by_user_id !== todo.assigned_to_user_id ? ` ${tr('da {name}', { name: creatorName })}` : ''}
             </span>
+            {done && todo.completed_at && (
+              <span className="df-closed">
+                ✓ {tr('Completata il {d}', { d: shortDate(todo.completed_at) })}
+                {todo.completed_by_user?.name ? ` ${tr('da {name}', { name: todo.completed_by_user.name })}` : ''}
+              </span>
+            )}
           </div>
         </div>
         <div className="df-row-side">

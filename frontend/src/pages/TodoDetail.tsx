@@ -78,6 +78,12 @@ export const TodoDetail: React.FC = () => {
             <div className="pd-field"><span className="pd-field-label">{tr('Stato')}</span><span className="pd-field-value">{statusLabel || '—'}</span></div>
             <div className="pd-field"><span className="pd-field-label">{tr('Scadenza')}</span><span className={`pd-field-value${todo.due_date ? '' : ' empty'}`}>{formatDate(todo.due_date)}</span></div>
             <div className="pd-field"><span className="pd-field-label">{tr('Assegnata a')}</span><span className={`pd-field-value${assignee ? '' : ' empty'}`}>{assignee || '—'}</span></div>
+            {todo.status === 'done' && (
+              <div className="pd-field"><span className="pd-field-label">{tr('Completata')}</span><span className="pd-field-value">
+                {todo.completed_at ? formatDate(todo.completed_at) : '—'}
+                {todo.completed_by_user?.name ? ` · ${todo.completed_by_user.name}` : ''}
+              </span></div>
+            )}
           </div>
         </section>
 

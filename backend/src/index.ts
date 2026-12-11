@@ -166,6 +166,9 @@ runPreMigrations().then(() => AppDataSource.initialize())
       // Tasks have only two states now (open 'todo' / closed 'done'): old "in progress" become open (safe to re-run)
       await qr.query(`UPDATE todo_items SET status = 'todo' WHERE status::text NOT IN ('todo', 'done')`)
         .catch((e: any) => console.log('Todo status cleanup note:', e.message));
+      // Tasks closed before completed_at existed: use their last update as the closing date (safe to re-run)
+      await qr.query(`UPDATE todo_items SET completed_at = updated_at WHERE status = 'done' AND completed_at IS NULL`)
+        .catch((e: any) => console.log('Todo completed_at backfill note:', e.message));
       // Antoniolupi commission scale (from PROVVIGIONI ANTONIOLUPI.xlsx): created once,
       // later changes are made in the app
       await (async () => {

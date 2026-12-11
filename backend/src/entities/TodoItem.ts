@@ -77,6 +77,13 @@ export class TodoItem {
   @Column({ type: 'uuid', nullable: true })
   source_email_id: string | null;
 
+  /** When the task was closed and by whom (cleared when it is reopened). */
+  @Column({ type: 'timestamp', nullable: true })
+  completed_at: Date | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  completed_by_user_id: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -87,6 +94,10 @@ export class TodoItem {
   @ManyToOne(() => EmailTaskDraft, { nullable: true, createForeignKeyConstraints: false })
   @JoinColumn({ name: 'source_email_id' })
   source_email: EmailTaskDraft | null;
+
+  @ManyToOne(() => User, { nullable: true, createForeignKeyConstraints: false })
+  @JoinColumn({ name: 'completed_by_user_id' })
+  completed_by_user: User | null;
 
   @ManyToOne(() => User)
   @JoinColumn({ name: 'assigned_to_user_id' })

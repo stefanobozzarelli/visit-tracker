@@ -47,6 +47,7 @@ export const en: Dict = {
   'Outlook non risponde, riprova tra poco.': 'Outlook is not responding, try again shortly.',
   'Chiusa': 'Closed',
   'Riaperta': 'Reopened',
+  'Completata il {d}': 'Completed on {d}',
 };
 
 export const zh: Dict = {
@@ -95,4 +96,5 @@ export const zh: Dict = {
   'Outlook non risponde, riprova tra poco.': 'Outlook 无响应，请稍后重试。',
   'Chiusa': '已关闭',
   'Riaperta': '已重新打开',
+  'Completata il {d}': '完成于 {d}',
 };

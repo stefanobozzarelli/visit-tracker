@@ -351,7 +351,17 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description || null;
     // Only two states: closed ('done') or open ('todo'); anything else counts as open
-    if (status) updateData.status = status === 'done' ? 'done' : 'todo';
+    if (status) {
+      updateData.status = status === 'done' ? 'done' : 'todo';
+      // Remember who closed it and when; reopening clears it
+      if (updateData.status === 'done' && todo.status !== 'done') {
+        updateData.completed_at = new Date();
+        updateData.completed_by_user_id = userId;
+      } else if (updateData.status === 'todo' && todo.status === 'done') {
+        updateData.completed_at = null;
+        updateData.completed_by_user_id = null;
+      }
+    }
     if (dueDate) updateData.due_date = new Date(dueDate);
     else if (dueDate === null) updateData.due_date = null; // explicit null clears the due date
     if (assignedToUserId) updateData.assigned_to_user_id = assignedToUserId;
