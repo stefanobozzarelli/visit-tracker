@@ -8,6 +8,7 @@ import { TodoAttachment } from './TodoAttachment';
 import { TodoUpdate } from './TodoUpdate';
 import { Claim } from './Claim';
 import { CompanyVisit } from './CompanyVisit';
+import { EmailTaskDraft } from './EmailTaskDraft';
 
 @Entity('todo_items')
 export class TodoItem {
@@ -59,6 +60,7 @@ export class TodoItem {
   @Column({ default: 'work' })
   category: string; // 'work' | 'personal' | 'architectural_lines'
 
+  // Todoist non è più usato (dic 2026): colonne tenute solo per non perdere i dati esistenti.
   // Todoist sync: id del task su Todoist e utente VT nel cui Todoist si trova
   @Column({ type: 'text', nullable: true })
   todoist_task_id: string | null;
@@ -71,6 +73,10 @@ export class TodoItem {
   @Column({ type: 'timestamp', nullable: true })
   todoist_deleted_at: Date | null;
 
+  /** The email this task was created from (forwarded to TradeFlow or from the Outlook button). */
+  @Column({ type: 'uuid', nullable: true })
+  source_email_id: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -78,6 +84,10 @@ export class TodoItem {
   updated_at: Date;
 
   // Relations
+  @ManyToOne(() => EmailTaskDraft, { nullable: true, createForeignKeyConstraints: false })
+  @JoinColumn({ name: 'source_email_id' })
+  source_email: EmailTaskDraft | null;
+
   @ManyToOne(() => User)
   @JoinColumn({ name: 'assigned_to_user_id' })
   assigned_to_user: User;

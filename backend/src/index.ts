@@ -24,7 +24,6 @@ import tripRoutes from './routes/trips';
 import parseBookingRoutes from './routes/parse-booking';
 import emailTaskRoutes from './routes/email-tasks';
 import emailInboundRoutes, { ensureInboundWebhook } from './routes/email-inbound';
-import todoistRoutes from './routes/todoist';
 import mcpRoutes from './routes/mcp';
 import priceListRoutes from './routes/priceLists';
 import articleRoutes from './routes/articles';
@@ -50,7 +49,6 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 app.disable('x-powered-by');
 
 // Middleware
-// rawBody serve per verificare la firma HMAC dei webhook Todoist
 // Emails forwarded to TradeFlow (Brevo inbound webhook) can be large: own parser before the 100kb default
 app.use('/api/email-tasks/inbound', express.json({ limit: '25mb' }));
 app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
@@ -87,7 +85,6 @@ app.use('/api/trips', tripRoutes);
 app.use('/api/parse-booking', parseBookingRoutes);
 app.use('/api/email-tasks', emailTaskRoutes);
 app.use('/api/email-tasks', emailInboundRoutes);
-app.use('/api/integrations/todoist', todoistRoutes);
 app.use('/api/leave', leaveRoutes);
 
 // Claude connector: /mcp, /oauth/* and /.well-known/oauth-* (read-only)
@@ -160,6 +157,12 @@ runPreMigrations().then(() => AppDataSource.initialize())
       await qr.query(`
         UPDATE users SET role = 'master_admin' WHERE email = 'stefanobozzarelli@gmail.com' AND role != 'master_admin';
       `).catch(() => {});
+      // Tasks created from forwarded emails before source_email_id existed: link them to their email (safe to re-run)
+      await qr.query(`
+        UPDATE todo_items t SET source_email_id = d.id
+        FROM email_task_drafts d, jsonb_array_elements(d.created) e
+        WHERE d.status = 'done' AND t.source_email_id IS NULL AND t.id::text = e->>'id'
+      `).catch((e: any) => console.log('Source email backfill note:', e.message));
       // Antoniolupi commission scale (from PROVVIGIONI ANTONIOLUPI.xlsx): created once,
       // later changes are made in the app
       await (async () => {

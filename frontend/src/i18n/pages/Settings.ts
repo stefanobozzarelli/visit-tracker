@@ -133,7 +133,7 @@ export const en: Dict = {
   'Amministrazione': 'Administration',
   'Account personale': 'Personal account',
   'Utenti, fornitori, paesi e integrazioni': 'Users, suppliers, countries and integrations',
-  'Collega i tuoi account Outlook e Todoist': 'Connect your Outlook and Todoist accounts',
+  'Collega il tuo account Outlook': 'Connect your Outlook account',
 };
 
 export const zh: Dict = {
@@ -269,5 +269,5 @@ export const zh: Dict = {
   'Amministrazione': '管理',
   'Account personale': '个人账户',
   'Utenti, fornitori, paesi e integrazioni': '用户、供应商、国家和集成',
-  'Collega i tuoi account Outlook e Todoist': '连接您的 Outlook 和 Todoist 账户',
+  'Collega il tuo account Outlook': '连接您的 Outlook 账户',
 };

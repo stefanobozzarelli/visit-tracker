@@ -2,7 +2,6 @@ import { AppDataSource } from '../config/database';
 import { TodoItem } from '../entities/TodoItem';
 import { TodoAttachment } from '../entities/TodoAttachment';
 import { TodoUpdate } from '../entities/TodoUpdate';
-import { todoistService } from './TodoistService';
 
 interface TodoFilters {
   status?: string;
@@ -56,8 +55,6 @@ export class TodoService {
       category: category || 'work',
     });
     const saved = await this.todoRepository.save(todo);
-    // Fire-and-forget: sincronizza su Todoist (se l'assegnatario l'ha collegato)
-    todoistService.pushTodo(saved.id);
     return saved;
   }
 
@@ -69,6 +66,8 @@ export class TodoService {
       .leftJoinAndSelect('todo.client', 'client')
       .leftJoinAndSelect('todo.company', 'company')
       .leftJoinAndSelect('todo.attachments', 'attachments')
+      .leftJoin('todo.source_email', 'source_email')
+      .addSelect(['source_email.id', 'source_email.subject'])
       .leftJoinAndSelect('todo.visit_report', 'visit_report')
       // Sviluppi (only the author's id and name), for the latest one in the list and the search
       .leftJoinAndSelect('todo.updates', 'updates')
@@ -143,6 +142,8 @@ export class TodoService {
       .leftJoinAndSelect('todo.created_by_user', 'created_user')
       .leftJoinAndSelect('todo.client', 'client')
       .leftJoinAndSelect('todo.company', 'company')
+      .leftJoin('todo.source_email', 'source_email')
+      .addSelect(['source_email.id', 'source_email.subject'])
       // Sviluppi (only the author's id and name), for the latest one in the list and the search
       .leftJoinAndSelect('todo.updates', 'updates')
       .leftJoin('updates.created_by_user', 'update_user')
@@ -219,14 +220,11 @@ export class TodoService {
     await this.todoRepository.update(id, data);
     const updated = await this.getTodoById(id);
     if (!updated) throw new Error('Todo not found');
-    todoistService.pushTodo(id);
     return updated;
   }
 
   async deleteTodo(id: string): Promise<void> {
-    const existing = await this.todoRepository.findOne({ where: { id } });
     await this.todoRepository.delete(id);
-    if (existing) todoistService.removeTodo(existing);
   }
 
   async getTodosByStatus(status: 'todo' | 'in_progress' | 'done'): Promise<TodoItem[]> {

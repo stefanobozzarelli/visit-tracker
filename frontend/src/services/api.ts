@@ -537,27 +537,6 @@ class ApiService {
     return response.data;
   }
 
-  // ---- Todoist integration ----
-  async getTodoistStatus() {
-    const response = await this.api.get<ApiResponse<{ connected: boolean; email: string | null; configured: boolean }>>('/integrations/todoist/status');
-    return response.data;
-  }
-
-  async connectTodoist() {
-    const response = await this.api.get<ApiResponse<{ url: string }>>('/integrations/todoist/connect');
-    return response.data;
-  }
-
-  async disconnectTodoist() {
-    const response = await this.api.post<ApiResponse<any>>('/integrations/todoist/disconnect');
-    return response.data;
-  }
-
-  async syncTodoist() {
-    const response = await this.api.post<ApiResponse<any>>('/integrations/todoist/sync');
-    return response.data;
-  }
-
   async createOutlookDraft(visitId: string, data: { reportId?: string; subject?: string; body?: string; to?: string[] }) {
     const response = await this.api.post<ApiResponse<{ webLink: string }>>(`/visits/${visitId}/outlook-draft`, data);
     return response.data;
@@ -912,7 +891,7 @@ class ApiService {
   }
 
   // Todos
-  async createTodo(title: string, clientId: string, companyId: string, assignedToUserId: string, dueDate?: string, visitReportId?: string, claimId?: string, visitId?: string, companyVisitId?: string, priority?: number, opportunityId?: string, category?: string, description?: string) {
+  async createTodo(title: string, clientId: string, companyId: string, assignedToUserId: string, dueDate?: string, visitReportId?: string, claimId?: string, visitId?: string, companyVisitId?: string, priority?: number, opportunityId?: string, category?: string, description?: string, sourceEmailId?: string) {
     const response = await this.api.post<ApiResponse<any>>('/todos', {
       title,
       description,
@@ -927,8 +906,21 @@ class ApiService {
       priority,
       opportunityId,
       category,
+      sourceEmailId,
     });
     this.memoryCache.clear();
+    return response.data;
+  }
+
+  /** Saves the email an Outlook-button task comes from; returns its id (pass it to createTodo as sourceEmailId). */
+  async saveSourceEmail(mail: { subject: string; from_address: string; sent_at: string; body: string; web_link: string }): Promise<string | undefined> {
+    const response = await this.api.post<ApiResponse<{ id: string }>>('/email-tasks/source-emails', mail);
+    return response.data?.data?.id;
+  }
+
+  /** The original email of a task (subject, sender, date, text, Outlook link). */
+  async getSourceEmail(id: string) {
+    const response = await this.api.get<ApiResponse<any>>(`/email-tasks/source-emails/${id}`);
     return response.data;
   }
 
@@ -955,13 +947,6 @@ class ApiService {
 
   async deleteTodo(id: string) {
     const response = await this.api.delete<ApiResponse<any>>(`/todos/${id}`);
-    this.memoryCache.clear();
-    return response.data;
-  }
-
-  /** Ripristina un task cancellato su Todoist (lo ricrea su Todoist). */
-  async restoreTodoistTodo(id: string) {
-    const response = await this.api.post<ApiResponse<{ onTodoist: boolean; reason?: string }>>(`/todos/${id}/todoist-restore`);
     this.memoryCache.clear();
     return response.data;
   }

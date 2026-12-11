@@ -38,7 +38,7 @@ const MENU_ITEMS: Record<MenuItemKey, { path: string; label: string; icon: strin
   showrooms: { path: '/showrooms', label: 'Showrooms', icon: '🏬' },
   projects: { path: '/projects', label: 'Progetti', icon: '📁' },
   offers: { path: '/offers', label: 'Offerte', icon: '📋' },
-  tasks: { path: '/tasks', label: 'Attività', icon: '✓' },
+  tasks: { path: '/tasks', label: 'Da Fare', icon: '✓' },
   claims: { path: '/claims', label: 'Reclami', icon: '⚠' },
   opportunities: { path: '/opportunities', label: 'Opportunità', icon: '🎯' },
   reports: { path: '/reports', label: 'Report', icon: '📄' },

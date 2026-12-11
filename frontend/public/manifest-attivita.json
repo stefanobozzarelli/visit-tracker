@@ -1,8 +1,8 @@
 {
   "id": "/attivita",
-  "name": "TradeFlow Attività",
-  "short_name": "Attività",
-  "description": "Attività di TradeFlow",
+  "name": "TradeFlow Da Fare",
+  "short_name": "Da Fare",
+  "description": "Da Fare di TradeFlow",
   "start_url": "/attivita",
   "scope": "/",
   "display": "standalone",

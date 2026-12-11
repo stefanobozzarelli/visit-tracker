@@ -1,6 +1,5 @@
 import { Router, Request, Response } from 'express';
 import { TodoService } from '../services/TodoService';
-import { todoistService } from '../services/TodoistService';
 import { S3Service } from '../services/S3Service';
 import { PdfService } from '../services/PdfService';
 import { ExcelService } from '../services/ExcelService';
@@ -81,7 +80,7 @@ router.post('/export-excel', authMiddleware, async (req: Request, res: Response)
  */
 router.post('/', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const { title, description, clientId, companyId, assignedToUserId, dueDate, visitReportId, claimId, visitId, companyVisitId, priority, opportunityId, category } = req.body;
+    const { title, description, clientId, companyId, assignedToUserId, dueDate, visitReportId, claimId, visitId, companyVisitId, priority, opportunityId, category, sourceEmailId } = req.body;
     const createdByUserId = (req.user as any).id;
 
     if (!title || !assignedToUserId) {
@@ -107,6 +106,10 @@ router.post('/', authMiddleware, async (req: Request, res: Response) => {
       category,
       description
     );
+    if (typeof sourceEmailId === 'string' && /^[0-9a-f-]{36}$/i.test(sourceEmailId)) {
+      await AppDataSource.query(`UPDATE todo_items SET source_email_id = $1 WHERE id = $2`, [sourceEmailId, todo.id]);
+      (todo as any).source_email_id = sourceEmailId;
+    }
 
     // Fire-and-forget: send task assignment email
     if (assignedToUserId) {
@@ -384,31 +387,6 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
       success: false,
       error: (error as Error).message,
     });
-  }
-});
-
-/**
- * POST /api/todos/:id/todoist-restore
- * Il task era stato cancellato su Todoist: lo ripristina (ricreandolo su Todoist).
- */
-router.post('/:id/todoist-restore', authMiddleware, async (req: Request, res: Response) => {
-  try {
-    const todo = await todoService.getTodoById(req.params.id);
-    if (!todo) return res.status(404).json({ success: false, error: 'Todo not found' });
-
-    const userId = (req.user as any).id;
-    const userRole = (req.user as any).role;
-    if (
-      userRole !== 'master_admin' && userRole !== 'admin' && userRole !== 'manager' &&
-      String(todo.assigned_to_user_id) !== String(userId) && String(todo.created_by_user_id) !== String(userId)
-    ) {
-      return res.status(403).json({ success: false, error: 'Unauthorized' });
-    }
-
-    const result = await todoistService.restoreTodo(todo.id);
-    res.json({ success: true, data: result });
-  } catch (error) {
-    res.status(500).json({ success: false, error: (error as Error).message });
   }
 });
 

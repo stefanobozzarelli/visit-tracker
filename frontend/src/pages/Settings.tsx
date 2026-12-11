@@ -45,7 +45,7 @@ interface FormData {
   role: string;
 }
 
-type Tab = 'users' | 'companies' | 'clients' | 'outlook' | 'todoist';
+type Tab = 'users' | 'companies' | 'clients' | 'outlook';
 
 // ─── Component ────────────────────────────────────────
 export const Settings: React.FC = () => {
@@ -63,12 +63,11 @@ export const Settings: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('ms')) setActiveTab('outlook');
-    if (params.get('todoist')) setActiveTab('todoist');
   }, []);
 
   // Se l'utente non è admin/manager, forza una tab personale (le tab amministrative sono nascoste)
   useEffect(() => {
-    if (user && !isAdminLevel) setActiveTab(prev => (prev === 'todoist' ? 'todoist' : 'outlook'));
+    if (user && !isAdminLevel) setActiveTab('outlook');
   }, [user, isAdminLevel]);
 
   const hero = (
@@ -80,7 +79,7 @@ export const Settings: React.FC = () => {
         </div>
         <h1 className="pd-title">{t('page.settings')}</h1>
         <p className="pd-subtitle">
-          {isAdminLevel ? tr('Utenti, fornitori, paesi e integrazioni') : tr('Collega i tuoi account Outlook e Todoist')}
+          {isAdminLevel ? tr('Utenti, fornitori, paesi e integrazioni') : tr('Collega il tuo account Outlook')}
         </p>
       </div>
     </header>
@@ -130,12 +129,6 @@ export const Settings: React.FC = () => {
         >
           Outlook
         </button>
-        <button
-          className={`settings-tab ${activeTab === 'todoist' ? 'active' : ''}`}
-          onClick={() => setActiveTab('todoist')}
-        >
-          Todoist
-        </button>
       </div>
 
       <div className="settings-content">
@@ -143,7 +136,6 @@ export const Settings: React.FC = () => {
         {isAdminLevel && activeTab === 'companies' && <CompanyAccessTab />}
         {isAdminLevel && activeTab === 'clients' && <ClientPermissionsTab />}
         {activeTab === 'outlook' && <OutlookTab />}
-        {activeTab === 'todoist' && <TodoistTab />}
       </div>
     </div>
   );
@@ -873,144 +865,6 @@ const OutlookTab: React.FC = () => {
               <div className="settings-integration-none"><span className="pd-status"><i />{tr('Nessun account collegato.')}</span></div>
               <button className="pd-btn pd-btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
                 {working ? tr('Reindirizzamento...') : tr('Collega Outlook')}
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-    </>
-  );
-};
-
-// ─── Todoist Tab ──────────────────────────────────────
-const TodoistTab: React.FC = () => {
-  const [status, setStatus] = useState<{ connected: boolean; email: string | null; configured: boolean } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [working, setWorking] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
-  const loadStatus = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await apiService.getTodoistStatus();
-      if (res.success && res.data) setStatus(res.data);
-      else setError(res.error || tr('Errore nel caricamento dello stato'));
-    } catch {
-      setError(tr('Errore nel caricamento dello stato Todoist'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { loadStatus(); }, [loadStatus]);
-
-  // Feedback dal redirect OAuth (?todoist=connected | ?todoist=error&reason=...)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const t = params.get('todoist');
-    if (t === 'connected') setSuccess(tr('Todoist collegato. I tuoi task aperti vengono inviati in background.'));
-    else if (t === 'error') setError(tr('Collegamento fallito: {reason}', { reason: decodeURIComponent(params.get('reason') || tr('errore sconosciuto')) }));
-    if (t) window.history.replaceState({}, '', window.location.pathname);
-  }, []);
-
-  const handleConnect = async () => {
-    setError(''); setSuccess(''); setWorking(true);
-    try {
-      const res = await apiService.connectTodoist();
-      if (res.success && res.data?.url) {
-        window.location.href = res.data.url; // redirect all'autorizzazione Todoist
-      } else {
-        setError(res.error || tr('Impossibile avviare il collegamento'));
-        setWorking(false);
-      }
-    } catch (e: any) {
-      setError(e?.response?.data?.error || tr('Integrazione Todoist non configurata sul server'));
-      setWorking(false);
-    }
-  };
-
-  const handleSync = async () => {
-    setError(''); setSuccess(''); setWorking(true);
-    try {
-      const res = await apiService.syncTodoist();
-      if (res.success) setSuccess(tr('Sincronizzazione avviata: i task aperti mancanti arriveranno su Todoist a breve.'));
-      else setError(res.error || tr('Errore durante la sincronizzazione'));
-    } catch {
-      setError(tr('Errore durante la sincronizzazione'));
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  const handleDisconnect = async () => {
-    if (!window.confirm(tr('Scollegare Todoist? I task già presenti su Todoist restano lì ma non verranno più sincronizzati.'))) return;
-    setError(''); setSuccess(''); setWorking(true);
-    try {
-      const res = await apiService.disconnectTodoist();
-      if (res.success) { setSuccess(tr('Todoist scollegato')); await loadStatus(); }
-      else setError(res.error || tr('Errore durante lo scollegamento'));
-    } catch {
-      setError(tr('Errore durante lo scollegamento'));
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  if (loading) return <p className="settings-loading">{tr('Caricamento...')}</p>;
-
-  return (
-    <>
-      {error && <div className="alert alert-error">{error}</div>}
-      {success && <div className="alert alert-success">{success}</div>}
-
-      <section className="pd-card settings-integration" style={{ '--pd-accent': '#B0AF6A' } as React.CSSProperties}>
-        <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>T</span>{tr('Integrazione Todoist')}</h3>
-        <p className="settings-integration-text">
-          {tr('Collega il tuo account Todoist per avere i')} <strong>{tr('task assegnati a te')}</strong> {tr('anche su Todoist, in progetti "Visit Tracker". La sincronizzazione è nei due sensi: se completi, modifichi o crei un task in quei progetti su Todoist, Visit Tracker si aggiorna.')}
-        </p>
-        <ul className="settings-integration-list">
-          <li>{tr('Priorità bassa / media / alta → P3 / P2 / P1')}</li>
-          <li>{tr('"In corso" → etichetta')} <code>in-corso</code></li>
-          <li>{tr('Cliente, azienda e link alla scheda vengono aggiunti alla descrizione')}</li>
-          <li>{tr('Gli allegati restano solo in Visit Tracker')}</li>
-        </ul>
-
-        {status && !status.configured && (
-          <div className="alert alert-error settings-integration-alert">
-            {tr("L'integrazione Todoist non è ancora configurata sul server (mancano le credenziali). Contatta l'amministratore.")}
-          </div>
-        )}
-
-        <div className="settings-integration-box">
-          {status?.connected ? (
-            <div className="settings-integration-row">
-              <div>
-                <div className="pd-status ok"><i />{tr('Collegato')}</div>
-                <div className="settings-integration-email">{status.email || tr('Account Todoist')}</div>
-              </div>
-              <div className="settings-integration-actions">
-                <button className="pd-btn pd-btn-sm" onClick={handleSync} disabled={working}>
-                  {tr('Sincronizza ora')}
-                </button>
-                <button
-                  className="pd-btn pd-btn-sm"
-                  onClick={handleConnect}
-                  disabled={working}
-                  title={tr("Rinnova l'autorizzazione senza perdere i collegamenti dei task")}
-                >
-                  {tr('Ricollega')}
-                </button>
-                <button className="btn btn-danger-outline" onClick={handleDisconnect} disabled={working}>
-                  {working ? tr('Attendere...') : tr('Scollega')}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="settings-integration-row">
-              <div className="settings-integration-none"><span className="pd-status"><i />{tr('Nessun account collegato.')}</span></div>
-              <button className="pd-btn pd-btn-primary" onClick={handleConnect} disabled={working || !status?.configured}>
-                {working ? tr('Reindirizzamento...') : tr('Collega Todoist')}
               </button>
             </div>
           )}

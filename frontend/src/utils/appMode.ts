@@ -18,7 +18,7 @@ export const applyAppHead = () => {
   const attivita = isAttivitaApp();
   setHref('link[rel="manifest"]', attivita ? '/manifest-attivita.json' : '/manifest.json');
   const title = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]');
-  if (title) title.content = attivita ? 'Attività' : 'TradeFlow';
+  if (title) title.content = attivita ? 'Da Fare' : 'TradeFlow';
   document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-icon"]').forEach(l => {
     if (attivita) {
       if (!l.dataset.tfHref) l.dataset.tfHref = l.getAttribute('href') || '';
@@ -27,7 +27,7 @@ export const applyAppHead = () => {
       l.href = l.dataset.tfHref;
     }
   });
-  document.title = attivita ? 'Attività · TradeFlow' : 'TradeFlow';
+  document.title = attivita ? 'Da Fare · TradeFlow' : 'TradeFlow';
 };
 
 export const enterAttivitaApp = () => {
