@@ -163,6 +163,9 @@ runPreMigrations().then(() => AppDataSource.initialize())
         FROM email_task_drafts d, jsonb_array_elements(d.created) e
         WHERE d.status = 'done' AND t.source_email_id IS NULL AND t.id::text = e->>'id'
       `).catch((e: any) => console.log('Source email backfill note:', e.message));
+      // Tasks have only two states now (open 'todo' / closed 'done'): old "in progress" become open (safe to re-run)
+      await qr.query(`UPDATE todo_items SET status = 'todo' WHERE status::text NOT IN ('todo', 'done')`)
+        .catch((e: any) => console.log('Todo status cleanup note:', e.message));
       // Antoniolupi commission scale (from PROVVIGIONI ANTONIOLUPI.xlsx): created once,
       // later changes are made in the app
       await (async () => {

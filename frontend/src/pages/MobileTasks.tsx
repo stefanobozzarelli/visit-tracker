@@ -8,21 +8,15 @@ import '../styles/restyle/MobileTasks.css';
 import { tr } from '../i18n';
 
 // ---- Status helpers ----
-type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
+// Only two states: open or closed (old "in progress"/"waiting" count as open).
+type TaskStatus = 'todo' | 'completed';
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string }> = {
-  todo:        { label: 'Da fare' },
-  in_progress: { label: 'In corso' },
-  waiting:     { label: 'In attesa' },
-  completed:   { label: 'Fatta' },
+  todo:      { label: 'Aperta' },
+  completed: { label: 'Chiusa' },
 };
 
-const normalizeStatus = (s: string): TaskStatus => {
-  if (s === 'done' || s === 'completed') return 'completed';
-  if (s === 'in_progress') return 'in_progress';
-  if (s === 'waiting') return 'waiting';
-  return 'todo';
-};
+const normalizeStatus = (s: string): TaskStatus => (s === 'done' || s === 'completed' ? 'completed' : 'todo');
 
 const statusToApi = (s: TaskStatus): string => {
   if (s === 'completed') return 'done';
@@ -64,7 +58,7 @@ const getInitials = (name: string) => {
 };
 
 // ---- Filter types ----
-type StatusFilterType = '' | 'todo' | 'in_progress' | 'completed' | 'overdue';
+type StatusFilterType = '' | 'todo' | 'completed' | 'overdue';
 type CategoryFilterType = '' | 'work' | 'personal' | 'architectural_lines';
 
 // ---- Component ----
@@ -398,9 +392,8 @@ export const MobileTasks: React.FC = () => {
         <div className="mt-filter-row">
           {([
             { value: '' as StatusFilterType, label: 'Tutti' },
-            { value: 'todo' as StatusFilterType, label: 'Da fare' },
-            { value: 'in_progress' as StatusFilterType, label: 'In corso' },
-            { value: 'completed' as StatusFilterType, label: 'Fatta' },
+            { value: 'todo' as StatusFilterType, label: 'Aperta' },
+            { value: 'completed' as StatusFilterType, label: 'Chiusa' },
             { value: 'overdue' as StatusFilterType, label: 'Scadute' },
           ] as const).map((f) => (
             <button
@@ -578,7 +571,7 @@ export const MobileTasks: React.FC = () => {
 
                   {/* Status change buttons */}
                   <div className="mt-status-actions">
-                    {(['todo', 'in_progress', 'completed'] as TaskStatus[]).map((s) => (
+                    {(['todo', 'completed'] as TaskStatus[]).map((s) => (
                       <button
                         key={s}
                         className={`mt-status-btn ${s}${status === s ? ' current' : ''}`}

@@ -407,7 +407,7 @@ export const CompanyVisitDetail: React.FC = () => {
               <tbody>
                 {tasks.map((t: any) => {
                   const isOverdue = t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done';
-                  const statusCls: Record<string, string> = { todo: 'pause', in_progress: 'stop', done: 'ok' };
+                  const statusCls: Record<string, string> = { done: 'ok' };
                   return (
                     <tr key={t.id}
                       onDoubleClick={() => navigate(`/tasks?highlight=${t.id}`)}
@@ -419,7 +419,7 @@ export const CompanyVisitDetail: React.FC = () => {
                       <td style={{ color: SUDAN, whiteSpace: 'nowrap' }}>{'★'.repeat(t.priority || 1)}{'☆'.repeat(3 - (t.priority || 1))}</td>
                       <td>
                         <span className={`pd-status ${statusCls[t.status] || ''}`} style={{ whiteSpace: 'nowrap' }}><i />
-                          {t.status === 'in_progress' ? tr('In corso') : t.status === 'done' ? tr('Fatta') : tr('Da fare')}
+                          {t.status === 'done' ? tr('Chiusa') : tr('Aperta')}
                         </span>
                       </td>
                     </tr>

@@ -102,7 +102,7 @@ export const TodoForm = () => {
             setClientId(todo.client_id || '');
             setCompanyId(todo.company_id || '');
             setAssignedToUserId(todo.assigned_to_user_id || '');
-            setStatus(todo.status || 'todo');
+            setStatus(todo.status === 'done' ? 'done' : 'todo');
             setPriority(todo.priority || 1);
             setCategory(todo.category || 'work');
             setVisitReportId(todo.visit_report_id || '');
@@ -397,10 +397,8 @@ export const TodoForm = () => {
             <div className="fc-field">
               <label htmlFor="status">{tr('Stato')}</label>
               <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="todo">{tr('Da fare')}</option>
-                <option value="in_progress">{tr('In corso')}</option>
-                <option value="waiting">{tr('In attesa')}</option>
-                <option value="done">{tr('Completata')}</option>
+                <option value="todo">{tr('Aperta')}</option>
+                <option value="done">{tr('Chiusa')}</option>
               </select>
             </div>
           )}

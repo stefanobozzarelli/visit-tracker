@@ -273,7 +273,7 @@ export class EmailService {
           const style = overdue ? 'color:#d32f2f;' : dueToday ? 'color:#e65100;' : '';
           const p = t.priority || 1;
           const stars = '★'.repeat(p) + '☆'.repeat(3 - p);
-          const status = t.status === 'in_progress' ? 'In Progress' : 'To Do';
+          const status = 'Open';
           const where = [t.client?.name, t.company?.name].filter(Boolean).join(' · ') || '-';
           const flag = overdue ? ' (OVERDUE)' : dueToday ? ' (TODAY)' : '';
           return `<tr style="${style}">
@@ -369,7 +369,7 @@ export class EmailService {
           const isOverdue = t.due_date && new Date(t.due_date) < today;
           const rowColor = isOverdue ? 'color: #d32f2f;' : '';
           const priorityStars = '★'.repeat(t.priority || 1) + '☆'.repeat(3 - (t.priority || 1));
-          const statusLabel = t.status === 'in_progress' ? 'In Progress' : 'To Do';
+          const statusLabel = 'Open';
           return `
           <tr style="${rowColor}">
             <td style="padding: 10px 12px; border-bottom: 1px solid #eee;">${t.title}${isOverdue ? ' (OVERDUE)' : ''}</td>
