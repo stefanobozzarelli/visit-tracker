@@ -270,10 +270,21 @@ export const OutlookAddin: React.FC = () => {
           }
         }
       }
+      // The email itself, so every Attività keeps a link to it
+      let sourceEmailId: string | undefined;
+      if (m) {
+        try {
+          sourceEmailId = await apiService.saveSourceEmail({
+            subject: m.subject, from_address: fromLine(m), sent_at: m.received ? m.received.toISOString() : '',
+            body: m.body, web_link: m.webLink || '',
+          });
+        } catch { /* the tasks are still created, without the link */ }
+      }
       for (const d of list) {
         const res = await apiService.createTodo(
           d.title.trim(), d.clientId, d.companyId, d.assignedTo, d.dueDate || undefined,
           undefined, undefined, undefined, undefined, d.priority, undefined, d.category, d.description.trim() || undefined,
+          sourceEmailId,
         );
         const todoId = res?.data?.id;
         if (!res?.success || !todoId) throw new Error('create failed');

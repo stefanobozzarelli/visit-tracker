@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { TodoItem, TodoAttachment } from '../types';
-import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
 import { TodoUpdatesPanel } from '../components/TodoUpdatesPanel';
+import { EmailSource } from '../components/EmailSource';
 import { tr } from '../i18n';
 import '../styles/ProjectDetail.css';
 
@@ -70,17 +70,6 @@ export const TodoDetail: React.FC = () => {
         <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
       </header>
 
-      {todo.todoist_deleted_at && (
-        <TodoistDeletedNotice
-          todoId={todo.id}
-          deletedAt={todo.todoist_deleted_at}
-          onResolved={(deleted) => {
-            if (deleted) navigate('/tasks');
-            else setTodo({ ...todo, todoist_deleted_at: null });
-          }}
-        />
-      )}
-
       <div className="pd-grid">
         <section className="pd-card" style={accent('#6F303A')}>
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>◆</span>{tr('Dettagli attività')}</h3>
@@ -98,6 +87,12 @@ export const TodoDetail: React.FC = () => {
           <TodoUpdatesPanel todoId={todo.id} />
         </section>
       </div>
+
+      {todo.source_email_id && (
+        <section className="pd-panel" style={accent('#94CCCF')}>
+          <EmailSource emailId={todo.source_email_id} todoId={todo.id} attachments={todo.attachments} />
+        </section>
+      )}
 
       {/* Attachments */}
       {todo.attachments && todo.attachments.length > 0 && (

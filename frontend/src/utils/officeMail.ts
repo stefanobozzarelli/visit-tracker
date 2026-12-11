@@ -17,6 +17,8 @@ export type MailInfo = {
   canSaveEml: boolean;
   /** File attachments can be read (Mailbox 1.8) */
   canReadAttachments: boolean;
+  /** Link to open this email in Outlook on the web ('' if unknown) */
+  webLink: string;
 };
 
 let officePromise: Promise<any | null> | null = null;
@@ -73,6 +75,17 @@ const bodyText = (Office: any, item: any): Promise<string> =>
     } catch { resolve(''); }
   });
 
+/** Outlook on the web link of the open email (works for Microsoft 365 mailboxes), or ''. */
+const outlookWebLink = (Office: any, item: any): string => {
+  try {
+    const id = item?.itemId;
+    if (!id) return '';
+    const mb = Office.context.mailbox;
+    const rest = typeof mb.convertToRestId === 'function' ? mb.convertToRestId(id, Office.MailboxEnums.RestVersion.v2_0) : id;
+    return `https://outlook.office.com/mail/deeplink/read/${encodeURIComponent(rest)}`;
+  } catch { return ''; }
+};
+
 /** The email open in Outlook (read mode), or null. */
 export const readCurrentMail = async (Office: any): Promise<MailInfo | null> => {
   const item = Office?.context?.mailbox?.item;
@@ -90,6 +103,7 @@ export const readCurrentMail = async (Office: any): Promise<MailInfo | null> => 
       .map(a => ({ id: a.id, name: a.name, size: a.size || 0, contentType: a.contentType })),
     canSaveEml: typeof item.getAsFileAsync === 'function' && supports(Office, '1.14'),
     canReadAttachments: typeof item.getAttachmentContentAsync === 'function' && supports(Office, '1.8'),
+    webLink: outlookWebLink(Office, item),
   };
 };
 

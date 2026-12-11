@@ -56,7 +56,6 @@ export class WeeklyScheduler {
         .leftJoinAndSelect('todo.company', 'company')
         .leftJoinAndSelect('todo.assigned_to_user', 'assignee')
         .where('todo.status != :status', { status: 'done' })
-        .andWhere('todo.todoist_deleted_at IS NULL')
         .orderBy('todo.due_date', 'ASC', 'NULLS LAST')
         .addOrderBy('todo.priority', 'DESC')
         .getMany();
@@ -88,7 +87,6 @@ export class WeeklyScheduler {
         .leftJoinAndSelect('todo.company', 'company')
         .leftJoinAndSelect('todo.assigned_to_user', 'assignee')
         .where('todo.status != :status', { status: 'done' })
-        .andWhere('todo.todoist_deleted_at IS NULL')
         .andWhere('todo.due_date IN (:...dates)', { dates: [today, tomorrow] })
         .orderBy('todo.due_date', 'ASC')
         .addOrderBy('todo.priority', 'DESC')

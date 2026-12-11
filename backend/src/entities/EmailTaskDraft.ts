@@ -36,6 +36,14 @@ export class EmailTaskDraft {
   @Column({ type: 'jsonb', default: () => "'[]'" })
   attachments: any[];
 
+  /** forward (email forwarded to TradeFlow) | outlook (Outlook button) */
+  @Column({ default: 'forward' })
+  source: string;
+
+  /** Link to open the email in Outlook on the web (Outlook button only) */
+  @Column({ type: 'text', default: '' })
+  web_link: string;
+
   /** pending | done | discarded */
   @Column({ default: 'pending' })
   status: string;

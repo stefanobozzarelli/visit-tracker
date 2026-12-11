@@ -1,0 +1,20 @@
+/* Original email of a Da Fare item (components/EmailSource.tsx) */
+.es-box { display: flex; flex-direction: column; gap: 12px; }
+.es-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--pantone-tigers-eye, #937D64); }
+.es-close { border: none; background: none; font-size: 1rem; color: #8A8079; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.es-close:hover { background: #F2ECE4; }
+.es-muted { color: #8A8079; font-size: 0.875rem; }
+.es-card { background: #fff; border: 1px solid var(--color-border, #E6E0D7); border-top: 4px solid var(--pantone-aqua-splash, #94CCCF);
+  border-radius: 14px; padding: 16px; }
+.es-subject { font-weight: 700; font-size: 1rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+.es-kv { font-size: 0.8125rem; color: #8A8079; margin: 2px 0; overflow-wrap: anywhere; }
+.es-kv b { color: var(--color-text, #2B2522); font-weight: 600; }
+.es-body { font-size: 0.84rem; line-height: 1.5; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F0EBE4;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 52vh; overflow-y: auto; color: #3d3632; }
+.es-att { display: flex; width: 100%; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid var(--color-border, #E6E0D7);
+  border-radius: 9px; padding: 7px 10px; font-size: 0.8125rem; margin-top: 8px; background: #fff; cursor: pointer; text-align: left; }
+.es-att:hover { background: #FBF7F2; }
+.es-att small { color: #8A8079; white-space: nowrap; }
+.es-btns { display: flex; gap: 8px; margin-top: 14px; }
+.es-btns a { text-decoration: none; }

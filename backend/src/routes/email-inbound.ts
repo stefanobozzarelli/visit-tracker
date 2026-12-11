@@ -285,6 +285,7 @@ router.post('/drafts/:id/confirm', authMiddleware, async (req: Request, res: Res
       undefined, undefined, undefined, undefined, prio, undefined, t.category || 'work',
       (String(t.description || '') + header).trim(),
     );
+    await AppDataSource.query(`UPDATE todo_items SET source_email_id = $1 WHERE id = $2`, [d.id, todo.id]);
     for (const f of files) await todoService.addAttachment(todo.id, me.id, f.name, f.size, f.key);
     created.push({ id: todo.id, title: String(t.title).trim() });
     if (assignee !== me.id) {
@@ -297,6 +298,40 @@ router.post('/drafts/:id/confirm', authMiddleware, async (req: Request, res: Res
   d.status = 'done'; d.created = created;
   await draftRepo().save(d);
   res.json({ success: true, data: { created } });
+});
+
+/**
+ * Saves the email an Outlook-button task comes from, so the task keeps a link to it.
+ * Body: { subject, from_address, sent_at, body, web_link }. Returns { id } to pass as sourceEmailId.
+ */
+router.post('/source-emails', authMiddleware, async (req: Request, res: Response) => {
+  const b = req.body || {};
+  const str = (v: any, max: number) => String(v ?? '').slice(0, max);
+  const link = str(b.web_link, 2000);
+  const d = await draftRepo().save(draftRepo().create({
+    user_id: (req.user as any).id, subject: str(b.subject, 1000), from_address: str(b.from_address, 500),
+    sent_at: str(b.sent_at, 100), summary: '', body: str(b.body, 20000), tasks: [], attachments: [],
+    status: 'done', source: 'outlook', web_link: /^https:\/\//.test(link) ? link : '',
+  }));
+  res.json({ success: true, data: { id: d.id } });
+});
+
+/** The original email of a task: its owner, a manager, or whoever has a task made from it may read it. */
+router.get('/source-emails/:id', authMiddleware, async (req: Request, res: Response) => {
+  const d = await draftRepo().findOne({ where: { id: String(req.params.id) } }).catch(() => null);
+  const u: any = req.user;
+  let ok = !!d && (d.user_id === u?.id || isManager(u));
+  if (d && !ok) {
+    const rows = await AppDataSource.query(
+      `SELECT 1 FROM todo_items WHERE source_email_id = $1 AND (assigned_to_user_id = $2 OR created_by_user_id = $2) LIMIT 1`, [d.id, u?.id],
+    );
+    ok = rows.length > 0;
+  }
+  if (!d || !ok) return res.status(404).json({ success: false, error: 'Email non trovata' });
+  res.json({ success: true, data: {
+    id: d.id, subject: d.subject, from_address: d.from_address, sent_at: d.sent_at, body: d.body,
+    source: d.source, web_link: d.web_link, created_at: d.created_at,
+  } });
 });
 
 /** Brevo webhook. Answers at once (Brevo retries on slow answers) and works in the background. */

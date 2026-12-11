@@ -2,9 +2,9 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SearchSelect } from '../components/SearchSelect';
 import { fmtDay } from '../components/TodoUpdatesPanel';
+import { EmailSource } from '../components/EmailSource';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
-import { TodoistDeletedNotice } from '../components/TodoistDeletedNotice';
 import { TodoItem, Client, Company, User } from '../types';
 import axios from 'axios';
 import { config } from '../config';
@@ -12,6 +12,7 @@ import { downloadBlob } from '../utils/downloadBlob';
 import '../styles/ProjectDetail.css';
 import '../styles/restyle/ListChrome.css';
 import '../styles/Tasks.css';
+import '../styles/DaFare.css';
 import { useT, tr } from '../i18n';
 import { isAttivitaApp } from '../utils/appMode';
 
@@ -20,11 +21,8 @@ const API_BASE_URL = config.API_BASE_URL;
 // ---- Status helpers ----
 type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
 
-const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'Da fare',       dot: '#A46F37' },
-  in_progress: { label: 'In corso', dot: '#6f303a' },
-  waiting:     { label: 'In attesa',     dot: '#937D64' },
-  completed:   { label: 'Completata',   dot: '#7A7E3A' },
+const STATUS_LABEL: Record<TaskStatus, string> = {
+  todo: 'Da fare', in_progress: 'In corso', waiting: 'In attesa', completed: 'Completata',
 };
 
 const normalizeStatus = (s: string): TaskStatus => {
@@ -34,33 +32,56 @@ const normalizeStatus = (s: string): TaskStatus => {
   return 'todo';
 };
 
-// Map display status back to API value
-const statusToApi = (s: TaskStatus): string => {
-  if (s === 'completed') return 'done';
-  return s;
-};
+const statusToApi = (s: TaskStatus): string => (s === 'completed' ? 'done' : s);
+const isDone = (t: TodoItem) => normalizeStatus(t.status) === 'completed';
 
-// ---- Date helpers ----
-const isOverdue = (dueDate?: string, status?: string): boolean => {
-  if (!dueDate || status === 'completed' || status === 'done') return false;
-  return new Date(dueDate) < new Date(new Date().toDateString());
+// ---- Date helpers (days as YYYY-MM-DD, local time) ----
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayKey = () => dayKey(new Date());
+const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+const dueKey = (t: TodoItem) => (t.due_date ? String(t.due_date).slice(0, 10) : '');
+const shortDate = (s?: string | null) => {
+  if (!s) return '';
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
 };
-
-const isDueSoon = (dueDate?: string, status?: string): boolean => {
-  if (!dueDate || status === 'completed' || status === 'done') return false;
-  const d = new Date(dueDate);
-  const today = new Date(new Date().toDateString());
-  const in3Days = new Date(today);
-  in3Days.setDate(in3Days.getDate() + 3);
-  return d >= today && d <= in3Days;
-};
-
-const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
+const keyToShort = (k: string) => (k ? `${k.slice(8, 10)}/${k.slice(5, 7)}/${k.slice(2, 4)}` : '');
 
 const getInitials = (name: string) => {
-  const parts = name.trim().split(/\s+/);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '–';
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return name.substring(0, 2).toUpperCase();
+};
+
+// ---- Views: smart tiles (like Reminders' Today / Scheduled / All…) and lists ----
+type SmartId = 'today' | 'scheduled' | 'all' | 'overdue' | 'urgent' | 'completed';
+type ListId = 'work' | 'personal' | 'architectural_lines' | 'email' | 'mine' | 'byme';
+type View = { kind: 'smart'; id: SmartId } | { kind: 'list'; id: ListId };
+
+const SMART: { id: SmartId; label: string; color: string; icon: React.ReactNode }[] = [
+  { id: 'today', label: 'Oggi', color: 'var(--pantone-tibetan-red, #6F303A)',
+    icon: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg> },
+  { id: 'scheduled', label: 'Programmate', color: 'var(--pantone-spice-route, #AF6047)',
+    icon: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="8" cy="13.5" r=".6"/><circle cx="12" cy="13.5" r=".6"/><circle cx="16" cy="13.5" r=".6"/><circle cx="8" cy="17" r=".6"/><circle cx="12" cy="17" r=".6"/></svg> },
+  { id: 'all', label: 'Tutte', color: 'var(--pantone-tigers-eye, #937D64)',
+    icon: <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> },
+  { id: 'overdue', label: 'Scadute', color: '#B5484F',
+    icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="4" y1="4" x2="7" y2="2"/><line x1="20" y1="4" x2="17" y2="2"/></svg> },
+  { id: 'urgent', label: 'Urgenti', color: 'var(--pantone-sudan-brown, #A46F37)',
+    icon: <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> },
+  { id: 'completed', label: 'Completate', color: 'var(--pantone-palm, #B0AF6A)',
+    icon: <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> },
+];
+
+const LIST_COLOR: Record<ListId, string> = {
+  work: 'var(--pantone-tibetan-red, #6F303A)',
+  personal: 'var(--pantone-spice-route, #AF6047)',
+  architectural_lines: 'var(--pantone-tigers-eye, #937D64)',
+  email: '#5f9ea2',
+  mine: 'var(--pantone-sudan-brown, #A46F37)',
+  byme: 'var(--pantone-palm, #B0AF6A)',
 };
 
 // ---- Component ----
@@ -70,6 +91,7 @@ export const Tasks: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin' || user?.role === 'manager' || user?.role === 'master_admin';
+  const isStefano = !!(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli'));
   const [highlightId, setHighlightId] = useState<string | null>(null);
 
   // Data
@@ -78,20 +100,15 @@ export const Tasks: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [users, setUsers] = useState<User[]>([]);
 
-  // Filters
+  // View and filters
+  const [view, setView] = useState<View>({ kind: 'smart', id: 'all' });
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [clientId, setClientId] = useState('');
   const [companyId, setCompanyId] = useState('');
   const [assignedToUserId, setAssignedToUserId] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [overdue, setOverdue] = useState(false);
-  const [thisWeek, setThisWeek] = useState(false);
-  const [next7Days, setNext7Days] = useState(false);
-  // Filtro dai riquadri in alto (Attività aperte / Scadute / In scadenza / Completate)
-  const [kpiFilter, setKpiFilter] = useState<'' | 'open' | 'overdue' | 'week' | 'completed'>('');
-  const [showCompleted, setShowCompleted] = useState(false);
   const [localSearch, setLocalSearch] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
   const [sortBy, setSortBy] = useState<'due_date' | 'priority'>('due_date');
 
   // NLP search
@@ -104,86 +121,60 @@ export const Tasks: React.FC = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [exporting, setExporting] = useState(false);
-  const [openStatusId, setOpenStatusId] = useState<string | null>(null);
   const [openMoreId, setOpenMoreId] = useState<string | null>(null);
-
-  // Refs for click-outside
-  const statusRef = useRef<HTMLDivElement>(null);
+  const [emailTodo, setEmailTodo] = useState<TodoItem | null>(null);
   const moreRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns on click outside
-  // Emails forwarded to TradeFlow whose proposed Attività still wait for a review
+  // Emails forwarded to TradeFlow whose proposals still wait for a review
   const [emailDrafts, setEmailDrafts] = useState(0);
   useEffect(() => { apiService.getEmailDrafts().then(r => setEmailDrafts(r.length)).catch(() => setEmailDrafts(0)); }, []);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (openStatusId && statusRef.current && !statusRef.current.contains(e.target as Node)) {
-        setOpenStatusId(null);
-      }
-      if (openMoreId && moreRef.current && !moreRef.current.contains(e.target as Node)) {
-        setOpenMoreId(null);
-      }
+      if (openMoreId && moreRef.current && !moreRef.current.contains(e.target as Node)) setOpenMoreId(null);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [openStatusId, openMoreId]);
+  }, [openMoreId]);
 
-  // Clear alerts
   useEffect(() => {
     if (success) {
-      const t = setTimeout(() => setSuccess(''), 4000);
-      return () => clearTimeout(t);
+      const tm = setTimeout(() => setSuccess(''), 4000);
+      return () => clearTimeout(tm);
     }
   }, [success]);
 
-  // Highlight task from URL param
+  // Highlight a task from the URL (?highlight=id)
   useEffect(() => {
     const hId = searchParams.get('highlight');
     if (hId) {
       setHighlightId(hId);
-      // Clear filters to make sure the task is visible
-      setClientId('');
-      setCompanyId('');
-      setAssignedToUserId('');
-      setStatusFilter('');
-      // Auto-clear highlight after 5 seconds
-      const t = setTimeout(() => setHighlightId(null), 5000);
-      return () => clearTimeout(t);
+      setClientId(''); setCompanyId(''); setAssignedToUserId(''); setStatusFilter('');
+      setView({ kind: 'smart', id: 'all' });
+      setShowCompleted(true);
+      const tm = setTimeout(() => setHighlightId(null), 5000);
+      return () => clearTimeout(tm);
     }
   }, [searchParams]);
 
-  // Scroll to highlighted task after data loads
   useEffect(() => {
     if (highlightId && todos.length > 0) {
       setTimeout(() => {
-        const el = document.getElementById(`task-row-${highlightId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        document.getElementById(`task-row-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 300);
     }
   }, [highlightId, todos]);
 
   // ---- Data loading ----
   useEffect(() => { loadData(); }, []);
-  useEffect(() => { loadTodos(); }, [clientId, companyId, assignedToUserId, overdue, thisWeek, next7Days, priorityFilter, categoryFilter, sortBy]);
+  useEffect(() => { loadTodos(); }, [clientId, companyId, assignedToUserId]);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      try {
-        const r = await apiService.getClients();
-        if (r.success && r.data) setClients(r.data);
-      } catch {}
-      try {
-        const r = await apiService.getCompanies();
-        if (r.success && r.data) setCompanies(r.data);
-      } catch {}
-      try {
-        const r = await apiService.getUsers();
-        if (r.success && r.data) setUsers(r.data);
-      } catch {}
+      try { const r = await apiService.getClients(); if (r.success && r.data) setClients(r.data); } catch {}
+      try { const r = await apiService.getCompanies(); if (r.success && r.data) setCompanies(r.data); } catch {}
+      try { const r = await apiService.getUsers(); if (r.success && r.data) setUsers(r.data); } catch {}
       await loadTodos();
     } catch {
       setError(tr('Errore nel caricamento dei dati'));
@@ -192,46 +183,16 @@ export const Tasks: React.FC = () => {
     }
   };
 
-  const sortTodos = (items: TodoItem[], sort: 'due_date' | 'priority' = sortBy): TodoItem[] => {
-    return [...items].sort((a, b) => {
-      const so = (s: string) => (s === 'completed' || s === 'done') ? 1 : 0;
-      const d = so(a.status) - so(b.status);
-      if (d !== 0) return d;
-      if (sort === 'priority') {
-        const pa = a.priority || 1;
-        const pb = b.priority || 1;
-        if (pa !== pb) return pb - pa; // high priority first
-      }
-      const da = a.due_date ? new Date(a.due_date).getTime() : Infinity;
-      const db = b.due_date ? new Date(b.due_date).getTime() : Infinity;
-      return da - db;
-    });
-  };
-
   const loadTodos = async () => {
     try {
       const filters: any = {};
       if (clientId) filters.clientId = clientId;
       if (companyId) filters.companyId = companyId;
       if (assignedToUserId) filters.assignedToUserId = assignedToUserId;
-      if (overdue) filters.overdue = true;
-      if (thisWeek) filters.thisWeek = true;
-      if (next7Days) filters.next7Days = true;
-      if (priorityFilter) filters.priority = Number(priorityFilter);
-      if (categoryFilter) filters.category = categoryFilter;
-      if (sortBy) filters.sortBy = sortBy;
-
-      const response = isAdmin
-        ? await apiService.getTodos(filters)
-        : await apiService.getMyTodos(filters);
-
+      const response = isAdmin ? await apiService.getTodos(filters) : await apiService.getMyTodos(filters);
       if (response.success) {
         const data = Array.isArray(response.data) ? response.data : [];
-        const normalized = data.map((t: any) => ({
-          ...t,
-          status: normalizeStatus(t.status),
-        }));
-        setTodos(sortTodos(normalized, sortBy));
+        setTodos(data.map((x: any) => ({ ...x, status: normalizeStatus(x.status) })));
         setNlpResults(null);
       }
     } catch {
@@ -241,11 +202,12 @@ export const Tasks: React.FC = () => {
 
   // ---- Actions ----
   const handleStatusChange = async (todoId: string, newStatus: TaskStatus) => {
-    setOpenStatusId(null);
+    setOpenMoreId(null);
     try {
-      setTodos(prev => prev.map(t => t.id === todoId ? { ...t, status: newStatus as any } : t));
+      setTodos(prev => prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
+      setNlpResults(prev => prev && prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
       await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
-      setSuccess(tr('Stato aggiornato'));
+      setSuccess(newStatus === 'completed' ? tr('Completata') : tr('Stato aggiornato'));
     } catch {
       setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
@@ -258,30 +220,24 @@ export const Tasks: React.FC = () => {
     try {
       await apiService.deleteTodo(todoId);
       setSuccess(tr('Attività eliminata'));
+      if (emailTodo?.id === todoId) setEmailTodo(null);
       loadTodos();
     } catch {
       setError(tr("Errore nell'eliminazione dell'attività"));
     }
   };
 
-  // NLP search
   const handleNlpSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nlpQuery.trim()) return;
     try {
       setNlpSearching(true);
       const token = localStorage.getItem('token');
-      const res = await axios.post(
-        `${API_BASE_URL}/search/todos`,
-        { query: nlpQuery },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await axios.post(`${API_BASE_URL}/search/todos`, { query: nlpQuery }, { headers: { Authorization: `Bearer ${token}` } });
       if (res.data.success) {
-        const normalized = (res.data.data || []).map((t: any) => ({
-          ...t,
-          status: normalizeStatus(t.status),
-        }));
-        setNlpResults(normalized);
+        setNlpResults((res.data.data || []).map((x: any) => ({ ...x, status: normalizeStatus(x.status) })));
+        setView({ kind: 'smart', id: 'all' });
+        setShowCompleted(true);
       }
     } catch {
       setError(tr('Ricerca non riuscita'));
@@ -290,94 +246,8 @@ export const Tasks: React.FC = () => {
     }
   };
 
-  const clearNlpSearch = () => {
-    setNlpQuery('');
-    setNlpResults(null);
-  };
+  const clearNlpSearch = () => { setNlpQuery(''); setNlpResults(null); };
 
-  // ---- Computed data ----
-  const getClientName = useCallback((id: string) => clients.find(c => c.id === id)?.name || '-', [clients]);
-  const getCompanyName = useCallback((id: string) => companies.find(c => c.id === id)?.name || '-', [companies]);
-  const getUserName = useCallback((id: string) => users.find(u => u.id === id)?.name || '-', [users]);
-
-  // KPIs computed from full todo list (before filtering)
-  const kpis = useMemo(() => {
-    const now = new Date(new Date().toDateString());
-    const endOfWeek = new Date(now);
-    endOfWeek.setDate(endOfWeek.getDate() + (7 - endOfWeek.getDay()));
-
-    let open = 0, overdueCount = 0, dueThisWeek = 0, completed = 0;
-    for (const t of todos) {
-      const s = normalizeStatus(t.status);
-      if (s === 'completed') { completed++; continue; }
-      open++;
-      if (t.due_date) {
-        const d = new Date(t.due_date);
-        if (d < now) overdueCount++;
-        else if (d <= endOfWeek) dueThisWeek++;
-      }
-    }
-    return { open, overdue: overdueCount, dueThisWeek, completed };
-  }, [todos]);
-
-  // Visible rows: apply status filter, search, show completed, NLP results
-  const visibleTodos = useMemo(() => {
-    let list = nlpResults !== null ? nlpResults : todos;
-
-    // Status filter
-    if (statusFilter) {
-      list = list.filter(t => normalizeStatus(t.status) === statusFilter);
-    }
-
-    // Priority filter (client-side, in case API doesn't support it)
-    if (priorityFilter) {
-      const pv = Number(priorityFilter);
-      list = list.filter(t => (t.priority || 1) === pv);
-    }
-
-    // Filtro dai riquadri: stesse regole usate per contarli
-    if (kpiFilter) {
-      const now = new Date(new Date().toDateString());
-      const endOfWeek = new Date(now);
-      endOfWeek.setDate(endOfWeek.getDate() + (7 - endOfWeek.getDay()));
-      list = list.filter(t => {
-        const done = normalizeStatus(t.status) === 'completed';
-        if (kpiFilter === 'completed') return done;
-        if (done) return false;
-        if (kpiFilter === 'open') return true;
-        if (!t.due_date) return false;
-        const d = new Date(t.due_date);
-        if (kpiFilter === 'overdue') return d < now;
-        return d >= now && d <= endOfWeek;
-      });
-    }
-
-    // Show completed toggle (ignorato se il filtro stato o il riquadro chiedono proprio i completati)
-    if (!showCompleted && statusFilter !== 'completed' && kpiFilter !== 'completed') {
-      list = list.filter(t => normalizeStatus(t.status) !== 'completed');
-    }
-
-    // Local text search
-    if (localSearch.trim()) {
-      const q = localSearch.toLowerCase();
-      list = list.filter(t => {
-        const title = t.title?.toLowerCase() || '';
-        const client = getClientName(t.client_id).toLowerCase();
-        const company = getCompanyName(t.company_id).toLowerCase();
-        const assignee = getUserName(t.assigned_to_user_id).toLowerCase();
-        const clientRel = (t.client?.name || '').toLowerCase();
-        const companyRel = (t.company?.name || '').toLowerCase();
-        const desc = (t.description || '').toLowerCase();
-        const sviluppi = (t.updates || []).map(u => u.text).join(' ').toLowerCase();
-        return title.includes(q) || client.includes(q) || company.includes(q) || clientRel.includes(q) || companyRel.includes(q)
-          || assignee.includes(q) || desc.includes(q) || sviluppi.includes(q);
-      });
-    }
-
-    return list;
-  }, [todos, nlpResults, statusFilter, priorityFilter, showCompleted, kpiFilter, localSearch, getClientName, getCompanyName, getUserName]);
-
-  // ---- Export ----
   const handleExport = async (format: 'pdf' | 'excel') => {
     setExporting(true);
     try {
@@ -386,13 +256,9 @@ export const Tasks: React.FC = () => {
       if (companyId) filters.companyId = companyId;
       if (assignedToUserId) filters.assignedToUserId = assignedToUserId;
       if (statusFilter) filters.status = statusToApi(statusFilter as TaskStatus);
-      if (overdue) filters.overdue = true;
-      if (thisWeek) filters.thisWeek = true;
-      if (next7Days) filters.next7Days = true;
-      const blob = format === 'pdf'
-        ? await apiService.exportTasksPdf(filters)
-        : await apiService.exportTasksExcel(filters);
-      downloadBlob(blob, `tasks-report-${Date.now()}.${format === 'pdf' ? 'pdf' : 'xlsx'}`);
+      if (view.kind === 'smart' && view.id === 'overdue') filters.overdue = true;
+      const blob = format === 'pdf' ? await apiService.exportTasksPdf(filters) : await apiService.exportTasksExcel(filters);
+      downloadBlob(blob, `da-fare-${Date.now()}.${format === 'pdf' ? 'pdf' : 'xlsx'}`);
     } catch (err) {
       console.error('Export error:', err);
     } finally {
@@ -400,496 +266,355 @@ export const Tasks: React.FC = () => {
     }
   };
 
+  // ---- Computed data ----
+  const getClientName = useCallback((id: string) => clients.find(c => c.id === id)?.name || '', [clients]);
+  const getCompanyName = useCallback((id: string) => companies.find(c => c.id === id)?.name || '', [companies]);
+  const getUserName = useCallback((id: string) => users.find(u => u.id === id)?.name || '', [users]);
+
+  /** Does the task belong to the view? (completed tasks are handled apart) */
+  const inView = useCallback((x: TodoItem, v: View): boolean => {
+    const due = dueKey(x);
+    const today = todayKey();
+    if (v.kind === 'smart') {
+      switch (v.id) {
+        case 'today': return due === today;
+        case 'scheduled': return !!due;
+        case 'overdue': return !!due && due < today;
+        case 'urgent': return (x.priority || 1) >= 3;
+        default: return true;
+      }
+    }
+    switch (v.id) {
+      case 'work': return !x.category || x.category === 'work';
+      case 'personal': return x.category === 'personal';
+      case 'architectural_lines': return x.category === 'architectural_lines';
+      case 'email': return !!x.source_email_id;
+      case 'mine': return x.assigned_to_user_id === user?.id;
+      case 'byme': return x.created_by_user_id === user?.id && x.assigned_to_user_id !== user?.id;
+    }
+    return true;
+  }, [user?.id]);
+
+  const countOpen = useCallback((v: View) => todos.filter(x => !isDone(x) && inView(x, v)).length, [todos, inView]);
+  const completedCount = useMemo(() => todos.filter(isDone).length, [todos]);
+
+  const matchesSearch = useCallback((x: TodoItem) => {
+    if (!localSearch.trim()) return true;
+    const q = localSearch.toLowerCase();
+    const hay = [
+      x.title, x.description, x.client?.name, x.company?.name, getClientName(x.client_id), getCompanyName(x.company_id),
+      getUserName(x.assigned_to_user_id), x.source_email?.subject, ...(x.updates || []).map(u => u.text),
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  }, [localSearch, getClientName, getCompanyName, getUserName]);
+
+  const isCompletedView = view.kind === 'smart' && view.id === 'completed';
+
+  const visible = useMemo(() => {
+    let list = nlpResults !== null ? nlpResults : todos;
+    if (statusFilter) list = list.filter(x => normalizeStatus(x.status) === statusFilter);
+    if (isCompletedView) list = list.filter(isDone);
+    else list = list.filter(x => inView(x, view) && (showCompleted || statusFilter === 'completed' || !isDone(x)));
+    list = list.filter(matchesSearch);
+    return [...list].sort((a, b) => {
+      if (isCompletedView) return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+      const d = Number(isDone(a)) - Number(isDone(b));
+      if (d) return d;
+      if (sortBy === 'priority') {
+        const p = (b.priority || 1) - (a.priority || 1);
+        if (p) return p;
+      }
+      const da = dueKey(a) || '9999', db = dueKey(b) || '9999';
+      return da.localeCompare(db) || String(a.created_at).localeCompare(String(b.created_at));
+    });
+  }, [todos, nlpResults, statusFilter, isCompletedView, inView, view, showCompleted, matchesSearch, sortBy]);
+
+  /** Sections by date (Scadute / Oggi / Domani / Prossime / Senza scadenza / Completate), when sorted by date. */
+  const sections = useMemo(() => {
+    const grouped = sortBy === 'due_date' && !isCompletedView && !(view.kind === 'smart' && (view.id === 'today' || view.id === 'overdue'));
+    if (!grouped) return [{ key: 'all', label: '', items: visible }];
+    const today = todayKey(), tomorrow = addDays(1);
+    const order: [string, string][] = [['overdue', 'Scadute'], ['today', 'Oggi'], ['tomorrow', 'Domani'], ['next', 'Prossime'], ['nodate', 'Senza scadenza'], ['done', 'Completate']];
+    const map: Record<string, TodoItem[]> = {};
+    for (const x of visible) {
+      const due = dueKey(x);
+      const k = isDone(x) ? 'done' : !due ? 'nodate' : due < today ? 'overdue' : due === today ? 'today' : due === tomorrow ? 'tomorrow' : 'next';
+      (map[k] = map[k] || []).push(x);
+    }
+    return order.filter(([k]) => map[k]?.length).map(([k, label]) => ({ key: k, label, items: map[k] }));
+  }, [visible, sortBy, isCompletedView, view]);
+
+  const viewInfo = (() => {
+    if (view.kind === 'smart') {
+      const s = SMART.find(x => x.id === view.id)!;
+      return { label: s.label, color: s.color };
+    }
+    const labels: Record<ListId, string> = {
+      work: 'Lavoro', personal: 'Personale', architectural_lines: 'Architectural Lines', email: 'Da email', mine: 'Assegnate a me', byme: 'Assegnate da me',
+    };
+    return { label: labels[view.id], color: LIST_COLOR[view.id] };
+  })();
+
+  const filtersOn = !!(clientId || companyId || assignedToUserId || statusFilter);
+  const resetFilters = () => { setClientId(''); setCompanyId(''); setAssignedToUserId(''); setStatusFilter(''); setLocalSearch(''); clearNlpSearch(); };
+
+  const selectView = (v: View) => { setView(v); setNlpResults(null); };
+  const isSel = (v: View) => view.kind === v.kind && view.id === v.id;
+
+  // ---- Row ----
+  const renderRow = (todo: TodoItem) => {
+    const status = normalizeStatus(todo.status);
+    const done = status === 'completed';
+    const due = dueKey(todo);
+    const today = todayKey();
+    const assigneeName = todo.assigned_to_user?.name || getUserName(todo.assigned_to_user_id) || '';
+    const creatorName = (todo as any).created_by_user?.name || getUserName(todo.created_by_user_id);
+    const clientName = todo.client?.name || getClientName(todo.client_id);
+    const companyName = todo.company?.name || getCompanyName(todo.company_id);
+    const lastUpdate = [...(todo.updates || [])].sort((a, b) =>
+      (b.date || '').localeCompare(a.date || '') || (b.created_at || '').localeCompare(a.created_at || ''))[0];
+    const prio = todo.priority || 1;
+    const sourceLabel = (todo.visit_report_id || todo.visit_id) ? tr('Incontro') : todo.claim_id ? tr('Reclamo') : todo.company_visit_id ? tr('Incontro fornitore') : null;
+    const dueClass = done ? '' : due < today ? ' late' : due === today ? ' today' : '';
+    const dueLabel = !due ? '' : done ? keyToShort(due) : due < today ? tr('Scaduta {d}', { d: keyToShort(due) })
+      : due === today ? tr('Oggi') : due === addDays(1) ? tr('Domani') : keyToShort(due);
+
+    return (
+      <div
+        key={todo.id}
+        id={`task-row-${todo.id}`}
+        className={`df-row${done ? ' done' : ''}${highlightId === todo.id ? ' hl' : ''}${emailTodo?.id === todo.id ? ' sel' : ''}`}
+      >
+        <button
+          type="button"
+          className={`df-check${done ? ' on' : ''}`}
+          title={done ? tr('Segna come da fare') : tr('Segna come completata')}
+          aria-label={done ? tr('Segna come da fare') : tr('Segna come completata')}
+          onClick={() => handleStatusChange(todo.id, done ? 'todo' : 'completed')}
+        >
+          {done && <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>}
+        </button>
+        <div className="df-row-body" onClick={() => navigate(`/todos/${todo.id}`)}>
+          <div className="df-row-title">
+            {prio >= 2 && !done && <span className="df-prio">{prio >= 3 ? '!!!' : '!!'}</span>}
+            {todo.title}
+            {todo.category && todo.category !== 'work' && view.kind === 'smart' && (
+              <span className="df-cat">{todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}</span>
+            )}
+          </div>
+          {lastUpdate && (
+            <div className="df-row-desc" title={lastUpdate.text}>
+              {fmtDay(lastUpdate.date)}{lastUpdate.created_by_user?.name ? ` · ${lastUpdate.created_by_user.name}` : ''}: {lastUpdate.text}
+              {(todo.updates?.length || 0) > 1 && <span className="df-muted"> · {tr('{n} sviluppi', { n: todo.updates!.length })}</span>}
+            </div>
+          )}
+          <div className="df-meta">
+            {dueLabel && <span className={`df-due${dueClass}`}>{dueLabel}</span>}
+            {status === 'in_progress' && <span className="df-pill">{tr('In corso')}</span>}
+            {status === 'waiting' && <span className="df-pill wait">{tr('In attesa')}</span>}
+            {(clientName || companyName) && <span className="df-chip">{[clientName, companyName].filter(Boolean).join(' · ')}</span>}
+            {todo.source_email_id && (
+              <button
+                type="button"
+                className="df-chip df-mail"
+                title={tr("Apri l'email originale")}
+                onClick={e => { e.stopPropagation(); setEmailTodo(emailTodo?.id === todo.id ? null : todo); }}
+              >
+                ✉ {todo.source_email?.subject ? <span className="df-mail-subj">{todo.source_email.subject}</span> : tr('Email')}
+              </button>
+            )}
+            {sourceLabel && (
+              <button
+                type="button"
+                className="df-chip df-src"
+                onClick={e => {
+                  e.stopPropagation();
+                  const vId = todo.visit_id || (todo as any).visit_report?.visit_id;
+                  if ((todo.visit_report_id || todo.visit_id) && vId) navigate(`/visits/${vId}`);
+                  else if (todo.claim_id) navigate(`/claims/${todo.claim_id}/edit`);
+                  else if (todo.company_visit_id) navigate(`/company-visits/${todo.company_visit_id}/edit`);
+                }}
+              >{sourceLabel}</button>
+            )}
+            {(todo.attachments?.length ?? 0) > 0 && <span className="df-muted">📎 {todo.attachments!.length}</span>}
+            <span className="df-ins">
+              {tr('Inserita {d}', { d: shortDate(todo.created_at) })}
+              {creatorName && todo.created_by_user_id !== todo.assigned_to_user_id ? ` ${tr('da {name}', { name: creatorName })}` : ''}
+            </span>
+          </div>
+        </div>
+        <div className="df-row-side">
+          {prio >= 3 && !done && <span className="df-flag" title={tr('Urgente')}>⚑</span>}
+          <span className="df-avatar" title={assigneeName ? tr('Assegnata a {name}', { name: assigneeName }) : ''}>{getInitials(assigneeName)}</span>
+          <div className="df-more" ref={openMoreId === todo.id ? moreRef : undefined}>
+            <button type="button" className="df-more-btn" aria-label={tr('Altro')} onClick={() => setOpenMoreId(openMoreId === todo.id ? null : todo.id)}>⋯</button>
+            {openMoreId === todo.id && (
+              <div className="df-menu">
+                <button type="button" onClick={() => navigate(`/todos/${todo.id}`)}>{tr('Visualizza')}</button>
+                <button type="button" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
+                <div className="df-menu-sep" />
+                {(Object.keys(STATUS_LABEL) as TaskStatus[]).filter(s => s !== status).map(s => (
+                  <button type="button" key={s} onClick={() => handleStatusChange(todo.id, s)}>{tr(STATUS_LABEL[s])}</button>
+                ))}
+                <div className="df-menu-sep" />
+                <button type="button" className="danger" onClick={() => handleDelete(todo.id)}>{tr('Elimina')}</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // ---- Render ----
   if (loading) {
-    return <div className="tasks-page lc-page"><div className="tasks-loading">{tr('Caricamento attività...')}</div></div>;
+    return <div className="df-page lc-page"><div className="df-loading">{tr('Caricamento...')}</div></div>;
   }
 
+  const listItem = (id: ListId, label: string, icon: React.ReactNode) => (
+    <button type="button" key={id} className={`df-list${isSel({ kind: 'list', id }) ? ' sel' : ''}`} onClick={() => selectView({ kind: 'list', id })}>
+      <span className="df-list-dot" style={{ background: LIST_COLOR[id] }}>{icon}</span>
+      <span className="df-list-name">{label}</span>
+      <span className="df-list-count">{countOpen({ kind: 'list', id })}</span>
+    </button>
+  );
+
+  const titleCount = isCompletedView ? completedCount : visible.filter(x => !isDone(x)).length;
+
   return (
-    <div className="tasks-page lc-page">
-      {/* Header */}
-      <div className="tasks-header pd-hero lc-hero">
-        <div className="tasks-header-left pd-hero-main">
-          <div className="pd-hero-chips">
-            <span className="pd-chip pd-chip-code">{t('page.tasks')}</span>
-            <span className="pd-chip">{tr('{n} aperte', { n: kpis.open })}</span>
-            {kpis.overdue > 0 && <span className="pd-status stop"><i />{tr('{n} scadute', { n: kpis.overdue })}</span>}
-          </div>
-          <h1 className="pd-title">{isAdmin ? t('page.tasks') : t('page.my-tasks')}</h1>
-          <p className="tasks-header-subtitle pd-subtitle">{tr('Gestisci follow-up, promemoria e azioni del team')}</p>
+    <div className={`df-page lc-page${emailTodo ? ' with-mail' : ''}`}>
+      {/* Toolbar */}
+      <div className="df-toolbar">
+        <div className="df-search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder={tr('Cerca titolo, cliente, fornitore, email...')} value={localSearch} onChange={e => setLocalSearch(e.target.value)} />
         </div>
-        <div className="lc-hero-actions">
-          {!isAttivitaApp() && (
-            <button
-              className="pd-btn pd-btn-sm"
-              title={tr('Apri Attività come app a sé, da aggiungere alla schermata Home')}
-              onClick={() => window.open('/attivita', '_blank')}
-            >
-              {tr('App Attività')}
-            </button>
-          )}
+        <button type="button" className={`pd-btn pd-btn-sm df-filter-btn${showFilters || filtersOn ? ' on' : ''}`} onClick={() => setShowFilters(!showFilters)}>
+          {tr('Filtri')}{filtersOn ? ' •' : ''}
+        </button>
+        <div className="df-toolbar-actions">
           {emailDrafts > 0 && (
-            <button className="pd-btn pd-btn-sm tk-email-drafts" onClick={() => navigate('/email-proposte')}
+            <button className="pd-btn pd-btn-sm df-btn-mail" onClick={() => navigate('/email-proposte')}
               title={tr('Attività proposte dalle email inoltrate a TradeFlow, da rivedere prima di crearle')}>
               ✉ {tr('Proposte da email ({n})', { n: emailDrafts })}
             </button>
           )}
-          <button
-            className="pd-btn pd-btn-sm"
-            title={tr("Come installare in Outlook il pulsante per creare un'attività da un'email")}
-            onClick={() => window.open('/outlook', '_blank')}
-          >
+          <button className="pd-btn pd-btn-sm" title={tr("Come installare in Outlook il pulsante per creare un'attività da un'email")} onClick={() => window.open('/outlook', '_blank')}>
             {tr('Pulsante Outlook')}
           </button>
+          {!isAttivitaApp() && (
+            <button className="pd-btn pd-btn-sm" title={tr('Apri Da Fare come app a sé, da aggiungere alla schermata Home')} onClick={() => window.open('/attivita', '_blank')}>
+              {tr('App Da Fare')}
+            </button>
+          )}
           <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
           <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
-          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>
-            + {tr('Nuova attività')}
-          </button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>+ {tr('Nuova')}</button>
         </div>
       </div>
 
-      {/* Alerts */}
-      {error && <div className="lc-alert-box lc-alert-error">{error}</div>}
-      {success && <div className="lc-alert-box lc-alert-ok">{success}</div>}
-
-      {/* KPI row */}
-      <div className="pd-kpis">
-        <button
-          type="button"
-          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'open' ? ' active' : ''}`}
-          aria-pressed={kpiFilter === 'open'}
-          title={kpiFilter === 'open' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
-          onClick={() => setKpiFilter(kpiFilter === 'open' ? '' : 'open')}
-          style={{ ['--pd-accent' as any]: 'var(--pantone-tibetan-red)' }}>
-          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
-          <div className="lc-kpi-body">
-            <strong>{kpis.open}</strong>
-            <span>{tr('Attività aperte')}</span>
-          </div>
-        </button>
-        <button
-          type="button"
-          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'overdue' ? ' active' : ''}`}
-          aria-pressed={kpiFilter === 'overdue'}
-          title={kpiFilter === 'overdue' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
-          onClick={() => setKpiFilter(kpiFilter === 'overdue' ? '' : 'overdue')}
-          style={{ ['--pd-accent' as any]: 'var(--pantone-spice-route)' }}>
-          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
-          <div className="lc-kpi-body">
-            <strong className={kpis.overdue > 0 ? 'lc-alert' : undefined}>{kpis.overdue}</strong>
-            <span>{tr('Scadute')}</span>
-          </div>
-        </button>
-        <button
-          type="button"
-          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'week' ? ' active' : ''}`}
-          aria-pressed={kpiFilter === 'week'}
-          title={kpiFilter === 'week' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
-          onClick={() => setKpiFilter(kpiFilter === 'week' ? '' : 'week')}
-          style={{ ['--pd-accent' as any]: 'var(--pantone-sudan-brown)' }}>
-          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-          <div className="lc-kpi-body">
-            <strong>{kpis.dueThisWeek}</strong>
-            <span>{tr('In scadenza questa settimana')}</span>
-          </div>
-        </button>
-        <button
-          type="button"
-          className={`pd-kpi lc-kpi lc-kpi-click${kpiFilter === 'completed' ? ' active' : ''}`}
-          aria-pressed={kpiFilter === 'completed'}
-          title={kpiFilter === 'completed' ? tr('Clicca di nuovo per togliere il filtro') : tr('Clicca per filtrare la lista')}
-          onClick={() => setKpiFilter(kpiFilter === 'completed' ? '' : 'completed')}
-          style={{ ['--pd-accent' as any]: 'var(--pantone-palm)' }}>
-          <span className="lc-kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <div className="lc-kpi-body">
-            <strong>{kpis.completed}</strong>
-            <span>{tr('Completate')}</span>
-          </div>
-        </button>
-      </div>
-
-      {/* Filter toolbar */}
-      <div className="tasks-toolbar">
-        <div className="tasks-filters-row">
-          <input
-            type="text"
-            className="tasks-search-input"
-            placeholder={tr('Cerca attività, cliente, fornitore...')}
-            value={localSearch}
-            onChange={e => setLocalSearch(e.target.value)}
-          />
-
-          <SearchSelect
-            className="tasks-filter-select"
-            value={clientId}
-            onChange={setClientId}
-            options={clients}
-            emptyLabel={tr('Tutti i clienti')}
-            placeholder={tr('Cerca cliente...')}
-          />
-
-          <SearchSelect
-            className="tasks-filter-select"
-            value={companyId}
-            onChange={setCompanyId}
-            options={companies}
-            emptyLabel={tr('Tutti i fornitori')}
-            placeholder={tr('Cerca fornitore...')}
-          />
-
-          <select
-            className={`tasks-filter-select${statusFilter ? ' active' : ''}`}
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-          >
+      {showFilters && (
+        <div className="df-filters">
+          <SearchSelect className="tasks-filter-select" value={clientId} onChange={setClientId} options={clients} emptyLabel={tr('Tutti i clienti')} placeholder={tr('Cerca cliente...')} />
+          <SearchSelect className="tasks-filter-select" value={companyId} onChange={setCompanyId} options={companies} emptyLabel={tr('Tutti i fornitori')} placeholder={tr('Cerca fornitore...')} />
+          <select className={`tasks-filter-select${statusFilter ? ' active' : ''}`} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
             <option value="">{tr('Tutti gli stati')}</option>
             <option value="todo">{tr('Da fare')}</option>
             <option value="in_progress">{tr('In corso')}</option>
             <option value="waiting">{tr('In attesa')}</option>
             <option value="completed">{tr('Completata')}</option>
           </select>
-
-          <select
-            className={`tasks-filter-select${priorityFilter ? ' active' : ''}`}
-            value={priorityFilter}
-            onChange={e => setPriorityFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutte le priorità')}</option>
-            <option value="3">&#9733;&#9733;&#9733; {tr('Alta')}</option>
-            <option value="2">&#9733;&#9733; {tr('Media')}</option>
-            <option value="1">&#9733; {tr('Bassa')}</option>
-          </select>
-
-          <select
-            className={`tasks-filter-select${categoryFilter ? ' active' : ''}`}
-            value={categoryFilter}
-            onChange={e => setCategoryFilter(e.target.value)}
-          >
-            <option value="">{tr('Tutte le categorie')}</option>
-            <option value="work">{tr('Lavoro')}</option>
-            <option value="personal">{tr('Personale')}</option>
-            {(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli')) && (
-              <option value="architectural_lines">{tr('Linee architettoniche')}</option>
-            )}
-          </select>
-
           {isAdmin && (
-            <select
-              className={`tasks-filter-select${assignedToUserId ? ' active' : ''}`}
-              value={assignedToUserId}
-              onChange={e => setAssignedToUserId(e.target.value)}
-            >
+            <select className={`tasks-filter-select${assignedToUserId ? ' active' : ''}`} value={assignedToUserId} onChange={e => setAssignedToUserId(e.target.value)}>
               <option value="">{tr('Tutti gli assegnatari')}</option>
               {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           )}
-
-          <div className="tasks-filter-divider" />
-
-          {/* Show warning if filters are active */}
-          {(clientId || companyId || assignedToUserId || statusFilter || priorityFilter || categoryFilter || overdue || thisWeek || next7Days || kpiFilter) && (
-            <button
-              type="button"
-              className="tasks-chip tasks-chip-reset"
-              onClick={() => {
-                setClientId('');
-                setCompanyId('');
-                setAssignedToUserId('');
-                setStatusFilter('');
-                setPriorityFilter('');
-                setCategoryFilter('');
-                setSortBy('due_date');
-                setOverdue(false);
-                setThisWeek(false);
-                setNext7Days(false);
-                setKpiFilter('');
-                setLocalSearch('');
-              }}
-            >
-              ✕ {tr('Azzera filtri')}
-            </button>
+          <form className="df-nlp" onSubmit={handleNlpSearch}>
+            <input type="text" placeholder={tr('Ricerca in linguaggio naturale... es. "attività scadute per il cliente X"')} value={nlpQuery} onChange={e => setNlpQuery(e.target.value)} disabled={nlpSearching} />
+            <button type="submit" className="pd-btn pd-btn-sm" disabled={nlpSearching || !nlpQuery.trim()}>{nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}</button>
+          </form>
+          {(filtersOn || nlpResults !== null || localSearch) && (
+            <button type="button" className="pd-btn pd-btn-sm" onClick={resetFilters}>✕ {tr('Azzera filtri')}</button>
           )}
-
-          <button
-            type="button"
-            className={`tasks-sort-btn${sortBy === 'priority' ? ' active' : ''}`}
-            onClick={() => setSortBy(sortBy === 'due_date' ? 'priority' : 'due_date')}
-            title={sortBy === 'due_date' ? tr('Ordina per priorità') : tr('Ordina per scadenza')}
-          >
-            {sortBy === 'due_date' ? tr('Ordina per scadenza') : tr('Ordina per priorità')}
-          </button>
-
-          {/* Quick filter chips */}
-          <div className="tasks-chips">
-            <button
-              className={`tasks-chip${overdue ? ' active chip-red' : ''}`}
-              onClick={() => setOverdue(!overdue)}
-            >
-              <span className="tasks-chip-dot" />
-              {tr('Scadute')}
-            </button>
-            <button
-              className={`tasks-chip${thisWeek ? ' active chip-orange' : ''}`}
-              onClick={() => setThisWeek(!thisWeek)}
-            >
-              <span className="tasks-chip-dot" />
-              {tr('Questa settimana')}
-            </button>
-            <button
-              className={`tasks-chip${next7Days ? ' active' : ''}`}
-              onClick={() => setNext7Days(!next7Days)}
-            >
-              <span className="tasks-chip-dot" />
-              {tr('Prossimi 7 giorni')}
-            </button>
-            <button
-              className={`tasks-chip${showCompleted ? ' active' : ''}`}
-              onClick={() => setShowCompleted(!showCompleted)}
-            >
-              <span className="tasks-chip-dot" />
-              {tr('Completate')}
-            </button>
-          </div>
         </div>
+      )}
 
-        {/* NLP search — subtle, secondary row */}
-        <form className="tasks-nlp-row" onSubmit={handleNlpSearch}>
-          <input
-            type="text"
-            className="tasks-nlp-input"
-            placeholder={tr('Ricerca in linguaggio naturale... es. "attività scadute per il cliente X"')}
-            value={nlpQuery}
-            onChange={e => setNlpQuery(e.target.value)}
-            disabled={nlpSearching}
-          />
-          <button type="submit" className="tasks-nlp-btn" disabled={nlpSearching || !nlpQuery.trim()}>
-            {nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}
-          </button>
-          {nlpResults !== null && (
-            <button type="button" className="tasks-nlp-clear" onClick={clearNlpSearch}>
-              {tr('Pulisci')}
-            </button>
-          )}
-        </form>
-      </div>
+      {error && <div className="lc-alert-box lc-alert-error df-alert">{error}</div>}
+      {success && <div className="lc-alert-box lc-alert-ok df-alert">{success}</div>}
 
-      {/* Table */}
-      <div className="tasks-table-wrap">
-        {visibleTodos.length > 0 && (
-          <div className="tasks-result-count">
-            {visibleTodos.length !== 1 ? tr('{n} attività', { n: visibleTodos.length }) : tr('1 attività')}
-            {nlpResults !== null && ` ${tr('(risultati ricerca AI)')}`}
+      <div className="df-layout">
+        {/* Left: tiles and lists */}
+        <aside className="df-side">
+          <div className="df-tiles">
+            {SMART.map(s => {
+              const v: View = { kind: 'smart', id: s.id };
+              const n = s.id === 'completed' ? completedCount : countOpen(v);
+              return (
+                <button type="button" key={s.id} className={`df-tile${isSel(v) ? ' sel' : ''}`} style={{ background: s.color }} onClick={() => selectView(v)}>
+                  <span className="df-tile-top">
+                    <span className="df-tile-icon">{s.icon}</span>
+                    <span className="df-tile-n">{n}</span>
+                  </span>
+                  <span className="df-tile-label">{tr(s.label)}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {visibleTodos.length === 0 ? (
-          <div className="tasks-empty">
-            <div className="tasks-empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
-            <div className="tasks-empty-text">{tr('Nessuna attività trovata')}</div>
-            <div className="tasks-empty-hint">{tr('Prova a modificare i filtri o crea una nuova attività')}</div>
+          <div className="df-lists">
+            <div className="df-lists-h">{tr('I miei elenchi')}</div>
+            {listItem('work', tr('Lavoro'), '●')}
+            {listItem('personal', tr('Personale'), '●')}
+            {isStefano && listItem('architectural_lines', 'Architectural Lines', '●')}
+            {listItem('email', tr('Da email'), '✉')}
+            <div className="df-lists-h">{tr('Persone')}</div>
+            {listItem('mine', tr('Assegnate a me'), getInitials(user?.name || ''))}
+            {listItem('byme', tr('Assegnate da me'), '→')}
           </div>
-        ) : (
-          <div className="tasks-table-scroll">
-            <table className="tasks-table">
-              <thead>
-                <tr>
-                  <th>{tr('Attività')}</th>
-                  <th>{tr('Priorità')}</th>
-                  <th>{tr('Cliente / Fornitore')}</th>
-                  <th>{tr('Assegnata a')}</th>
-                  <th>{tr('Stato')}</th>
-                  <th>{tr('Scadenza')}</th>
-                  <th style={{ width: '1%' }}>{tr('Azioni')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleTodos.map(todo => {
-                  const status = normalizeStatus(todo.status);
-                  const overdueRow = isOverdue(todo.due_date, todo.status);
-                  const soonRow = isDueSoon(todo.due_date, todo.status);
-                  const assigneeName = getUserName(todo.assigned_to_user_id);
-                  const createdByName = (todo as any).created_by_user?.name;
-                  const lastUpdate = [...(todo.updates || [])].sort((a, b) =>
-                    (b.date || '').localeCompare(a.date || '') || (b.created_at || '').localeCompare(a.created_at || ''))[0];
+        </aside>
 
-                  const sourceLabel = ((todo as any).visit_report_id || (todo as any).visit_id) ? tr('Incontro') : (todo as any).claim_id ? tr('Reclamo') : (todo as any).company_visit_id ? tr('Incontro fornitore') : null;
-
-                  return (
-                    <tr
-                      key={todo.id}
-                      id={`task-row-${todo.id}`}
-                      className={`${overdueRow ? 'row-overdue' : ''}${status === 'completed' ? ' row-completed' : ''}${highlightId === todo.id ? ' row-highlighted' : ''}`}
-                      onDoubleClick={() => navigate(`/todos/${todo.id}`)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      {/* Task title */}
-                      <td className="task-title-cell">
-                        <div className="task-title">
-                          {todo.title}
-                          {todo.category && todo.category !== 'work' && (
-                            <span
-                              className="task-category-badge"
-                              style={{
-                                display: 'inline-block',
-                                padding: '1px 7px',
-                                borderRadius: '9999px',
-                                fontSize: '0.6875rem',
-                                fontWeight: 600,
-                                marginLeft: '6px',
-                                verticalAlign: 'middle',
-                                background: todo.category === 'personal' ? 'rgba(111, 48, 58, 0.1)' : 'rgba(164, 111, 55, 0.16)',
-                                color: todo.category === 'personal' ? '#6F303A' : '#8A5A2B',
-                              }}
-                            >
-                              {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}
-                            </span>
-                          )}
-                          {(todo.attachments?.length ?? 0) > 0 && (
-                            <span className="task-attachment-badge" title={todo.attachments!.length === 1 ? tr('1 allegato') : tr('{n} allegati', { n: todo.attachments!.length })}>
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle' }}>
-                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                              </svg>
-                              {todo.attachments!.length}
-                            </span>
-                          )}
-                        </div>
-                        {createdByName && (
-                          <div className="task-created-by">{tr('creata da {name}', { name: createdByName })}</div>
-                        )}
-                        {lastUpdate && (
-                          <div className="task-last-update" title={lastUpdate.text}>
-                            <span className="task-last-update-date">{fmtDay(lastUpdate.date)}</span>
-                            {lastUpdate.created_by_user?.name && <span className="task-last-update-author">{lastUpdate.created_by_user.name}:</span>}
-                            {' '}{lastUpdate.text}
-                            {(todo.updates?.length || 0) > 1 && <span className="task-last-update-count"> · {tr('{n} sviluppi', { n: todo.updates!.length })}</span>}
-                          </div>
-                        )}
-                        {todo.todoist_deleted_at && (
-                          <TodoistDeletedNotice
-                            compact
-                            todoId={todo.id}
-                            deletedAt={todo.todoist_deleted_at}
-                            onResolved={() => loadTodos()}
-                          />
-                        )}
-                        {sourceLabel && (
-                          <span
-                            className="task-source-label task-source-link"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if ((todo as any).visit_report_id || (todo as any).visit_id) {
-                                const vId = (todo as any).visit_id || (todo as any).visit_report?.visit_id || '';
-                                if (vId) {
-                                  navigate(`/visits/${vId}`);
-                                }
-                              } else if ((todo as any).claim_id) {
-                                navigate(`/claims/${(todo as any).claim_id}/edit`);
-                              } else if ((todo as any).company_visit_id) {
-                                navigate(`/company-visits/${(todo as any).company_visit_id}/edit`);
-                              }
-                            }}
-                          >
-                            {sourceLabel}
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Priority */}
-                      <td>
-                        <span className="task-priority-stars">
-                          {[1, 2, 3].map(n => (
-                            <span key={n} className={n <= (todo.priority || 1) ? 'star filled' : 'star empty'}>
-                              {n <= (todo.priority || 1) ? '\u2605' : '\u2606'}
-                            </span>
-                          ))}
-                        </span>
-                      </td>
-
-                      {/* Client / Company */}
-                      <td className="task-context">
-                        <div className="task-client-name">{getClientName(todo.client_id)}</div>
-                        <div className="task-company-name">{getCompanyName(todo.company_id)}</div>
-                      </td>
-
-                      {/* Assigned To */}
-                      <td>
-                        <div className="task-assignee">
-                          <span className="task-avatar">{getInitials(assigneeName)}</span>
-                          <span className="task-assignee-name">{assigneeName}</span>
-                        </div>
-                      </td>
-
-                      {/* Status */}
-                      <td>
-                        <div
-                          className="task-status-wrap"
-                          ref={openStatusId === todo.id ? statusRef : undefined}
-                        >
-                          <button
-                            className={`task-status-pill status-${status}`}
-                            onClick={() => setOpenStatusId(openStatusId === todo.id ? null : todo.id)}
-                          >
-                            <span className="status-dot" />
-                            {tr(STATUS_CONFIG[status].label)}
-                          </button>
-                          {openStatusId === todo.id && (
-                            <div className="task-status-dropdown">
-                              {(Object.keys(STATUS_CONFIG) as TaskStatus[]).map(s => (
-                                <button
-                                  key={s}
-                                  className={`task-status-option${s === status ? ' selected' : ''}`}
-                                  onClick={() => handleStatusChange(todo.id, s)}
-                                >
-                                  <span className="status-dot" style={{ color: STATUS_CONFIG[s].dot }} />
-                                  {tr(STATUS_CONFIG[s].label)}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Due date */}
-                      <td>
-                        {todo.due_date ? (
-                          <span className={`task-due${overdueRow ? ' overdue' : soonRow ? ' soon' : ''}`}>
-                            {formatDate(todo.due_date)}
-                          </span>
-                        ) : (
-                          <span className="task-due">-</span>
-                        )}
-                      </td>
-
-                      {/* Actions */}
-                      <td onClick={e => e.stopPropagation()}>
-                        <div className="task-actions">
-                          <button
-                            className="task-action-btn primary"
-                            onClick={() => navigate(`/todos/${todo.id}`)}
-                          >
-                            {tr('Visualizza')}
-                          </button>
-                          <button
-                            className="task-action-btn"
-                            onClick={() => navigate(`/todos/edit/${todo.id}`)}
-                          >
-                            {tr('Modifica')}
-                          </button>
-                          <button
-                            className="task-action-btn danger"
-                            onClick={() => handleDelete(todo.id)}
-                          >
-                            {tr('Elimina')}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        {/* Center: the list */}
+        <section className="df-main">
+          <div className="df-title" style={{ color: viewInfo.color }}>
+            <h1>{tr(viewInfo.label)}</h1>
+            <span className="df-title-n">{titleCount}</span>
           </div>
+          <div className="df-sub">
+            <span>
+              {isCompletedView ? tr('{n} completate', { n: completedCount }) : (
+                <>
+                  {tr('{n} completate', { n: completedCount })} · <button type="button" className="df-link" onClick={() => setShowCompleted(!showCompleted)}>{showCompleted ? tr('Nascondi') : tr('Mostra')}</button>
+                </>
+              )}
+              {nlpResults !== null && <> · <span className="df-muted">{tr('(risultati ricerca AI)')}</span> <button type="button" className="df-link" onClick={clearNlpSearch}>{tr('Pulisci')}</button></>}
+            </span>
+            {!isCompletedView && (
+              <button type="button" className="df-link df-sort" onClick={() => setSortBy(sortBy === 'due_date' ? 'priority' : 'due_date')}>
+                {sortBy === 'due_date' ? tr('Ordina per scadenza') : tr('Ordina per priorità')} ▾
+              </button>
+            )}
+          </div>
+
+          {visible.length === 0 ? (
+            <div className="df-empty">
+              <div className="df-empty-icon">✓</div>
+              <div>{tr('Niente da fare qui')}</div>
+              <small>{tr('Prova un altro elenco o crea una nuova attività')}</small>
+            </div>
+          ) : sections.map(sec => (
+            <div key={sec.key} className="df-section">
+              {sec.label && <div className={`df-section-h${sec.key === 'overdue' ? ' late' : ''}`}>{tr(sec.label)}</div>}
+              {sec.items.map(renderRow)}
+            </div>
+          ))}
+        </section>
+
+        {/* Right: the original email */}
+        {emailTodo?.source_email_id && (
+          <aside className="df-mailpanel">
+            <EmailSource emailId={emailTodo.source_email_id} todoId={emailTodo.id} attachments={emailTodo.attachments} onClose={() => setEmailTodo(null)} />
+          </aside>
         )}
       </div>
     </div>

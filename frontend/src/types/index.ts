@@ -293,6 +293,8 @@ export interface TodoItem {
   category?: string; // 'work' | 'personal' | 'architectural_lines'
   description?: string | null;
   todoist_deleted_at?: string | null; // cancellato su Todoist, in attesa di decisione
+  source_email_id?: string | null; // email da cui è nata (inoltrata o pulsante Outlook)
+  source_email?: { id: string; subject: string } | null;
   created_at: string;
   updated_at: string;
   // Relations
