@@ -58,7 +58,7 @@ const getInitials = (name: string) => {
 // ---- Views: smart tiles (like Reminders' Today / Scheduled / All…) and lists ----
 type SmartId = 'today' | 'scheduled' | 'all' | 'overdue' | 'urgent' | 'completed';
 type ListId = 'work' | 'personal' | 'architectural_lines' | 'email' | 'mine' | 'byme';
-type View = { kind: 'smart'; id: SmartId } | { kind: 'list'; id: ListId };
+type View = { kind: 'smart'; id: SmartId } | { kind: 'list'; id: ListId } | { kind: 'user'; id: string };
 
 const SMART: { id: SmartId; label: string; color: string; icon: React.ReactNode }[] = [
   { id: 'today', label: 'Oggi', color: 'var(--pantone-tibetan-red, #6F303A)',
@@ -284,6 +284,7 @@ export const Tasks: React.FC = () => {
         default: return true;
       }
     }
+    if (v.kind === 'user') return x.assigned_to_user_id === v.id;
     switch (v.id) {
       case 'work': return !x.category || x.category === 'work';
       case 'personal': return x.category === 'personal';
@@ -349,6 +350,9 @@ export const Tasks: React.FC = () => {
       const s = SMART.find(x => x.id === view.id)!;
       return { label: s.label, color: s.color };
     }
+    if (view.kind === 'user') {
+      return { label: users.find(u => u.id === view.id)?.name || '', color: 'var(--pantone-sudan-brown, #A46F37)' };
+    }
     const labels: Record<ListId, string> = {
       work: 'Lavoro', personal: 'Personale', architectural_lines: 'Architectural Lines', email: 'Da email', mine: 'Assegnate a me', byme: 'Assegnate da me',
     };
@@ -360,6 +364,20 @@ export const Tasks: React.FC = () => {
 
   const selectView = (v: View) => { setView(v); setNlpResults(null); };
   const isSel = (v: View) => view.kind === v.kind && view.id === v.id;
+
+  /** Admins see every user under "Persone" (me first, then by name), with their open tasks. */
+  const people = useMemo(() => {
+    const byId = new Map<string, { id: string; name: string }>();
+    for (const u of users) if (!(u as any).leave_only) byId.set(u.id, { id: u.id, name: u.name });
+    // Anyone who has tasks, even if the users list did not load
+    for (const x of todos) {
+      if (x.assigned_to_user_id && !byId.has(x.assigned_to_user_id)) {
+        byId.set(x.assigned_to_user_id, { id: x.assigned_to_user_id, name: x.assigned_to_user?.name || '' });
+      }
+    }
+    const list = [...byId.values()].filter(u => u.name);
+    return [...list].sort((a, b) => (a.id === user?.id ? -1 : b.id === user?.id ? 1 : (a.name || '').localeCompare(b.name || '')));
+  }, [users, todos, user?.id]);
 
   // ---- Row ----
   const renderRow = (todo: TodoItem) => {
@@ -409,6 +427,11 @@ export const Tasks: React.FC = () => {
             </div>
           )}
           <div className="df-meta">
+            {assigneeName && (
+              <span className={`df-who${todo.assigned_to_user_id === user?.id ? ' me' : ''}`} title={tr('Assegnata a {name}', { name: assigneeName })}>
+                <span className="df-who-ini">{getInitials(assigneeName)}</span>{assigneeName}
+              </span>
+            )}
             {dueLabel && <span className={`df-due${dueClass}`}>{dueLabel}</span>}
             {status === 'in_progress' && <span className="df-pill">{tr('In corso')}</span>}
             {status === 'waiting' && <span className="df-pill wait">{tr('In attesa')}</span>}
@@ -445,7 +468,6 @@ export const Tasks: React.FC = () => {
         </div>
         <div className="df-row-side">
           {prio >= 3 && !done && <span className="df-flag" title={tr('Urgente')}>⚑</span>}
-          <span className="df-avatar" title={assigneeName ? tr('Assegnata a {name}', { name: assigneeName }) : ''}>{getInitials(assigneeName)}</span>
           <div className="df-more" ref={openMoreId === todo.id ? moreRef : undefined}>
             <button type="button" className="df-more-btn" aria-label={tr('Altro')} onClick={() => setOpenMoreId(openMoreId === todo.id ? null : todo.id)}>⋯</button>
             {openMoreId === todo.id && (
@@ -569,7 +591,16 @@ export const Tasks: React.FC = () => {
             {isStefano && listItem('architectural_lines', 'Architectural Lines', '●')}
             {listItem('email', tr('Da email'), '✉')}
             <div className="df-lists-h">{tr('Persone')}</div>
-            {listItem('mine', tr('Assegnate a me'), getInitials(user?.name || ''))}
+            {isAdmin ? people.map(u => {
+              const v: View = { kind: 'user', id: u.id };
+              return (
+                <button type="button" key={u.id} className={`df-list${isSel(v) ? ' sel' : ''}`} onClick={() => selectView(v)}>
+                  <span className="df-list-dot" style={{ background: u.id === user?.id ? LIST_COLOR.mine : 'var(--pantone-tigers-eye, #937D64)' }}>{getInitials(u.name || '')}</span>
+                  <span className="df-list-name">{u.id === user?.id ? tr('{name} (io)', { name: u.name }) : u.name}</span>
+                  <span className="df-list-count">{countOpen(v)}</span>
+                </button>
+              );
+            }) : listItem('mine', tr('Assegnate a me'), getInitials(user?.name || ''))}
             {listItem('byme', tr('Assegnate da me'), '→')}
           </div>
         </aside>

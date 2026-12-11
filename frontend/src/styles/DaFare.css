@@ -24,7 +24,10 @@
 
 /* Layout: lists | list | email */
 .df-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0; background: #fff; border: 1px solid var(--color-border, #E6E0D7);
-  border-radius: 16px; overflow: hidden; min-height: 70vh; box-shadow: var(--shadow-xs); }
+  border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-xs);
+  /* Like Reminders: the lists on the left stay still, only the tasks scroll */
+  height: calc(100vh - 140px); min-height: 480px; }
+.df-side, .df-main, .df-mailpanel { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
 .df-page.with-mail .df-layout { grid-template-columns: 290px minmax(0, 1fr) 380px; }
 
 /* Left column */
@@ -99,6 +102,9 @@
 .df-ins { color: #A79C92; }
 .df-row-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .df-flag { color: var(--pantone-sudan-brown, #A46F37); }
+.df-who { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #6b5b4e; }
+.df-who-ini { width: 20px; height: 20px; border-radius: 50%; background: #EADFD3; color: #6b5b4e; font-size: 0.6rem; font-weight: 700; display: grid; place-items: center; }
+.df-who.me .df-who-ini { background: var(--pantone-sudan-brown, #A46F37); color: #fff; }
 .df-avatar { width: 26px; height: 26px; border-radius: 50%; background: #EADFD3; color: #6b5b4e; font-size: 0.66rem; font-weight: 700; display: grid; place-items: center; }
 .df-more { position: relative; }
 .df-more-btn { border: none; background: none; color: #A79C92; font-size: 1.1rem; cursor: pointer; padding: 0 6px; border-radius: 6px; line-height: 26px; }
@@ -120,7 +126,8 @@
     border-top: 1px solid var(--color-border, #E6E0D7); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.18); }
 }
 @media (max-width: 760px) {
-  .df-layout, .df-page.with-mail .df-layout { grid-template-columns: minmax(0, 1fr); border-radius: 14px; }
+  .df-layout, .df-page.with-mail .df-layout { grid-template-columns: minmax(0, 1fr); border-radius: 14px; height: auto; }
+  .df-side, .df-main { overflow-y: visible; }
   .df-side { border-right: none; border-bottom: 1px solid var(--color-border, #E6E0D7); padding: 12px; }
   .df-tile { height: 72px; }
   .df-lists { flex-direction: row; overflow-x: auto; gap: 6px; margin-top: 12px; padding-bottom: 2px; }
