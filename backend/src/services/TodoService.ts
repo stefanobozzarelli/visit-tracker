@@ -68,6 +68,8 @@ export class TodoService {
       .leftJoinAndSelect('todo.attachments', 'attachments')
       .leftJoin('todo.source_email', 'source_email')
       .addSelect(['source_email.id', 'source_email.subject'])
+      .leftJoin('todo.completed_by_user', 'completed_user')
+      .addSelect(['completed_user.id', 'completed_user.name'])
       .leftJoinAndSelect('todo.visit_report', 'visit_report')
       // Sviluppi (only the author's id and name), for the latest one in the list and the search
       .leftJoinAndSelect('todo.updates', 'updates')
@@ -144,6 +146,8 @@ export class TodoService {
       .leftJoinAndSelect('todo.company', 'company')
       .leftJoin('todo.source_email', 'source_email')
       .addSelect(['source_email.id', 'source_email.subject'])
+      .leftJoin('todo.completed_by_user', 'completed_user')
+      .addSelect(['completed_user.id', 'completed_user.name'])
       // Sviluppi (only the author's id and name), for the latest one in the list and the search
       .leftJoinAndSelect('todo.updates', 'updates')
       .leftJoin('updates.created_by_user', 'update_user')
@@ -201,7 +205,7 @@ export class TodoService {
   async getTodoById(id: string): Promise<TodoItem | null> {
     return await this.todoRepository.findOne({
       where: { id },
-      relations: ['assigned_to_user', 'created_by_user', 'client', 'company', 'visit_report', 'attachments'],
+      relations: ['assigned_to_user', 'created_by_user', 'completed_by_user', 'client', 'company', 'visit_report', 'attachments'],
     });
   }
 
@@ -215,6 +219,8 @@ export class TodoService {
       assigned_to_user_id: string;
       priority: number;
       category: string;
+      completed_at: Date | null;
+      completed_by_user_id: string | null;
     }>
   ): Promise<TodoItem> {
     await this.todoRepository.update(id, data);
