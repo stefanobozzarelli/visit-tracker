@@ -424,9 +424,9 @@ export const OutlookAddin: React.FC = () => {
             </p>
             <ol className="ol-steps">
               <li>{tr('Da qualsiasi casella (Gmail, Microsoft, altre) inoltra l\'email a questo indirizzo. Sopra il messaggio puoi scrivere una nota, per esempio "mandare offerta entro venerdì".')}</li>
-              <li>{tr("L'IA legge l'email, crea le attività con gli allegati e ti risponde con un'email di riepilogo.")}</li>
+              <li>{tr("L'IA legge l'email, prepara le attività con gli allegati e ti manda un'email con \"Rivedi e crea\".")}</li>
             </ol>
-            <p className="fc-hint">{tr("Funziona solo dagli indirizzi collegati al tuo utente TradeFlow: le email da indirizzi sconosciuti vengono ignorate.")}</p>
+            <p className="fc-hint">{tr("È il tuo indirizzo personale: le proposte arrivano a te anche se inoltri da una casella condivisa. Funziona solo da indirizzi collegati a TradeFlow, le altre email vengono ignorate.")}</p>
           </section>
         )}
       </div>

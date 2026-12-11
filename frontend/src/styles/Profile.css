@@ -56,3 +56,6 @@
   .profile-page .profile-lang select { max-width: none; }
   .profile-page .profile-actions .pd-btn { width: 100%; }
 }
+
+.profile-inbound { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 8px; min-width: 0; }
+.profile-inbound a { font-weight: 600; font-size: 1.05rem; color: #6F303A; word-break: break-all; }

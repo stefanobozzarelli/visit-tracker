@@ -997,8 +997,8 @@ class ApiService {
     await this.api.post(`/email-tasks/drafts/${id}/discard`, {});
   }
 
-  async getInboundEmailInfo(): Promise<{ address: string | null }> {
-    const response = await this.api.get<ApiResponse<{ address: string | null }>>('/email-tasks/inbound-info');
+  async getInboundEmailInfo(): Promise<{ address: string | null; generic?: string | null }> {
+    const response = await this.api.get<ApiResponse<{ address: string | null; generic?: string | null }>>('/email-tasks/inbound-info');
     return response.data.data || { address: null };
   }
 
