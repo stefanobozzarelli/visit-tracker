@@ -291,14 +291,14 @@ export const mcpTools: McpTool[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        stato: { type: 'string', enum: ['todo', 'in_progress', 'done'] },
+        stato: { type: 'string', enum: ['todo', 'done'] },
         solo_scaduti: { type: 'boolean', description: 'Se true, solo i task scaduti e non completati.' },
       },
       additionalProperties: false,
     },
     run: async (user, args) => {
       const filters = {
-        status: ['todo', 'in_progress', 'done'].includes(args.stato) ? args.stato : undefined,
+        status: args.stato === 'done' ? 'done' : args.stato ? 'todo' : undefined,
         overdue: args.solo_scaduti === true,
       };
       let todos = seesEverything(user)

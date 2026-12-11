@@ -14,12 +14,11 @@ import { CountrySelect } from '../components/CountrySelect';
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('it-IT');
 
-type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
+type TaskStatus = 'todo' | 'completed';
+// Only two states for tasks: open or closed.
 const TASK_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  todo: { label: 'Da fare', color: '#87592A' },
-  in_progress: { label: 'In corso', color: '#6F303A' },
-  waiting: { label: 'In attesa', color: '#6e6e73' },
-  done: { label: 'Completata', color: '#5F6330' },
+  todo: { label: 'Aperta', color: '#87592A' },
+  done: { label: 'Chiusa', color: '#5F6330' },
 };
 
 const CVTaskStatusPill: React.FC<{
@@ -28,7 +27,7 @@ const CVTaskStatusPill: React.FC<{
 }> = ({ task, onStatusChange }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const status = task.status === 'done' ? 'done' : (task.status in TASK_STATUS_CONFIG ? task.status : 'todo');
+  const status = task.status === 'done' ? 'done' : 'todo';
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {

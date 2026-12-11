@@ -538,9 +538,8 @@ export const Reports: React.FC = () => {
               <label>{tr('Stato')}</label>
               <select value={filters.status || ''} onChange={e => setF('status', e.target.value)}>
                 <option value="">{tr('Tutti')}</option>
-                <option value="todo">{tr('Da fare')}</option>
-                <option value="in_progress">{tr('In corso')}</option>
-                <option value="done">{tr('Fatta')}</option>
+                <option value="todo">{tr('Aperta')}</option>
+                <option value="done">{tr('Chiusa')}</option>
               </select>
             </div>
           </>

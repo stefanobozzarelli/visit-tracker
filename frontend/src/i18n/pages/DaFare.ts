@@ -45,6 +45,8 @@ export const en: Dict = {
   'Per aprirla in Outlook collega il tuo account Microsoft in Impostazioni → Outlook.': 'To open it in Outlook, connect your Microsoft account in Settings → Outlook.',
   "Non ho trovato l'email nella tua casella Outlook (forse è in una casella condivisa).": "I couldn't find the email in your Outlook mailbox (it may be in a shared mailbox).",
   'Outlook non risponde, riprova tra poco.': 'Outlook is not responding, try again shortly.',
+  'Chiusa': 'Closed',
+  'Riaperta': 'Reopened',
 };
 
 export const zh: Dict = {
@@ -91,4 +93,6 @@ export const zh: Dict = {
   'Per aprirla in Outlook collega il tuo account Microsoft in Impostazioni → Outlook.': '要在 Outlook 中打开，请在 设置 → Outlook 中连接您的 Microsoft 账户。',
   "Non ho trovato l'email nella tua casella Outlook (forse è in una casella condivisa).": "在您的 Outlook 邮箱中未找到该邮件（可能在共享邮箱中）。",
   'Outlook non risponde, riprova tra poco.': 'Outlook 无响应，请稍后重试。',
+  'Chiusa': '已关闭',
+  'Riaperta': '已重新打开',
 };

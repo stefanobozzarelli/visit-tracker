@@ -19,18 +19,12 @@ import { isAttivitaApp } from '../utils/appMode';
 const API_BASE_URL = config.API_BASE_URL;
 
 // ---- Status helpers ----
-type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
+// Only two states: open or closed (old "in progress"/"waiting" count as open).
+type TaskStatus = 'todo' | 'completed';
 
-const STATUS_LABEL: Record<TaskStatus, string> = {
-  todo: 'Da fare', in_progress: 'In corso', waiting: 'In attesa', completed: 'Completata',
-};
+const STATUS_LABEL: Record<TaskStatus, string> = { todo: 'Aperta', completed: 'Chiusa' };
 
-const normalizeStatus = (s: string): TaskStatus => {
-  if (s === 'done' || s === 'completed') return 'completed';
-  if (s === 'in_progress') return 'in_progress';
-  if (s === 'waiting') return 'waiting';
-  return 'todo';
-};
+const normalizeStatus = (s: string): TaskStatus => (s === 'done' || s === 'completed' ? 'completed' : 'todo');
 
 const statusToApi = (s: TaskStatus): string => (s === 'completed' ? 'done' : s);
 const isDone = (t: TodoItem) => normalizeStatus(t.status) === 'completed';
@@ -210,7 +204,7 @@ export const Tasks: React.FC = () => {
       setTodos(prev => prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
       setNlpResults(prev => prev && prev.map(x => (x.id === todoId ? { ...x, status: newStatus as any } : x)));
       await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
-      setSuccess(newStatus === 'completed' ? tr('Completata') : tr('Stato aggiornato'));
+      setSuccess(newStatus === 'completed' ? tr('Chiusa') : tr('Riaperta'));
     } catch {
       setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
@@ -477,8 +471,6 @@ export const Tasks: React.FC = () => {
                 </div>
               )}
             </span>
-            {status === 'in_progress' && <span className="df-pill">{tr('In corso')}</span>}
-            {status === 'waiting' && <span className="df-pill wait">{tr('In attesa')}</span>}
             {(clientName || companyName) && <span className="df-chip">{[clientName, companyName].filter(Boolean).join(' · ')}</span>}
             {todo.source_email_id && (
               <button
@@ -593,10 +585,8 @@ export const Tasks: React.FC = () => {
           <SearchSelect className="tasks-filter-select" value={companyId} onChange={setCompanyId} options={companies} emptyLabel={tr('Tutti i fornitori')} placeholder={tr('Cerca fornitore...')} />
           <select className={`tasks-filter-select${statusFilter ? ' active' : ''}`} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
             <option value="">{tr('Tutti gli stati')}</option>
-            <option value="todo">{tr('Da fare')}</option>
-            <option value="in_progress">{tr('In corso')}</option>
-            <option value="waiting">{tr('In attesa')}</option>
-            <option value="completed">{tr('Completata')}</option>
+            <option value="todo">{tr('Aperta')}</option>
+            <option value="completed">{tr('Chiusa')}</option>
           </select>
           {isAdmin && (
             <select className={`tasks-filter-select${assignedToUserId ? ' active' : ''}`} value={assignedToUserId} onChange={e => setAssignedToUserId(e.target.value)}>

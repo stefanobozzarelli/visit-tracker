@@ -14,19 +14,14 @@ import { ChangeHistory } from '../components/ChangeHistory';
 import { tr } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 
-type TaskStatus = 'todo' | 'in_progress' | 'waiting' | 'completed';
+// Only two states for tasks: open or closed.
+type TaskStatus = 'todo' | 'completed';
 const STATUS_CONFIG: Record<TaskStatus, { label: string; dot: string }> = {
-  todo:        { label: 'Da fare',       dot: '#A46F37' },
-  in_progress: { label: 'In corso', dot: '#6F303A' },
-  waiting:     { label: 'In attesa',     dot: '#6e6e73' },
-  completed:   { label: 'Completata',   dot: '#5F6330' },
+  todo:      { label: 'Aperta', dot: '#A46F37' },
+  completed: { label: 'Chiusa', dot: '#5F6330' },
 };
 
-const normalizeStatus = (s: string): TaskStatus => {
-  if (s === 'done') return 'completed';
-  if (s in STATUS_CONFIG) return s as TaskStatus;
-  return 'todo';
-};
+const normalizeStatus = (s: string): TaskStatus => (s === 'done' || s === 'completed' ? 'completed' : 'todo');
 
 // Read-only task status pill
 const TaskStatusPill: React.FC<{ task: TodoItem }> = ({ task }) => {

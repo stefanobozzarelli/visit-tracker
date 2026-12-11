@@ -10,14 +10,14 @@ import '../styles/ProjectDetail.css';
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
 
 const STATUS_CONFIG: Record<string, string> = {
-  todo: 'Da fare',
-  in_progress: 'In corso',
-  waiting: 'In attesa',
-  completed: 'Completata',
-  done: 'Completata',
+  todo: 'Aperta',
+  in_progress: 'Aperta',
+  waiting: 'Aperta',
+  completed: 'Chiusa',
+  done: 'Chiusa',
 };
 
-const TODO_STATUS_CLASS: Record<string, string> = { todo: '', in_progress: 'pause', waiting: 'stop', completed: 'ok', done: 'ok' };
+const TODO_STATUS_CLASS: Record<string, string> = { todo: '', in_progress: '', waiting: '', completed: 'ok', done: 'ok' };
 
 export const TodoDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();

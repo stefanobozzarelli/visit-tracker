@@ -350,7 +350,8 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
     const updateData: any = {};
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description || null;
-    if (status) updateData.status = status;
+    // Only two states: closed ('done') or open ('todo'); anything else counts as open
+    if (status) updateData.status = status === 'done' ? 'done' : 'todo';
     if (dueDate) updateData.due_date = new Date(dueDate);
     else if (dueDate === null) updateData.due_date = null; // explicit null clears the due date
     if (assignedToUserId) updateData.assigned_to_user_id = assignedToUserId;
