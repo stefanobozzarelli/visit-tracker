@@ -1036,7 +1036,13 @@ class ApiService {
   }
 
   // fetch, not axios: the axios instance would queue a timed-out POST offline and create the tasks twice
-  async confirmEmailDraft(id: string, tasks: any[], withAttachments: boolean): Promise<{ id: string; title: string }[]> {
+  /** Open Da Fare the user can add an email to, as a sviluppo */
+  async getOpenTodosForEmail(): Promise<{ id: string; title: string; client: string | null; company: string | null; assignee: string | null }[]> {
+    const response = await this.api.get<ApiResponse<any[]>>('/email-tasks/open-todos');
+    return response.data.data || [];
+  }
+
+  async confirmEmailDraft(id: string, tasks: any[], withAttachments: boolean): Promise<{ id: string; title: string; update?: boolean }[]> {
     const token = localStorage.getItem('token');
     const r = await fetch(`${API_BASE_URL}/email-tasks/drafts/${id}/confirm`, {
       method: 'POST',
@@ -1068,7 +1074,7 @@ class ApiService {
     if (!r.ok || !json?.success) throw new Error(json?.error || `HTTP ${r.status}`);
     return json.data as {
       summary: string;
-      tasks: { title: string; description: string; due_date: string | null; priority: number; client_id: string | null; company_id: string | null; assigned_to_user_id: string | null }[];
+      tasks: { title: string; description: string; due_date: string | null; priority: number; client_id: string | null; company_id: string | null; assigned_to_user_id: string | null; existing_todo_id?: string | null }[];
     };
   }
 

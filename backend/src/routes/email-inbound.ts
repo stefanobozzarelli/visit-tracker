@@ -122,7 +122,7 @@ export async function ensureInboundWebhook(): Promise<void> {
   }
 }
 
-type UserRow = { id: string; name: string; email: string; language: string | null };
+type UserRow = { id: string; name: string; email: string; language: string | null; role: string };
 
 async function findUser(address: string): Promise<UserRow | null> {
   const a = address.trim().toLowerCase();
@@ -130,7 +130,7 @@ async function findUser(address: string): Promise<UserRow | null> {
   const aliases = (process.env.EMAIL_TASK_SENDERS || '').split(/[,;\n]/).map(s => s.trim().toLowerCase()).filter(Boolean);
   const target = aliases.map(s => s.split('=')).find(([from]) => from?.trim() === a)?.[1]?.trim() || a;
   const rows: UserRow[] = await AppDataSource.query(
-    `SELECT id, name, email, language FROM users WHERE LOWER(email) = $1 OR LOWER(COALESCE(ms_email, '')) = $1 LIMIT 1`,
+    `SELECT id, name, email, language, role FROM users WHERE LOWER(email) = $1 OR LOWER(COALESCE(ms_email, '')) = $1 LIMIT 1`,
     [target],
   );
   return rows[0] || null;
@@ -184,7 +184,7 @@ async function handleItem(item: any): Promise<void> {
   if (aliases.length) {
     await ensureInboundAliases().catch(() => undefined);
     const rows: UserRow[] = await AppDataSource.query(
-      `SELECT id, name, email, language FROM users WHERE inbound_alias = ANY($1) LIMIT 1`, [aliases],
+      `SELECT id, name, email, language, role FROM users WHERE inbound_alias = ANY($1) LIMIT 1`, [aliases],
     );
     user = rows[0] || null;
     if (!user) return console.log(`[EmailInbound] skipped: no user for personal address ${aliases.join(', ')}`);
@@ -197,7 +197,7 @@ async function handleItem(item: any): Promise<void> {
   let result: { summary: string; tasks: any[] };
   try {
     result = await suggestTasks({
-      subject, body, lang, me: user.name, forwarded: true,
+      subject, body, lang, me: user.name, forwarded: true, userId: user.id, role: user.role,
       from: `${item?.From?.Name || ''} <${fromAddr}>`.trim(), received: String(item?.SentAtDate || ''),
     });
   } catch (err: any) {
@@ -206,7 +206,7 @@ async function handleItem(item: any): Promise<void> {
     return;
   }
   if (!result.tasks.length) {
-    result.tasks = [{ title: subject.slice(0, 200), description: '', due_date: null, priority: 1, client_id: null, company_id: null, assigned_to_user_id: null }];
+    result.tasks = [{ title: subject.slice(0, 200), description: '', due_date: null, priority: 1, client_id: null, company_id: null, assigned_to_user_id: null, existing_todo_id: null }];
   }
 
   // Attachments: download once, upload once, link to each created task
@@ -273,12 +273,24 @@ router.post('/drafts/:id/confirm', authMiddleware, async (req: Request, res: Res
   const d = await loadDraft(req, res); if (!d) return;
   if (d.status !== 'pending') return res.status(409).json({ success: false, error: 'Proposta già usata', data: { created: d.created } });
   const me: any = req.user;
-  const list: any[] = (Array.isArray(req.body?.tasks) ? req.body.tasks : []).filter((t: any) => String(t?.title || '').trim()).slice(0, 10);
+  const list: any[] = (Array.isArray(req.body?.tasks) ? req.body.tasks : []).filter((t: any) => String(t?.title || t?.update_text || '').trim()).slice(0, 10);
   if (!list.length) return res.status(400).json({ success: false, error: 'Nessuna attività' });
   const files: { name: string; size: number; key: string }[] = req.body?.withAttachments === false ? [] : (d.attachments || []);
   const header = `\n\n---\nEmail inoltrata a TradeFlow\nOggetto: ${d.subject}\nDa: ${d.from_address}${d.sent_at ? `\nData: ${d.sent_at}` : ''}`;
-  const created: { id: string; title: string }[] = [];
+  const created: { id: string; title: string; update?: boolean }[] = [];
+  const today = new Date().toISOString().slice(0, 10);
   for (const t of list) {
+    // Added to an open Da Fare as a sviluppo (update) instead of a new one
+    if (t.existing_todo_id) {
+      const todo: any = await todoService.getTodoById(String(t.existing_todo_id));
+      const mine = todo && (isManager(me) || String(todo.assigned_to_user_id) === String(me.id) || String(todo.created_by_user_id) === String(me.id));
+      if (!mine) continue;
+      const text = String(t.update_text || [t.title, t.description].filter(Boolean).join('\n') || d.subject).trim();
+      await todoService.addUpdate(todo.id, me.id, today, (text + header).trim());
+      for (const f of files) await todoService.addAttachment(todo.id, me.id, f.name, f.size, f.key);
+      created.push({ id: todo.id, title: String(todo.title), update: true });
+      continue;
+    }
     const assignee = t.assigned_to_user_id || me.id;
     const prio = [1, 2, 3].includes(Number(t.priority)) ? Number(t.priority) : 1;
     const due = typeof t.due_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.due_date) ? t.due_date : null;

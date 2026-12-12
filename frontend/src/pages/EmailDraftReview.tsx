@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company, User } from '../types';
-import { SearchSelect } from '../components/SearchSelect';
+import { SearchSelect, SearchOption } from '../components/SearchSelect';
+import { EmailTargetPicker, openTodoOptions, saveLabel, doneTitle } from '../components/EmailTargetPicker';
 import { tr, useT } from '../i18n';
 import '../styles/ProjectDetail.css';
 import '../styles/restyle/FormChrome.css';
@@ -17,18 +18,21 @@ import '../styles/restyle/OutlookAddin.css';
 type Draft = {
   key: string; selected: boolean; title: string; description: string; clientId: string; companyId: string;
   assignedTo: string; dueDate: string; priority: number; category: string;
+  // 'existing': the email is added as a sviluppo of the open Da Fare targetId
+  mode: 'new' | 'existing'; targetId: string; updateText: string;
 };
 type ServerDraft = {
   id: string; subject: string; from_address: string; sent_at: string; summary: string; body: string;
   tasks: any[]; attachments: { name: string; size: number; key: string }[]; status: string;
-  created: { id: string; title: string }[]; created_at: string;
+  created: { id: string; title: string; update?: boolean }[]; created_at: string;
 };
 
 let seq = 0;
 const newDraft = (d: Partial<Draft>): Draft => ({
   key: `e${++seq}`, selected: true, title: '', description: '', clientId: '', companyId: '',
-  assignedTo: '', dueDate: '', priority: 1, category: 'work', ...d,
+  assignedTo: '', dueDate: '', priority: 1, category: 'work', mode: 'new', targetId: '', updateText: '', ...d,
 });
+const joinText = (title: string, description: string) => [title.trim(), description.trim()].filter(Boolean).join('\n');
 const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const fmtDate = (v: string, lang: string) => {
   const d = new Date(v);
@@ -86,6 +90,7 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [saving, setSaving] = useState(false);
+  const [openOpts, setOpenOpts] = useState<SearchOption[]>([]);
 
   useEffect(() => {
     apiService.getEmailDraft(id).then(d => {
@@ -93,18 +98,23 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
       setDrafts((d.tasks || []).map((t: any) => newDraft({
         title: t.title || '', description: t.description || '', clientId: t.client_id || '', companyId: t.company_id || '',
         assignedTo: t.assigned_to_user_id || user?.id || '', dueDate: t.due_date || '', priority: Number(t.priority) || 1,
+        ...(t.existing_todo_id ? { mode: 'existing' as const, targetId: t.existing_todo_id, updateText: joinText(t.title || '', t.description || '') } : {}),
       })));
     }).catch(() => setError(tr('Proposta non trovata')));
     (async () => {
       try { const r = await apiService.getClients(); if (r.success && r.data) setClients(r.data); } catch { /* ignore */ }
       try { const r = await apiService.getCompanies(); if (r.success && r.data) setCompanies(r.data); } catch { /* ignore */ }
       try { const r = await apiService.getUsers(); if (r.success && r.data) setUsers(r.data); } catch { /* ignore */ }
+      try { setOpenOpts(openTodoOptions(await apiService.getOpenTodosForEmail())); } catch { /* ignore */ }
     })();
   }, [id, user?.id]);
 
   const userOptions = useMemo(() => (users.length ? users : user ? [user] : []), [users, user]);
   const setDraft = (key: string, p: Partial<Draft>) => setDrafts(ds => ds.map(d => (d.key === key ? { ...d, ...p } : d)));
-  const chosen = drafts.filter(d => d.selected && d.title.trim());
+  const setMode = (d: Draft, mode: 'new' | 'existing') => setDraft(d.key, mode === 'existing' && !d.updateText.trim()
+    ? { mode, updateText: joinText(d.title, d.description) } : { mode });
+  const chosen = drafts.filter(d => d.selected && (d.mode === 'existing' ? d.targetId && d.updateText.trim() : d.title.trim()));
+  const nUpd = chosen.filter(d => d.mode === 'existing').length;
   const many = drafts.length > 1;
 
   const submit = async (e: React.FormEvent) => {
@@ -112,7 +122,9 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
     if (!chosen.length || saving) return;
     setSaving(true); setError('');
     try {
-      const created = await apiService.confirmEmailDraft(id, chosen.map(d => ({
+      const created = await apiService.confirmEmailDraft(id, chosen.map(d => d.mode === 'existing' ? {
+        existing_todo_id: d.targetId, update_text: d.updateText.trim(), title: d.updateText.trim().slice(0, 200),
+      } : ({
         title: d.title.trim(), description: d.description, client_id: d.clientId || null, company_id: d.companyId || null,
         assigned_to_user_id: d.assignedTo || null, due_date: d.dueDate || null, priority: d.priority, category: d.category,
       })), withAtt);
@@ -135,14 +147,12 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
       <div className="pd-page fc-page ol-page ol-review todo-form-container">
         <section className="pd-card fc-palm ol-done">
           <div className="ol-done-icon" aria-hidden>{data.status === 'done' ? '✓' : '–'}</div>
-          <h2 className="ol-title">{data.status === 'done'
-            ? (data.created.length === 1 ? tr('Attività creata') : tr('{n} attività create', { n: data.created.length }))
-            : tr('Proposta scartata')}</h2>
+          <h2 className="ol-title">{data.status === 'done' ? doneTitle(data.created) : tr('Proposta scartata')}</h2>
           <p className="ol-done-name">{data.subject}</p>
           <div className="ol-done-list">
             {data.created.map(c => (
               <Link key={c.id} to={`/todos/${c.id}`} className="ol-done-row" style={{ textDecoration: 'none' }}>
-                <span className="ol-done-name">{c.title}</span>
+                <span className="ol-done-name">{c.title}{c.update && <span className="ol-update-badge">{tr('+ sviluppo')}</span>}</span>
                 <span className="ol-done-go">{tr('Apri in TradeFlow')} →</span>
               </Link>
             ))}
@@ -192,6 +202,15 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
                 <button type="button" className="ol-draft-del" title={tr('Togli')} onClick={() => setDrafts(ds => ds.filter(x => x.key !== d.key))}>×</button>
               </div>
             )}
+            <EmailTargetPicker id={`x-${d.key}`} mode={d.mode} targetId={d.targetId} options={openOpts}
+              onMode={m => setMode(d, m)} onTarget={v => setDraft(d.key, { targetId: v })} />
+            {d.mode === 'existing' ? (
+              <div className="fc-field">
+                <label htmlFor={`u-${d.key}`}>{tr('Testo dello sviluppo')} *</label>
+                <textarea id={`u-${d.key}`} rows={5} value={d.updateText} onChange={e => setDraft(d.key, { updateText: e.target.value })} required={d.selected} />
+                <p className="fc-hint" style={{ margin: '0.3rem 0 0' }}>{tr("Viene aggiunto con la data di oggi, insieme al riferimento dell'email e agli allegati.")}</p>
+              </div>
+            ) : (<>
             <div className="fc-field">
               <label htmlFor={`t-${d.key}`}>{tr('Azione')} *</label>
               <textarea id={`t-${d.key}`} className="ol-title-input" rows={2} value={d.title} onChange={e => setDraft(d.key, { title: e.target.value.replace(/\n/g, ' ') })} required={d.selected} />
@@ -246,6 +265,7 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
                 </select>
               </div>
             </div>
+            </>)}
           </section>
         ))}
 
@@ -275,7 +295,7 @@ const EmailDraftOne: React.FC<{ id: string }> = ({ id }) => {
         <div className="ol-actions ol-review-actions">
           <button type="button" className="pd-btn" onClick={discard} disabled={saving}>{tr('Scarta')}</button>
           <button type="submit" className="pd-btn pd-btn-primary" disabled={saving || !chosen.length}>
-            {saving ? tr('Creazione...') : chosen.length === 1 ? tr('Crea attività') : tr('Crea {n} attività', { n: chosen.length })}
+            {saving ? tr('Creazione...') : saveLabel(chosen.length - nUpd, nUpd)}
           </button>
         </div>
       </form>

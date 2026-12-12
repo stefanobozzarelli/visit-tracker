@@ -38,8 +38,9 @@ const TOOL = {
             client_id: { type: ['string', 'null'], description: 'id from the CLIENTS list, only if clearly the client concerned, else null.' },
             company_id: { type: ['string', 'null'], description: 'id from the SUPPLIERS list, only if clearly the supplier/brand concerned, else null.' },
             assigned_to_user_id: { type: ['string', 'null'], description: 'id from the USERS list only if the email clearly says who must do it, else null.' },
+            existing_todo_id: { type: ['string', 'null'], description: 'id from the OPEN TASKS list when this email is clearly a follow-up of that open task (same matter: same client/supplier and same order, offer, project or problem): then the email is added to it as an update ("sviluppo") instead of a new task. Else null.' },
           },
-          required: ['title', 'description', 'due_date', 'priority', 'client_id', 'company_id', 'assigned_to_user_id'],
+          required: ['title', 'description', 'due_date', 'priority', 'client_id', 'company_id', 'assigned_to_user_id', 'existing_todo_id'],
         },
       },
     },
@@ -51,7 +52,7 @@ const list = (rows: Named[]) => rows.map(r => `${r.id}\t${r.name}`).join('\n');
 
 const buildPrompt = (p: {
   today: string; lang: string; me: string; subject: string; from: string; received: string; body: string;
-  clients: Named[]; companies: Named[]; users: Named[]; forwarded?: boolean;
+  clients: Named[]; companies: Named[]; users: Named[]; open: OpenTodo[]; forwarded?: boolean;
 }) => `${p.forwarded ? `${p.me} forwarded this email to TradeFlow. The real sender, date and subject are usually in the forwarded part of the body ("Da:/From:", "Inviato:/Sent:", "Oggetto:/Subject:"); any note written by ${p.me} above it tells what to do and has priority.\n\n` : ''}You help ${p.me}, a sales agent who works for Italian design brands (bathroom, furniture, lighting) with clients mostly in Asia, to turn an email into tasks ("Attività") in the TradeFlow CRM.
 Today is ${p.today}.
 
@@ -69,6 +70,7 @@ Read the WHOLE email (including quoted/forwarded earlier messages) carefully and
    - priority: 3 only if urgent, 2 if important, else 1.
    - client_id / company_id: pick the id from the lists below only when the email clearly concerns that client or supplier (sender, signature, domain, names in the text). Never invent ids.
    - assigned_to_user_id: only if the email clearly says who must do it, else null.
+   - existing_todo_id: look at the OPEN TASKS below. If the email is clearly a new step of one of them (same matter: same client/supplier AND same order, offer, project, shipment or problem), set its id: the email will be added to that task as an update ("sviluppo") instead of creating a new task. Then title = short text of what's new, description = the update to record (what happened, what is still open). Only when sure; else null. Never invent ids.
 Write summary, titles and descriptions in ${LANG_NAME[p.lang] || 'Italian'}.
 Answer only by calling the propose_tasks tool (no other text).
 
@@ -81,6 +83,9 @@ ${list(p.companies)}
 USERS (id<TAB>name):
 ${list(p.users)}
 
+OPEN TASKS (id<TAB>title · client · supplier · assigned to):
+${p.open.map(t => `${t.id}\t${[t.title, t.client, t.company, t.assignee].filter(Boolean).join(' · ')}`).join('\n') || '(none)'}
+
 EMAIL
 From: ${p.from}
 Received: ${p.received}
@@ -91,7 +96,28 @@ ${p.body}`;
 export type SuggestedTask = {
   title: string; description: string; due_date: string | null; priority: number;
   client_id: string | null; company_id: string | null; assigned_to_user_id: string | null;
+  existing_todo_id: string | null;
 };
+
+export type OpenTodo = { id: string; title: string; client: string | null; company: string | null; assignee: string | null };
+
+export const isManagerRole = (role: any) => ['master_admin', 'admin', 'manager'].includes(String(role));
+
+/** Open Da Fare the user can add an update to: all for managers, else assigned to or created by them. Newest first. */
+export async function openTodosFor(userId: string, role: string, limit = 300): Promise<OpenTodo[]> {
+  const all = isManagerRole(role);
+  return AppDataSource.query(
+    `SELECT t.id, t.title, c.name AS client, co.name AS company, u.name AS assignee
+       FROM todo_items t
+       LEFT JOIN clients c ON c.id = t.client_id
+       LEFT JOIN companies co ON co.id = t.company_id
+       LEFT JOIN users u ON u.id = t.assigned_to_user_id
+      WHERE t.status <> 'done' AND ($2::boolean OR t.assigned_to_user_id = $1 OR t.created_by_user_id = $1)
+      ORDER BY t.updated_at DESC NULLS LAST
+      LIMIT $3`,
+    [userId, all, limit],
+  );
+}
 
 /**
  * Asks Claude for the summary and the tasks of an email. Used by the Outlook panel
@@ -99,6 +125,7 @@ export type SuggestedTask = {
  */
 export async function suggestTasks(p: {
   subject: string; from: string; received: string; body: string; lang: string; me: string; forwarded?: boolean;
+  userId?: string; role?: string;
 }): Promise<{ summary: string; tasks: SuggestedTask[] }> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw Object.assign(new Error('ANTHROPIC_API_KEY non configurata'), { status: 503 });
@@ -108,12 +135,13 @@ export async function suggestTasks(p: {
     AppDataSource.query(`SELECT id, name FROM companies ORDER BY name`),
     AppDataSource.query(`SELECT id, name FROM users ORDER BY name`),
   ]);
+  const open: OpenTodo[] = p.userId ? await openTodosFor(p.userId, p.role || '', 150).catch(() => []) : [];
   const prompt = buildPrompt({
     today: new Date().toISOString().slice(0, 10),
     lang: String(p.lang || 'it'), me: p.me || 'the user', forwarded: p.forwarded,
     subject: String(p.subject).slice(0, 500), from: String(p.from).slice(0, 300), received: String(p.received).slice(0, 100),
     body: String(p.body).slice(0, MAX_BODY),
-    clients, companies, users,
+    clients, companies, users, open,
   });
 
   const client = new Anthropic({ apiKey });
@@ -147,7 +175,7 @@ export async function suggestTasks(p: {
     try { out = m ? JSON.parse(m[0]) : {}; } catch { out = {}; }
   }
   const ids = (rows: Named[]) => new Set(rows.map(r => String(r.id)));
-  const clientIds = ids(clients), companyIds = ids(companies), userIds = ids(users);
+  const clientIds = ids(clients), companyIds = ids(companies), userIds = ids(users), openIds = ids(open as any);
   const okId = (v: any, set: Set<string>) => (v && set.has(String(v)) ? String(v) : null);
   const okDate = (v: any) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
@@ -161,6 +189,7 @@ export async function suggestTasks(p: {
       client_id: okId(t.client_id, clientIds),
       company_id: okId(t.company_id, companyIds),
       assigned_to_user_id: okId(t.assigned_to_user_id, userIds),
+      existing_todo_id: okId(t.existing_todo_id, openIds),
     }));
   return { summary: String(out.summary || '').trim(), tasks };
 }
@@ -171,12 +200,23 @@ router.post('/suggest', authMiddleware, async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'Email vuota' });
   }
   try {
-    const data = await suggestTasks({ subject, from, received, body, lang, me: (req.user as any)?.name || 'the user' });
+    const u: any = req.user;
+    const data = await suggestTasks({ subject, from, received, body, lang, me: u?.name || 'the user', userId: u?.id, role: u?.role });
     return res.json({ success: true, data });
   } catch (err: any) {
     if (err?.status === 503) return res.status(503).json({ success: false, error: err.message });
     console.error('[email-tasks] AI error:', err?.message || err);
     return res.status(500).json({ success: false, error: 'Errore AI: ' + (err?.message || String(err)) });
+  }
+});
+
+/** GET /api/email-tasks/open-todos — open Da Fare to pick from when adding an email as an update */
+router.get('/open-todos', authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const u: any = req.user;
+    res.json({ success: true, data: await openTodosFor(u.id, u.role) });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || String(err) });
   }
 });
 
