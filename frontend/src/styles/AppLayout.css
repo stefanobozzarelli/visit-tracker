@@ -107,3 +107,7 @@
 @media (max-width: 480px) {
   .attivita-bar { padding-left: 0.75rem; padding-right: 0.75rem; }
 }
+
+/* Da Fare app bar: Aggiorna app + Apri Tradeflow */
+.attivita-bar-actions { display: flex; gap: 8px; align-items: center; }
+.attivita-bar .attivita-bar-btn:disabled { opacity: 0.5; cursor: not-allowed; }

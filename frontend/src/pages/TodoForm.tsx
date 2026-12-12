@@ -9,6 +9,8 @@ import '../styles/TodoForm.css';
 import { TodoUpdatesPanel } from '../components/TodoUpdatesPanel';
 import { SearchSelect } from '../components/SearchSelect';
 import { tr } from '../i18n';
+import { useServerOffline } from '../hooks/useServerOffline';
+import { DaFareOfflineNotice } from '../components/DaFareOfflineNotice';
 
 export const TodoForm = () => {
   const navigate = useNavigate();
@@ -40,6 +42,8 @@ export const TodoForm = () => {
   const [attachments, setAttachments] = useState<TodoAttachment[]>([]);
   // Pending files - not yet uploaded (create mode)
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  // Offline: the task is saved on the device and sent later; attachments need the network
+  const offline = useServerOffline();
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -220,7 +224,7 @@ export const TodoForm = () => {
           category,
         });
         if (response.success) {
-          setSuccess(tr('Attività aggiornata con successo'));
+          setSuccess((response as any).offline ? tr('Salvata sul dispositivo: verrà inviata appena torni online') : tr('Attività aggiornata con successo'));
           setTimeout(navigateAfterSave, 1000);
         }
       } else {
@@ -239,7 +243,10 @@ export const TodoForm = () => {
           category,
           description || undefined
         );
-        if (response.success && response.data?.id) {
+        if (response.success && (response as any).offline) {
+          setSuccess(tr('Salvata sul dispositivo: verrà inviata appena torni online'));
+          setTimeout(navigateAfterSave, 1000);
+        } else if (response.success && response.data?.id) {
           // Upload pending files to the newly created task
           if (pendingFiles.length > 0) {
             setSuccess(tr('Attività creata, caricamento allegati...'));
@@ -294,6 +301,7 @@ export const TodoForm = () => {
         </div>
       </header>
 
+      <DaFareOfflineNotice />
       {error && <div className="fc-alert fc-alert-error">{error}</div>}
       {success && <div className="fc-alert fc-alert-success">{success}</div>}
 
@@ -434,7 +442,10 @@ export const TodoForm = () => {
           <section className="pd-card fc-aqua tf-attachments">
             <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⎘</span>{tr('Allegati')}</h3>
 
-            {/* Drop zone */}
+            {/* Drop zone (attachments need the network) */}
+            {offline ? (
+              <p className="pd-note">{tr('Gli allegati si aggiungono solo online.')}</p>
+            ) : (
             <div
               className={`attachment-dropzone ${dragOver ? 'drag-over' : ''}`}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -460,6 +471,7 @@ export const TodoForm = () => {
                 </span>
               )}
             </div>
+            )}
 
             {/* Pending files (create mode) */}
             {!isEdit && pendingFiles.length > 0 && (

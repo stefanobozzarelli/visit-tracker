@@ -169,3 +169,4 @@
 .df-page .df-check:disabled, .df-page button.df-due:disabled, .df-page .df-due-add:disabled { cursor: not-allowed; opacity: 0.55; }
 .df-page .df-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
 .df-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.df-offline-pending { margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: var(--pantone-sudan-brown, #A46F37); color: #fff; font-weight: 600; font-size: 0.75rem; white-space: nowrap; }

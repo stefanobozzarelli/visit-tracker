@@ -3,7 +3,8 @@ import { ApiResponse } from '../types';
 import { config } from '../config';
 import { offlineDB } from './offlineDB';
 import { syncEngine } from './syncEngine';
-import { setServerUnreachable, markTodosSaved, isOnlineOnlyWrite } from './connectivity';
+import { setServerUnreachable, markTodosSaved } from './connectivity';
+import { isOnlineOnlyWrite, isQueueableTodoWrite, applyOfflineTodoWrite, getOfflineTodoUpdates } from './offlineTodos';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -123,6 +124,10 @@ class ApiService {
       timeout: 8000, // 8 second timeout - makes requests fail fast when WiFi is off
     });
 
+    // Changes made offline were just sent by the sync engine (plain axios, not this instance):
+    // lists read before are out of date
+    window.addEventListener('sync:end', () => { this.cacheGen++; this.memoryCache.clear(); });
+
     // Request interceptor - add auth token and handle offline
     this.api.interceptors.request.use(
       (config) => {
@@ -227,6 +232,25 @@ class ApiService {
         if (isOffline && error.config?.method === 'get') {
           const url = error.config.url || '';
           const params = error.config.params;
+          // Da Fare: one task (also one created offline), its developments, other sub-lists
+          const todoPath = url.split('?')[0].match(/\/todos\/([^/]+)(\/[^/]+)?$/);
+          if (todoPath && todoPath[1] !== 'my') {
+            const offlineOk = (data: any) => Promise.resolve({
+              data: { success: true, data }, status: 200, statusText: 'OK (from cache)', headers: {}, config: error.config || {},
+            } as any);
+            if (!todoPath[2]) {
+              try {
+                const all = await offlineDB.getData('todos');
+                const one = all.find((x: any) => x.id === todoPath[1]);
+                if (one) return offlineOk(one);
+              } catch { /* not in the local copy */ }
+              return Promise.reject(error);
+            }
+            if (todoPath[2] === '/updates') {
+              try { return offlineOk((await getOfflineTodoUpdates(url)) || []); } catch { return offlineOk([]); }
+            }
+            return offlineOk([]);
+          }
           try {
             const cachedData = await this.getCachedResponse(url, params);
             if (cachedData !== null) {
@@ -261,10 +285,37 @@ class ApiService {
         // File uploads (price lists, invoices…) are never queued: they cannot be
         // replayed later and would leave "1 operazione in sospeso" stuck
         const isUpload = typeof FormData !== 'undefined' && error.config?.data instanceof FormData;
-        // Da Fare: changes to tasks need the server (offline only reading works, nothing is queued)
-        if (isOffline && isOnlineOnlyWrite(requestUrl) && (error.config?.method || 'get') !== 'get') {
+        const writeMethod = (error.config?.method || 'get').toLowerCase();
+        // Da Fare: attachments, exports and emails need the server (not queued)
+        if (isOffline && writeMethod !== 'get' && (isOnlineOnlyWrite(requestUrl) || (isUpload && requestUrl.includes('/todos')))) {
           error.message = 'offline';
           return Promise.reject(error);
+        }
+        // Da Fare: a task change made offline goes in the queue and into the local copy at once
+        if (isOffline && ['post', 'put', 'patch', 'delete'].includes(writeMethod) && isQueueableTodoWrite(requestUrl)) {
+          const fullUrl = requestUrl.startsWith('http') ? requestUrl : (error.config?.baseURL || '') + requestUrl;
+          let body: any = error.config?.data;
+          if (typeof body === 'string') { try { body = JSON.parse(body); } catch { /* keep */ } }
+          const tempId = writeMethod === 'post' ? `temp_${Date.now()}_${Math.random().toString(36).slice(2, 11)}` : undefined;
+          try {
+            await offlineDB.addToSyncQueue(writeMethod.toUpperCase(), fullUrl, tempId ? { ...(body || {}), _tempId: tempId } : body, { 'Content-Type': 'application/json' });
+          } catch (e) {
+            console.warn('[Offline] Failed to queue task change:', e);
+            return Promise.reject(error);
+          }
+          let result: any = null;
+          try { result = await applyOfflineTodoWrite(writeMethod, fullUrl, body, tempId); } catch (e) { console.warn('[Offline] Local task copy not updated:', e); }
+          // Lists read before this change are out of date
+          this.cacheGen++;
+          this.memoryCache.clear();
+          window.dispatchEvent(new Event('app:queue-changed'));
+          return Promise.resolve({
+            data: { success: true, data: result, offline: true },
+            status: writeMethod === 'post' ? 201 : 200,
+            statusText: 'Saved offline (queued)',
+            headers: {},
+            config: error.config || {},
+          } as any);
         }
         if (isOffline && !isUpload && ['post', 'put', 'delete'].includes(error.config?.method || '') && !requestUrl.includes('/auth/')) {
           const method = error.config?.method?.toUpperCase() || 'POST';

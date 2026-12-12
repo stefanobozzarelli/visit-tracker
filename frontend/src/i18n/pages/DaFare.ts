@@ -52,10 +52,14 @@ export const en: Dict = {
   'Sei offline': 'You are offline',
   'Attività aggiornate al {d}.': 'Tasks as of {d}.',
   "Attività dell'ultimo collegamento.": 'Tasks from the last connection.',
-  'Le modifiche si fanno solo online.': 'Changes can only be made online.',
   'Disponibile solo online': 'Available online only',
-  'Sei offline: le modifiche si fanno solo online.': 'You are offline: changes can only be made online.',
   "L'email originale si apre solo online.": 'The original email opens only online.',
+  'Sei offline: questa funzione è disponibile solo online.': 'You are offline: this feature is available online only.',
+  'Salvata sul dispositivo: verrà inviata appena torni online': 'Saved on this device: it will be sent as soon as you are back online',
+  'Le modifiche restano sul dispositivo e partono appena torni online.': 'Changes stay on this device and are sent as soon as you are back online.',
+  '1 modifica in attesa di invio': '1 change waiting to be sent',
+  '{n} modifiche in attesa di invio': '{n} changes waiting to be sent',
+  'Gli allegati si aggiungono solo online.': 'Attachments can only be added online.',
 };
 
 export const zh: Dict = {
@@ -109,8 +113,12 @@ export const zh: Dict = {
   'Sei offline': '您已离线',
   'Attività aggiornate al {d}.': '待办更新于 {d}。',
   "Attività dell'ultimo collegamento.": '上次连接时的待办。',
-  'Le modifiche si fanno solo online.': '只能在联网时修改。',
   'Disponibile solo online': '仅在联网时可用',
-  'Sei offline: le modifiche si fanno solo online.': '您已离线：只能在联网时修改。',
   "L'email originale si apre solo online.": '原始邮件仅在联网时可打开。',
+  'Sei offline: questa funzione è disponibile solo online.': '您已离线：此功能仅在联网时可用。',
+  'Salvata sul dispositivo: verrà inviata appena torni online': '已保存在本设备上：恢复联网后将立即发送',
+  'Le modifiche restano sul dispositivo e partono appena torni online.': '修改会保存在本设备上，恢复联网后立即发送。',
+  '1 modifica in attesa di invio': '1 项修改等待发送',
+  '{n} modifiche in attesa di invio': '{n} 项修改等待发送',
+  'Gli allegati si aggiungono solo online.': '附件仅可在联网时添加。',
 };

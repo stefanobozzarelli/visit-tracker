@@ -92,7 +92,8 @@ export const Tasks: React.FC = () => {
   // Offline: the tasks of the last update are shown, changes only online
   const offline = useServerOffline();
   const ONLY_ONLINE = tr('Disponibile solo online');
-  const blockOffline = () => { if (offline) { setError(tr('Sei offline: le modifiche si fanno solo online.')); return true; } return false; };
+  const blockOffline = () => { if (offline) { setError(tr('Sei offline: questa funzione è disponibile solo online.')); return true; } return false; };
+  const SAVED_OFFLINE = tr('Salvata sul dispositivo: verrà inviata appena torni online');
 
   // Data
   const [todos, setTodos] = useState<TodoItem[]>([]);
@@ -171,16 +172,21 @@ export const Tasks: React.FC = () => {
   // ---- Data loading ----
   useEffect(() => { loadData(); }, []);
   useEffect(() => { loadTodos(); }, [clientId, companyId, assignedToUserId]);
-  // Back online: fresh data from the server
+  // Back online: the changes made offline are sent first (sync), then fresh data from the server
   const wasOffline = useRef(offline);
   useEffect(() => {
     if (wasOffline.current && !offline) {
       setError('');
-      loadTodos();
       apiService.getEmailDrafts().then(r => setEmailDrafts(r.length)).catch(() => {});
     }
     wasOffline.current = offline;
   }, [offline]);
+  useEffect(() => {
+    const reload = () => loadTodos();
+    window.addEventListener('sync:end', reload);
+    window.addEventListener('app:queue-changed', reload);
+    return () => { window.removeEventListener('sync:end', reload); window.removeEventListener('app:queue-changed', reload); };
+  }, [clientId, companyId, assignedToUserId, isAdmin]);
 
   const loadData = async () => {
     try {
@@ -216,7 +222,6 @@ export const Tasks: React.FC = () => {
   // ---- Actions ----
   const handleStatusChange = async (todoId: string, newStatus: TaskStatus) => {
     setOpenMoreId(null);
-    if (blockOffline()) return;
     try {
       const closing = newStatus === 'completed';
       const patch = (x: TodoItem): TodoItem => (x.id === todoId ? {
@@ -227,8 +232,8 @@ export const Tasks: React.FC = () => {
       } : x);
       setTodos(prev => prev.map(patch));
       setNlpResults(prev => prev && prev.map(patch));
-      await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
-      setSuccess(newStatus === 'completed' ? tr('Chiusa') : tr('Riaperta'));
+      const res: any = await apiService.updateTodo(todoId, { status: statusToApi(newStatus) });
+      setSuccess(res?.offline ? SAVED_OFFLINE : newStatus === 'completed' ? tr('Chiusa') : tr('Riaperta'));
     } catch {
       setError(tr("Errore nell'aggiornamento dello stato"));
       loadTodos();
@@ -238,13 +243,12 @@ export const Tasks: React.FC = () => {
   /** Quick change of the due date from the list (null removes it). */
   const handleDueChange = async (todoId: string, due: string | null) => {
     setDueEditId(null);
-    if (blockOffline()) return;
     const patch = (x: TodoItem) => (x.id === todoId ? { ...x, due_date: due || undefined } : x);
     setTodos(prev => prev.map(patch));
     setNlpResults(prev => prev && prev.map(patch));
     try {
-      await apiService.updateTodo(todoId, { dueDate: due });
-      setSuccess(due ? tr('Scadenza aggiornata') : tr('Scadenza tolta'));
+      const res: any = await apiService.updateTodo(todoId, { dueDate: due });
+      setSuccess(res?.offline ? SAVED_OFFLINE : due ? tr('Scadenza aggiornata') : tr('Scadenza tolta'));
     } catch {
       setError(tr("Errore nell'aggiornamento della scadenza"));
       loadTodos();
@@ -258,11 +262,10 @@ export const Tasks: React.FC = () => {
 
   const handleDelete = async (todoId: string) => {
     setOpenMoreId(null);
-    if (blockOffline()) return;
     if (!window.confirm(tr('Eliminare questa attività?'))) return;
     try {
-      await apiService.deleteTodo(todoId);
-      setSuccess(tr('Attività eliminata'));
+      const res: any = await apiService.deleteTodo(todoId);
+      setSuccess(res?.offline ? SAVED_OFFLINE : tr('Attività eliminata'));
       if (emailTodo?.id === todoId) setEmailTodo(null);
       loadTodos();
     } catch {
@@ -451,8 +454,7 @@ export const Tasks: React.FC = () => {
         <button
           type="button"
           className={`df-check${done ? ' on' : ''}`}
-          title={offline ? ONLY_ONLINE : done ? tr('Segna come da fare') : tr('Segna come completata')}
-          disabled={offline}
+          title={done ? tr('Segna come da fare') : tr('Segna come completata')}
           aria-label={done ? tr('Segna come da fare') : tr('Segna come completata')}
           onClick={() => handleStatusChange(todo.id, done ? 'todo' : 'completed')}
         >
@@ -482,8 +484,7 @@ export const Tasks: React.FC = () => {
               <button
                 type="button"
                 className={dueLabel ? `df-due${dueClass}` : 'df-due-add'}
-                title={offline ? ONLY_ONLINE : tr('Cambia scadenza')}
-                disabled={offline}
+                title={tr('Cambia scadenza')}
                 onClick={() => setDueEditId(dueEditId === todo.id ? null : todo.id)}
               >{dueLabel || `+ ${tr('Scadenza')}`}</button>
               {dueEditId === todo.id && (
@@ -554,13 +555,13 @@ export const Tasks: React.FC = () => {
             {openMoreId === todo.id && (
               <div className="df-menu">
                 <button type="button" onClick={() => navigate(`/todos/${todo.id}`)}>{tr('Visualizza')}</button>
-                <button type="button" disabled={offline} title={offline ? ONLY_ONLINE : undefined} onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
+                <button type="button" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
                 <div className="df-menu-sep" />
                 {(Object.keys(STATUS_LABEL) as TaskStatus[]).filter(s => s !== status).map(s => (
-                  <button type="button" key={s} disabled={offline} onClick={() => handleStatusChange(todo.id, s)}>{tr(STATUS_LABEL[s])}</button>
+                  <button type="button" key={s} onClick={() => handleStatusChange(todo.id, s)}>{tr(STATUS_LABEL[s])}</button>
                 ))}
                 <div className="df-menu-sep" />
-                <button type="button" className="danger" disabled={offline} onClick={() => handleDelete(todo.id)}>{tr('Elimina')}</button>
+                <button type="button" className="danger" onClick={() => handleDelete(todo.id)}>{tr('Elimina')}</button>
               </div>
             )}
           </div>
@@ -612,7 +613,7 @@ export const Tasks: React.FC = () => {
           )}
           <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting || offline}>PDF</button>
           <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting || offline}>Excel</button>
-          <button className="pd-btn pd-btn-primary" disabled={offline} title={offline ? ONLY_ONLINE : undefined} onClick={() => navigate('/todos/new')}>+ {tr('Nuova')}</button>
+          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>+ {tr('Nuova')}</button>
         </div>
       </div>
 
