@@ -109,7 +109,8 @@ if ('serviceWorker' in navigator) {
 // Pre-cache the current page HTML and all script/style tags so offline works with WiFi off
 async function precacheCurrentAssets() {
   try {
-    const cache = await caches.open('visit-tracker-v9');
+    // Same cache as public/service-worker.js (CACHE_NAME), or its next update deletes it
+    const cache = await caches.open('visit-tracker-v12');
 
     // Cache the current page as /index.html
     // The Attività app (/attivita) has its own HTML head: never cache it as the TradeFlow page
@@ -117,6 +118,11 @@ async function precacheCurrentAssets() {
     if (htmlResponse.ok) {
       await cache.put(new Request('/index.html'), htmlResponse.clone());
       await cache.put(new Request('/'), htmlResponse.clone());
+    }
+    // Da Fare webapp: also keep its own page, so it opens without network
+    if (window.location.pathname.startsWith('/attivita')) {
+      const attivita = await fetch('/attivita');
+      if (attivita.ok) await cache.put(new Request('/attivita'), attivita);
     }
 
     // Cache all linked JS and CSS files from the current page

@@ -1,12 +1,20 @@
-const CACHE_NAME = 'visit-tracker-v11';
-const API_CACHE_NAME = 'visit-tracker-api-v11';
+const CACHE_NAME = 'visit-tracker-v12';
+const API_CACHE_NAME = 'visit-tracker-api-v12';
 
 // Files to cache on install
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  // Da Fare webapp: opens offline too (own HTML head, manifest and icons)
+  '/attivita',
+  '/manifest-attivita.json',
+  '/icon-attivita-192.png',
+  '/apple-touch-icon-attivita.png',
 ];
+
+// The Da Fare webapp (/attivita) has its own HTML page: keep it apart from /index.html
+const isAttivitaPath = (pathname) => pathname === '/attivita' || pathname.startsWith('/attivita/') || pathname === '/attivita.html';
 
 // Install event - cache static assets individually (don't let one failure break all)
 self.addEventListener('install', (event) => {
@@ -52,6 +60,29 @@ self.addEventListener('fetch', (event) => {
 
   // Skip cross-origin requests (API calls to Railway go through axios interceptor)
   if (url.origin !== location.origin) {
+    return;
+  }
+
+  // API calls are never cached here: the app keeps its own offline copy (IndexedDB)
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Da Fare webapp page: network-first, offline from the saved copy of /attivita
+  if (request.mode === 'navigate' && isAttivitaPath(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/attivita', copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('/attivita')
+          .then((page) => page || caches.match('/index.html'))
+          .then((page) => page || createOfflineResponse()))
+    );
     return;
   }
 

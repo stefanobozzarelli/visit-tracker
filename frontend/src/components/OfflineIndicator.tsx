@@ -11,7 +11,8 @@ interface SyncState {
   successCount?: number;
 }
 
-export function OfflineIndicator() {
+/** hideOffline: Da Fare shows its own offline notice (read only, nothing is synced later). */
+export function OfflineIndicator({ hideOffline = false }: { hideOffline?: boolean } = {}) {
   const { isOnline, isInitialized } = useOnlineStatus();
   const [syncState, setSyncState] = useState<SyncState>({
     status: 'idle',
@@ -146,6 +147,8 @@ export function OfflineIndicator() {
 
     return null;
   }
+
+  if (hideOffline) return null;
 
   return (
     <div className="offline-indicator offline">

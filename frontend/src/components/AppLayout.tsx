@@ -42,7 +42,7 @@ export const AppLayout: React.FC = () => {
       <div className="app-layout app-layout--attivita">
         <div className="app-layout-main">
           <AttivitaBar />
-          <OfflineIndicator />
+          <OfflineIndicator hideOffline />
           <div className="app-layout-content">
             <Outlet />
           </div>
@@ -54,7 +54,7 @@ export const AppLayout: React.FC = () => {
     <div className="app-layout">
       <Sidebar />
       <div className="app-layout-main">
-        <OfflineIndicator />
+        <OfflineIndicator hideOffline={/^\/(tasks|todos|attivita)(\/|$)/.test(location.pathname)} />
         <div className="app-layout-content">
           <Outlet />
         </div>

@@ -48,6 +48,14 @@ export const en: Dict = {
   'Chiusa': 'Closed',
   'Riaperta': 'Reopened',
   'Completata il {d}': 'Completed on {d}',
+  // Offline (read only)
+  'Sei offline': 'You are offline',
+  'Attività aggiornate al {d}.': 'Tasks as of {d}.',
+  "Attività dell'ultimo collegamento.": 'Tasks from the last connection.',
+  'Le modifiche si fanno solo online.': 'Changes can only be made online.',
+  'Disponibile solo online': 'Available online only',
+  'Sei offline: le modifiche si fanno solo online.': 'You are offline: changes can only be made online.',
+  "L'email originale si apre solo online.": 'The original email opens only online.',
 };
 
 export const zh: Dict = {
@@ -97,4 +105,12 @@ export const zh: Dict = {
   'Chiusa': '已关闭',
   'Riaperta': '已重新打开',
   'Completata il {d}': '完成于 {d}',
+  // Offline (read only)
+  'Sei offline': '您已离线',
+  'Attività aggiornate al {d}.': '待办更新于 {d}。',
+  "Attività dell'ultimo collegamento.": '上次连接时的待办。',
+  'Le modifiche si fanno solo online.': '只能在联网时修改。',
+  'Disponibile solo online': '仅在联网时可用',
+  'Sei offline: le modifiche si fanno solo online.': '您已离线：只能在联网时修改。',
+  "L'email originale si apre solo online.": '原始邮件仅在联网时可打开。',
 };
