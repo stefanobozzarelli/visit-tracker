@@ -36,7 +36,7 @@ export const en: Dict = {
   'Senza ora: alle 9:00.': 'No time: at 9:00.',
   'Spunta per ricevere il promemoria il giorno della scadenza.': 'Tick to get the reminder on the due date.',
   'Spunta per ricevere un promemoria.': 'Tick to get a reminder.',
-  'Attività personale: solo per te, senza cliente né fornitore.': 'Personal task: only for you, no client or supplier.',
+  'Attività personale: senza cliente né fornitore.': 'Personal task: no client or supplier.',
 };
 
 export const zh: Dict = {
@@ -74,5 +74,5 @@ export const zh: Dict = {
   'Senza ora: alle 9:00.': '未填时间：9:00 提醒。',
   'Spunta per ricevere il promemoria il giorno della scadenza.': '勾选后在截止日期当天提醒。',
   'Spunta per ricevere un promemoria.': '勾选以接收提醒。',
-  'Attività personale: solo per te, senza cliente né fornitore.': '个人待办：仅自己可见，不关联客户或供应商。',
+  'Attività personale: senza cliente né fornitore.': '个人待办：不关联客户或供应商。',
 };

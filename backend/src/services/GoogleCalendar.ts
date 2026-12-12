@@ -175,6 +175,8 @@ export type TodoRow = {
  * - reminder on the due day itself, or no due date → event at the reminder's time, notifying at once.
  */
 export function buildEvent(t: TodoRow, tz: string) {
+  // Closed (even before the due date): no event in the calendar; reopening it puts the event back
+  if (t.status === 'done') return null;
   const due = dayStr(t.due_date);
   const rem = t.reminder_at ? new Date(t.reminder_at) : null;
   const done = t.status === 'done';

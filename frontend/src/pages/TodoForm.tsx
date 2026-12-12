@@ -35,12 +35,11 @@ export const TodoForm = () => {
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState('work');
   const [reminder, setReminder] = useState('');
-  // Personale: only for me, no client/supplier/assignee to choose
+  // Personale: no client/supplier to choose (the assignee stays free)
   const isPersonal = category === 'personal';
   useEffect(() => {
     if (!isPersonal) return;
     setClientId(''); setCompanyId('');
-    if (user?.id) setAssignedToUserId(user.id);
   }, [isPersonal]);  // eslint-disable-line react-hooks/exhaustive-deps
   const [calendarId, setCalendarId] = useState('');
 
@@ -353,7 +352,7 @@ export const TodoForm = () => {
 
           <section className="pd-card fc-spice">
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Collegamenti e assegnazione')}</h3>
-          {isPersonal && <p className="fc-hint" style={{ margin: '0 0 0.6rem' }}>{tr('Attività personale: solo per te, senza cliente né fornitore.')}</p>}
+          {isPersonal && <p className="fc-hint" style={{ margin: '0 0 0.6rem' }}>{tr('Attività personale: senza cliente né fornitore.')}</p>}
           <div className="fc-grid">
             <fieldset disabled={isPersonal} className={`df-personal-lock${isPersonal ? ' on' : ''}`}>
             <div className="fc-field">
@@ -367,6 +366,7 @@ export const TodoForm = () => {
               <SearchSelect id="companyId" value={companyId} onChange={setCompanyId} options={companies}
                 emptyLabel={tr('Seleziona fornitore...')} placeholder={tr('Cerca fornitore...')} />
             </div>
+            </fieldset>
             <div className="fc-field">
               <label htmlFor="assignedToUserId">{tr('Assegnata a')} *</label>
               <select id="assignedToUserId" value={assignedToUserId} onChange={(e) => setAssignedToUserId(e.target.value)} required>
@@ -378,7 +378,6 @@ export const TodoForm = () => {
                 ))}
               </select>
             </div>
-            </fieldset>
 
             <div className="fc-field">
               <label htmlFor="dueDate">{tr('Scadenza')}</label>
