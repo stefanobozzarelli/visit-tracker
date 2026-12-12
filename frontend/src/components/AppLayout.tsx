@@ -53,6 +53,8 @@ export const AppLayout: React.FC = () => {
   if (isAttivitaApp()) {
     // After the login the app lands on the dashboard: in the Attività app go to Attività
     if (location.pathname === '/dashboard') return <Navigate to="/attivita" replace />;
+    // The list always at /attivita: the address the installed webapp opens at, also offline
+    if (location.pathname === '/tasks') return <Navigate to={{ pathname: '/attivita', search: location.search }} replace />;
     return (
       <div className="app-layout app-layout--attivita">
         <div className="app-layout-main">

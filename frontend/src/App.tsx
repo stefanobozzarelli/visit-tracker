@@ -59,7 +59,7 @@ import { CustomerPriceCard } from './pages/CustomerPriceCard';
 import { EmailDraftReview } from './pages/EmailDraftReview';
 import { OutlookAddin } from './pages/OutlookAddin';
 import { I18nProvider } from './i18n';
-import { enterAttivitaApp, applyAppHead } from './utils/appMode';
+import { enterAttivitaApp, applyAppHead, isAttivitaApp } from './utils/appMode';
 import './styles/App.css';
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -72,7 +72,7 @@ const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) =
 // Entry of the Attività app (Attività installed as a separate webapp, start_url of manifest-attivita.json).
 // /attivita is served by attivita.html (own manifest, Home-screen name and icon, read by Safari when
 // adding to the Home screen) and shows the Attività page without the sidebar.
-if (window.location.pathname.startsWith('/attivita')) enterAttivitaApp();
+if (window.location.pathname.startsWith('/attivita') || isAttivitaApp()) enterAttivitaApp();
 else applyAppHead();
 
 const AppContent: React.FC = () => {
