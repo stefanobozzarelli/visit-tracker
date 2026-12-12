@@ -21,7 +21,28 @@ interface TempIdMapping {
 
 export class SyncEngine {
   private isSyncing = false;
-  private tempIdMappings: Map<string, TempIdMapping> = new Map();
+  // Login expired (401): stop and keep the queue, it is sent after the next login
+  private authFailed = false;
+  // temp ID → real ID of records created offline. Kept in localStorage too, so a change queued
+  // after an offline creation still reaches the right record if the sync is split over two sessions
+  private tempIdMappings: Map<string, TempIdMapping> = SyncEngine.loadMappings();
+
+  private static readonly MAPPINGS_KEY = 'tf_sync_temp_ids';
+
+  private static loadMappings(): Map<string, TempIdMapping> {
+    try {
+      const list: TempIdMapping[] = JSON.parse(localStorage.getItem(SyncEngine.MAPPINGS_KEY) || '[]');
+      return new Map(list.map(m => [m.tempId, m]));
+    } catch { return new Map(); }
+  }
+
+  private saveMappings() {
+    try {
+      // Only the most recent ones are needed
+      const list = [...this.tempIdMappings.values()].slice(-200);
+      localStorage.setItem(SyncEngine.MAPPINGS_KEY, JSON.stringify(list));
+    } catch { /* ignore */ }
+  }
   private readonly MAX_RETRIES = 3;
   private readonly BASE_RETRY_DELAY = 1000; // 1 second
 
@@ -47,8 +68,10 @@ export class SyncEngine {
       console.log(`[Sync] Starting sync of ${pendingRequests.length} pending requests (FIFO)...`);
 
       // Process requests sequentially (FIFO)
+      this.authFailed = false;
       for (const request of pendingRequests) {
         await this.processRequest(request);
+        if (this.authFailed) break;
       }
 
       // Update last sync time
@@ -115,6 +138,8 @@ export class SyncEngine {
       const response = await axios(config);
 
       if (response.status >= 200 && response.status < 300) {
+        // The server has it now: the local bookkeeping below must never make it send again
+        try {
         // Success - handle temp ID mapping for POST requests
         if (request.method === 'POST' && response.data?.data) {
           await this.handlePostSuccess(request, response.data.data);
@@ -127,8 +152,9 @@ export class SyncEngine {
           }
         } else if (request.method === 'DELETE') {
           // Remove from offlineDB cache for DELETE requests
-          const storeName = this.extractStoreNameFromUrl(request.url);
-          const idMatch = request.url.match(/\/([a-f0-9-]+)(?:\/|$)/);
+          // Only a whole record (/<store>/<id>), not a sub-item such as /todos/<id>/updates/<id>
+          const storeName = this.extractStoreNameFromUrl(url);
+          const idMatch = url.split('?')[0].match(new RegExp(`/${storeName}/([^/]+)$`));
           if (storeName && idMatch) {
             const id = idMatch[1];
             const cached = await offlineDB.getData(storeName);
@@ -137,6 +163,10 @@ export class SyncEngine {
               await offlineDB.saveData(storeName, filtered);
             }
           }
+        }
+
+        } catch (bookkeepingError) {
+          console.warn('[Sync] Local copy not updated after sync:', bookkeepingError);
         }
 
         // Remove from sync queue
@@ -168,6 +198,7 @@ export class SyncEngine {
 
     // Store mapping for future references
     this.tempIdMappings.set(tempId, { tempId, realId, storeName });
+    this.saveMappings();
 
     // Update all references in offlineDB
     await this.updateTempIdReferences(tempId, realId, storeName);
@@ -220,6 +251,13 @@ export class SyncEngine {
 
   private async handleSyncError(error: AxiosError, request: SyncRequest, retryCount: number): Promise<void> {
     const status = error.response?.status;
+
+    // Expired login (a long time offline): keep everything queued, in order, until the user logs in again
+    if (status === 401) {
+      console.warn('[Sync] Login expired: changes kept in the queue until the next login');
+      this.authFailed = true;
+      return;
+    }
 
     // Handle permanent errors (4xx except 408/429) — don't retry, remove from queue
     if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) {
@@ -279,10 +317,13 @@ export class SyncEngine {
   }
 
   private extractStoreNameFromUrl(url: string): string | null {
-    const match = url.match(/\/([a-zA-Z]+)(?:\/|$)/);
-    if (!match) return null;
+    // First path segment that is a store (the URL is absolute: https://host/api/todos/…)
+    const path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+    const storeName = path.split('/').find(p => this.isStore(p));
+    return storeName || null;
+  }
 
-    const storeName = match[1];
+  private isStore(storeName: string): boolean {
     const validStores = [
       'users',
       'clients',
@@ -295,7 +336,7 @@ export class SyncEngine {
       'orders',
     ];
 
-    return validStores.includes(storeName) ? storeName : null;
+    return validStores.includes(storeName);
   }
 }
 

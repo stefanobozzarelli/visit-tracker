@@ -7,7 +7,6 @@ import { EmailSource } from '../components/EmailSource';
 import { tr } from '../i18n';
 import { useServerOffline } from '../hooks/useServerOffline';
 import { DaFareOfflineNotice } from '../components/DaFareOfflineNotice';
-import { fmtDay } from '../components/TodoUpdatesPanel';
 import '../styles/ProjectDetail.css';
 
 const formatDate = (d?: string) => d ? new Date(d).toLocaleDateString('it-IT') : '-';
@@ -28,7 +27,7 @@ export const TodoDetail: React.FC = () => {
   const [todo, setTodo] = useState<TodoItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  // Offline: read only (developments from the local copy, email and attachments only online)
+  // Offline: changes are saved on the device and sent later; email and attachments only online
   const offline = useServerOffline();
 
   useEffect(() => {
@@ -74,7 +73,7 @@ export const TodoDetail: React.FC = () => {
           <h1 className="pd-title">{todo.title || '-'}</h1>
           {assignee && <p className="pd-subtitle">{tr('Assegnata a')}: {assignee}</p>}
         </div>
-        <button className="pd-btn pd-btn-primary" disabled={offline} title={offline ? tr('Disponibile solo online') : undefined} onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
+        <button className="pd-btn pd-btn-primary" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
       </header>
 
       <div className="pd-grid">
@@ -97,15 +96,7 @@ export const TodoDetail: React.FC = () => {
         <section className="pd-card" style={accent('#A46F37')}>
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>✎</span>{tr('Descrizione')}</h3>
           <p className="pd-note">{todo.description || '-'}</p>
-          {offline ? (
-            [...(todo.updates || [])]
-              .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created_at || '').localeCompare(a.created_at || ''))
-              .map(u => (
-                <p key={u.id} className="pd-note">
-                  <strong>{fmtDay(u.date)}{u.created_by_user?.name ? ` · ${u.created_by_user.name}` : ''}</strong>: {u.text}
-                </p>
-              ))
-          ) : <TodoUpdatesPanel todoId={todo.id} />}
+          <TodoUpdatesPanel todoId={todo.id} />
         </section>
       </div>
 

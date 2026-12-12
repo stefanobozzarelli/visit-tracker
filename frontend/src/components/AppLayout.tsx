@@ -5,25 +5,40 @@ import { Sidebar } from './Sidebar';
 import { OfflineIndicator } from './OfflineIndicator';
 import { isAttivitaApp, leaveAttivitaApp } from '../utils/appMode';
 import { useT, tr } from '../i18n';
+import { forceAppUpdate } from '../services/appUpdate';
+import { useServerOffline } from '../hooks/useServerOffline';
 import '../styles/AppLayout.css';
 
 /** Top bar of the Attività app (Attività installed as a separate webapp): no sidebar. */
 const AttivitaBar: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useT();
+  const offline = useServerOffline();
   return (
     <header className="attivita-bar">
       <Link to="/attivita" className="attivita-bar-title">
         <img src="/icon-attivita-192.png" alt="" />
         <span>{t('page.tasks')}</span>
       </Link>
-      <button
-        type="button"
-        className="pd-btn pd-btn-sm attivita-bar-btn"
-        onClick={() => { leaveAttivitaApp(); navigate('/dashboard'); }}
-      >
-        {tr('Apri Tradeflow')}
-      </button>
+      <div className="attivita-bar-actions">
+        {/* Same as "Aggiorna app" in the TradeFlow sidebar: latest version of the app (data are kept) */}
+        <button
+          type="button"
+          className="pd-btn pd-btn-sm attivita-bar-btn"
+          disabled={offline}
+          title={offline ? tr('Disponibile solo online') : t('menu.update')}
+          onClick={() => forceAppUpdate()}
+        >
+          ⟳ {t('menu.update')}
+        </button>
+        <button
+          type="button"
+          className="pd-btn pd-btn-sm attivita-bar-btn"
+          onClick={() => { leaveAttivitaApp(); navigate('/dashboard'); }}
+        >
+          {tr('Apri Tradeflow')}
+        </button>
+      </div>
     </header>
   );
 };

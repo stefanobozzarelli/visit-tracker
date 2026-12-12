@@ -13,7 +13,10 @@ export const isServerUnreachable = () => unreachable;
 
 export const setServerUnreachable = (value: boolean) => {
   if (unreachable === value) return;
+  const backOnline = unreachable && !value;
   unreachable = value;
+  // The server answers again: send the changes made offline (see useOfflineSync)
+  if (backOnline) window.dispatchEvent(new Event('app:sync'));
   window.dispatchEvent(new Event(EVENT));
 };
 
@@ -35,6 +38,3 @@ export const markTodosSaved = () => {
 export const getTodosSavedAt = (): string | null => {
   try { return localStorage.getItem(TODOS_SAVED_KEY); } catch { return null; }
 };
-
-/** Task writes are not queued offline (only reading works offline): they need the server. */
-export const isOnlineOnlyWrite = (url: string) => /\/(todos|email-tasks)(\/|$|\?)/.test(url);
