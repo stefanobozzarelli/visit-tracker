@@ -955,8 +955,9 @@ class ApiService {
   }
 
   // Todos
-  async createTodo(title: string, clientId: string, companyId: string, assignedToUserId: string, dueDate?: string, visitReportId?: string, claimId?: string, visitId?: string, companyVisitId?: string, priority?: number, opportunityId?: string, category?: string, description?: string, sourceEmailId?: string) {
+  async createTodo(title: string, clientId: string, companyId: string, assignedToUserId: string, dueDate?: string, visitReportId?: string, claimId?: string, visitId?: string, companyVisitId?: string, priority?: number, opportunityId?: string, category?: string, description?: string, sourceEmailId?: string, extra?: { reminderAt?: string | null; calendarId?: string | null }) {
     const response = await this.api.post<ApiResponse<any>>('/todos', {
+      ...(extra || {}),
       title,
       description,
       clientId,
@@ -1009,7 +1010,7 @@ class ApiService {
     return response.data;
   }
 
-  async updateTodo(id: string, data: { title?: string; description?: string; status?: string; dueDate?: string | null; assignedToUserId?: string; clientId?: string; companyId?: string; priority?: number; category?: string }) {
+  async updateTodo(id: string, data: { title?: string; description?: string; status?: string; dueDate?: string | null; assignedToUserId?: string; clientId?: string; companyId?: string; priority?: number; category?: string; reminderAt?: string | null; calendarId?: string | null }) {
     const response = await this.api.put<ApiResponse<any>>(`/todos/${id}`, data);
     this.memoryCache.clear();
     return response.data;
@@ -1036,7 +1037,30 @@ class ApiService {
   }
 
   // fetch, not axios: the axios instance would queue a timed-out POST offline and create the tasks twice
-  async confirmEmailDraft(id: string, tasks: any[], withAttachments: boolean): Promise<{ id: string; title: string }[]> {
+  // ---- Google Calendar (Profilo and Da Fare form) ----
+  async googleStatus(): Promise<{ configured: boolean; connected: boolean; email: string | null }> {
+    const r = await this.api.get<ApiResponse<any>>('/google/status');
+    return r.data.data;
+  }
+  async googleConnectUrl(back: string): Promise<string> {
+    const r = await this.api.get<ApiResponse<{ url: string }>>('/google/connect', { params: { back } });
+    return r.data.data!.url;
+  }
+  async googleDisconnect(): Promise<void> {
+    await this.api.post('/google/disconnect', {});
+  }
+  async googleCalendars(): Promise<{ id: string; name: string; primary: boolean; color: string | null }[]> {
+    const r = await this.api.get<ApiResponse<any[]>>('/google/calendars');
+    return r.data.data || [];
+  }
+
+  /** Open Da Fare the user can add an email to, as a sviluppo */
+  async getOpenTodosForEmail(): Promise<{ id: string; title: string; client: string | null; company: string | null; assignee: string | null }[]> {
+    const response = await this.api.get<ApiResponse<any[]>>('/email-tasks/open-todos');
+    return response.data.data || [];
+  }
+
+  async confirmEmailDraft(id: string, tasks: any[], withAttachments: boolean): Promise<{ id: string; title: string; update?: boolean }[]> {
     const token = localStorage.getItem('token');
     const r = await fetch(`${API_BASE_URL}/email-tasks/drafts/${id}/confirm`, {
       method: 'POST',
@@ -1068,7 +1092,7 @@ class ApiService {
     if (!r.ok || !json?.success) throw new Error(json?.error || `HTTP ${r.status}`);
     return json.data as {
       summary: string;
-      tasks: { title: string; description: string; due_date: string | null; priority: number; client_id: string | null; company_id: string | null; assigned_to_user_id: string | null }[];
+      tasks: { title: string; description: string; due_date: string | null; priority: number; client_id: string | null; company_id: string | null; assigned_to_user_id: string | null; existing_todo_id?: string | null }[];
     };
   }
 

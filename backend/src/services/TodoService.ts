@@ -221,6 +221,10 @@ export class TodoService {
       category: string;
       completed_at: Date | null;
       completed_by_user_id: string | null;
+      reminder_at: Date | null;
+      reminder_sent_at: Date | null;
+      calendar_id: string | null;
+      calendar_user_id: string | null;
     }>
   ): Promise<TodoItem> {
     await this.todoRepository.update(id, data);

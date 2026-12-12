@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiService } from '../services/api';
 import { Client, Company, User } from '../types';
 import { SearchSelect } from '../components/SearchSelect';
+import { EmailTargetPicker, OpenTodoRow, openTodoOptions, saveLabel, doneTitle } from '../components/EmailTargetPicker';
 import { tr, useT } from '../i18n';
 import {
   loadOffice, loadOfficeDialog, canOpenBigWindow, readCurrentMail, onMailChanged, mailAsEml, attachmentFile, openOutside, cleanSubject, MailInfo,
@@ -60,12 +61,18 @@ const buildDescription = (m: MailInfo) => {
 type Draft = {
   key: string; selected: boolean; title: string; description: string; clientId: string; companyId: string;
   assignedTo: string; dueDate: string; priority: number; category: string;
+  // 'existing': the email is added as a sviluppo of the open Da Fare targetId
+  mode: 'new' | 'existing'; targetId: string; updateText: string;
 };
 let draftSeq = 0;
 const newDraft = (d: Partial<Draft>): Draft => ({
   key: `d${++draftSeq}`, selected: true, title: '', description: '', clientId: '', companyId: '',
-  assignedTo: '', dueDate: '', priority: 1, category: 'work', ...d,
+  assignedTo: '', dueDate: '', priority: 1, category: 'work', mode: 'new', targetId: '', updateText: '', ...d,
 });
+const joinText = (title: string, description: string) => [title.trim(), description.trim()].filter(Boolean).join('\n');
+/** Ready to save: a new Da Fare needs title and assignee, a sviluppo needs the Da Fare and its text */
+const isReady = (d: Draft) => d.selected && (d.mode === 'existing' ? !!d.targetId && !!d.updateText.trim() : !!d.title.trim() && !!d.assignedTo);
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 // The same page opened by the panel in a big window ("Ingrandisci"): it has no email of its own,
 // the panel sends it the email and the drafts, and gets back the drafts to create.
@@ -106,7 +113,9 @@ export const OutlookAddin: React.FC = () => {
     apiService.getInboundEmailInfo().then(r => setInboundAddr(r.address)).catch(() => setInboundAddr(null));
   }, [office, user]);
   const [error, setError] = useState('');
-  const [created, setCreated] = useState<{ items: { id: string; title: string }[]; warn?: string } | null>(null);
+  const [created, setCreated] = useState<{ items: { id: string; title: string; update?: boolean }[]; warn?: string } | null>(null);
+  const [openRows, setOpenRows] = useState<OpenTodoRow[]>([]);
+  const openOpts = useMemo(() => openTodoOptions(openRows), [openRows]);
 
   // inline login
   const [email, setEmail] = useState('');
@@ -139,6 +148,7 @@ export const OutlookAddin: React.FC = () => {
           assignedTo: t.assigned_to_user_id || me,
           dueDate: t.due_date || '',
           priority: t.priority || 1,
+          ...(t.existing_todo_id ? { mode: 'existing' as const, targetId: t.existing_todo_id, updateText: joinText(t.title, t.description) } : {}),
         })));
       }
       setAi('done');
@@ -198,6 +208,7 @@ export const OutlookAddin: React.FC = () => {
       try { const r = await apiService.getClients(); if (r.success && r.data) setClients(r.data); } catch { /* ignore */ }
       try { const r = await apiService.getCompanies(); if (r.success && r.data) setCompanies(r.data); } catch { /* ignore */ }
       try { const r = await apiService.getUsers(); if (r.success && r.data) setUsers(r.data); } catch { /* ignore */ }
+      try { setOpenRows(await apiService.getOpenTodosForEmail()); } catch { /* ignore */ }
     })();
   }, [user]);
 
@@ -245,14 +256,17 @@ export const OutlookAddin: React.FC = () => {
     return n;
   });
 
-  const chosen = drafts.filter(d => d.selected && d.title.trim() && d.assignedTo);
+  const setMode = (d: Draft, mode: 'new' | 'existing') => setDraft(d.key, mode === 'existing' && !d.updateText.trim()
+    ? { mode, updateText: joinText(d.title, d.description.replace(mail ? mailHeader(mail) : '\u0000', '')) } : { mode });
+  const chosen = drafts.filter(isReady);
+  const nUpd = chosen.filter(d => d.mode === 'existing').length;
 
   /** Creates the chosen Attività, each with the files of the email. */
   const createAll = async (list: Draft[], eml: boolean, ids: Set<string>) => {
     if (!list.length) return;
     setSaving(true);
     setError('');
-    const done: { id: string; title: string }[] = [];
+    const done: { id: string; title: string; update?: boolean }[] = [];
     let failed = 0;
     try {
       // Files of the email, read once and attached to every Attività created
@@ -281,6 +295,17 @@ export const OutlookAddin: React.FC = () => {
         } catch { /* the tasks are still created, without the link */ }
       }
       for (const d of list) {
+        if (d.mode === 'existing') {
+          // The email as a sviluppo of an open Da Fare, with the same files
+          const text = [d.updateText.trim(), m ? mailHeader(m) : ''].filter(Boolean).join('\n\n');
+          const r = await apiService.addTodoUpdate(d.targetId, { date: todayStr(), text });
+          if (!r?.success) throw new Error('update failed');
+          done.push({ id: d.targetId, title: openRows.find(o => o.id === d.targetId)?.title || tr('Da Fare'), update: true });
+          for (const f of files) {
+            try { await apiService.uploadTodoAttachment(d.targetId, f); } catch { failed++; }
+          }
+          continue;
+        }
         const res = await apiService.createTodo(
           d.title.trim(), d.clientId, d.companyId, d.assignedTo, d.dueDate || undefined,
           undefined, undefined, undefined, undefined, d.priority, undefined, d.category, d.description.trim() || undefined,
@@ -349,7 +374,7 @@ export const OutlookAddin: React.FC = () => {
           const list: Draft[] = msg.drafts || [];
           const ids = new Set<string>(msg.attIds || []);
           setDrafts(list); setWithEml(!!msg.withEml); setAttIds(ids);
-          createRef.current(list.filter(d => d.selected && d.title.trim() && d.assignedTo), !!msg.withEml, ids);
+          createRef.current(list.filter(isReady), !!msg.withEml, ids);
         } else if (msg?.type === 'close') {
           dlg.close(); dialogRef.current = null; setBigOpen(false);
         }
@@ -449,13 +474,13 @@ export const OutlookAddin: React.FC = () => {
       <div className="pd-page fc-page ol-page todo-form-container">
         <section className="pd-card fc-palm ol-done">
           <div className="ol-done-icon" aria-hidden>✓</div>
-          <h2 className="ol-title">{created.items.length === 1 ? tr('Attività creata') : tr('{n} attività create', { n: created.items.length })}</h2>
+          <h2 className="ol-title">{doneTitle(created.items)}</h2>
           {created.warn && <div className="fc-alert fc-alert-error">{created.warn}</div>}
           <div className="ol-done-list">
-            {created.items.map(it => (
-              <button key={it.id} type="button" className="ol-done-row"
+            {created.items.map((it, i) => (
+              <button key={`${it.id}-${i}`} type="button" className="ol-done-row"
                 onClick={() => openOutside(office, `${window.location.origin}/todos/${it.id}`)}>
-                <span className="ol-done-name">{it.title}</span>
+                <span className="ol-done-name">{it.title}{it.update && <span className="ol-update-badge">{tr('+ sviluppo')}</span>}</span>
                 <span className="ol-done-go">{tr('Apri in TradeFlow')} →</span>
               </button>
             ))}
@@ -526,6 +551,15 @@ export const OutlookAddin: React.FC = () => {
                   <button type="button" className="ol-draft-del" title={tr('Togli')} onClick={() => removeDraft(d.key)}>×</button>
                 </div>
               )}
+              <EmailTargetPicker id={`x-${d.key}`} mode={d.mode} targetId={d.targetId} options={openOpts}
+                onMode={m => setMode(d, m)} onTarget={v => setDraft(d.key, { targetId: v })} />
+              {d.mode === 'existing' ? (
+                <div className="fc-field">
+                  <label htmlFor={`u-${d.key}`}>{tr('Testo dello sviluppo')} *</label>
+                  <textarea id={`u-${d.key}`} rows={5} value={d.updateText} onChange={e => setDraft(d.key, { updateText: e.target.value })} required={d.selected} />
+                  <p className="fc-hint" style={{ margin: '0.3rem 0 0' }}>{tr("Viene aggiunto con la data di oggi, insieme al riferimento dell'email e agli allegati.")}</p>
+                </div>
+              ) : (<>
               <div className="fc-field">
                 <label htmlFor={`t-${d.key}`}>{tr('Azione')} *</label>
                 <textarea id={`t-${d.key}`} className="ol-title-input" rows={2} value={d.title} onChange={e => setDraft(d.key, { title: e.target.value.replace(/\n/g, ' ') })} required={d.selected} placeholder={tr("Descrivi l'azione...")} />
@@ -578,6 +612,7 @@ export const OutlookAddin: React.FC = () => {
                   </select>
                 </div>
               </div>
+              </>)}
             </section>
           ))}
 
@@ -606,7 +641,7 @@ export const OutlookAddin: React.FC = () => {
 
         <div className="ol-actions">
           <button type="submit" className="pd-btn pd-btn-primary ol-full" disabled={saving || !chosen.length}>
-            {saving ? tr('Creazione...') : chosen.length > 1 ? tr('Crea {n} attività', { n: chosen.length }) : tr('Crea attività')}
+            {saving ? tr('Creazione...') : saveLabel(chosen.length - nUpd, nUpd)}
           </button>
         </div>
       </form>

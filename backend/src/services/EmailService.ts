@@ -106,6 +106,38 @@ export class EmailService {
     }
   }
 
+  /** Reminder ("allarme") of a Da Fare, at the time the user set */
+  async sendTodoAlarm(
+    to: string,
+    lang: string,
+    r: { id: string; title: string; description?: string | null; due_date?: string | null; where?: string | null },
+  ): Promise<void> {
+    const T: Record<string, Record<string, string>> = {
+      it: { head: 'Promemoria', due: 'Scadenza', open: 'Apri in TradeFlow' },
+      en: { head: 'Reminder', due: 'Due', open: 'Open in TradeFlow' },
+      zh: { head: '提醒', due: '截止日期', open: '在 TradeFlow 中打开' },
+    };
+    const t = T[lang] || T.it;
+    const esc = (v: string) => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+    const frontendUrl = process.env.FRONTEND_URL || 'https://visit-tracker-pi.vercel.app';
+    const html = `
+      <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#2b2420;">
+        <div style="background:#6F303A;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-size:18px;font-weight:700;">⏰ ${t.head}</div>
+        <div style="border:1px solid #efe6df;border-top:0;border-radius:0 0 12px 12px;padding:16px 20px;">
+          <p style="margin:0 0 8px;font-size:17px;font-weight:700;">${esc(r.title)}</p>
+          ${r.where ? `<p style="margin:0 0 8px;color:#8a7a70;font-size:13px;">${esc(r.where)}</p>` : ''}
+          ${r.due_date ? `<p style="margin:0 0 8px;font-size:14px;"><strong>${t.due}:</strong> ${esc(r.due_date)}</p>` : ''}
+          ${r.description ? `<p style="margin:0 0 8px;line-height:1.5;white-space:pre-line;">${esc(String(r.description).slice(0, 1500))}</p>` : ''}
+          <p style="margin:16px 0 0;"><a href="${frontendUrl}/todos/${r.id}" style="display:inline-block;background:#6F303A;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600;">${t.open}</a></p>
+        </div>
+      </div>`;
+    try {
+      await this.sendEmail(to, `⏰ ${t.head}: ${r.title}`.slice(0, 200), html);
+    } catch (err: any) {
+      console.error('[EmailService] todo alarm email error:', err?.message || err);
+    }
+  }
+
   /**
    * Send task assignment notification email
    */

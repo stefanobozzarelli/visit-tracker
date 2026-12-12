@@ -94,6 +94,13 @@ export class User {
   @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
   inbound_alias: string | null;
 
+  // Google account linked for Google Calendar (refresh token: select false)
+  @Column({ type: 'varchar', nullable: true })
+  google_email: string | null;
+
+  @Column({ type: 'text', nullable: true, select: false })
+  google_refresh_token: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 

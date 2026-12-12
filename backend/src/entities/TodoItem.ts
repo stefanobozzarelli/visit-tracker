@@ -84,6 +84,24 @@ export class TodoItem {
   @Column({ type: 'uuid', nullable: true })
   completed_by_user_id: string | null;
 
+  // ---- Reminder ("allarme") and Google Calendar event (services/GoogleCalendar.ts) ----
+  @Column({ type: 'timestamp', nullable: true })
+  reminder_at: Date | null;
+
+  // When the reminder email went out (null = still to send)
+  @Column({ type: 'timestamp', nullable: true })
+  reminder_sent_at: Date | null;
+
+  // Google calendar chosen for the due date, the user whose Google account holds it, and the event id
+  @Column({ type: 'varchar', nullable: true })
+  calendar_id: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  calendar_user_id: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  calendar_event_id: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 

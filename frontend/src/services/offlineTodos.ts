@@ -51,6 +51,8 @@ const applyBody = async (todo: any, body: any) => {
   set('company_visit_id', body.companyVisitId);
   set('opportunity_id', body.opportunityId);
   set('source_email_id', body.sourceEmailId);
+  set('reminder_at', body.reminderAt);
+  set('calendar_id', body.calendarId);
   if ('dueDate' in body) todo.due_date = body.dueDate ? String(body.dueDate).slice(0, 10) : null;
   if (body.clientId !== undefined) {
     todo.client_id = body.clientId || null;
