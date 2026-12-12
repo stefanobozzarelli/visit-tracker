@@ -11,6 +11,17 @@ export const Profile: React.FC = () => {
   const [langMsg, setLangMsg] = useState('');
   const [inboundAddr, setInboundAddr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [google, setGoogle] = useState<{ configured: boolean; connected: boolean; email: string | null } | null>(null);
+  const [googleMsg, setGoogleMsg] = useState(() => new URLSearchParams(window.location.search).get('google') || '');
+  const loadGoogle = () => apiService.googleStatus().then(setGoogle).catch(() => setGoogle(null));
+  useEffect(() => { loadGoogle(); }, []);
+  const connectGoogle = async () => {
+    try { window.location.href = await apiService.googleConnectUrl('/profile'); } catch { setGoogleMsg('error'); }
+  };
+  const disconnectGoogle = async () => {
+    if (!window.confirm(t('profile.google-disconnect-confirm'))) return;
+    try { await apiService.googleDisconnect(); setGoogleMsg(''); loadGoogle(); } catch { setGoogleMsg('error'); }
+  };
   useEffect(() => {
     apiService.getInboundEmailInfo().then(r => setInboundAddr(r.address)).catch(() => setInboundAddr(null));
   }, []);
@@ -199,6 +210,26 @@ export const Profile: React.FC = () => {
               }}>{copied ? t('profile.copied') : t('profile.copy')}</button>
             </div>
             <span className="profile-hint">{t('profile.inbound-hint')}</span>
+          </section>
+        )}
+
+        {/* Google Calendar: due dates of Da Fare as events in the user's own calendars */}
+        {google?.configured && (
+          <section className="pd-card pd-card-wide profile-section" style={{ '--pd-accent': '#AF6047' } as React.CSSProperties}>
+            <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>📅</span>{t('profile.google')}</h3>
+            {googleMsg === 'ok' && <div className="profile-alert success">{t('profile.google-ok')}</div>}
+            {(googleMsg === 'error' || googleMsg === 'denied') && <div className="profile-alert error">{t('profile.google-error')}</div>}
+            <div className="profile-inbound">
+              {google.connected ? (
+                <>
+                  <span>{t('profile.google-connected')}{google.email ? `: ${google.email}` : ''}</span>
+                  <button type="button" className="pd-btn pd-btn-sm" onClick={disconnectGoogle}>{t('profile.google-disconnect')}</button>
+                </>
+              ) : (
+                <button type="button" className="pd-btn pd-btn-primary pd-btn-sm" onClick={connectGoogle}>{t('profile.google-connect')}</button>
+              )}
+            </div>
+            <span className="profile-hint">{t('profile.google-hint')}</span>
           </section>
         )}
 

@@ -11,6 +11,7 @@ import { SearchSelect } from '../components/SearchSelect';
 import { tr } from '../i18n';
 import { useServerOffline } from '../hooks/useServerOffline';
 import { DaFareOfflineNotice } from '../components/DaFareOfflineNotice';
+import { ReminderCalendarFields, toLocalInput, fromLocalInput } from '../components/ReminderCalendarFields';
 
 export const TodoForm = () => {
   const navigate = useNavigate();
@@ -33,6 +34,8 @@ export const TodoForm = () => {
   const [status, setStatus] = useState('todo');
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState('work');
+  const [reminder, setReminder] = useState('');
+  const [calendarId, setCalendarId] = useState('');
 
   const [clients, setClients] = useState<Client[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -113,6 +116,8 @@ export const TodoForm = () => {
             setVisitId(todo.visit_id || '');
             setClaimId(todo.claim_id || '');
             setCompanyVisitId(todo.company_visit_id || '');
+            setReminder(toLocalInput(todo.reminder_at));
+            setCalendarId(todo.calendar_id || '');
             if (todo.due_date) {
               setDueDate(new Date(todo.due_date).toISOString().split('T')[0]);
             }
@@ -222,6 +227,8 @@ export const TodoForm = () => {
           dueDate: dueDate || undefined,
           priority,
           category,
+          reminderAt: fromLocalInput(reminder),
+          calendarId: calendarId || null,
         });
         if (response.success) {
           setSuccess((response as any).offline ? tr('Salvata sul dispositivo: verrà inviata appena torni online') : tr('Attività aggiornata con successo'));
@@ -241,7 +248,9 @@ export const TodoForm = () => {
           priority,
           opportunityId || undefined,
           category,
-          description || undefined
+          description || undefined,
+          undefined,
+          { reminderAt: fromLocalInput(reminder), calendarId: calendarId || null },
         );
         if (response.success && (response as any).offline) {
           setSuccess(tr('Salvata sul dispositivo: verrà inviata appena torni online'));
@@ -436,6 +445,11 @@ export const TodoForm = () => {
             </div>
           )}
 
+          </section>
+
+          <section className="pd-card fc-aqua">
+          <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⏰</span>{tr('Promemoria e calendario')}</h3>
+          <ReminderCalendarFields reminder={reminder} onReminder={setReminder} calendarId={calendarId} onCalendar={setCalendarId} offline={offline} />
           </section>
 
           {/* Attachments section - available in both create and edit mode */}

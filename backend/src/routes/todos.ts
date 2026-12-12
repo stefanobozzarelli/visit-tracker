@@ -1,3 +1,4 @@
+import { syncLater, deleteTodoEvent } from '../services/GoogleCalendar';
 import { Router, Request, Response } from 'express';
 import { TodoService } from '../services/TodoService';
 import { S3Service } from '../services/S3Service';
@@ -11,6 +12,13 @@ import multer from 'multer';
 import { MAX_UPLOAD_BYTES } from '../config/uploads';
 
 const router = Router();
+
+/** reminderAt from the app: ISO date-time → Date, anything else → null */
+const parseReminder = (v: any): Date | null => {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+};
 const todoService = new TodoService();
 const s3Service = new S3Service();
 const pdfService = new PdfService();
@@ -80,7 +88,7 @@ router.post('/export-excel', authMiddleware, async (req: Request, res: Response)
  */
 router.post('/', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const { title, description, clientId, companyId, assignedToUserId, dueDate, visitReportId, claimId, visitId, companyVisitId, priority, opportunityId, category, sourceEmailId } = req.body;
+    const { title, description, clientId, companyId, assignedToUserId, dueDate, visitReportId, claimId, visitId, companyVisitId, priority, opportunityId, category, sourceEmailId, reminderAt, calendarId } = req.body;
     const createdByUserId = (req.user as any).id;
 
     if (!title || !assignedToUserId) {
@@ -109,6 +117,17 @@ router.post('/', authMiddleware, async (req: Request, res: Response) => {
     if (typeof sourceEmailId === 'string' && /^[0-9a-f-]{36}$/i.test(sourceEmailId)) {
       await AppDataSource.query(`UPDATE todo_items SET source_email_id = $1 WHERE id = $2`, [sourceEmailId, todo.id]);
       (todo as any).source_email_id = sourceEmailId;
+    }
+    // Reminder and Google calendar (the creator's Google account holds the event)
+    const rem = parseReminder(reminderAt);
+    const cal = typeof calendarId === 'string' && calendarId.trim() ? calendarId.trim().slice(0, 300) : null;
+    if (rem || cal) {
+      await AppDataSource.query(
+        `UPDATE todo_items SET reminder_at = $1, calendar_id = $2, calendar_user_id = $3 WHERE id = $4`,
+        [rem, cal, cal ? createdByUserId : null, todo.id],
+      );
+      Object.assign(todo as any, { reminder_at: rem, calendar_id: cal, calendar_user_id: cal ? createdByUserId : null });
+      if (cal) syncLater(todo.id);
     }
 
     // Fire-and-forget: send task assignment email
@@ -319,7 +338,7 @@ router.get('/:id', authMiddleware, async (req: Request, res: Response) => {
 router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { title, description, status, dueDate, assignedToUserId, priority, category } = req.body;
+    const { title, description, status, dueDate, assignedToUserId, priority, category, reminderAt, calendarId } = req.body;
 
     const todo = await todoService.getTodoById(id);
     if (!todo) {
@@ -368,7 +387,24 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
     if (priority) updateData.priority = parseInt(priority, 10);
     if (category) updateData.category = category;
 
+    // Reminder: undefined = unchanged, null/'' = removed; a new time is sent again
+    const prevCal = { calendar_id: (todo as any).calendar_id || null, calendar_user_id: (todo as any).calendar_user_id || null, calendar_event_id: (todo as any).calendar_event_id || null };
+    if (reminderAt !== undefined) {
+      const rem = parseReminder(reminderAt);
+      const old = (todo as any).reminder_at ? new Date((todo as any).reminder_at).getTime() : null;
+      if ((rem ? rem.getTime() : null) !== old) { updateData.reminder_at = rem; updateData.reminder_sent_at = null; }
+    }
+    // Calendar: undefined = unchanged, null/'' = none; the user who picks it holds the event
+    if (calendarId !== undefined) {
+      const cal = typeof calendarId === 'string' && calendarId.trim() ? calendarId.trim().slice(0, 300) : null;
+      if (cal !== prevCal.calendar_id) {
+        updateData.calendar_id = cal;
+        updateData.calendar_user_id = cal ? userId : null;
+      }
+    }
+
     const updated = await todoService.updateTodo(id, updateData);
+    if (prevCal.calendar_id || (updated as any)?.calendar_id) syncLater(id, prevCal);
 
     // Fire-and-forget: send assignment email if assignee changed
     if (assignedToUserId && String(assignedToUserId) !== String(oldAssignedToUserId)) {
@@ -428,6 +464,7 @@ router.delete('/:id', authMiddleware, async (req: Request, res: Response) => {
       });
     }
 
+    await deleteTodoEvent(todo as any).catch(err => console.error('[GoogleCalendar] delete event:', err?.message || err));
     await todoService.deleteTodo(id);
 
     res.json({

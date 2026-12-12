@@ -35,6 +35,8 @@ import commercialTermsRoutes from './routes/commercialTerms';
 import { changeLogMiddleware } from './middleware/changeLog';
 import { editConflictMiddleware } from './middleware/editConflict';
 import { WeeklyScheduler } from './services/WeeklyScheduler';
+import googleRoutes from './routes/google';
+import { startTodoReminders } from './services/TodoReminders';
 import { antoniolupiSchedule } from './services/commissionSchedule';
 import { CommissionSchedule } from './entities/CommissionSchedule';
 
@@ -86,6 +88,7 @@ app.use('/api/parse-booking', parseBookingRoutes);
 app.use('/api/email-tasks', emailTaskRoutes);
 app.use('/api/email-tasks', emailInboundRoutes);
 app.use('/api/leave', leaveRoutes);
+app.use('/api/google', googleRoutes);
 
 // Claude connector: /mcp, /oauth/* and /.well-known/oauth-* (read-only)
 app.use(mcpRoutes);
@@ -288,6 +291,7 @@ runPreMigrations().then(() => AppDataSource.initialize())
     // Start weekly email scheduler
     const weeklyScheduler = new WeeklyScheduler();
     weeklyScheduler.start();
+    startTodoReminders();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
