@@ -14,7 +14,8 @@ export async function sendDueAlarms(): Promise<void> {
   if (running) return;
   running = true;
   try {
-    const rows: any[] = await AppDataSource.query(
+    // UPDATE … RETURNING: TypeORM's postgres driver answers [rows, affectedCount]
+    const res: any = await AppDataSource.query(
       `UPDATE todo_items t SET reminder_sent_at = NOW()
          FROM users u
         WHERE u.id = t.assigned_to_user_id
@@ -22,6 +23,7 @@ export async function sendDueAlarms(): Promise<void> {
           AND t.reminder_at <= NOW() AND t.reminder_at > NOW() - INTERVAL '1 day'
         RETURNING t.id, t.title, t.description, t.due_date, t.client_id, t.company_id, u.email, u.language`,
     );
+    const rows: any[] = (Array.isArray(res?.[0]) ? res[0] : Array.isArray(res) ? res : []).filter((r: any) => r && r.email);
     for (const r of rows) {
       const [names] = await AppDataSource.query(
         `SELECT (SELECT name FROM clients WHERE id = $1) AS client, (SELECT name FROM companies WHERE id = $2) AS company`,
