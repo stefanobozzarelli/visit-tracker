@@ -160,3 +160,12 @@
   .df-search { max-width: none; }
   .df-mail-subj { max-width: 170px; }
 }
+
+/* Offline: tasks of the last update, read only */
+.df-offline { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px;
+  background: rgba(164, 111, 55, 0.12); border: 1px solid rgba(164, 111, 55, 0.35); color: var(--pantone-sudan-brown, #A46F37); font-size: 0.85rem; }
+.df-offline strong { margin-right: 6px; color: var(--pantone-tibetan-red, #6F303A); }
+.df-offline-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pantone-sudan-brown, #A46F37); flex-shrink: 0; }
+.df-page .df-check:disabled, .df-page button.df-due:disabled, .df-page .df-due-add:disabled { cursor: not-allowed; opacity: 0.55; }
+.df-page .df-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+.df-chip:disabled { opacity: 0.5; cursor: not-allowed; }

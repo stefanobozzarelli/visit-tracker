@@ -3,6 +3,7 @@ import { ApiResponse } from '../types';
 import { config } from '../config';
 import { offlineDB } from './offlineDB';
 import { syncEngine } from './syncEngine';
+import { setServerUnreachable, markTodosSaved, isOnlineOnlyWrite } from './connectivity';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -154,6 +155,12 @@ class ApiService {
     // Response interceptor - cache GET requests and handle offline
     this.api.interceptors.response.use(
       (response) => {
+        // The server answered: it is reachable (Da Fare leaves the offline mode)
+        setServerUnreachable(false);
+        if ((response.config.method || '').toLowerCase() === 'get'
+            && /\/todos(\/my)?$/.test((response.config.url || '').split('?')[0])) {
+          markTodosSaved();
+        }
         // Simultaneous edits: remember when the record was opened or last saved by us
         const serverTime = response.headers?.['x-server-time'];
         const rec = serverTime ? recordOf(response.config.url) : null;
@@ -214,6 +221,7 @@ class ApiService {
         // Be broad: ANY request that has no response means we couldn't reach the server
         const isNetworkError = !error.response;
         const isOffline = isNetworkError || !navigator.onLine;
+        if (isOffline) setServerUnreachable(true);
 
         // --- OFFLINE GET: serve from IndexedDB cache ---
         if (isOffline && error.config?.method === 'get') {
@@ -253,6 +261,11 @@ class ApiService {
         // File uploads (price lists, invoices…) are never queued: they cannot be
         // replayed later and would leave "1 operazione in sospeso" stuck
         const isUpload = typeof FormData !== 'undefined' && error.config?.data instanceof FormData;
+        // Da Fare: changes to tasks need the server (offline only reading works, nothing is queued)
+        if (isOffline && isOnlineOnlyWrite(requestUrl) && (error.config?.method || 'get') !== 'get') {
+          error.message = 'offline';
+          return Promise.reject(error);
+        }
         if (isOffline && !isUpload && ['post', 'put', 'delete'].includes(error.config?.method || '') && !requestUrl.includes('/auth/')) {
           const method = error.config?.method?.toUpperCase() || 'POST';
           // Build the FULL URL (baseURL + url) so the sync engine sends to the right server

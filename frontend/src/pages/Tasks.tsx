@@ -15,6 +15,8 @@ import '../styles/Tasks.css';
 import '../styles/DaFare.css';
 import { useT, tr } from '../i18n';
 import { isAttivitaApp } from '../utils/appMode';
+import { useServerOffline } from '../hooks/useServerOffline';
+import { DaFareOfflineNotice } from '../components/DaFareOfflineNotice';
 
 const API_BASE_URL = config.API_BASE_URL;
 
@@ -87,6 +89,10 @@ export const Tasks: React.FC = () => {
   const isAdmin = user?.role === 'admin' || user?.role === 'manager' || user?.role === 'master_admin';
   const isStefano = !!(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli'));
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  // Offline: the tasks of the last update are shown, changes only online
+  const offline = useServerOffline();
+  const ONLY_ONLINE = tr('Disponibile solo online');
+  const blockOffline = () => { if (offline) { setError(tr('Sei offline: le modifiche si fanno solo online.')); return true; } return false; };
 
   // Data
   const [todos, setTodos] = useState<TodoItem[]>([]);
@@ -165,6 +171,16 @@ export const Tasks: React.FC = () => {
   // ---- Data loading ----
   useEffect(() => { loadData(); }, []);
   useEffect(() => { loadTodos(); }, [clientId, companyId, assignedToUserId]);
+  // Back online: fresh data from the server
+  const wasOffline = useRef(offline);
+  useEffect(() => {
+    if (wasOffline.current && !offline) {
+      setError('');
+      loadTodos();
+      apiService.getEmailDrafts().then(r => setEmailDrafts(r.length)).catch(() => {});
+    }
+    wasOffline.current = offline;
+  }, [offline]);
 
   const loadData = async () => {
     try {
@@ -200,6 +216,7 @@ export const Tasks: React.FC = () => {
   // ---- Actions ----
   const handleStatusChange = async (todoId: string, newStatus: TaskStatus) => {
     setOpenMoreId(null);
+    if (blockOffline()) return;
     try {
       const closing = newStatus === 'completed';
       const patch = (x: TodoItem): TodoItem => (x.id === todoId ? {
@@ -221,6 +238,7 @@ export const Tasks: React.FC = () => {
   /** Quick change of the due date from the list (null removes it). */
   const handleDueChange = async (todoId: string, due: string | null) => {
     setDueEditId(null);
+    if (blockOffline()) return;
     const patch = (x: TodoItem) => (x.id === todoId ? { ...x, due_date: due || undefined } : x);
     setTodos(prev => prev.map(patch));
     setNlpResults(prev => prev && prev.map(patch));
@@ -240,6 +258,7 @@ export const Tasks: React.FC = () => {
 
   const handleDelete = async (todoId: string) => {
     setOpenMoreId(null);
+    if (blockOffline()) return;
     if (!window.confirm(tr('Eliminare questa attività?'))) return;
     try {
       await apiService.deleteTodo(todoId);
@@ -253,7 +272,7 @@ export const Tasks: React.FC = () => {
 
   const handleNlpSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nlpQuery.trim()) return;
+    if (!nlpQuery.trim() || blockOffline()) return;
     try {
       setNlpSearching(true);
       const token = localStorage.getItem('token');
@@ -273,6 +292,7 @@ export const Tasks: React.FC = () => {
   const clearNlpSearch = () => { setNlpQuery(''); setNlpResults(null); };
 
   const handleExport = async (format: 'pdf' | 'excel') => {
+    if (blockOffline()) return;
     setExporting(true);
     try {
       const filters: any = {};
@@ -431,7 +451,8 @@ export const Tasks: React.FC = () => {
         <button
           type="button"
           className={`df-check${done ? ' on' : ''}`}
-          title={done ? tr('Segna come da fare') : tr('Segna come completata')}
+          title={offline ? ONLY_ONLINE : done ? tr('Segna come da fare') : tr('Segna come completata')}
+          disabled={offline}
           aria-label={done ? tr('Segna come da fare') : tr('Segna come completata')}
           onClick={() => handleStatusChange(todo.id, done ? 'todo' : 'completed')}
         >
@@ -461,7 +482,8 @@ export const Tasks: React.FC = () => {
               <button
                 type="button"
                 className={dueLabel ? `df-due${dueClass}` : 'df-due-add'}
-                title={tr('Cambia scadenza')}
+                title={offline ? ONLY_ONLINE : tr('Cambia scadenza')}
+                disabled={offline}
                 onClick={() => setDueEditId(dueEditId === todo.id ? null : todo.id)}
               >{dueLabel || `+ ${tr('Scadenza')}`}</button>
               {dueEditId === todo.id && (
@@ -483,7 +505,8 @@ export const Tasks: React.FC = () => {
               <button
                 type="button"
                 className="df-chip df-mail"
-                title={tr("Apri l'email originale")}
+                title={offline ? ONLY_ONLINE : tr("Apri l'email originale")}
+                disabled={offline}
                 onClick={e => { e.stopPropagation(); setEmailTodo(emailTodo?.id === todo.id ? null : todo); }}
               >
                 ✉ {todo.source_email?.subject ? <span className="df-mail-subj">{todo.source_email.subject}</span> : tr('Email')}
@@ -493,7 +516,8 @@ export const Tasks: React.FC = () => {
               <button
                 type="button"
                 className="df-chip df-outlook"
-                title={tr('Apri in Outlook')}
+                title={offline ? ONLY_ONLINE : tr('Apri in Outlook')}
+                disabled={offline}
                 onClick={e => { e.stopPropagation(); openInOutlook(todo.source_email_id!); }}
               >↗ Outlook</button>
             )}
@@ -530,13 +554,13 @@ export const Tasks: React.FC = () => {
             {openMoreId === todo.id && (
               <div className="df-menu">
                 <button type="button" onClick={() => navigate(`/todos/${todo.id}`)}>{tr('Visualizza')}</button>
-                <button type="button" onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
+                <button type="button" disabled={offline} title={offline ? ONLY_ONLINE : undefined} onClick={() => navigate(`/todos/edit/${todo.id}`)}>{tr('Modifica')}</button>
                 <div className="df-menu-sep" />
                 {(Object.keys(STATUS_LABEL) as TaskStatus[]).filter(s => s !== status).map(s => (
-                  <button type="button" key={s} onClick={() => handleStatusChange(todo.id, s)}>{tr(STATUS_LABEL[s])}</button>
+                  <button type="button" key={s} disabled={offline} onClick={() => handleStatusChange(todo.id, s)}>{tr(STATUS_LABEL[s])}</button>
                 ))}
                 <div className="df-menu-sep" />
-                <button type="button" className="danger" onClick={() => handleDelete(todo.id)}>{tr('Elimina')}</button>
+                <button type="button" className="danger" disabled={offline} onClick={() => handleDelete(todo.id)}>{tr('Elimina')}</button>
               </div>
             )}
           </div>
@@ -561,7 +585,7 @@ export const Tasks: React.FC = () => {
   const titleCount = isCompletedView ? completedCount : visible.filter(x => !isDone(x)).length;
 
   return (
-    <div className={`df-page lc-page${emailTodo ? ' with-mail' : ''}`}>
+    <div className={`df-page lc-page${emailTodo && !offline ? ' with-mail' : ''}`}>
       {/* Toolbar */}
       <div className="df-toolbar">
         <div className="df-search">
@@ -572,13 +596,13 @@ export const Tasks: React.FC = () => {
           {tr('Filtri')}{filtersOn ? ' •' : ''}
         </button>
         <div className="df-toolbar-actions">
-          {emailDrafts > 0 && (
+          {emailDrafts > 0 && !offline && (
             <button className="pd-btn pd-btn-sm df-btn-mail" onClick={() => navigate('/email-proposte')}
               title={tr('Attività proposte dalle email inoltrate a TradeFlow, da rivedere prima di crearle')}>
               ✉ {tr('Proposte da email ({n})', { n: emailDrafts })}
             </button>
           )}
-          <button className="pd-btn pd-btn-sm" title={tr("Come installare in Outlook il pulsante per creare un'attività da un'email")} onClick={() => window.open('/outlook', '_blank')}>
+          <button className="pd-btn pd-btn-sm" disabled={offline} title={tr("Come installare in Outlook il pulsante per creare un'attività da un'email")} onClick={() => window.open('/outlook', '_blank')}>
             {tr('Pulsante Outlook')}
           </button>
           {!isAttivitaApp() && (
@@ -586,9 +610,9 @@ export const Tasks: React.FC = () => {
               {tr('App Da Fare')}
             </button>
           )}
-          <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting}>PDF</button>
-          <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting}>Excel</button>
-          <button className="pd-btn pd-btn-primary" onClick={() => navigate('/todos/new')}>+ {tr('Nuova')}</button>
+          <button className="pd-btn pd-btn-sm lc-btn-pdf" onClick={() => handleExport('pdf')} disabled={exporting || offline}>PDF</button>
+          <button className="pd-btn pd-btn-sm lc-btn-xls" onClick={() => handleExport('excel')} disabled={exporting || offline}>Excel</button>
+          <button className="pd-btn pd-btn-primary" disabled={offline} title={offline ? ONLY_ONLINE : undefined} onClick={() => navigate('/todos/new')}>+ {tr('Nuova')}</button>
         </div>
       </div>
 
@@ -609,7 +633,7 @@ export const Tasks: React.FC = () => {
           )}
           <form className="df-nlp" onSubmit={handleNlpSearch}>
             <input type="text" placeholder={tr('Ricerca in linguaggio naturale... es. "attività scadute per il cliente X"')} value={nlpQuery} onChange={e => setNlpQuery(e.target.value)} disabled={nlpSearching} />
-            <button type="submit" className="pd-btn pd-btn-sm" disabled={nlpSearching || !nlpQuery.trim()}>{nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}</button>
+            <button type="submit" className="pd-btn pd-btn-sm" disabled={nlpSearching || !nlpQuery.trim() || offline}>{nlpSearching ? tr('Ricerca in corso...') : tr('Ricerca AI')}</button>
           </form>
           {(filtersOn || nlpResults !== null || localSearch) && (
             <button type="button" className="pd-btn pd-btn-sm" onClick={resetFilters}>✕ {tr('Azzera filtri')}</button>
@@ -617,6 +641,7 @@ export const Tasks: React.FC = () => {
         </div>
       )}
 
+      <DaFareOfflineNotice />
       {error && <div className="lc-alert-box lc-alert-error df-alert">{error}</div>}
       {success && <div className="lc-alert-box lc-alert-ok df-alert">{success}</div>}
 
@@ -697,7 +722,7 @@ export const Tasks: React.FC = () => {
         </section>
 
         {/* Right: the original email */}
-        {emailTodo?.source_email_id && (
+        {emailTodo?.source_email_id && !offline && (
           <aside className="df-mailpanel">
             <EmailSource emailId={emailTodo.source_email_id} todoId={emailTodo.id} attachments={emailTodo.attachments} onClose={() => setEmailTodo(null)} />
           </aside>
