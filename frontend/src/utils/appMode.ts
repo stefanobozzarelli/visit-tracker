@@ -4,9 +4,15 @@
  * that entry turns on the Attività mode (no sidebar, own name and icon) for this window.
  */
 const KEY = 'tf_app';
+// Also kept in window.name: it stays with the window even where sessionStorage is lost
+// (e.g. the installed webapp reopened or reloaded offline)
+const WINDOW_NAME = 'tf_app_attivita';
 
 export const isAttivitaApp = (): boolean => {
-  try { return sessionStorage.getItem(KEY) === 'attivita'; } catch { return false; }
+  try {
+    if (window.name === WINDOW_NAME) return true;
+    return sessionStorage.getItem(KEY) === 'attivita';
+  } catch { return false; }
 };
 
 const setHref = (selector: string, href: string) => {
@@ -31,11 +37,11 @@ export const applyAppHead = () => {
 };
 
 export const enterAttivitaApp = () => {
-  try { sessionStorage.setItem(KEY, 'attivita'); } catch { /* ignore */ }
+  try { sessionStorage.setItem(KEY, 'attivita'); window.name = WINDOW_NAME; } catch { /* ignore */ }
   applyAppHead();
 };
 
 export const leaveAttivitaApp = () => {
-  try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+  try { sessionStorage.removeItem(KEY); if (window.name === WINDOW_NAME) window.name = ''; } catch { /* ignore */ }
   applyAppHead();
 };
