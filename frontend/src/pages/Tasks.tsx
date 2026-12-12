@@ -465,7 +465,7 @@ export const Tasks: React.FC = () => {
             {prio >= 2 && !done && <span className="df-prio">{prio >= 3 ? '!!!' : '!!'}</span>}
             {todo.title}
             {todo.category && todo.category !== 'work' && view.kind === 'smart' && (
-              <span className="df-cat">{todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}</span>
+              <span className="df-cat">{todo.category === 'personal' ? tr('Personale') : 'Architectural Lines'}</span>
             )}
           </div>
           {lastUpdate && (

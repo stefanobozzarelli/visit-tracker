@@ -35,6 +35,13 @@ export const TodoForm = () => {
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState('work');
   const [reminder, setReminder] = useState('');
+  // Personale: only for me, no client/supplier/assignee to choose
+  const isPersonal = category === 'personal';
+  useEffect(() => {
+    if (!isPersonal) return;
+    setClientId(''); setCompanyId('');
+    if (user?.id) setAssignedToUserId(user.id);
+  }, [isPersonal]);  // eslint-disable-line react-hooks/exhaustive-deps
   const [calendarId, setCalendarId] = useState('');
 
   const [clients, setClients] = useState<Client[]>([]);
@@ -346,7 +353,9 @@ export const TodoForm = () => {
 
           <section className="pd-card fc-spice">
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>●</span>{tr('Collegamenti e assegnazione')}</h3>
+          {isPersonal && <p className="fc-hint" style={{ margin: '0 0 0.6rem' }}>{tr('Attività personale: solo per te, senza cliente né fornitore.')}</p>}
           <div className="fc-grid">
+            <fieldset disabled={isPersonal} className={`df-personal-lock${isPersonal ? ' on' : ''}`}>
             <div className="fc-field">
               <label htmlFor="clientId">{tr('Cliente')}</label>
               <SearchSelect id="clientId" value={clientId} onChange={setClientId} options={clients}
@@ -369,6 +378,7 @@ export const TodoForm = () => {
                 ))}
               </select>
             </div>
+            </fieldset>
 
             <div className="fc-field">
               <label htmlFor="dueDate">{tr('Scadenza')}</label>
@@ -405,7 +415,7 @@ export const TodoForm = () => {
               <option value="work">{tr('Lavoro')}</option>
               <option value="personal">{tr('Personale')}</option>
               {(user?.name?.includes('Stefano') || user?.name?.includes('Bozzarelli')) && (
-                <option value="architectural_lines">{tr('Linee architettoniche')}</option>
+                <option value="architectural_lines">Architectural Lines</option>
               )}
             </select>
           </div>
@@ -449,7 +459,7 @@ export const TodoForm = () => {
 
           <section className="pd-card fc-aqua">
           <h3 className="pd-card-title"><span className="pd-card-icon" aria-hidden>⏰</span>{tr('Promemoria e calendario')}</h3>
-          <ReminderCalendarFields reminder={reminder} onReminder={setReminder} calendarId={calendarId} onCalendar={setCalendarId} offline={offline} />
+          <ReminderCalendarFields dueDate={dueDate} reminder={reminder} onReminder={setReminder} calendarId={calendarId} onCalendar={setCalendarId} offline={offline} />
           </section>
 
           {/* Attachments section - available in both create and edit mode */}

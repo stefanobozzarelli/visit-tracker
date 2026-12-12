@@ -237,3 +237,15 @@
     width: 100%;
   }
 }
+
+/* Personale: Cliente/Fornitore/Assegnata a not editable */
+.df-personal-lock { display: contents; border: 0; padding: 0; margin: 0; min-width: 0; }
+.df-personal-lock.on .fc-field { opacity: 0.45; pointer-events: none; }
+
+/* Promemoria: checkbox + date + optional time */
+.df-reminder-check { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+.df-reminder-check input { width: auto; margin: 0; accent-color: #6F303A; }
+.df-reminder-row { display: flex; gap: 6px; min-width: 0; margin-top: 0.3rem; }
+.df-reminder-row input[type="date"] { flex: 1 1 auto; min-width: 0; }
+.df-reminder-row input[type="time"] { flex: 0 0 6.5rem; min-width: 0; }
+.df-reminder-row.off { opacity: 0.5; }

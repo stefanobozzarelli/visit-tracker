@@ -26,7 +26,9 @@ export const ReminderCalendarFields: React.FC<{
   reminder: string; onReminder: (v: string) => void;
   calendarId: string; onCalendar: (v: string) => void;
   offline?: boolean;
-}> = ({ reminder, onReminder, calendarId, onCalendar, offline }) => {
+  /** YYYY-MM-DD: proposed as reminder date until the user picks another one */
+  dueDate?: string;
+}> = ({ reminder, onReminder, calendarId, onCalendar, offline, dueDate }) => {
   const [g, setG] = useState<{ configured: boolean; connected: boolean; email: string | null } | null>(null);
   const [cals, setCals] = useState<Cal[] | null>(null);
   const [calError, setCalError] = useState(false);
@@ -46,16 +48,53 @@ export const ReminderCalendarFields: React.FC<{
     } catch { setCalError(true); }
   };
 
+  // Reminder = checkbox + date (defaults to the due date) + optional time (empty = 09:00)
+  const [on, setOn] = useState(!!reminder);
+  const [date, setDate] = useState(reminder ? reminder.slice(0, 10) : (dueDate || ''));
+  const [time, setTime] = useState(reminder ? reminder.slice(11, 16) : '');
+  const [dateTouched, setDateTouched] = useState(!!reminder && !!dueDate && reminder.slice(0, 10) !== dueDate);
+  // Edit mode: the saved reminder arrives after the first render
+  useEffect(() => {
+    if (!reminder) return;
+    const cur = `${date}T${time || '09:00'}`;
+    if (on && cur === reminder) return;
+    setOn(true); setDate(reminder.slice(0, 10)); setTime(reminder.slice(11, 16));
+    if (dueDate && reminder.slice(0, 10) !== dueDate) setDateTouched(true);
+  }, [reminder]);  // eslint-disable-line react-hooks/exhaustive-deps
+  // Writing a due date proposes it as the reminder date
+  useEffect(() => {
+    // (reminder && !on): the saved reminder arrived in this same render, its effect above wins
+    if (dateTouched || !dueDate || (reminder && !on)) return;
+    setDate(dueDate);
+    if (on) onReminder(`${dueDate}T${time || '09:00'}`);
+  }, [dueDate]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const push = (o: boolean, d: string, t: string) => onReminder(o && d ? `${d}T${t || '09:00'}` : '');
+  const toggle = (o: boolean) => {
+    const d = date || dueDate || today();
+    setOn(o); setDate(d); push(o, d, time);
+  };
+
   const known = !calendarId || (cals || []).some(c => c.id === calendarId);
   return (
     <div className="fc-grid">
       <div className="fc-field">
-        <label htmlFor="reminderAt">⏰ {tr('Promemoria')}</label>
-        <div style={{ display: 'flex', gap: 6, minWidth: 0 }}>
-          <input id="reminderAt" type="datetime-local" value={reminder} onChange={e => onReminder(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
-          {reminder && <button type="button" className="pd-btn pd-btn-sm" onClick={() => onReminder('')} title={tr('Togli promemoria')}>×</button>}
+        <label className="df-reminder-check">
+          <input type="checkbox" checked={on} onChange={e => toggle(e.target.checked)} />
+          <span>⏰ {tr('Promemoria')}</span>
+        </label>
+        <div className={`df-reminder-row${on ? '' : ' off'}`}>
+          <input aria-label={tr('Data promemoria')} type="date" value={date} disabled={!on}
+            onChange={e => { setDate(e.target.value); setDateTouched(true); push(on, e.target.value, time); }} />
+          <input aria-label={tr('Ora (facoltativa)')} type="time" value={time} disabled={!on}
+            onChange={e => { setTime(e.target.value); push(on, date, e.target.value); }} />
         </div>
-        <p className="fc-hint" style={{ margin: '0.3rem 0 0' }}>{tr("A quell'ora ricevi un'email da TradeFlow (e la notifica di Google se scegli un calendario).")}</p>
+        <p className="fc-hint" style={{ margin: '0.3rem 0 0' }}>
+          {on
+            ? `${tr("A quell'ora ricevi un'email da TradeFlow (e la notifica di Google se scegli un calendario).")} ${tr("Senza ora: alle 9:00.")}`
+            : (dueDate ? tr('Spunta per ricevere il promemoria il giorno della scadenza.') : tr('Spunta per ricevere un promemoria.'))}
+        </p>
       </div>
       {g?.configured && (
         <div className="fc-field">

@@ -608,7 +608,7 @@ export const OutlookAddin: React.FC = () => {
                   <select id={`k-${d.key}`} value={d.category} onChange={e => setDraft(d.key, { category: e.target.value })}>
                     <option value="work">{tr('Lavoro')}</option>
                     <option value="personal">{tr('Personale')}</option>
-                    {isStefano && <option value="architectural_lines">{tr('Linee architettoniche')}</option>}
+                    {isStefano && <option value="architectural_lines">Architectural Lines</option>}
                   </select>
                 </div>
               </div>
