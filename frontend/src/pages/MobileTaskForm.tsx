@@ -93,7 +93,7 @@ export const MobileTaskForm: React.FC<MobileTaskFormProps> = ({
             >
               <option value="work">{tr('Lavoro')}</option>
               <option value="personal">{tr('Personale')}</option>
-              {isStefano && <option value="architectural_lines">{tr('Linee arch.')}</option>}
+              {isStefano && <option value="architectural_lines">Architectural Lines</option>}
             </select>
           </div>
 

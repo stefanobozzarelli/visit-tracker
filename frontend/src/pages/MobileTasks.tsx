@@ -422,7 +422,7 @@ export const MobileTasks: React.FC = () => {
             { value: 'work' as CategoryFilterType, label: 'Lavoro' },
             { value: 'personal' as CategoryFilterType, label: 'Personale' },
             ...(isStefano
-              ? [{ value: 'architectural_lines' as CategoryFilterType, label: 'Linee arch.' }]
+              ? [{ value: 'architectural_lines' as CategoryFilterType, label: 'Architectural Lines' }]
               : []),
           ] as const).map((f) => (
             <button
@@ -502,7 +502,7 @@ export const MobileTasks: React.FC = () => {
                             todo.category === 'personal' ? 'personal' : 'arch'
                           }`}
                         >
-                          {todo.category === 'personal' ? tr('Personale') : tr('Linee arch.')}
+                          {todo.category === 'personal' ? tr('Personale') : 'Architectural Lines'}
                         </span>
                       )}
                     </div>
