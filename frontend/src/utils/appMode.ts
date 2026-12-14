@@ -4,6 +4,8 @@
  * that entry turns on the Attività mode (no sidebar, own name and icon) for this window.
  */
 const KEY = 'tf_app';
+/** Path of the Da Fare webapp: its manifest scope, and the router basename of its window */
+export const ATTIVITA_BASE = '/attivita';
 // Also kept in window.name: it stays with the window even where sessionStorage is lost
 // (e.g. the installed webapp reopened or reloaded offline)
 const WINDOW_NAME = 'tf_app_attivita';
@@ -38,6 +40,13 @@ export const applyAppHead = () => {
 
 export const enterAttivitaApp = () => {
   try { sessionStorage.setItem(KEY, 'attivita'); window.name = WINDOW_NAME; } catch { /* ignore */ }
+  // Every page of the Da Fare window stays under /attivita (scope of manifest-attivita.json), so Chrome
+  // sees it as an app of its own, apart from TradeFlow (scope /): e.g. /todos/5 becomes /attivita/todos/5
+  const { pathname, search, hash } = window.location;
+  if (pathname !== ATTIVITA_BASE && !pathname.startsWith(ATTIVITA_BASE + '/')) {
+    const rest = pathname === '/' || pathname === '/attivita.html' ? '' : pathname;
+    window.history.replaceState(window.history.state, '', ATTIVITA_BASE + rest + search + hash);
+  }
   applyAppHead();
 };
 

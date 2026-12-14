@@ -59,7 +59,7 @@ import { CustomerPriceCard } from './pages/CustomerPriceCard';
 import { EmailDraftReview } from './pages/EmailDraftReview';
 import { OutlookAddin } from './pages/OutlookAddin';
 import { I18nProvider } from './i18n';
-import { enterAttivitaApp, applyAppHead, isAttivitaApp } from './utils/appMode';
+import { enterAttivitaApp, applyAppHead, isAttivitaApp, ATTIVITA_BASE } from './utils/appMode';
 import './styles/App.css';
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -76,6 +76,8 @@ if (window.location.pathname.startsWith('/attivita') || isAttivitaApp()) enterAt
 else applyAppHead();
 
 const AppContent: React.FC = () => {
+  // Da Fare window: the router works under /attivita, and its list is the home ("/")
+  const attivita = isAttivitaApp();
   return (
     <AppInitializer>
       <Routes>
@@ -134,6 +136,7 @@ const AppContent: React.FC = () => {
           <Route path="/email-proposte" element={<EmailDraftReview />} />
           <Route path="/email-proposte/:id" element={<EmailDraftReview />} />
           <Route path="/attivita" element={<Tasks />} />
+          {attivita && <Route path="/" element={<Tasks />} />}
           <Route path="/reports" element={<Reports />} />
           <Route path="/statistics" element={<Statistics />} />
           <Route path="/profile" element={<Profile />} />
@@ -162,7 +165,7 @@ const AppContent: React.FC = () => {
         <Route path="/admin/todos" element={<Navigate to="/tasks" replace />} />
         <Route path="/admin/permissions/view" element={<Navigate to="/settings" replace />} />
         <Route path="/admin/permissions/assign" element={<Navigate to="/settings" replace />} />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {!attivita && <Route path="/" element={<Navigate to="/dashboard" replace />} />}
       </Routes>
     </AppInitializer>
   );
@@ -170,7 +173,7 @@ const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <Router>
+    <Router basename={isAttivitaApp() ? ATTIVITA_BASE : undefined}>
       <AuthProvider>
         <I18nProvider>
           <AppContent />
