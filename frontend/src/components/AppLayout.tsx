@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
+import { Outlet, Navigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Sidebar } from './Sidebar';
 import { OfflineIndicator } from './OfflineIndicator';
@@ -11,12 +11,11 @@ import '../styles/AppLayout.css';
 
 /** Top bar of the Attività app (Attività installed as a separate webapp): no sidebar. */
 const AttivitaBar: React.FC = () => {
-  const navigate = useNavigate();
   const { t } = useT();
   const offline = useServerOffline();
   return (
     <header className="attivita-bar">
-      <Link to="/attivita" className="attivita-bar-title">
+      <Link to="/" className="attivita-bar-title">
         <img src="/icon-attivita-192.png" alt="" />
         <span>{t('page.tasks')}</span>
       </Link>
@@ -34,7 +33,7 @@ const AttivitaBar: React.FC = () => {
         <button
           type="button"
           className="pd-btn pd-btn-sm attivita-bar-btn"
-          onClick={() => { leaveAttivitaApp(); navigate('/dashboard'); }}
+          onClick={() => { leaveAttivitaApp(); window.location.assign('/dashboard'); }}
         >
           {tr('Apri Tradeflow')}
         </button>
@@ -51,10 +50,11 @@ export const AppLayout: React.FC = () => {
     return <Navigate to="/ferie" replace />;
   }
   if (isAttivitaApp()) {
-    // After the login the app lands on the dashboard: in the Attività app go to Attività
-    if (location.pathname === '/dashboard') return <Navigate to="/attivita" replace />;
-    // The list always at /attivita: the address the installed webapp opens at, also offline
-    if (location.pathname === '/tasks') return <Navigate to={{ pathname: '/attivita', search: location.search }} replace />;
+    // The router works under /attivita here: the list is "/" (= /attivita, the address the installed
+    // webapp opens at, also offline). Dashboard (after the login), /tasks and /attivita go to the list
+    if (['/dashboard', '/tasks', '/attivita'].includes(location.pathname)) {
+      return <Navigate to={{ pathname: '/', search: location.search }} replace />;
+    }
     return (
       <div className="app-layout app-layout--attivita">
         <div className="app-layout-main">

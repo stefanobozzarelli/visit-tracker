@@ -4,7 +4,7 @@
   "short_name": "Da Fare",
   "description": "Da Fare di TradeFlow",
   "start_url": "/attivita",
-  "scope": "/",
+  "scope": "/attivita",
   "display": "standalone",
   "background_color": "#6F303A",
   "theme_color": "#6F303A",

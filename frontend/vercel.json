@@ -9,6 +9,10 @@
       "destination": "/attivita.html"
     },
     {
+      "source": "/attivita/:path*",
+      "destination": "/attivita.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -28,6 +32,12 @@
     },
     {
       "source": "/attivita.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/attivita/:path*",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
